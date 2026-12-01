@@ -8,6 +8,11 @@ Los datos y las descripciones del juego proceden de las fuentes (libros, HackJou
 Excel del usuario) y NO DEBEN inventarse. Lo que falte DEBE marcarse como "pendiente de
 verificar". La columna `ManualText` es local del usuario y NO DEBE versionarse ni publicarse.
 
+**Excepción aprobada por el usuario (2026-12-01)**: las descripciones de los conjuros de mago y de
+los trucos que vienen en el documento que dio el usuario se publican aunque sean el texto del Manual
+del Jugador. El usuario conoce el riesgo de derechos de autor y lo asume; la web es para su mesa de
+juego. La excepción vale solo para ese documento: cualquier otro texto de manual sigue sin publicarse.
+
 ### II. Prioridad de fuentes de datos
 
 El orden de prioridad es: manuales extendidos (CG, GrG, SSG, ZG, PFG, KODT…) > Manual del
@@ -65,4 +70,9 @@ número de versión sigue el versionado semántico: MAYOR para eliminar o redefi
 MENOR para añadir principios o secciones, PARCHE para aclaraciones de redacción. El cumplimiento
 se comprueba en la revisión independiente previa a cada fusión (principio VI).
 
-**Versión**: 1.0.0 | **Ratificada**: 2026-11-16 | **Última enmienda**: 2026-11-16
+**Versión**: 1.1.0 | **Ratificada**: 2026-11-16 | **Última enmienda**: 2026-12-01
+
+**1.1.0 (2026-12-01)**: excepción al principio I para publicar las descripciones de conjuros del
+documento del usuario. Justificación: el usuario lo decidió tras saber que es texto del MJ y que el
+repositorio y la web son públicos (F009, FR-010). Es MENOR porque añade una excepción acotada y el
+principio sigue igual para todo lo demás.

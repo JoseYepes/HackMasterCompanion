@@ -9,7 +9,7 @@ PWA en .NET (Blazor WebAssembly) para consultar habilidades de HackMaster 4e en 
 Interfaz, documentación, commits y comentarios de dominio en **castellano**. Identificadores de código en **inglés**. Nombres de habilidades en castellano; el original inglés entre paréntesis solo cuando lo traduje yo. Precios sin separador de miles. Libros como acrónimo + página (`MJ` = Manual del Jugador en castellano).
 
 ## Política de contenido
-El contenido no se inventa: los datos y descripciones proceden de las fuentes (manuales, HackJournals, erratas, Excel). `ManualText` es local, nunca se versiona. Si falta información de un manual, marca "pendiente de verificar" y regístralo en `docs/dudas.md`; no lo inventes.
+El contenido no se inventa: los datos y descripciones proceden de las fuentes (manuales, HackJournals, erratas, Excel). `ManualText` es local, nunca se versiona; la única excepción son las descripciones de conjuros del documento del usuario (constitución 1.1.0). Si falta información de un manual, marca "pendiente de verificar" y regístralo en `docs/dudas.md`; no lo inventes.
 
 ## Comandos
 ```
