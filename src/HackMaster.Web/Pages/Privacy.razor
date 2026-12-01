@@ -1,0 +1,135 @@
+@page "/privacidad"
+
+<PageTitle>Privacidad · @AppInfo.Name</PageTitle>
+
+@* F014: todo lo que dice esta página está comprobado en el código y en specs/010-cuentas-sincronizacion/
+   (F006). Si cambia lo que se guarda o dónde, hay que cambiar el texto y LastUpdated. *@
+<article class="privacy">
+    <h1>Política de privacidad</h1>
+
+    <p data-testid="privacy-updated">Última actualización: <time datetime="@LastUpdated.ToString("yyyy-MM-dd")">1 de diciembre de 2026</time>.</p>
+
+    <p>
+        @AppInfo.Name es una aplicación gratuita para jugar a HackMaster: consultar habilidades y
+        conjuros, crear conjuntos, tirar dados y llevar fichas de personaje. Es un proyecto personal
+        cuyo código es público en GitHub
+        (<a href="@RepositoryUrl">JoseYepes/HackMasterCompanion</a>). Esta página explica qué datos
+        tuyos guarda, dónde y cómo puedes descargarlos o borrarlos.
+    </p>
+
+    <h2>Sin iniciar sesión</h2>
+    <p>
+        Puedes usar toda la aplicación sin cuenta. Tus fichas, tus conjuntos, el historial de tiradas,
+        el aspecto de los dados y el modo de pantalla se guardan solo en este dispositivo, en el
+        almacenamiento del navegador (<code>localStorage</code> e IndexedDB). No se envían a ningún
+        sitio. Para borrarlos, borra los datos de este sitio en los ajustes del navegador.
+    </p>
+
+    <h2>Con sesión iniciada</h2>
+    <p>
+        Iniciar sesión es opcional y sirve para guardar tus datos en tu cuenta y verlos en tus otros
+        dispositivos. Si en el menú no aparece «Iniciar sesión», el inicio de sesión no está disponible
+        y todo se queda en tu dispositivo.
+    </p>
+    <ul>
+        <li>
+            <strong>Inicio de sesión.</strong> Lo gestiona Microsoft Entra External ID, el servicio de
+            identidad de Microsoft. Entras con tu cuenta de Google, con una cuenta de Microsoft o con tu
+            correo electrónico. La aplicación nunca ve ni guarda tu contraseña. Al entrar por primera vez
+            se crea tu cuenta de acceso (nombre y correo) en el directorio de la aplicación en Microsoft
+            Entra.
+        </li>
+        <li>
+            <strong>Acceso por invitación.</strong> Solo las personas que invite el administrador, por su
+            correo, pueden guardar datos en la nube. Si inicias sesión sin invitación, la aplicación te
+            avisa de que no tienes acceso y no guarda nada tuyo en la nube, pero tu cuenta de acceso sí
+            queda creada en Microsoft Entra (más abajo se explica cómo pedir que se borre).
+        </li>
+        <li>
+            <strong>Lo que recibe la aplicación.</strong> El identificador de tu cuenta, tu nombre y tu
+            correo. El nombre (o el correo, si la cuenta no tiene nombre) se muestra en el menú; el correo
+            se usa para comprobar que tienes invitación. De tu cuenta de Google o de Microsoft no se usa
+            nada más.
+        </li>
+        <li>
+            <strong>Lo que se guarda en la nube.</strong> Junto al identificador de tu cuenta: tus fichas,
+            tus conjuntos, el historial de tiradas con el aspecto de los dados, el modo de pantalla y la
+            fecha de cada cambio. Cuando borras una ficha o un conjunto, queda una marca de borrado con su
+            identificador (en los conjuntos, sacado del nombre) y la fecha, sin el contenido, para que tus
+            otros dispositivos también lo borren. Todo se guarda en Azure Cosmos DB, un servicio de
+            Microsoft, en la región Europa occidental. Tu correo no se guarda con tus datos: solo está en
+            la lista de invitaciones, donde lo escribe el administrador al invitarte, con la fecha.
+        </li>
+        <li>
+            <strong>La primera vez.</strong> Si ya tenías datos en el dispositivo, la aplicación te
+            pregunta si quieres subirlos a tu cuenta; no se sube nada sin que lo aceptes.
+        </li>
+        <li>
+            <strong>En el dispositivo.</strong> Mientras la pestaña está abierta, el navegador guarda tu
+            sesión (<code>sessionStorage</code>). También se guarda una copia de tus datos para cada
+            cuenta, para que la aplicación funcione sin conexión. Cerrar sesión no la borra; la aplicación
+            no se la muestra a quien use el dispositivo después con otra cuenta o sin sesión, pero no está
+            cifrada. El modo de pantalla es del dispositivo, no de cada cuenta.
+        </li>
+        <li>
+            <strong>Quién puede verlos.</strong> A través de la aplicación, solo tu cuenta puede leer y
+            cambiar tus datos; el servicio lo comprueba en cada petición. Las conexiones van cifradas
+            (HTTPS). El administrador gestiona Azure y Microsoft Entra, así que técnicamente puede ver la
+            base de datos, la lista de cuentas y los registros de inicio de sesión de Microsoft Entra.
+        </li>
+    </ul>
+
+    <h2>Descargar y borrar tus datos</h2>
+    <p>Con la sesión iniciada, en la página <a href="cuenta">Mi cuenta</a>:</p>
+    <ul>
+        <li>
+            <strong>Descargar mis datos</strong> te da un archivo con tus fichas, conjuntos, historial y
+            modo de pantalla guardados en la cuenta (sin las marcas de borrado).
+        </li>
+        <li>
+            <strong>Borrar mi cuenta</strong> (hay que escribir BORRAR para confirmarlo) borra de la nube
+            todo lo guardado en tu cuenta, también las marcas de borrado. Las copias de tus dispositivos
+            se quedan. Si tienes la sesión abierta en otro dispositivo, ciérrala allí antes: si no, lo que
+            cambies en él puede volver a subirse a la nube.
+        </li>
+    </ul>
+    <p>
+        La base de datos hace una copia de seguridad automática al día y la guarda 48 horas, así que lo
+        borrado puede seguir en esas copias hasta dos días. «Borrar mi cuenta» no quita tu invitación ni
+        tu cuenta de acceso en Microsoft Entra; para eso, pídeselo a quien te invitó o abre una
+        incidencia (más abajo).
+    </p>
+
+    <h2>Lo que no hace</h2>
+    <ul>
+        <li>No hay publicidad.</li>
+        <li>No hay analítica ni seguimiento, y la aplicación no usa cookies propias.</li>
+        <li>No vende ni comparte tus datos con nadie.</li>
+    </ul>
+
+    <h2>Servicios de terceros</h2>
+    <p>
+        La aplicación se publica en GitHub Pages. Como en cualquier sitio de GitHub Pages, GitHub
+        registra la dirección IP de las visitas por motivos de seguridad, según su propia política de
+        privacidad. Si inicias sesión, intervienen además Microsoft (Entra External ID y Azure) y, si lo
+        eliges, Google para identificarte, cada uno con su política de privacidad.
+    </p>
+
+    <h2>Cambios y contacto</h2>
+    <p>
+        Si esta política cambia, la nueva versión se publica en esta página con su fecha. Para cualquier
+        pregunta o petición sobre tus datos, abre una incidencia en
+        <a href="@IssuesUrl">las incidencias del repositorio en GitHub</a>. Las incidencias son
+        públicas: no escribas en ellas tu correo ni otros datos personales.
+    </p>
+</article>
+
+@code {
+    /// <summary>Fecha de la última versión del texto; cámbiala al cambiarlo (también el texto de la página).</summary>
+    public static readonly DateOnly LastUpdated = new(2026, 12, 1);
+
+    public const string RepositoryUrl = "https://github.com/JoseYepes/HackMasterCompanion";
+
+    /// <summary>Contacto: las incidencias del repositorio público, nunca un correo personal.</summary>
+    public const string IssuesUrl = RepositoryUrl + "/issues";
+}

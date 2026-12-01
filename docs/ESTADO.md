@@ -4,7 +4,7 @@
 > las specs: decisiones tomadas de palabra, hallazgos y lo que queda por decidir. Actualízala al
 > terminar cada sesión.
 
-Última actualización: 2026-11-19
+Última actualización: 2026-12-01
 
 ## Dónde estamos
 
@@ -295,6 +295,27 @@
   - T041: la comprobación a mano.
 
   No se ha creado nada en Azure.
+- **F014 (Política de privacidad), 2026-12-01**: rama `012-politica-privacidad`, ciclo corto en
+  `specs/012-politica-privacidad/`. Motivo: Google exige URL de página principal y de privacidad para
+  sacar de «Prueba» el cliente OAuth que usa Entra External ID. Página `/privacidad` y pie común con
+  el enlace «Privacidad». El texto se comprobó en el código de F006: el correo no se guarda con los
+  datos, solo en `invitations` (lo escribe el administrador); «Borrar mi cuenta» borra `userdata`
+  pero no la invitación ni la cuenta de Entra; la copia de seguridad de Cosmos es diaria y dura 48 h;
+  las fichas van en IndexedDB y lo demás en `localStorage`; sin cookies propias ni peticiones a otros
+  sitios. **Hallazgo**: las direcciones internas de GitHub Pages se sirven con `404.html` y código
+  404; `pages.yml` copia ahora `index.html` a `privacidad.html` para que `/privacidad` responda 200
+  (choca, fácil de resolver, con el cambio de `pages.yml` de F013, PR #28). Si cambia lo que se guarda
+  o dónde (por ejemplo, otro proveedor de inicio de sesión), hay que cambiar el texto y su fecha
+  (`Privacy.LastUpdated`). Los proveedores (Google, Microsoft, correo) se tomaron de la preparación
+  de Entra que hace el usuario; el código no los fija. **Revisión independiente**: corregido el
+  texto (Entra crea la cuenta de acceso aunque no haya invitación; marcas de borrado; sesión en
+  `sessionStorage`; lo que puede ver el administrador; el correo como nombre si falta el nombre),
+  pruebas reforzadas con frases clave y pie con objetivo táctil de 24 px. **Hallazgo de F006 sin
+  corregir** (fuera de alcance, para una tarea aparte): «Borrar mi cuenta» borra los documentos sin
+  dejar marcas, así que otro dispositivo con la sesión abierta vuelve a crearlos al cambiar algo
+  (`ResolveConflictAsync`), y entre el `DELETE` y el cierre de sesión el reintento de 30 s puede
+  subir pendientes. La política lo avisa. Tampoco hay prueba del código 200 de `/privacidad`; cuando
+  se fusione F013 (PR #28) puede ir en sus pruebas del sitio publicado. **Texto aprobado por el usuario el 2026-12-01**; fusionada en el PR #29.
 - **Ideas nuevas del usuario (2026-11-20)**, apuntadas sin orden en `PRODUCTO.md`: F011, conjuntos de
   habilidades en la ficha como una habilidad más y manejar fichas con muchas habilidades (dijo que
   «deberían poder compararse»; queda por aclarar qué quiere decir); F012, descargar la ficha en sus

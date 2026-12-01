@@ -141,6 +141,28 @@ main {
   margin: 0 auto;
 }
 
+/* F014: pie común con el enlace a la política de privacidad. */
+.site-footer {
+  max-width: 72rem;
+  margin: 2rem auto 0;
+  padding: 1rem;
+  border-top: 1px solid var(--line-soft);
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+/* Objetivo táctil de al menos 24 px (WCAG 2.5.8). */
+.site-footer a {
+  display: inline-block;
+  padding: 0.5rem;
+}
+
+.privacy {
+  max-width: 48rem;
+  overflow-wrap: anywhere;
+}
+
 h1, h2, h3 {
   font-family: var(--font-title);
   font-weight: 600;
