@@ -1,0 +1,74 @@
+using System.Text.RegularExpressions;
+using Bunit;
+using HackMaster.Web.Layout;
+using HackMaster.Web.Pages;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace HackMaster.Web.Tests;
+
+/// <summary>Política de privacidad pública y enlace del pie (F014, specs/012-politica-privacidad).</summary>
+public partial class PrivacyPageTests : BunitContext
+{
+    public PrivacyPageTests() => JSInterop.Mode = JSRuntimeMode.Loose;
+
+    private string PageText() => Regex.Replace(Render<Privacy>().Find("article").TextContent, @"\s+", " ");
+
+    [Fact]
+    public void Page_Has_Title_And_Last_Updated_Date__FR005()
+    {
+        var cut = Render<Privacy>();
+
+        Assert.Equal("Política de privacidad", cut.Find("h1").TextContent.Trim());
+        var date = cut.Find("[data-testid=privacy-updated] time");
+        Assert.Equal(Privacy.LastUpdated.ToString("yyyy-MM-dd"), date.GetAttribute("datetime"));
+        Assert.Contains("1 de diciembre de 2026", date.TextContent, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    // Sin sesión: solo en el dispositivo.
+    [InlineData("solo en este dispositivo")]
+    // Con sesión (F006): proveedor, dónde y qué se guarda, acceso por invitación.
+    [InlineData("Microsoft Entra External ID")]
+    [InlineData("Google")]
+    [InlineData("Azure Cosmos DB")]
+    [InlineData("Europa occidental")]
+    [InlineData("invitación")]
+    [InlineData("historial de tiradas")]
+    [InlineData("modo de pantalla")]
+    // Derechos: descargar y borrar desde «Mi cuenta».
+    [InlineData("Mi cuenta")]
+    [InlineData("Descargar mis datos")]
+    [InlineData("Borrar mi cuenta")]
+    [InlineData("publicidad")]
+    [InlineData("analítica")]
+    public void Page_Explains_What_The_App_Really_Does__FR003(string expected) =>
+        Assert.Contains(expected, PageText(), StringComparison.Ordinal);
+
+    [Fact]
+    public void Contact_Is_The_GitHub_Issues_Of_The_Repository_And_No_Email__FR004()
+    {
+        var cut = Render<Privacy>();
+
+        Assert.Contains(cut.FindAll("a"), a => a.GetAttribute("href") == Privacy.IssuesUrl);
+        Assert.Equal("https://github.com/JoseYepes/HackMasterCompanion/issues", Privacy.IssuesUrl);
+        Assert.DoesNotMatch(EmailPattern(), cut.Markup);
+        Assert.DoesNotContain("mailto:", cut.Markup, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Every_Screen_Has_A_Privacy_Link_In_The_Footer__FR002()
+    {
+        Services.AddSingleton(TestData.Create());
+        Services.AddSingleton<BrowserStore>();
+        JSInterop.Setup<string>("hackmasterTheme.current").SetResult("light");
+
+        var cut = Render<MainLayout>();
+
+        var link = cut.Find("footer.site-footer a[data-testid=privacy-link]");
+        Assert.Equal("privacidad", link.GetAttribute("href"));
+        Assert.Equal("Privacidad", link.TextContent.Trim());
+    }
+
+    [GeneratedRegex(@"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")]
+    private static partial Regex EmailPattern();
+}
