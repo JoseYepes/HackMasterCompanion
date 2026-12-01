@@ -315,7 +315,7 @@
   dejar marcas, así que otro dispositivo con la sesión abierta vuelve a crearlos al cambiar algo
   (`ResolveConflictAsync`), y entre el `DELETE` y el cierre de sesión el reintento de 30 s puede
   subir pendientes. La política lo avisa. Tampoco hay prueba del código 200 de `/privacidad`; cuando
-  se fusione F013 (PR #28) puede ir en sus pruebas del sitio publicado.
+  se fusione F013 (PR #28) puede ir en sus pruebas del sitio publicado. **Texto aprobado por el usuario el 2026-12-01**; fusionada en el PR #29.
 - **Ideas nuevas del usuario (2026-11-20)**, apuntadas sin orden en `PRODUCTO.md`: F011, conjuntos de
   habilidades en la ficha como una habilidad más y manejar fichas con muchas habilidades (dijo que
   «deberían poder compararse»; queda por aclarar qué quiere decir); F012, descargar la ficha en sus

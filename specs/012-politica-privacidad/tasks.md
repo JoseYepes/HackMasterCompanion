@@ -16,4 +16,4 @@ pruebas existentes. **Límite**: 8 iteraciones.
 - [x] T005 `pages.yml`: copiar `index.html` a `privacidad.html` para que `/privacidad` responda con
   código 200 (Google la comprueba; `404.html` responde 404).
 - [x] T006 Verificación completa, `docs/ESTADO.md` y `docs/PRODUCTO.md`.
-- [ ] T007 Revisión independiente y aprobación del texto por el usuario antes de fusionar.
+- [x] T007 Revisión independiente y aprobación del texto por el usuario antes de fusionar. Texto aprobado por el usuario el 2026-12-01.
