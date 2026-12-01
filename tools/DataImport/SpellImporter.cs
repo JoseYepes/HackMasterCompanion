@@ -49,9 +49,9 @@ public static partial class SpellImporter
 
     /// <summary>
     /// Columna N, opcional (F009, FR-010): descripción del documento del usuario, que se publica por
-    /// su decisión del 2026-12-01 (constitución 1.1.0). Si la columna tiene cabecera, ha de ser esta.
+    /// su decisión del 2026-12-01 (constitución 1.1.0). Si la columna tiene cabecera o datos, la cabecera ha de ser esta.
     /// </summary>
-    private static readonly WorkbookReader.ExpectedColumn DescriptionColumn = new("N", "descripcion", "Descripción (documento del usuario)");
+    private static readonly WorkbookReader.ExpectedColumn DescriptionColumn = new("N", "descripcion (documento del usuario)", "Descripción (documento del usuario)");
 
     private static readonly WorkbookReader.ExpectedColumn[] RuleColumns =
     [
@@ -78,7 +78,10 @@ public static partial class SpellImporter
         using var workbook = new XLWorkbook(stream);
         var errors = new List<ImportMessage>();
         var spellSheet = WorkbookReader.ReadSheet(workbook, SpellSheetNames.Spells, lastColumn: 14, errors);
-        var columns = spellSheet is { Count: > 0 } && spellSheet[0]["N"].Length > 0 ? [.. SpellColumns, DescriptionColumn] : SpellColumns;
+        // Si alguna fila trae algo en N, la cabecera ha de ser la de la descripción: así no se publica
+        // por descuido el contenido de una columna sin nombre o con otro.
+        var hasDescriptions = spellSheet is { Count: > 0 } && spellSheet.Any(row => row["N"].Length > 0);
+        var columns = hasDescriptions ? [.. SpellColumns, DescriptionColumn] : SpellColumns;
         var spells = WorkbookReader.WithoutHeader(spellSheet, SpellSheetNames.Spells, columns, errors);
         var rules = WorkbookReader.WithoutHeader(WorkbookReader.ReadSheet(workbook, SpellSheetNames.Rules, lastColumn: 3, errors), SpellSheetNames.Rules, RuleColumns, errors);
         var doubts = workbook.TryGetWorksheet(SpellSheetNames.Doubts, out _)

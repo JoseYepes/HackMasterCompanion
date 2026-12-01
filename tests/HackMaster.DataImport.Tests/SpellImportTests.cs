@@ -371,10 +371,13 @@ public sealed class SpellImportTests : IDisposable
         Assert.Contains("Descripciones del documento: 1", _output.ToString(), StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void A_Fourteenth_Column_With_Another_Header_Is_Rejected__FR010()
+    [Theory]
+    [InlineData("Texto del manual")]
+    [InlineData("Descripción (texto del manual)")]
+    [InlineData("")]
+    public void A_Fourteenth_Column_With_Data_And_Another_Or_No_Header_Is_Rejected__FR010_Review(string header)
     {
-        var path = WorkbookWithDescriptionHeader("Texto del manual");
+        var path = WorkbookWithDescriptionHeader(header);
 
         var code = Cli.Run(["conjuros", path, Path.Combine(_directory, "data"), Path.Combine(_directory, "dudas-conjuros.md")], _output, _error);
 

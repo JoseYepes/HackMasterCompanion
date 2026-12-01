@@ -51,6 +51,32 @@ public class SpellDescriptionTests
     }
 
     [Fact]
+    public void A_Table_That_Starts_With_The_Separator_Has_No_Header__Review_FR010()
+    {
+        var table = Assert.IsType<DescriptionTable>(Assert.Single(SpellDescription.Parse("| :--- | :--- |\n| clérigo | +1 |\n| mago | +2 |")));
+
+        Assert.Empty(table.Header);
+        Assert.Equal(2, table.Rows.Count);
+        Assert.Equal(["clérigo", "+1"], table.Rows[0]);
+    }
+
+    [Fact]
+    public void Only_The_Row_Right_After_The_Header_Is_A_Separator__Review_FR010()
+    {
+        var table = Assert.IsType<DescriptionTable>(Assert.Single(SpellDescription.Parse("| A | B |\n| --- | --- |\n| - | - |")));
+
+        Assert.Equal(["-", "-"], Assert.Single(table.Rows));
+    }
+
+    [Fact]
+    public void Only_One_Border_Bar_Is_Removed_On_Each_Side__Review_FR010()
+    {
+        var table = Assert.IsType<DescriptionTable>(Assert.Single(SpellDescription.Parse("| A | B |\n|---|---|\n|| x |")));
+
+        Assert.Equal(["", "x"], table.Rows[0]);
+    }
+
+    [Fact]
     public void Empty_Or_Missing_Text_Has_No_Blocks__FR010()
     {
         Assert.Empty(SpellDescription.Parse(null));

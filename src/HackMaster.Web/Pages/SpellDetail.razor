@@ -60,7 +60,12 @@ else
         {
             <h2>Descripción</h2>
             <div class="spell-description" data-testid="spell-description">
-                @foreach (var block in SpellDescription.Parse(description))
+                @{
+                    var blocks = SpellDescription.Parse(description);
+                    var tableCount = blocks.OfType<DescriptionTable>().Count();
+                    var tableNumber = 0;
+                }
+                @foreach (var block in blocks)
                 {
                     @switch (block)
                     {
@@ -76,16 +81,20 @@ else
                             </ul>
                             break;
                         case DescriptionTable table:
-                            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de @spell.Name">
+                            tableNumber++;
+                            <div class="table-scroll" tabindex="0" role="region" aria-label="@(tableCount > 1 ? $"Tabla {tableNumber} de {spell.Name}" : $"Tabla de {spell.Name}")">
                                 <table>
-                                    <thead>
-                                        <tr>
-                                            @foreach (var cell in table.Header)
-                                            {
-                                                <th scope="col">@Inline(cell)</th>
-                                            }
-                                        </tr>
-                                    </thead>
+                                    @if (table.Header.Count > 0)
+                                    {
+                                        <thead>
+                                            <tr>
+                                                @foreach (var cell in table.Header)
+                                                {
+                                                    <th scope="col">@Inline(cell)</th>
+                                                }
+                                            </tr>
+                                        </thead>
+                                    }
                                     <tbody>
                                         @foreach (var row in table.Rows)
                                         {
@@ -134,20 +143,20 @@ else
     /// <summary>Línea con cursivas y negritas (FR-010). Todo se escribe como texto, nunca como HTML.</summary>
     private static RenderFragment Inline(string text) => builder =>
     {
-        var sequence = 0;
+        // Números de secuencia fijos por posición en el código, como pide Blazor.
         foreach (var segment in SpellDescription.Inline(text))
         {
             if (segment.Style == InlineStyle.Plain)
             {
-                builder.AddContent(sequence++, segment.Text);
+                builder.AddContent(0, segment.Text);
                 continue;
             }
 
-            builder.OpenElement(sequence++, segment.Style == InlineStyle.Strong ? "strong" : "em");
-            builder.AddContent(sequence++, segment.Text);
+            builder.OpenElement(1, segment.Style == InlineStyle.Strong ? "strong" : "em");
+            builder.AddContent(2, segment.Text);
             builder.CloseElement();
         }
     };
 
-    private Spell? Spell =>SpellClasses.FromSlug(Class) is { } spellClass && Slug is not null ? Data.Find(spellClass, Slug) : null;
+    private Spell? Spell => SpellClasses.FromSlug(Class) is { } spellClass && Slug is not null ? Data.Find(spellClass, Slug) : null;
 }

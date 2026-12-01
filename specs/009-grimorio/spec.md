@@ -19,7 +19,8 @@
   (constitución V). La hoja de habilidades del usuario no se toca.
 - Q: ¿Descripciones? → A (usuario): «Si no puedes copiar las descripciones ya te daré yo una en
   documento». El texto del manual no se publica (constitución I); hasta que llegue ese documento,
-  cada conjuro lleva un resumen propio del agente, corto y con libro y página.
+  cada conjuro lleva un resumen propio del agente, corto y con libro y página. **Cambio (2026-12-01)**: el
+  documento llegó, es el texto del MJ y el usuario decidió publicarlo (FR-010).
 - Q: ¿Todos de golpe o por tandas? → A (usuario): por tandas publicables. Tanda 1: la pestaña
   Grimorio, las reglas de libros de conjuros y transcripción, y los conjuros de nivel 1 de mago y de
   clérigo. Después, nivel a nivel; los trucos y la SSG al final.
@@ -123,7 +124,8 @@ conjuros, resumidas y con su página, sin buscar en el manual.
 - **SC-001**: Tanda 1: todos los conjuros de nivel 1 de mago y de clérigo del MJ cargados, cada uno
   cotejado con su página.
 - **SC-002**: Encontrar un conjuro por nombre lleva menos de 10 s.
-- **SC-003**: Ningún texto literal del manual en el repositorio ni en el sitio publicado.
+- **SC-003**: Ningún texto literal del manual en el repositorio ni en el sitio publicado, salvo las
+  descripciones del documento del usuario (FR-010, constitución 1.1.0, decisión del 2026-12-01).
 - **SC-004**: Sin desbordamiento a 390 y 820 px.
 
 ## Assumptions

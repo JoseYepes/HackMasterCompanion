@@ -40,6 +40,8 @@ public static class SpellDescription
 
         List<string>? items = null;
         List<IReadOnlyList<string>>? tableRows = null;
+        var headerless = false;
+        var separated = false;
 
         void Close()
         {
@@ -51,8 +53,11 @@ public static class SpellDescription
 
             if (tableRows is not null)
             {
-                blocks.Add(new DescriptionTable(tableRows[0], tableRows.GetRange(1, tableRows.Count - 1)));
+                blocks.Add(headerless
+                    ? new DescriptionTable([], tableRows)
+                    : new DescriptionTable(tableRows[0], tableRows.GetRange(1, tableRows.Count - 1)));
                 tableRows = null;
+                separated = false;
             }
         }
 
@@ -66,12 +71,25 @@ public static class SpellDescription
                     Close();
                 }
 
+                // La fila de guiones solo separa la cabecera: justo después de ella o, si la tabla
+                // no tiene cabecera, como primera fila.
                 var cells = Cells(line);
-                if (!cells.All(IsSeparator))
+                if (cells.All(IsSeparator) && !separated && tableRows is null or { Count: 1 })
                 {
-                    (tableRows ??= []).Add(cells);
+                    headerless = tableRows is null;
+                    separated = true;
+                    tableRows ??= [];
+                    continue;
                 }
 
+                if (tableRows is null)
+                {
+                    headerless = false;
+                    separated = false;
+                    tableRows = [];
+                }
+
+                tableRows.Add(cells);
                 continue;
             }
 
@@ -142,7 +160,12 @@ public static class SpellDescription
 
     private static string[] Cells(string line)
     {
-        var inner = line.Trim('|');
+        var inner = line[1..];
+        if (inner.EndsWith('|'))
+        {
+            inner = inner[..^1];
+        }
+
         return [.. inner.Split('|').Select(cell => cell.Trim())];
     }
 

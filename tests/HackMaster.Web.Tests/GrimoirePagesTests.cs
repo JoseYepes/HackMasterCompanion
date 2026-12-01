@@ -198,6 +198,20 @@ public class GrimoirePagesTests : BunitContext
     }
 
     [Fact]
+    public void A_Table_Without_Header_Has_No_Header_Row_And_Several_Tables_Are_Numbered__Review_FR010()
+    {
+        Services.AddSingleton(new GrimoireData([Spell("Agrandar", SpellClass.Mage, 1, "Alteración") with { Description = "| :--- | :--- |\n| clérigo | +1 |\n\n| A | B |\n| --- | --- |\n| 1 | 2 |" }], []));
+
+        var cut = Render<SpellDetail>(parameters => parameters.Add(page => page.Class, "mago").Add(page => page.Slug, "agrandar"));
+
+        var regions = cut.FindAll("[data-testid=spell-description] .table-scroll");
+        Assert.Equal(["Tabla 1 de Agrandar", "Tabla 2 de Agrandar"], regions.Select(region => region.GetAttribute("aria-label")));
+        Assert.Empty(regions[0].QuerySelectorAll("thead"));
+        Assert.Equal(["clérigo", "+1"], regions[0].QuerySelectorAll("td").Select(cell => cell.TextContent.Trim()));
+        Assert.Single(regions[1].QuerySelectorAll("thead"));
+    }
+
+    [Fact]
     public void A_Description_With_Markup_Shows_It_As_Text__FR010()
     {
         Services.AddSingleton(new GrimoireData([Spell("Agrandar", SpellClass.Mage, 1, "Alteración") with { Description = "<script>alert(1)</script> *<b>x</b>*" }], []));
