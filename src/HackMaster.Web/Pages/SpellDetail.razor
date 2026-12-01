@@ -55,18 +55,72 @@ else
         <dd data-testid="spell-field-books">@Display.Books(spell.Books)</dd>
     </dl>
 
-    <h2>Resumen</h2>
-    <div class="summary" data-testid="spell-summary">
-        @if (spell.Summary is null)
+    <section class="spell-text" data-testid="spell-text">
+        @if (spell.Description is { } description)
         {
-            <p><PendingMark /></p>
+            <h2>Descripción</h2>
+            <div class="spell-description" data-testid="spell-description">
+                @foreach (var block in SpellDescription.Parse(description))
+                {
+                    @switch (block)
+                    {
+                        case DescriptionParagraph paragraph:
+                            <p>@Inline(paragraph.Text)</p>
+                            break;
+                        case DescriptionList list:
+                            <ul>
+                                @foreach (var item in list.Items)
+                                {
+                                    <li>@Inline(item)</li>
+                                }
+                            </ul>
+                            break;
+                        case DescriptionTable table:
+                            <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de @spell.Name">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            @foreach (var cell in table.Header)
+                                            {
+                                                <th scope="col">@Inline(cell)</th>
+                                            }
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var row in table.Rows)
+                                        {
+                                            <tr>
+                                                @foreach (var cell in row)
+                                                {
+                                                    <td>@Inline(cell)</td>
+                                                }
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            break;
+                    }
+                }
+            </div>
+            <p class="section-note" data-testid="spell-text-source">Descripción del documento del usuario, con el texto del Manual del Jugador.</p>
         }
         else
         {
-            <p>@spell.Summary</p>
+            <h2>Resumen del autor</h2>
+            <div class="summary" data-testid="spell-summary">
+                @if (spell.Summary is null)
+                {
+                    <p><PendingMark /></p>
+                }
+                else
+                {
+                    <p>@spell.Summary</p>
+                }
+            </div>
+            <p class="section-note" data-testid="spell-text-source">Resumen del autor, no el texto del manual; para el texto completo, consulta el libro indicado.</p>
         }
-        <p class="section-note">Resumen propio; para el texto completo, consulta el libro indicado.</p>
-    </div>
+    </section>
 }
 
 @code {
@@ -77,5 +131,23 @@ else
     [Parameter]
     public string? Slug { get; set; }
 
-    private Spell? Spell => SpellClasses.FromSlug(Class) is { } spellClass && Slug is not null ? Data.Find(spellClass, Slug) : null;
+    /// <summary>Línea con cursivas y negritas (FR-010). Todo se escribe como texto, nunca como HTML.</summary>
+    private static RenderFragment Inline(string text) => builder =>
+    {
+        var sequence = 0;
+        foreach (var segment in SpellDescription.Inline(text))
+        {
+            if (segment.Style == InlineStyle.Plain)
+            {
+                builder.AddContent(sequence++, segment.Text);
+                continue;
+            }
+
+            builder.OpenElement(sequence++, segment.Style == InlineStyle.Strong ? "strong" : "em");
+            builder.AddContent(sequence++, segment.Text);
+            builder.CloseElement();
+        }
+    };
+
+    private Spell? Spell =>SpellClasses.FromSlug(Class) is { } spellClass && Slug is not null ? Data.Find(spellClass, Slug) : null;
 }
