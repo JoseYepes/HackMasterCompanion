@@ -152,6 +152,12 @@ main {
   text-align: center;
 }
 
+/* Objetivo táctil de al menos 24 px (WCAG 2.5.8). */
+.site-footer a {
+  display: inline-block;
+  padding: 0.5rem;
+}
+
 .privacy {
   max-width: 48rem;
   overflow-wrap: anywhere;

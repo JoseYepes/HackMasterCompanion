@@ -49,8 +49,13 @@ política; abrir directamente `/privacidad` también funciona.
   `app.css` usando solo las variables de color de los dos modos (F007).
 - Sin paquetes nuevos ni cambios de arquitectura (constitución III). No se toca Azure, Google Cloud
   ni `wwwroot/appsettings.json`.
-- GitHub Pages ya sirve las rutas profundas con `404.html` (F000), así que `/privacidad` funciona al
-  abrirla directamente.
+- GitHub Pages sirve las rutas profundas con `404.html` (F000), que carga la aplicación pero
+  responde con código 404, y Google comprueba la dirección. `pages.yml` copia `index.html` a
+  `privacidad.html`, que GitHub Pages sirve en `/privacidad` con código 200 (T005).
+- Revisión independiente: el texto dice también lo que no es obvio en el código (Entra crea la
+  cuenta de acceso aunque no haya invitación; las marcas de borrado; la sesión en `sessionStorage`;
+  qué no borra «Borrar mi cuenta» y que otro dispositivo con sesión abierta puede volver a subir
+  datos; lo que puede ver el administrador).
 
 ## Fuera de alcance
 

@@ -41,6 +41,17 @@ public partial class PrivacyPageTests : BunitContext
     [InlineData("Borrar mi cuenta")]
     [InlineData("publicidad")]
     [InlineData("analítica")]
+    // Revisión: lo que no es obvio y debe decirse tal cual.
+    [InlineData("Si inicias sesión sin invitación")]
+    [InlineData("tu cuenta de acceso sí queda creada en Microsoft Entra")]
+    [InlineData("Tu correo no se guarda con tus datos")]
+    [InlineData("marca de borrado")]
+    [InlineData("sessionStorage")]
+    [InlineData("la guarda 48 horas")]
+    [InlineData("no quita tu invitación ni tu cuenta de acceso en Microsoft Entra")]
+    [InlineData("Si tienes la sesión abierta en otro dispositivo, ciérrala allí antes")]
+    [InlineData("técnicamente puede ver la base de datos")]
+    [InlineData("no se sube nada sin que lo aceptes")]
     public void Page_Explains_What_The_App_Really_Does__FR003(string expected) =>
         Assert.Contains(expected, PageText(), StringComparison.Ordinal);
 

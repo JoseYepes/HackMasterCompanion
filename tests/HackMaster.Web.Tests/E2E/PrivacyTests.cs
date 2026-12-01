@@ -10,7 +10,7 @@ namespace HackMaster.Web.Tests.E2E;
 public sealed class PrivacyTests(BrowserFixture browser) : IClassFixture<BrowserFixture>
 {
     [E2EFact]
-    public async Task Footer_Link_Opens_The_Privacy_Policy_Without_Overflow__FR002_FR006()
+    public async Task Footer_Link_From_Another_Screen_Opens_The_Policy_Without_Overflow__FR002_FR006()
     {
         foreach (var (viewport, mode) in Viewports.All.SelectMany(viewport => new[] { (viewport, "light"), (viewport, "dark") }))
         {

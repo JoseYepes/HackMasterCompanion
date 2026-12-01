@@ -307,7 +307,15 @@
   (choca, fácil de resolver, con el cambio de `pages.yml` de F013, PR #28). Si cambia lo que se guarda
   o dónde (por ejemplo, otro proveedor de inicio de sesión), hay que cambiar el texto y su fecha
   (`Privacy.LastUpdated`). Los proveedores (Google, Microsoft, correo) se tomaron de la preparación
-  de Entra que hace el usuario; el código no los fija.
+  de Entra que hace el usuario; el código no los fija. **Revisión independiente**: corregido el
+  texto (Entra crea la cuenta de acceso aunque no haya invitación; marcas de borrado; sesión en
+  `sessionStorage`; lo que puede ver el administrador; el correo como nombre si falta el nombre),
+  pruebas reforzadas con frases clave y pie con objetivo táctil de 24 px. **Hallazgo de F006 sin
+  corregir** (fuera de alcance, para una tarea aparte): «Borrar mi cuenta» borra los documentos sin
+  dejar marcas, así que otro dispositivo con la sesión abierta vuelve a crearlos al cambiar algo
+  (`ResolveConflictAsync`), y entre el `DELETE` y el cierre de sesión el reintento de 30 s puede
+  subir pendientes. La política lo avisa. Tampoco hay prueba del código 200 de `/privacidad`; cuando
+  se fusione F013 (PR #28) puede ir en sus pruebas del sitio publicado.
 - **Ideas nuevas del usuario (2026-11-20)**, apuntadas sin orden en `PRODUCTO.md`: F011, conjuntos de
   habilidades en la ficha como una habilidad más y manejar fichas con muchas habilidades (dijo que
   «deberían poder compararse»; queda por aclarar qué quiere decir); F012, descargar la ficha en sus
