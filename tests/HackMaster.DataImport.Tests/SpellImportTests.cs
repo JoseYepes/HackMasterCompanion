@@ -33,9 +33,10 @@ public sealed class SpellImportTests : IDisposable
         string area = "Una criatura u objeto",
         string savingThrow = "Niega",
         string book = "MJ 175",
-        string summary = "Hace más grande a una criatura u objeto.") =>
+        string summary = "Hace más grande a una criatura u objeto.",
+        string description = "") =>
         Sheet.Row(SpellSheetNames.Spells, row, ("A", name), ("B", spellClass), ("C", level), ("D", schools), ("E", reverse), ("F", range), ("G", components),
-            ("H", duration), ("I", castingTime), ("J", area), ("K", savingThrow), ("L", book), ("M", summary));
+            ("H", duration), ("I", castingTime), ("J", area), ("K", savingThrow), ("L", book), ("M", summary), ("N", description));
 
     private static RawRow Rule(int row, string title = "Libros de conjuros", string summary = "Resumen propio de la regla.", string book = "MJ 123") =>
         Sheet.Row(SpellSheetNames.Rules, row, ("A", title), ("B", summary), ("C", book));
@@ -323,5 +324,65 @@ public sealed class SpellImportTests : IDisposable
 
         Assert.Equal(Cli.UsageError, code);
         Assert.Contains("Nombre", _error.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_Description_Column_Fills_The_Description_With_Its_Line_Breaks__FR010()
+    {
+        var spell = Assert.Single(Import(Spell(2, description: "Primera línea.\r\n| A | B |\r\n| :--- | :--- |\r\n| 1 | 2 |")).File!.Spells);
+
+        Assert.Equal("Primera línea.\n| A | B |\n| :--- | :--- |\n| 1 | 2 |", spell.Description);
+        Assert.Equal("Hace más grande a una criatura u objeto.", spell.Summary);
+    }
+
+    [Fact]
+    public void Without_Description_The_Spell_Keeps_The_Author_Summary__FR010()
+    {
+        var spell = Assert.Single(Import(Spell(2)).File!.Spells);
+
+        Assert.Null(spell.Description);
+        Assert.Equal("Hace más grande a una criatura u objeto.", spell.Summary);
+    }
+
+    private string WorkbookWithDescriptionHeader(string header)
+    {
+        var path = Path.Combine(_directory, "descripciones.xlsx");
+        using var workbook = new XLWorkbook();
+        var spells = workbook.AddWorksheet(SpellSheetNames.Spells);
+        TestWorkbook.SetRow(spells, 1, "Nombre", "Clase", "Nivel", "Escuela o esfera", "Reversible", "Alcance", "Componentes", "Duración", "Tiempo de lanzamiento", "Área de efecto", "Tirada de salvación", "Libro", "Resumen propio", header);
+        TestWorkbook.SetRow(spells, 2, "Agrandar", "Mago", 1, "Alteración", "Reducir", "5 yardas por nivel", "V, S, M", "5 asaltos por nivel", "1 segmento", "Una criatura u objeto", "Niega", "MJ 175", "Resumen.", "Texto de prueba del documento.");
+        var rules = workbook.AddWorksheet(SpellSheetNames.Rules);
+        TestWorkbook.SetRow(rules, 1, "Regla", "Resumen propio", "Libro");
+        TestWorkbook.SetRow(rules, 2, "Libros de conjuros", "Resumen.", "MJ 123");
+        workbook.SaveAs(path);
+        return path;
+    }
+
+    [Fact]
+    public void The_Command_Publishes_The_Description_Column_When_Its_Header_Says_So__FR010()
+    {
+        var path = WorkbookWithDescriptionHeader("Descripción (documento del usuario)");
+
+        var code = Cli.Run(["conjuros", path, Path.Combine(_directory, "data"), Path.Combine(_directory, "dudas-conjuros.md")], _output, _error);
+
+        Assert.Equal(Cli.Success, code);
+        var json = File.ReadAllText(Path.Combine(_directory, "data", "spells.json"));
+        Assert.Contains("\"description\": \"Texto de prueba del documento.\"", json, StringComparison.Ordinal);
+        Assert.Contains("Descripciones del documento: 1", _output.ToString(), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Texto del manual")]
+    [InlineData("Descripción (texto del manual)")]
+    [InlineData("")]
+    public void A_Fourteenth_Column_With_Data_And_Another_Or_No_Header_Is_Rejected__FR010_Review(string header)
+    {
+        var path = WorkbookWithDescriptionHeader(header);
+
+        var code = Cli.Run(["conjuros", path, Path.Combine(_directory, "data"), Path.Combine(_directory, "dudas-conjuros.md")], _output, _error);
+
+        Assert.Equal(Cli.UsageError, code);
+        Assert.Contains("Descripción (documento del usuario)", _error.ToString(), StringComparison.Ordinal);
+        Assert.False(File.Exists(Path.Combine(_directory, "data", "spells.json")));
     }
 }

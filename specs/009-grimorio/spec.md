@@ -19,7 +19,8 @@
   (constitución V). La hoja de habilidades del usuario no se toca.
 - Q: ¿Descripciones? → A (usuario): «Si no puedes copiar las descripciones ya te daré yo una en
   documento». El texto del manual no se publica (constitución I); hasta que llegue ese documento,
-  cada conjuro lleva un resumen propio del agente, corto y con libro y página.
+  cada conjuro lleva un resumen propio del agente, corto y con libro y página. **Cambio (2026-12-01)**: el
+  documento llegó, es el texto del MJ y el usuario decidió publicarlo (FR-010).
 - Q: ¿Todos de golpe o por tandas? → A (usuario): por tandas publicables. Tanda 1: la pestaña
   Grimorio, las reglas de libros de conjuros y transcripción, y los conjuros de nivel 1 de mago y de
   clérigo. Después, nivel a nivel; los trucos y la SSG al final.
@@ -92,7 +93,7 @@ conjuros, resumidas y con su página, sin buscar en el manual.
 - **FR-004**: Ficha de cada conjuro con todos los campos de US2 y su resumen propio.
 - **FR-005**: Página de reglas de libros de conjuros y transcripción, resumidas con libro y página.
 - **FR-006**: Los datos se generan con el importador desde `Hackconjuros.xlsx`; el texto del manual
-  no se versiona ni se publica.
+  no se versiona ni se publica, salvo la excepción de FR-010.
 - **FR-007**: El importador falla si falta un dato obligatorio (nombre, clase, nivel, libro) o si
   dos conjuros de la misma clase tienen el mismo nombre.
 - **FR-008**: Sin desbordamiento a 390 y 820 px en los dos modos.
@@ -101,6 +102,15 @@ conjuros, resumidas y con su página, sin buscar en el manual.
   lleva a los datos y a un listado generado, `docs/dudas-conjuros.md`. La página «Dudas» las muestra
   en su propia sección, con enlace a cada conjuro, y la ficha del conjuro avisa de que tiene dudas. El
   importador falla si una duda nombra un conjuro que no existe.
+- **FR-010** (2026-12-01): El usuario dio un documento con las descripciones de los conjuros de mago
+  y los trucos, que es el texto del MJ. Por su decisión, se publica (constitución 1.1.0). La
+  descripción va en la columna N de «Conjuros» («Descripción (documento del usuario)»), solo para
+  los conjuros que trae el documento. La ficha muestra la descripción con el título «Descripción» y
+  la nota de que viene del documento del usuario. Si el conjuro no está en el documento, muestra el
+  resumen que ya tenía, con el título «Resumen del autor». Lo que no encaja o es dudoso va a la
+  pestaña «Dudas» y no se adivina. La descripción usa un Markdown sencillo (líneas, listas con guion,
+  tablas con barras y cursivas o negritas con asteriscos) y se muestra siempre como texto, nunca como
+  HTML.
 
 ### Key Entities
 
@@ -114,7 +124,8 @@ conjuros, resumidas y con su página, sin buscar en el manual.
 - **SC-001**: Tanda 1: todos los conjuros de nivel 1 de mago y de clérigo del MJ cargados, cada uno
   cotejado con su página.
 - **SC-002**: Encontrar un conjuro por nombre lleva menos de 10 s.
-- **SC-003**: Ningún texto literal del manual en el repositorio ni en el sitio publicado.
+- **SC-003**: Ningún texto literal del manual en el repositorio ni en el sitio publicado, salvo las
+  descripciones del documento del usuario (FR-010, constitución 1.1.0, decisión del 2026-12-01).
 - **SC-004**: Sin desbordamiento a 390 y 820 px.
 
 ## Assumptions

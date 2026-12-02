@@ -135,6 +135,24 @@ public sealed class DataIntegrityTests
     }
 
     [Fact]
+    public void Only_Mage_Spells_From_The_MJ_Carry_A_Document_Description__F009_FR010()
+    {
+        var spells = Read<SpellsFile>("spells.json").Spells;
+        var described = spells.Where(spell => spell.Description is not null).ToList();
+
+        Assert.NotEmpty(described);
+        Assert.All(described, spell =>
+        {
+            Assert.Equal(SpellClass.Mage, spell.Class);
+            Assert.Contains(spell.Books, book => book.Acronym == "MJ");
+            Assert.NotEmpty(SpellDescription.Parse(spell.Description));
+        });
+
+        // Los demás conservan el resumen del autor, que es lo que muestra su ficha.
+        Assert.All(spells.Where(spell => spell.Description is null), spell => Assert.False(string.IsNullOrWhiteSpace(spell.Summary), spell.Name));
+    }
+
+    [Fact]
     public void Every_Spell_Doubt_Points_To_A_Loaded_Spell_And_Is_In_Its_Document__F009_FR009()
     {
         var spells = Read<SpellsFile>("spells.json");

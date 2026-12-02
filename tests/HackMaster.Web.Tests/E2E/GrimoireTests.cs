@@ -15,11 +15,24 @@ public sealed class GrimoireTests(BrowserFixture browser) : IClassFixture<Browse
         await page.Locator("[data-testid=spell-search]").FillAsync("PROYECTIL MAGICO");
         // Nombre exacto: desde la tanda 2 también existe «Proyectil mágico perforante».
         await page.GetByRole(AriaRole.Link, new() { Name = "Proyectil mágico", Exact = true }).ClickAsync();
-        await page.Locator("[data-testid=spell-summary]").WaitForAsync();
+        // Desde FR-010 el proyectil mágico muestra la descripción del documento del usuario, no el resumen.
+        await page.Locator("[data-testid=spell-description]").WaitForAsync();
 
         Assert.Equal("Proyectil mágico", (await page.Locator("h1").InnerTextAsync()).Trim());
+        Assert.Equal("Descripción", (await page.Locator("[data-testid=spell-text] h2").InnerTextAsync()).Trim(), ignoreCase: true);
         Assert.Contains("MJ 185", await page.Locator("[data-testid=spell-field-books]").InnerTextAsync(), StringComparison.Ordinal);
         Assert.Contains("Evocación", await page.Locator("[data-testid=spell-field-schools]").InnerTextAsync(), StringComparison.Ordinal);
+    }
+
+    [E2EFact]
+    public async Task A_Spell_Outside_The_Document_Shows_The_Author_Summary__FR010()
+    {
+        var page = await browser.NewPageAsync(Viewports.Phone);
+        await BrowserFixture.GoToAsync(page, "grimorio/clerigo/bendecir");
+        await page.Locator("[data-testid=spell-summary]").WaitForAsync();
+
+        Assert.Equal("Resumen del autor", (await page.Locator("[data-testid=spell-text] h2").InnerTextAsync()).Trim(), ignoreCase: true);
+        Assert.Equal(0, await page.Locator("[data-testid=spell-description]").CountAsync());
     }
 
     [E2EFact]
@@ -42,7 +55,7 @@ public sealed class GrimoireTests(BrowserFixture browser) : IClassFixture<Browse
         {
             var page = await browser.NewPageAsync(viewport);
             await page.AddInitScriptAsync("localStorage.setItem('hackmaster.theme', '{\"schemaVersion\":1,\"mode\":\"" + mode + "\"}')");
-            foreach (var uri in new[] { "grimorio", "grimorio/mago/silbido-de-la-puerta-del-infierno-de-yudder", "grimorio/reglas" })
+            foreach (var uri in new[] { "grimorio", "grimorio/mago/silbido-de-la-puerta-del-infierno-de-yudder", "grimorio/mago/orbe-cromatico", "grimorio/reglas" })
             {
                 await BrowserFixture.GoToAsync(page, uri);
                 var widths = await page.EvaluateAsync<int[]>("() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]");

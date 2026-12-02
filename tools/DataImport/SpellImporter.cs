@@ -20,7 +20,8 @@ public sealed record SpellImportResult(SpellsFile? File, IReadOnlyList<ImportMes
 
 /// <summary>
 /// Importa los conjuros y las reglas del Grimorio (F009). La hoja la escribe el agente leyendo el MJ
-/// y solo tiene datos de cabecera y resúmenes propios: no hay columna con el texto del manual.
+/// con los datos de cabecera y un resumen del autor; la columna N, opcional, lleva la descripción del
+/// documento del usuario (FR-010).
 /// </summary>
 public static partial class SpellImporter
 {
@@ -46,6 +47,12 @@ public static partial class SpellImporter
         new("M", "resumen", "Resumen propio"),
     ];
 
+    /// <summary>
+    /// Columna N, opcional (F009, FR-010): descripción del documento del usuario, que se publica por
+    /// su decisión del 2026-12-01 (constitución 1.1.0). Si la columna tiene cabecera o datos, la cabecera ha de ser esta.
+    /// </summary>
+    private static readonly WorkbookReader.ExpectedColumn DescriptionColumn = new("N", "descripcion (documento del usuario)", "Descripción (documento del usuario)");
+
     private static readonly WorkbookReader.ExpectedColumn[] RuleColumns =
     [
         new("A", "regla", "Regla"),
@@ -70,7 +77,12 @@ public static partial class SpellImporter
     {
         using var workbook = new XLWorkbook(stream);
         var errors = new List<ImportMessage>();
-        var spells = WorkbookReader.WithoutHeader(WorkbookReader.ReadSheet(workbook, SpellSheetNames.Spells, lastColumn: 13, errors), SpellSheetNames.Spells, SpellColumns, errors);
+        var spellSheet = WorkbookReader.ReadSheet(workbook, SpellSheetNames.Spells, lastColumn: 14, errors);
+        // Si alguna fila trae algo en N, la cabecera ha de ser la de la descripción: así no se publica
+        // por descuido el contenido de una columna sin nombre o con otro.
+        var hasDescriptions = spellSheet is { Count: > 0 } && spellSheet.Any(row => row["N"].Length > 0);
+        var columns = hasDescriptions ? [.. SpellColumns, DescriptionColumn] : SpellColumns;
+        var spells = WorkbookReader.WithoutHeader(spellSheet, SpellSheetNames.Spells, columns, errors);
         var rules = WorkbookReader.WithoutHeader(WorkbookReader.ReadSheet(workbook, SpellSheetNames.Rules, lastColumn: 3, errors), SpellSheetNames.Rules, RuleColumns, errors);
         var doubts = workbook.TryGetWorksheet(SpellSheetNames.Doubts, out _)
             ? WorkbookReader.WithoutHeader(WorkbookReader.ReadSheet(workbook, SpellSheetNames.Doubts, lastColumn: 5, errors), SpellSheetNames.Doubts, DoubtColumns, errors)
@@ -264,6 +276,7 @@ public static partial class SpellImporter
             SavingThrow = Text("K", "savingThrow"),
             Books = books!,
             Summary = Text("M", "summary"),
+            Description = row["N"].Length == 0 ? null : row["N"].Replace("\r\n", "\n", StringComparison.Ordinal),
         };
 
         if (spell.Summary is null && !pending.Contains("summary"))

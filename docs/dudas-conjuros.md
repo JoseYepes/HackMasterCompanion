@@ -61,7 +61,7 @@
 
 - **Fuente**: MJ 201; MJ 203
 - **Duda**: El MJ describe el conjuro dos veces, con áreas y remisiones algo distintas (fuerza fantasma en la p. 201, fuerza fantasmal mejorada en la 203).
-- **Decisión provisional**: Se carga una vez, con la cabecera de la p. 201, y el resumen menciona las dos.
+- **Decisión provisional**: Se carga una vez, con la cabecera de la p. 201, y el resumen menciona las dos. El documento del usuario también lo trae dos veces; se carga su descripción de la p. 201.
 
 ### Enervación (mago)
 
@@ -158,3 +158,57 @@
 - **Fuente**: SSG 99
 - **Duda**: La SSG llama «Exterminate» a un conjuro de nivel 1 distinto del truco que el MJ traduce como «exterminar».
 - **Decisión provisional**: Se traduce «exterminar plagas» para no confundirlos.
+
+### Confinamiento (mago)
+
+- **Fuente**: MJ 227–228; documento del usuario
+- **Duda**: En el documento del usuario, la descripción de confinamiento se corta y sigue con el final de la de conjuro de muerte: faltan el final de confinamiento, conjurar animales, conjuro activado por el calor y el principio de conjuro de muerte.
+- **Decisión provisional**: No se carga esa descripción; la ficha muestra el resumen del autor.
+
+### Conjurar animales (mago)
+
+- **Fuente**: MJ 228; documento del usuario
+- **Duda**: El documento del usuario no trae su descripción: se perdió entre confinamiento y conjuro de muerte.
+- **Decisión provisional**: La ficha muestra el resumen del autor.
+
+### Conjuro activado por el calor (mago)
+
+- **Fuente**: MJ 228; documento del usuario
+- **Duda**: El documento del usuario no trae su descripción: se perdió entre confinamiento y conjuro de muerte.
+- **Decisión provisional**: La ficha muestra el resumen del autor.
+
+### Conjuro de muerte (mago)
+
+- **Fuente**: MJ 228; documento del usuario
+- **Duda**: El documento del usuario solo trae el final de su descripción, pegado al de confinamiento.
+- **Decisión provisional**: La ficha muestra el resumen del autor.
+
+### Prime (mago)
+
+- **Fuente**: MJ 174; documento del usuario
+- **Duda**: El documento del usuario lo llama «primar»; el MJ, «prime».
+- **Decisión provisional**: Se le pone la descripción del documento (mismo nivel y página) y se deja el nombre del MJ.
+
+### Bola de fuego saltarina (mago)
+
+- **Fuente**: MJ 188; documento del usuario
+- **Duda**: El documento del usuario lo llama «bola de fuego salarina».
+- **Decisión provisional**: Se le pone la descripción del documento (mismo nivel y página) y se deja el nombre del MJ.
+
+### Nube de puños aporreantes (mago)
+
+- **Fuente**: MJ 193; documento del usuario
+- **Duda**: El documento del usuario lo llama «nube de puños aporeantes».
+- **Decisión provisional**: Se le pone la descripción del documento (mismo nivel y página) y se deja el nombre del MJ.
+
+### Virote ácido de Munz (mago)
+
+- **Fuente**: MJ 198; documento del usuario
+- **Duda**: El documento del usuario lo llama «virotes ácido de Munz».
+- **Decisión provisional**: Se le pone la descripción del documento (mismo nivel y página) y se deja el nombre del MJ.
+
+### Muerte aferrante de Fawlgar (mago)
+
+- **Fuente**: MJ 251; documento del usuario
+- **Duda**: El documento del usuario lo llama «muerte aferrante de Fawilgar».
+- **Decisión provisional**: Se le pone la descripción del documento (mismo nivel y página) y se deja el nombre del MJ.

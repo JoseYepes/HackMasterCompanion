@@ -25,6 +25,9 @@ habilidades: 0 correcto, 1 errores de datos (no se escribe nada), 2 uso o estruc
 | F–K | Alcance, Componentes, Duración, Tiempo de lanzamiento, Área de efecto, Tirada de salvación | no | texto como en el MJ |
 | L | Libro | sí | «MJ 175»; varios con «;» |
 | M | Resumen propio | no (aviso) | nunca el texto del manual |
+| N | Descripción (documento del usuario) | no | FR-010: descripción del documento del usuario, que se publica. Si alguna fila trae algo en N, la cabecera ha de ser exactamente esta; si no, la importación falla (código 2). Los saltos de línea `
+` pasan a `
+`. Markdown sencillo: cada línea es un párrafo, listas con «- », tablas con barras (la fila de guiones va tras la cabecera o, sin cabecera, la primera) y `*cursiva*` o `**negrita**`. Se muestra siempre como texto. |
 
 Una celda con «?» marca el dato como pendiente de verificar.
 

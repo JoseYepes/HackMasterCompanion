@@ -164,6 +164,66 @@ public class GrimoirePagesTests : BunitContext
     }
 
     [Fact]
+    public void A_Spell_Without_Description_Shows_The_Summary_Marked_As_Author_Summary__FR010()
+    {
+        var cut = Render<SpellDetail>(parameters => parameters.Add(page => page.Class, "mago").Add(page => page.Slug, "agrandar"));
+
+        var section = cut.Find("[data-testid=spell-text]");
+        Assert.Equal("Resumen del autor", section.QuerySelector("h2")!.TextContent.Trim());
+        Assert.Contains("Resumen de prueba de Agrandar.", cut.Find("[data-testid=spell-summary]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("Resumen del autor", cut.Find("[data-testid=spell-text-source]").TextContent, StringComparison.Ordinal);
+        Assert.Empty(cut.FindAll("[data-testid=spell-description]"));
+    }
+
+    [Fact]
+    public void A_Spell_With_A_Document_Description_Shows_It_Instead_Of_The_Summary__FR010()
+    {
+        const string description = "Primera línea de prueba con *cursiva* y **negrita**.\n| Nivel | Efecto |\n| :--- | :--- |\n| 1-3 | Pequeño |\n- Agua\n- Aire\nÚltima línea.";
+        Services.AddSingleton(new GrimoireData([Spell("Agrandar", SpellClass.Mage, 1, "Alteración") with { Description = description }], []));
+
+        var cut = Render<SpellDetail>(parameters => parameters.Add(page => page.Class, "mago").Add(page => page.Slug, "agrandar"));
+
+        var section = cut.Find("[data-testid=spell-text]");
+        Assert.Equal("Descripción", section.QuerySelector("h2")!.TextContent.Trim());
+        var text = cut.Find("[data-testid=spell-description]");
+        Assert.Equal(["Primera línea de prueba con cursiva y negrita.", "Última línea."], text.QuerySelectorAll(":scope > p").Select(paragraph => paragraph.TextContent.Trim()));
+        Assert.Equal("cursiva", text.QuerySelector("em")!.TextContent);
+        Assert.Equal("negrita", text.QuerySelector("strong")!.TextContent);
+        Assert.Equal(["Nivel", "Efecto"], text.QuerySelectorAll("th").Select(cell => cell.TextContent.Trim()));
+        Assert.Equal(["1-3", "Pequeño"], text.QuerySelectorAll("td").Select(cell => cell.TextContent.Trim()));
+        Assert.Equal(["Agua", "Aire"], text.QuerySelectorAll("li").Select(item => item.TextContent.Trim()));
+        Assert.Contains("documento del usuario", cut.Find("[data-testid=spell-text-source]").TextContent, StringComparison.Ordinal);
+        Assert.DoesNotContain("Resumen de prueba de Agrandar.", cut.Markup, StringComparison.Ordinal);
+        Assert.Empty(cut.FindAll("[data-testid=spell-summary]"));
+    }
+
+    [Fact]
+    public void A_Table_Without_Header_Has_No_Header_Row_And_Several_Tables_Are_Numbered__Review_FR010()
+    {
+        Services.AddSingleton(new GrimoireData([Spell("Agrandar", SpellClass.Mage, 1, "Alteración") with { Description = "| :--- | :--- |\n| clérigo | +1 |\n\n| A | B |\n| --- | --- |\n| 1 | 2 |" }], []));
+
+        var cut = Render<SpellDetail>(parameters => parameters.Add(page => page.Class, "mago").Add(page => page.Slug, "agrandar"));
+
+        var regions = cut.FindAll("[data-testid=spell-description] .table-scroll");
+        Assert.Equal(["Tabla 1 de Agrandar", "Tabla 2 de Agrandar"], regions.Select(region => region.GetAttribute("aria-label")));
+        Assert.Empty(regions[0].QuerySelectorAll("thead"));
+        Assert.Equal(["clérigo", "+1"], regions[0].QuerySelectorAll("td").Select(cell => cell.TextContent.Trim()));
+        Assert.Single(regions[1].QuerySelectorAll("thead"));
+    }
+
+    [Fact]
+    public void A_Description_With_Markup_Shows_It_As_Text__FR010()
+    {
+        Services.AddSingleton(new GrimoireData([Spell("Agrandar", SpellClass.Mage, 1, "Alteración") with { Description = "<script>alert(1)</script> *<b>x</b>*" }], []));
+
+        var cut = Render<SpellDetail>(parameters => parameters.Add(page => page.Class, "mago").Add(page => page.Slug, "agrandar"));
+
+        Assert.Empty(cut.FindAll("[data-testid=spell-description] script"));
+        Assert.Empty(cut.FindAll("[data-testid=spell-description] b"));
+        Assert.Contains("<script>", cut.Find("[data-testid=spell-description]").TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_Spell_With_Doubts_Warns_And_Links_To_The_Doubts_Page__FR009()
     {
         Services.AddSingleton(new GrimoireData(
