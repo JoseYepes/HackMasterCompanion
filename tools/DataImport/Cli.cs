@@ -160,6 +160,7 @@ public static class Cli
 
         output.WriteLine("Importación de conjuros correcta.");
         output.WriteLine($"  Conjuros: {result.File.Spells.Count}");
+        output.WriteLine($"  Descripciones del documento: {result.File.Spells.Count(spell => spell.Description is not null)}");
         output.WriteLine($"  Reglas del Grimorio: {result.File.Rules.Count}");
         output.WriteLine($"  Dudas: {result.File.Doubts?.Count ?? 0}");
         if (result.Warnings.Count > 0)

@@ -4,7 +4,7 @@
 > las specs: decisiones tomadas de palabra, hallazgos y lo que queda por decidir. Actualízala al
 > terminar cada sesión.
 
-Última actualización: 2026-11-26
+Última actualización: 2026-12-02
 
 ## Dónde estamos
 
@@ -297,6 +297,38 @@
   faltaban, la salvación de robar encantamiento, la ola de muerte) y matices. El Apéndice C de la
   SSG pone buscar teletransportador en el nivel 9; se sigue la cabecera del Apéndice A (nivel 8).
   Queda de F009 solo T015 (opcional).
+- **F009, T015: descripciones del documento del usuario (2026-12-01)**, rama
+  `015-descripciones-conjuros`. El usuario dio un documento (Markdown y PDF, fuera del repositorio)
+  con las descripciones de los conjuros de mago y los trucos. Se cotejó con el MJ y **es el texto del
+  manual** (copia del OCR, con erratas corregidas). Se le explicó que el repositorio y la web son
+  públicos, que el texto tiene derechos de autor y que lo que se sube queda en el historial; también
+  la opción de guardarlo hasta tener la base de datos con inicio de sesión de F006. **Decidió
+  publicarlo ya, en abierto** («es una editorial extranjera con poca presencia en España y es solo
+  para mi mesa de juego»). Por eso la constitución pasa a 1.1.0, con una excepción al principio I
+  acotada a ese documento (FR-010).
+  - **Hoja**: columna N de «Conjuros», «Descripción (documento del usuario)», con el Markdown del
+    documento. Hay copia de la hoja anterior junto a ella, con la fecha 2026-12-01. El importador la
+    lee si tiene esa cabecera; si la columna N tiene otra, falla.
+  - **Ficha**: título «Descripción» y la nota de que viene del documento del usuario. Sin descripción,
+    título «Resumen del autor» con el resumen de siempre. El texto se muestra como texto, sin HTML:
+    líneas, listas con guion, tablas con barras (con desplazamiento propio en el móvil) y cursivas o
+    negritas con asteriscos (`SpellDescription` en el dominio).
+  - **Resultado**: 522 conjuros con descripción (todos de mago del MJ: trucos y niveles 1 a 9) y 370
+    con «Resumen del autor»: 131 de clérigo, 235 de mago de la SSG y 4 de mago del MJ.
+  - **Dudas nuevas** (pestaña «Dudas», 35 en total): el documento junta el principio de
+    confinamiento con el final de conjuro de muerte (MJ p. 227–228) y le faltan conjurar animales y
+    conjuro activado por el calor; esos cuatro siguen con el resumen del autor. Cinco nombres del
+    documento distintos del MJ, emparejados por nivel y página: primar (prime), bola de fuego
+    salarina (saltarina), nube de puños aporeantes (aporreantes), virotes ácido de Munz (virote) y
+    muerte aferrante de Fawilgar (Fawlgar). Fuerza espectral viene dos veces, como en el MJ; se usa
+    la de la p. 201, como la cabecera. Dos cabeceras repetidas y vacías del documento (protección
+    contra proyectiles normales, sugestión de masas) no cuentan: la segunda trae el texto.
+  - **Cómo se emparejó**: con un programa de un solo uso fuera del repositorio, por nivel y nombre
+    sin acentos ni mayúsculas («2-Delusión», «Atar (truco)»). Se buscaron descripciones cortadas o con
+    cabeceras de otro conjuro dentro y no salió ninguna más.
+  - `data/spells.json` pasa de unos 0,76 MB a unos 1,36 MB (va incrustado en la aplicación).
+  - **Si el usuario cambia de opinión**: basta vaciar la columna N y volver a importar. El texto
+    seguiría en el historial de git.
 - **F006, cuentas y datos en la nube (2026-11-24)**: rama `010-cuentas-sincronizacion`, spec en
   `specs/010-cuentas-sincronizacion/`. El usuario decidió:
   - se entra con cuenta de Microsoft o de Google;
@@ -325,6 +357,27 @@
   - T041: la comprobación a mano.
 
   No se ha creado nada en Azure.
+- **F014 (Política de privacidad), 2026-12-01**: rama `012-politica-privacidad`, ciclo corto en
+  `specs/012-politica-privacidad/`. Motivo: Google exige URL de página principal y de privacidad para
+  sacar de «Prueba» el cliente OAuth que usa Entra External ID. Página `/privacidad` y pie común con
+  el enlace «Privacidad». El texto se comprobó en el código de F006: el correo no se guarda con los
+  datos, solo en `invitations` (lo escribe el administrador); «Borrar mi cuenta» borra `userdata`
+  pero no la invitación ni la cuenta de Entra; la copia de seguridad de Cosmos es diaria y dura 48 h;
+  las fichas van en IndexedDB y lo demás en `localStorage`; sin cookies propias ni peticiones a otros
+  sitios. **Hallazgo**: las direcciones internas de GitHub Pages se sirven con `404.html` y código
+  404; `pages.yml` copia ahora `index.html` a `privacidad.html` para que `/privacidad` responda 200
+  (choca, fácil de resolver, con el cambio de `pages.yml` de F013, PR #28). Si cambia lo que se guarda
+  o dónde (por ejemplo, otro proveedor de inicio de sesión), hay que cambiar el texto y su fecha
+  (`Privacy.LastUpdated`). Los proveedores (Google, Microsoft, correo) se tomaron de la preparación
+  de Entra que hace el usuario; el código no los fija. **Revisión independiente**: corregido el
+  texto (Entra crea la cuenta de acceso aunque no haya invitación; marcas de borrado; sesión en
+  `sessionStorage`; lo que puede ver el administrador; el correo como nombre si falta el nombre),
+  pruebas reforzadas con frases clave y pie con objetivo táctil de 24 px. **Hallazgo de F006 sin
+  corregir** (fuera de alcance, para una tarea aparte): «Borrar mi cuenta» borra los documentos sin
+  dejar marcas, así que otro dispositivo con la sesión abierta vuelve a crearlos al cambiar algo
+  (`ResolveConflictAsync`), y entre el `DELETE` y el cierre de sesión el reintento de 30 s puede
+  subir pendientes. La política lo avisa. Tampoco hay prueba del código 200 de `/privacidad`; cuando
+  se fusione F013 (PR #28) puede ir en sus pruebas del sitio publicado. **Texto aprobado por el usuario el 2026-12-01**; fusionada en el PR #29.
 - **Ideas nuevas del usuario (2026-11-20)**, apuntadas sin orden en `PRODUCTO.md`: F011, conjuntos de
   habilidades en la ficha como una habilidad más y manejar fichas con muchas habilidades (dijo que
   «deberían poder compararse»; queda por aclarar qué quiere decir); F012, descargar la ficha en sus

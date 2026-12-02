@@ -42,6 +42,11 @@ jobs:
       - name: Aplicar la ruta base
         run: bash tools/pages/apply-base-path.sh publish/wwwroot "${PAGES_BASE_PATH}"
 
+      # F014: Google comprueba la dirección de la política de privacidad y 404.html responde con
+      # código 404; GitHub Pages sirve /privacidad con privacidad.html y código 200.
+      - name: Servir la política de privacidad con código 200
+        run: cp publish/wwwroot/index.html publish/wwwroot/privacidad.html
+
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: publish/wwwroot

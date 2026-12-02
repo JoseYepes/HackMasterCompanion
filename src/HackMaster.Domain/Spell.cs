@@ -24,8 +24,8 @@ public static class SpellClasses
 }
 
 /// <summary>
-/// Conjuro de mago o de clérigo (F009), con los datos de su cabecera en el manual y un resumen
-/// propio. El texto literal del manual no se guarda nunca (constitución I).
+/// Conjuro de mago o de clérigo (F009), con los datos de su cabecera en el manual, un resumen del
+/// autor y, si el documento del usuario lo trae, su descripción (FR-010).
 /// </summary>
 public sealed record Spell
 {
@@ -65,8 +65,15 @@ public sealed record Spell
 
     public IReadOnlyList<BookRef> Books { get; init; } = [];
 
-    /// <summary>Resumen propio, nunca el texto del manual.</summary>
+    /// <summary>Resumen del autor (del agente), nunca el texto del manual.</summary>
     public string? Summary { get; init; }
+
+    /// <summary>
+    /// Descripción del documento del usuario (FR-010), en el Markdown sencillo que lee
+    /// <see cref="SpellDescription"/>. Se publica por decisión del usuario (constitución 1.1.0). Nula
+    /// si el documento no trae el conjuro: entonces la ficha muestra el resumen del autor.
+    /// </summary>
+    public string? Description { get; init; }
 
     /// <summary>Campos pendientes de verificar (por su nombre en inglés, como en las habilidades).</summary>
     public IReadOnlyList<string> Pending { get; init; } = [];
