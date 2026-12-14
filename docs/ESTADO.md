@@ -368,9 +368,13 @@
   - `westeurope` no acepta clientes nuevos, y es la única región europea con API gestionada en
     Static Web Apps. **Decidió el usuario (2026-12-14)**: datos en Europa. Cosmos DB va a
     `northeurope` (Irlanda) y la API a `eastus2`; se cambió la política de privacidad.
+  - El despliegue creó la Static Web App `hackmaster-api` en `eastus2`, pero Cosmos DB falló en
+    `northeurope` por falta de capacidad («high demand»). Con permiso del usuario, Claude borró la
+    cuenta rota, que ocupaba el nivel gratuito. Los datos pasan a `swedencentral` (Suecia), también
+    en la UE, y se volvió a cambiar la política de privacidad.
 
-  En Azure ya existen el presupuesto y el grupo `hackmaster-rg` (en `westeurope`, solo metadatos).
-  Faltan Cosmos DB y la Static Web App.
+  En Azure ya existen el presupuesto, el grupo `hackmaster-rg` (en `westeurope`, solo metadatos) y
+  la Static Web App. Falta Cosmos DB.
 - **F014 (Política de privacidad), 2026-12-01**: rama `012-politica-privacidad`, ciclo corto en
   `specs/012-politica-privacidad/`. Motivo: Google exige URL de página principal y de privacidad para
   sacar de «Prueba» el cliente OAuth que usa Entra External ID. Página `/privacidad` y pie común con

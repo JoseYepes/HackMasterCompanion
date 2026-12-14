@@ -7,7 +7,7 @@ comprobaron el 2026-11-24 (research.md) y se vuelven a comprobar antes de cada d
 | Archivo | Alcance | Qué crea |
 |---|---|---|
 | `budget.bicep` | suscripción | Presupuesto de 1 € al mes con avisos por correo (10 % real, 100 % previsto). Va primero. |
-| `main.bicep` | grupo de recursos | Static Web App Free (aloja la API, en `eastus2`), Cosmos DB con nivel gratuito (en `northeurope`), base de datos `hackmaster` (1000 RU/s compartidos) y contenedores `userdata` e `invitations`. |
+| `main.bicep` | grupo de recursos | Static Web App Free (aloja la API, en `eastus2`), Cosmos DB con nivel gratuito (en `swedencentral`), base de datos `hackmaster` (1000 RU/s compartidos) y contenedores `userdata` e `invitations`. |
 | `swa-placeholder/` | — | Página mínima de la Static Web App y su `staticwebapp.config.json` (API en .NET 10 aislado); la aplicación sigue en GitHub Pages. |
 
 Todo recurso lleva la etiqueta `proyecto=hackmaster` (lo comprueba `InfraTests`).
@@ -36,8 +36,9 @@ con identificadores fijos (el número del propietario y el del repositorio); se 
 
 Regiones: la Static Web App con API gestionada solo admite `centralus`, `eastus2`, `westus2`,
 `westeurope` y `eastasia`, y `westeurope` no acepta clientes nuevos (comprobado el 2026-12-14). Por
-eso la API está en `eastus2` y los datos (Cosmos DB) siguen en la UE, en `northeurope`, como dice
+eso la API está en `eastus2` y los datos (Cosmos DB) siguen en la UE, en `swedencentral`, como dice
 la política de privacidad. Cada sincronización cruza entre las dos regiones; ese tráfico no tiene
 cuota gratuita, pero con este volumen son fracciones de céntimo y lo vigila el presupuesto. El grupo
 de recursos se creó en `westeurope`; su región solo guarda los
-metadatos y no se puede cambiar.
+metadatos y no se puede cambiar. Primero se probó `northeurope` (Irlanda), pero el 2026-12-14
+Cosmos DB respondió que no tenía capacidad en esa región por la demanda; por eso se usa `swedencentral`.

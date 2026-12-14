@@ -8,7 +8,7 @@ targetScope = 'resourceGroup'
 param location string = 'eastus2'
 
 @description('Región de Cosmos DB, donde se guardan los datos. Se queda en la UE, como dice la política de privacidad.')
-param dataLocation string = 'northeurope'
+param dataLocation string = 'swedencentral'
 
 @description('Prefijo de los nombres; tiene que ser único en Azure para la cuenta de Cosmos.')
 param namePrefix string = 'hackmaster'

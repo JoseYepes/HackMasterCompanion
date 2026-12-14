@@ -31,7 +31,7 @@ public partial class PrivacyPageTests : BunitContext
     [InlineData("Microsoft Entra External ID")]
     [InlineData("Google")]
     [InlineData("Azure Cosmos DB")]
-    [InlineData("Norte de Europa (Irlanda)")]
+    [InlineData("Centro de Suecia (Suecia)")]
     [InlineData("Este de Estados Unidos 2")]
     [InlineData("invitación")]
     [InlineData("historial de tiradas")]
