@@ -16,14 +16,16 @@
    - En «HackMaster API»: `accessTokenAcceptedVersion: 2` en el manifiesto (la API solo acepta
      tokens v2) y la notificación opcional `email` en el token de acceso.
 5. Crear la credencial federada de GitHub Actions para el entorno `azure`, con el sujeto
-   `repo:JoseYepes/HackMasterCompanion:environment:azure`. Se le da el rol de colaborador en la
+   `repo:JoseYepes@44163932/HackMasterCompanion@1460410416:environment:azure` (GitHub usa el formato
+   con identificadores fijos). Se crea en el directorio de la suscripción, no en el inquilino externo.
+   Se le da el rol de colaborador en la
    suscripción. Las variables y los secretos del repositorio están en `infra/README.md`; los
    correos van como secretos, porque los registros de este repositorio son públicos.
 6. Lanzar el flujo `azure.yml`. Despliega el presupuesto, `infra/main.bicep` y la API.
 7. Rellenar `src/HackMaster.Web/wwwroot/appsettings.json` con la autoridad, el cliente, el ámbito y
    la dirección de la API (`apiUrl` en la salida del despliegue). Son valores públicos. La
    aplicación «HackMaster Web» necesita la redirección `https://joseyepes.github.io/HackMasterCompanion/authentication/login-callback`
-   y la de `http://localhost:5238/`.
+   y la de `http://localhost:5238/authentication/login-callback`.
 8. Entrar con la cuenta de administración. Sale el aviso de «no invitada» con el identificador de
    la cuenta. Ponerlo en el secreto `ADMIN_ACCOUNT_IDS` y volver a lanzar `azure.yml`. Después,
    invitar a las demás desde «Mi cuenta» → «Invitaciones».

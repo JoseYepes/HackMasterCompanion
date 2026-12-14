@@ -82,6 +82,28 @@ public partial class InfraTests
         }
     }
 
+    [Fact]
+    public void Cosmos_Data_Stays_In_North_Europe__F014_FR003()
+    {
+        // La política de privacidad dice que los datos se guardan en Norte de Europa (Irlanda).
+        var main = Main;
+        Assert.Contains("param dataLocation string = 'northeurope'", main);
+        var cosmos = Resources(main).Single(r => r.Type == "Microsoft.DocumentDB/databaseAccounts");
+        Assert.Contains("location: dataLocation", cosmos.Body);
+        Assert.Contains("locationName: dataLocation", cosmos.Body);
+    }
+
+    [Fact]
+    public void Api_Runs_In_East_US_2__F014_FR003()
+    {
+        // Static Web Apps con API gestionada solo admite 5 regiones; la única europea (westeurope)
+        // no acepta clientes nuevos. La política de privacidad dice «Este de Estados Unidos 2».
+        var main = Main;
+        Assert.Contains("param location string = 'eastus2'", main);
+        var site = Resources(main).Single(r => r.Type == "Microsoft.Web/staticSites");
+        Assert.Contains("location: location", site.Body);
+    }
+
     [GeneratedRegex(@"^resource\s+(\w+)\s+'([^@']+)@", RegexOptions.Multiline)]
     private static partial Regex ResourceRegex();
 

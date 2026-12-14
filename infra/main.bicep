@@ -4,8 +4,11 @@
 // Todo lleva la etiqueta proyecto=hackmaster. La clave de Cosmos solo vive en Azure.
 targetScope = 'resourceGroup'
 
-@description('Región. Static Web Apps Free solo está en algunas; westeurope lo admite.')
-param location string = 'westeurope'
+@description('Región de la Static Web App y su API gestionada: solo centralus, eastus2, westus2, westeurope o eastasia. westeurope no acepta clientes nuevos (comprobado el 2026-12-14).')
+param location string = 'eastus2'
+
+@description('Región de Cosmos DB, donde se guardan los datos. Se queda en la UE, como dice la política de privacidad.')
+param dataLocation string = 'northeurope'
 
 @description('Prefijo de los nombres; tiene que ser único en Azure para la cuenta de Cosmos.')
 param namePrefix string = 'hackmaster'
@@ -29,7 +32,7 @@ var tags = {
 
 resource cosmos 'Microsoft.DocumentDB/databaseAccounts@2024-11-15' = {
   name: '${namePrefix}-datos'
-  location: location
+  location: dataLocation
   tags: tags
   kind: 'GlobalDocumentDB'
   properties: {
@@ -40,7 +43,7 @@ resource cosmos 'Microsoft.DocumentDB/databaseAccounts@2024-11-15' = {
     }
     locations: [
       {
-        locationName: location
+        locationName: dataLocation
         failoverPriority: 0
         isZoneRedundant: false
       }
