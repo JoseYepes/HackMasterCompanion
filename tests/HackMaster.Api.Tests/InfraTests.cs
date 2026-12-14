@@ -83,11 +83,11 @@ public partial class InfraTests
     }
 
     [Fact]
-    public void Cosmos_Data_Stays_In_North_Europe__F014_FR003()
+    public void Cosmos_Data_Stays_In_Sweden_Central__F014_FR003()
     {
-        // La política de privacidad dice que los datos se guardan en Norte de Europa (Irlanda).
+        // La política de privacidad dice que los datos se guardan en Centro de Suecia (Suecia).
         var main = Main;
-        Assert.Contains("param dataLocation string = 'northeurope'", main);
+        Assert.Contains("param dataLocation string = 'swedencentral'", main);
         var cosmos = Resources(main).Single(r => r.Type == "Microsoft.DocumentDB/databaseAccounts");
         Assert.Contains("location: dataLocation", cosmos.Body);
         Assert.Contains("locationName: dataLocation", cosmos.Body);
