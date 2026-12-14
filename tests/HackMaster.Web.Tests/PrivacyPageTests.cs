@@ -32,7 +32,7 @@ public partial class PrivacyPageTests : BunitContext
     [InlineData("Google")]
     [InlineData("Azure Cosmos DB")]
     [InlineData("Norte de Europa (Irlanda)")]
-    [InlineData("Este de Estados Unidos")]
+    [InlineData("Este de Estados Unidos 2")]
     [InlineData("invitación")]
     [InlineData("historial de tiradas")]
     [InlineData("modo de pantalla")]

@@ -97,7 +97,7 @@ public partial class InfraTests
     public void Api_Runs_In_East_US_2__F014_FR003()
     {
         // Static Web Apps con API gestionada solo admite 5 regiones; la única europea (westeurope)
-        // no acepta clientes nuevos. La política de privacidad dice «Este de Estados Unidos».
+        // no acepta clientes nuevos. La política de privacidad dice «Este de Estados Unidos 2».
         var main = Main;
         Assert.Contains("param location string = 'eastus2'", main);
         var site = Resources(main).Single(r => r.Type == "Microsoft.Web/staticSites");

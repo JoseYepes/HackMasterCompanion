@@ -37,5 +37,7 @@ con identificadores fijos (el número del propietario y el del repositorio); se 
 Regiones: la Static Web App con API gestionada solo admite `centralus`, `eastus2`, `westus2`,
 `westeurope` y `eastasia`, y `westeurope` no acepta clientes nuevos (comprobado el 2026-12-14). Por
 eso la API está en `eastus2` y los datos (Cosmos DB) siguen en la UE, en `northeurope`, como dice
-la política de privacidad. El grupo de recursos se creó en `westeurope`; su región solo guarda los
+la política de privacidad. Cada sincronización cruza entre las dos regiones; ese tráfico no tiene
+cuota gratuita, pero con este volumen son fracciones de céntimo y lo vigila el presupuesto. El grupo
+de recursos se creó en `westeurope`; su región solo guarda los
 metadatos y no se puede cambiar.

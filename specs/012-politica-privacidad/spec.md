@@ -29,7 +29,7 @@ política; abrir directamente `/privacidad` también funciona.
 - **FR-003**: El texto describe solo lo que hace la aplicación, comprobado en el código y en
   `specs/010-cuentas-sincronizacion/` (F006): datos del dispositivo sin sesión; con sesión, Entra
   External ID, qué se guarda en Cosmos DB (Norte de Europa, Irlanda) y dónde funciona la API (Este
-  de Estados Unidos), acceso por invitación, descargar y
+  de Estados Unidos 2), acceso por invitación, descargar y
   borrar en «Mi cuenta», qué no borra ese botón, copias de seguridad; sin publicidad ni analítica.
 - **FR-004**: Contacto por las incidencias del repositorio de GitHub; ningún correo personal.
 - **FR-005**: Fecha de última actualización visible.
