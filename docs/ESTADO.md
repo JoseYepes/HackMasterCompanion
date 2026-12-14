@@ -373,8 +373,16 @@
     cuenta rota, que ocupaba el nivel gratuito. Los datos pasan a `swedencentral` (Suecia), también
     en la UE, y se volvió a cambiar la política de privacidad.
 
-  En Azure ya existen el presupuesto, el grupo `hackmaster-rg` (en `westeurope`, solo metadatos) y
-  la Static Web App. Falta Cosmos DB.
+  - Con Cosmos DB ya creado en `swedencentral`, la subida de la API seguía fallando con «Failed to
+    deploy the Azure Functions», sin más detalle. Con una API mínima de diagnóstico
+    (`tools/ApiMinima` y el flujo manual `prueba-api-minima.yml`, PR #34 a #36) se descartó nuestro
+    código, la versión de .NET (falla con 9 y con 10) y la forma de subirla (falla precompilada y
+    compilada por Azure). Al quitar a mano los ajustes de la Static Web App, la API mínima se
+    desplegó y respondió. Causa probable: el ajuste `ADMIN_ACCOUNT_IDS` vacío. Ahora no se envía
+    mientras esté vacío.
+
+  En Azure ya existen el presupuesto, el grupo `hackmaster-rg` (en `westeurope`, solo metadatos),
+  Cosmos DB y la Static Web App.
 - **F014 (Política de privacidad), 2026-12-01**: rama `012-politica-privacidad`, ciclo corto en
   `specs/012-politica-privacidad/`. Motivo: Google exige URL de página principal y de privacidad para
   sacar de «Prueba» el cliente OAuth que usa Entra External ID. Página `/privacidad` y pie común con

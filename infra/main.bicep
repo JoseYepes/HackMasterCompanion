@@ -123,15 +123,16 @@ resource site 'Microsoft.Web/staticSites@2024-04-01' = {
 resource siteSettings 'Microsoft.Web/staticSites/config@2024-04-01' = {
   parent: site
   name: 'appsettings'
-  properties: {
+  // Con un ajuste vacío, Static Web Apps no despliega la API («Failed to deploy the Azure
+  // Functions», comprobado el 2026-12-14). Mientras no haya administradores, no se envía.
+  properties: union({
     AUTH_AUTHORITY: authAuthority
     AUTH_AUDIENCE: authAudience
     ALLOWED_ORIGINS: allowedOrigins
-    ADMIN_ACCOUNT_IDS: adminAccountIds
     COSMOS_ENDPOINT: cosmos.properties.documentEndpoint
     COSMOS_KEY: cosmos.listKeys().primaryMasterKey
     COSMOS_DATABASE: database.name
-  }
+  }, empty(adminAccountIds) ? {} : { ADMIN_ACCOUNT_IDS: adminAccountIds })
 }
 
 output siteName string = site.name
