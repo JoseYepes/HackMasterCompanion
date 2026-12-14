@@ -4,7 +4,7 @@
 > las specs: decisiones tomadas de palabra, hallazgos y lo que queda por decidir. Actualízala al
 > terminar cada sesión.
 
-Última actualización: 2026-12-02
+Última actualización: 2026-12-14
 
 ## Dónde estamos
 
@@ -356,7 +356,21 @@
   - T040: la preparación única de quickstart.md, con el presupuesto primero;
   - T041: la comprobación a mano.
 
-  No se ha creado nada en Azure.
+  **Preparación (T040), 2026-11-29 a 2026-12-14**: el usuario hizo en el portal el inquilino
+  externo, los registros «HackMaster API», «HackMaster Web» y «HackMaster MSA», el cliente de Google
+  y el flujo `registro-inicio` con correo, Google y cuenta Microsoft. A petición del usuario, Claude
+  hizo en el navegador integrado el registro «HackMaster GitHub» en el directorio «jose luis», con
+  la credencial federada y el rol Colaborador, y puso las variables del repositorio. El usuario puso
+  el secreto `BUDGET_EMAIL`. **Hallazgos**:
+  - GitHub usa ya el sujeto OIDC con identificadores fijos (`repo:JoseYepes@44163932/…`).
+  - El 2026-12-10 salieron dos avisos de seguridad de .NET que rompían la compilación con
+    `-warnaserror`; se actualizó a 10.0.16 (PR #31).
+  - `westeurope` no acepta clientes nuevos, y es la única región europea con API gestionada en
+    Static Web Apps. **Decidió el usuario (2026-12-14)**: datos en Europa. Cosmos DB va a
+    `northeurope` (Irlanda) y la API a `eastus2`; se cambió la política de privacidad.
+
+  En Azure ya existen el presupuesto y el grupo `hackmaster-rg` (en `westeurope`, solo metadatos).
+  Faltan Cosmos DB y la Static Web App.
 - **F014 (Política de privacidad), 2026-12-01**: rama `012-politica-privacidad`, ciclo corto en
   `specs/012-politica-privacidad/`. Motivo: Google exige URL de página principal y de privacidad para
   sacar de «Prueba» el cliente OAuth que usa Entra External ID. Página `/privacidad` y pie común con

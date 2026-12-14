@@ -7,7 +7,7 @@ comprobaron el 2026-11-24 (research.md) y se vuelven a comprobar antes de cada d
 | Archivo | Alcance | Qué crea |
 |---|---|---|
 | `budget.bicep` | suscripción | Presupuesto de 1 € al mes con avisos por correo (10 % real, 100 % previsto). Va primero. |
-| `main.bicep` | grupo de recursos | Static Web App Free (aloja la API), Cosmos DB con nivel gratuito, base de datos `hackmaster` (1000 RU/s compartidos) y contenedores `userdata` e `invitations`. |
+| `main.bicep` | grupo de recursos | Static Web App Free (aloja la API, en `eastus2`), Cosmos DB con nivel gratuito (en `northeurope`), base de datos `hackmaster` (1000 RU/s compartidos) y contenedores `userdata` e `invitations`. |
 | `swa-placeholder/` | — | Página mínima de la Static Web App y su `staticwebapp.config.json` (API en .NET 10 aislado); la aplicación sigue en GitHub Pages. |
 
 Todo recurso lleva la etiqueta `proyecto=hackmaster` (lo comprueba `InfraTests`).
@@ -30,4 +30,12 @@ cliente de Google y credencial federada) se prepara una vez a mano: ver
 `specs/010-cuentas-sincronizacion/quickstart.md`.
 
 El flujo usa el entorno `azure` de GitHub: la credencial federada tiene que tener el sujeto
-`repo:JoseYepes/HackMasterCompanion:environment:azure`.
+`repo:JoseYepes@44163932/HackMasterCompanion@1460410416:environment:azure`. GitHub usa el formato
+con identificadores fijos (el número del propietario y el del repositorio); se comprueba con
+`gh api` sobre `repos/<propietario>/<repositorio>/actions/oidc/customization/sub`.
+
+Regiones: la Static Web App con API gestionada solo admite `centralus`, `eastus2`, `westus2`,
+`westeurope` y `eastasia`, y `westeurope` no acepta clientes nuevos (comprobado el 2026-12-14). Por
+eso la API está en `eastus2` y los datos (Cosmos DB) siguen en la UE, en `northeurope`, como dice
+la política de privacidad. El grupo de recursos se creó en `westeurope`; su región solo guarda los
+metadatos y no se puede cambiar.
