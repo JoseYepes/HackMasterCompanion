@@ -13,6 +13,11 @@ on:
         type: choice
         options: ["10.0", "9.0"]
         default: "10.0"
+      compila:
+        description: Quién compila la API (github = precompilada, como el despliegue real; azure = se envía el código)
+        type: choice
+        options: ["github", "azure"]
+        default: "github"
 
 permissions:
   contents: read
@@ -50,11 +55,27 @@ jobs:
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
       # La configuración (apiRuntime) se genera aquí para no tocar la del despliegue real.
-      - name: Publicar la API mínima
+      # Con «azure» se envía el código en una carpeta autónoma (sin el global.json ni el
+      # Directory.Build.props del repositorio) para que lo compile Azure (Oryx). Oryx lee la versión
+      # de .NET del csproj como texto, así que se escribe allí, sin condición.
+      - name: Preparar la API mínima
         env:
           DOTNET_VERSION: ${{ inputs.dotnet }}
+          BUILDER: ${{ inputs.compila }}
         run: |
-          dotnet publish tools/ApiMinima -c Release -p:TestDotnetVersion="$DOTNET_VERSION" -o api-publish
+          if [ "$BUILDER" = "azure" ]; then
+            mkdir api-fuente
+            cp tools/ApiMinima/*.cs tools/ApiMinima/*.csproj tools/ApiMinima/host.json Directory.Packages.props api-fuente/
+            printf '<Project>\n  <PropertyGroup>\n    <Nullable>enable</Nullable>\n    <ImplicitUsings>enable</ImplicitUsings>\n  </PropertyGroup>\n</Project>\n' > api-fuente/Directory.Build.props
+            sed -i "s|<TargetFramework Condition=.*</TargetFramework>|<TargetFramework>net$DOTNET_VERSION</TargetFramework>|" api-fuente/ApiMinima.csproj
+            grep -n TargetFramework api-fuente/ApiMinima.csproj
+            rm global.json
+            ls api-fuente
+            echo "API_DIR=api-fuente" >> "$GITHUB_ENV"
+          else
+            dotnet publish tools/ApiMinima -c Release -p:TestDotnetVersion="$DOTNET_VERSION" -o api-publish
+            echo "API_DIR=api-publish" >> "$GITHUB_ENV"
+          fi
           cp -r infra/swa-placeholder swa-prueba
           printf '{ "platform": { "apiRuntime": "dotnet-isolated:%s" } }\n' "$DOTNET_VERSION" > swa-prueba/staticwebapp.config.json
           cat swa-prueba/staticwebapp.config.json
@@ -71,9 +92,9 @@ jobs:
           azure_static_web_apps_api_token: ${{ env.SWA_TOKEN }}
           action: upload
           app_location: swa-prueba
-          api_location: api-publish
+          api_location: ${{ env.API_DIR }}
           skip_app_build: true
-          skip_api_build: true
+          skip_api_build: ${{ inputs.compila == 'github' }}
 
       - name: Comprobar que responde
         run: |
