@@ -6,6 +6,8 @@
   <PropertyGroup>
     <AzureFunctionsVersion>v4</AzureFunctionsVersion>
     <OutputType>Exe</OutputType>
+    <!-- La prueba puede elegir la versión de .NET (por defecto, la del repositorio). -->
+    <TargetFramework Condition="'$(TestDotnetVersion)' != ''">net$(TestDotnetVersion)</TargetFramework>
   </PropertyGroup>
 
   <ItemGroup>
