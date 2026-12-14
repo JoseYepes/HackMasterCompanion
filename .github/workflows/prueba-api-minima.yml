@@ -7,6 +7,12 @@ name: Prueba de la API mínima
 # hasta que se vuelva a lanzar azure.yml. Se borra junto con tools/ApiMinima tras la prueba.
 on:
   workflow_dispatch:
+    inputs:
+      dotnet:
+        description: Versión de .NET de la API mínima
+        type: choice
+        options: ["10.0", "9.0"]
+        default: "10.0"
 
 permissions:
   contents: read
@@ -43,8 +49,15 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
+      # La configuración (apiRuntime) se genera aquí para no tocar la del despliegue real.
       - name: Publicar la API mínima
-        run: dotnet publish tools/ApiMinima -c Release -o api-publish
+        env:
+          DOTNET_VERSION: ${{ inputs.dotnet }}
+        run: |
+          dotnet publish tools/ApiMinima -c Release -p:TestDotnetVersion="$DOTNET_VERSION" -o api-publish
+          cp -r infra/swa-placeholder swa-prueba
+          printf '{ "platform": { "apiRuntime": "dotnet-isolated:%s" } }\n' "$DOTNET_VERSION" > swa-prueba/staticwebapp.config.json
+          cat swa-prueba/staticwebapp.config.json
 
       - name: Obtener el token de despliegue
         run: |
@@ -57,7 +70,7 @@ jobs:
         with:
           azure_static_web_apps_api_token: ${{ env.SWA_TOKEN }}
           action: upload
-          app_location: infra/swa-placeholder
+          app_location: swa-prueba
           api_location: api-publish
           skip_app_build: true
           skip_api_build: true
