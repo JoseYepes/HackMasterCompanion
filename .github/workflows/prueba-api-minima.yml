@@ -3,7 +3,8 @@ name: Prueba de la API mínima
 # Diagnóstico temporal (F006, T040). El despliegue de la API real falla con «Failed to deploy the
 # Azure Functions» y sin más detalle. Este flujo sube a la misma Static Web App una API mínima
 # (tools/ApiMinima, una sola función) para saber si el fallo es de Azure con .NET 10 o de nuestra
-# API. Solo se lanza a mano y no crea recursos. Se borra junto con tools/ApiMinima tras la prueba.
+# API. Solo se lanza a mano y no crea recursos. Sustituye a la API que haya en la Static Web App
+# hasta que se vuelva a lanzar azure.yml. Se borra junto con tools/ApiMinima tras la prueba.
 on:
   workflow_dispatch:
 
@@ -59,6 +60,7 @@ jobs:
           app_location: infra/swa-placeholder
           api_location: api-publish
           skip_app_build: true
+          skip_api_build: true
 
       - name: Comprobar que responde
         run: |
