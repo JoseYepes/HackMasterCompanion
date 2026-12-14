@@ -56,7 +56,8 @@ jobs:
 
       # La configuración (apiRuntime) se genera aquí para no tocar la del despliegue real.
       # Con «azure» se envía el código en una carpeta autónoma (sin el global.json ni el
-      # Directory.Build.props del repositorio) para que lo compile Azure (Oryx).
+      # Directory.Build.props del repositorio) para que lo compile Azure (Oryx). Oryx lee la versión
+      # de .NET del csproj como texto, así que se escribe allí, sin condición.
       - name: Preparar la API mínima
         env:
           DOTNET_VERSION: ${{ inputs.dotnet }}
@@ -65,7 +66,9 @@ jobs:
           if [ "$BUILDER" = "azure" ]; then
             mkdir api-fuente
             cp tools/ApiMinima/*.cs tools/ApiMinima/*.csproj tools/ApiMinima/host.json Directory.Packages.props api-fuente/
-            printf '<Project>\n  <PropertyGroup>\n    <TargetFramework>net%s</TargetFramework>\n    <Nullable>enable</Nullable>\n    <ImplicitUsings>enable</ImplicitUsings>\n  </PropertyGroup>\n</Project>\n' "$DOTNET_VERSION" > api-fuente/Directory.Build.props
+            printf '<Project>\n  <PropertyGroup>\n    <Nullable>enable</Nullable>\n    <ImplicitUsings>enable</ImplicitUsings>\n  </PropertyGroup>\n</Project>\n' > api-fuente/Directory.Build.props
+            sed -i "s|<TargetFramework Condition=.*</TargetFramework>|<TargetFramework>net$DOTNET_VERSION</TargetFramework>|" api-fuente/ApiMinima.csproj
+            grep -n TargetFramework api-fuente/ApiMinima.csproj
             rm global.json
             ls api-fuente
             echo "API_DIR=api-fuente" >> "$GITHUB_ENV"
