@@ -1,0 +1,72 @@
+name: Prueba de la API mínima
+
+# Diagnóstico temporal (F006, T040). El despliegue de la API real falla con «Failed to deploy the
+# Azure Functions» y sin más detalle. Este flujo sube a la misma Static Web App una API mínima
+# (tools/ApiMinima, una sola función) para saber si el fallo es de Azure con .NET 10 o de nuestra
+# API. Solo se lanza a mano y no crea recursos. Se borra junto con tools/ApiMinima tras la prueba.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: azure
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Subir la API mínima
+    if: vars.AZURE_CLIENT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: azure
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      SITE_NAME: hackmaster-api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Instalar el SDK de .NET fijado en global.json
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Entrar en Azure (OIDC)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Publicar la API mínima
+        run: dotnet publish tools/ApiMinima -c Release -o api-publish
+
+      - name: Obtener el token de despliegue
+        run: |
+          token=$(az staticwebapp secrets list --name "$SITE_NAME" --resource-group "$RESOURCE_GROUP" --query properties.apiKey --output tsv)
+          echo "::add-mask::$token"
+          echo "SWA_TOKEN=$token" >> "$GITHUB_ENV"
+
+      - name: Desplegar la API mínima
+        uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9 # v1
+        with:
+          azure_static_web_apps_api_token: ${{ env.SWA_TOKEN }}
+          action: upload
+          app_location: infra/swa-placeholder
+          api_location: api-publish
+          skip_app_build: true
+
+      - name: Comprobar que responde
+        run: |
+          host=$(az staticwebapp show --name "$SITE_NAME" --resource-group "$RESOURCE_GROUP" --query defaultHostname --output tsv)
+          for i in 1 2 3 4 5 6; do
+            body=$(curl -s --max-time 30 "https://$host/api/hola" || true)
+            echo "Intento $i: $body"
+            [ "$body" = "hola" ] && exit 0
+            sleep 20
+          done
+          exit 1
