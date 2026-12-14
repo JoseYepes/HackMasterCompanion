@@ -104,6 +104,17 @@ public partial class InfraTests
         Assert.Contains("location: location", site.Body);
     }
 
+    [Fact]
+    public void Empty_Admin_List_Is_Not_Sent_As_App_Setting__F006_T040()
+    {
+        // Comprobado el 2026-12-14: con ADMIN_ACCOUNT_IDS vacío, Static Web Apps no despliega
+        // ninguna API («Failed to deploy the Azure Functions»). La API ya trata su ausencia
+        // como lista vacía (ApiSettings.SplitList).
+        var settings = Resources(Main).Single(r => r.Type == "Microsoft.Web/staticSites/config");
+        Assert.Contains("empty(adminAccountIds) ? {} : { ADMIN_ACCOUNT_IDS: adminAccountIds }", settings.Body);
+        Assert.DoesNotContain("\n    ADMIN_ACCOUNT_IDS:", settings.Body.Replace("\r\n", "\n"));
+    }
+
     [GeneratedRegex(@"^resource\s+(\w+)\s+'([^@']+)@", RegexOptions.Multiline)]
     private static partial Regex ResourceRegex();
 
