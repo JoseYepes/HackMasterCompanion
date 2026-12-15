@@ -379,7 +379,9 @@
     código, la versión de .NET (falla con 9 y con 10) y la forma de subirla (falla precompilada y
     compilada por Azure). Al quitar a mano los ajustes de la Static Web App, la API mínima se
     desplegó y respondió. Causa probable: el ajuste `ADMIN_ACCOUNT_IDS` vacío. Ahora no se envía
-    mientras esté vacío.
+    mientras esté vacío (PR #37), y el despliegue real terminó bien: la API está en
+    `https://wonderful-desert-05f0bee0f.6.azurestaticapps.net`. Después se borraron la API mínima
+    y su flujo, que ya no hacían falta.
 
   En Azure ya existen el presupuesto, el grupo `hackmaster-rg` (en `westeurope`, solo metadatos),
   Cosmos DB y la Static Web App.
