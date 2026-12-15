@@ -21,7 +21,9 @@ claves). Necesita:
   después).
 - Secretos del repositorio, para que los correos no salgan en los registros públicos:
   `BUDGET_EMAIL` y `ADMIN_ACCOUNT_IDS` (los identificadores de las cuentas de administración; la
-  aplicación muestra el de cada cuenta en el aviso de «no invitada»).
+  aplicación muestra el de cada cuenta en el aviso de «no invitada»). `ADMIN_ACCOUNT_IDS` es
+  opcional: mientras esté vacío no se envía a Azure, porque un ajuste vacío impide desplegar la
+  API («Failed to deploy the Azure Functions»).
 
 Mientras falte `AZURE_CLIENT_ID`, el flujo no hace nada.
 
