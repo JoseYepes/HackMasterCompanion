@@ -157,7 +157,10 @@ public sealed class OfflineTests(PublishedBrowserFixture fixture) : IClassFixtur
 
         // La vuelta del inicio de sesión carga la aplicación guardada, de la misma versión que la página,
         // en lugar de traer de la red un index.html quizá más nuevo (FR-005, revisión independiente).
-        await GoAsync(page, site, "authentication/login-callback");
+        // Con el inicio de sesión configurado esta página no tiene título propio: basta con que
+        // arranque la aplicación (su cabecera).
+        await page.GotoAsync(new Uri(site.AppUri, "authentication/login-callback").ToString());
+        await page.Locator(".site-header").WaitForAsync();
         Assert.DoesNotContain(site.Requests, path => path.Contains("/authentication/", StringComparison.Ordinal));
         Assert.DoesNotContain(await CachedUrlsAsync(page), url => url.Contains("/authentication/", StringComparison.Ordinal));
         await page.Context.CloseAsync();

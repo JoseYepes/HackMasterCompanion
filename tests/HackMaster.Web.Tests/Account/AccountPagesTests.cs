@@ -27,6 +27,17 @@ public class AccountPagesTests : BunitContext
     }
 
     [Fact]
+    public void Without_Configuration_The_Session_Page_Says_It_Is_Unavailable__F006_FR012()
+    {
+        _sync.State = AccountState.NotConfigured;
+
+        var cut = Render<Authentication>(parameters => parameters.Add(page => page.Action, "login"));
+
+        Assert.Equal("Sesión", cut.Find("h1").TextContent);
+        Assert.Contains("no está disponible", cut.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Signed_Out_Shows_Sign_In__F006_FR001()
     {
         _sync.State = AccountState.SignedOut;
