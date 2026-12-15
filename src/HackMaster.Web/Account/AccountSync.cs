@@ -717,7 +717,8 @@ public sealed class AccountSync : IAccountSync, IDisposable
             }
 
             using var request = new HttpRequestMessage(method, path);
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            // Cabecera propia: la Static Web App sustituye Authorization antes de llegar a la API.
+            request.Headers.TryAddWithoutValidation(ApiHeaders.Token, "Bearer " + token);
             if (body is not null)
             {
                 request.Content = new StringContent(JsonSerializer.Serialize(body, JsonOptions), Encoding.UTF8, "application/json");

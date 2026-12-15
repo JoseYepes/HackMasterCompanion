@@ -1,5 +1,6 @@
 using System.Net;
 using HackMaster.Api.Auth;
+using HackMaster.Domain.Sync;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
 
@@ -82,7 +83,8 @@ public sealed class HttpFunctions(DataApi api, Cors cors)
         return response;
     }
 
-    private static string? Auth(HttpRequestData req) => Header(req, "Authorization");
+    // El token llega en una cabecera propia: la Static Web App sustituye Authorization por la suya.
+    private static string? Auth(HttpRequestData req) => Header(req, ApiHeaders.Token);
 
     private static string? Header(HttpRequestData req, string name) =>
         req.Headers.TryGetValues(name, out var values) ? values.FirstOrDefault() : null;

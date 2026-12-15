@@ -32,6 +32,7 @@ public class CorsTests
 
         Assert.Equal("http://localhost:5238", allowed.Headers.GetValues("Access-Control-Allow-Origin").Single());
         Assert.Contains("If-Match", allowed.Headers.GetValues("Access-Control-Allow-Headers").Single());
+        Assert.Contains(HackMaster.Domain.Sync.ApiHeaders.Token, allowed.Headers.GetValues("Access-Control-Allow-Headers").Single());
         Assert.False(denied.Headers.Contains("Access-Control-Allow-Origin"));
     }
 }
