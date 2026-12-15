@@ -18,6 +18,7 @@
   - una función `GET /api/ping` que devuelve la cabecera `Authorization` recibida y responde a `OPTIONS` con CORS;
   - desplegarla en una Static Web App Free de prueba **solo tras confirmarlo con el usuario**, y llamarla desde `http://localhost`;
   - anotar el resultado en research.md; si falla, aplicar el plan B o C antes de seguir.
+  - Resultado (2026-12-15, en el despliegue real en vez de en una aplicación de prueba): `Authorization` no llega a la función; se aplica el plan B (`X-HackMaster-Token`). Se marca cuando `api/me` responda con el token en la cabecera nueva.
 - [X] T005 [P] Tests de `AccountKeys` en `tests/HackMaster.Domain.Tests/Sync/AccountKeysTests.cs`:
   - sin sesión, las claves de siempre;
   - con sesión, `hackmaster.u.{oid}.{clave}`;

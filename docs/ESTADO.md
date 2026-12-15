@@ -352,7 +352,8 @@
   Sin la configuración de `wwwroot/appsettings.json` la aplicación es la de siempre.
 
   **Falta, con el usuario**:
-  - T004: probar en una Static Web App real que pasan la cabecera `Authorization` y CORS;
+  - T004: probar en una Static Web App real que pasan el token y CORS (`Authorization` no pasa;
+    ahora va en `X-HackMaster-Token`);
   - T040: la preparación única de quickstart.md, con el presupuesto primero;
   - T041: la comprobación a mano.
 
