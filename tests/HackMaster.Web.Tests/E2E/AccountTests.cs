@@ -29,7 +29,7 @@ public sealed class AccountTests(BrowserFixture browser) : IClassFixture<Browser
 
             // «authentication/login» ya no se abre aquí: lleva a la página de Microsoft, fuera de la
             // aplicación. La página de sesión se comprueba con su mensaje de sesión cerrada.
-            foreach (var uri in new[] { "cuenta", "invitaciones", "authentication/logout-succeeded" })
+            foreach (var uri in new[] { "cuenta", "invitaciones", "authentication/logged-out" })
             {
                 await BrowserFixture.GoToAsync(page, uri);
                 await page.Locator("h1").First.WaitForAsync();
