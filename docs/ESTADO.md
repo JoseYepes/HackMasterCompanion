@@ -383,10 +383,11 @@
     `https://wonderful-desert-05f0bee0f.6.azurestaticapps.net`. Después se borraron la API mínima
     y su flujo, que ya no hacían falta.
   - `src/HackMaster.Web/wwwroot/appsettings.json` ya tiene la autoridad (sin `/v2.0`, como en los
-    ejemplos de Microsoft), el cliente de «HackMaster Web», el ámbito `data` y la dirección de la API. En Entra se
-    comprobó que «HackMaster Web» tiene las redirecciones de Pages y `localhost`, y el permiso
-    `data` concedido, y que «Hackmaster Api» (así se llama en Entra) emite tokens de la versión 2. Falta el paso 8 de
-    quickstart.md (entrar y poner el identificador en `ADMIN_ACCOUNT_IDS`) y la comprobación a mano.
+    ejemplos de Microsoft), el cliente de «HackMaster Web», el ámbito `data` y la dirección de la
+    API. En Entra se comprobó que «HackMaster Web» tiene las redirecciones de Pages y `localhost`,
+    y el permiso `data` concedido, y que «Hackmaster Api» (así se llama en Entra) emite tokens de
+    la versión 2 con la notificación `email`. Falta el paso 8 de quickstart.md (entrar y poner el
+    identificador en `ADMIN_ACCOUNT_IDS`) y la comprobación a mano.
 
   En Azure ya existen el presupuesto, el grupo `hackmaster-rg` (en `westeurope`, solo metadatos),
   Cosmos DB y la Static Web App.
