@@ -29,8 +29,8 @@ public sealed class WebConfigTests
     [Fact]
     public void Sign_In_Uses_The_External_Tenant_Without_Version_Suffix__F006_T040()
     {
-        // MSAL añade «/v2.0/.well-known/openid-configuration» por su cuenta: con «/v2.0» al final
-        // la dirección quedaría repetida y el inicio de sesión fallaría.
+        // Se deja sin «/v2.0», como en los ejemplos de Microsoft para External ID (MSAL lo admite
+        // con y sin él). La API sí lo lleva en AUTH_AUTHORITY porque pide los metadatos ella misma.
         var authority = Value("Auth", "Authority");
         Assert.StartsWith("https://", authority);
         Assert.Contains(".ciamlogin.com/", authority);
