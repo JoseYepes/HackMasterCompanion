@@ -41,6 +41,9 @@ actualización de cada página entre paréntesis). Se vuelven a comprobar antes 
 - **Riesgo (se comprueba con una prueba al principio, T00x)**: que Static Web Apps no deje pasar
   la cabecera `Authorization` o las peticiones `OPTIONS` hasta la función.
   - Plan B: enviar el token en una cabecera propia.
+  - **Resultado (2026-12-15)**: en el despliegue real, `api/me` respondía 401 igual con token
+    válido que sin él: la Static Web App sustituye `Authorization` antes de la función. Se
+    aplica el plan B: la cabecera `X-HackMaster-Token` (`ApiHeaders.Token`).
   - Plan C: Azure Container Apps con consumo, que tiene una cuota gratuita mensual permanente,
     para la misma API en contenedor. Su cuota se verificaría antes de usarlo.
 - **Alternativas descartadas**:

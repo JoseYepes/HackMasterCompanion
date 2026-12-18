@@ -82,7 +82,7 @@ public sealed class HttpFunctions(DataApi api, Cors cors)
         return response;
     }
 
-    private static string? Auth(HttpRequestData req) => Header(req, "Authorization");
+    private static string? Auth(HttpRequestData req) => RequestToken.From(req.Headers);
 
     private static string? Header(HttpRequestData req, string name) =>
         req.Headers.TryGetValues(name, out var values) ? values.FirstOrDefault() : null;

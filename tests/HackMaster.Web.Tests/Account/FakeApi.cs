@@ -31,6 +31,9 @@ public sealed class FakeApi : HttpMessageHandler
 
     public string? LastAuthorization { get; private set; }
 
+    /// <summary>Cabecera con el token que manda la aplicación (<see cref="HackMaster.Domain.Sync.ApiHeaders.Token"/>).</summary>
+    public string? LastToken { get; private set; }
+
     /// <summary>Se ejecuta mientras se responde a una lectura de datos, para simular algo que pasa a la vez.</summary>
     public Action? DuringPull { get; set; }
 
@@ -62,6 +65,7 @@ public sealed class FakeApi : HttpMessageHandler
         var body = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
         Bodies.Add(body);
         LastAuthorization = request.Headers.Authorization?.ToString();
+        LastToken = request.Headers.TryGetValues(HackMaster.Domain.Sync.ApiHeaders.Token, out var token) ? token.Single() : null;
         if (Offline)
         {
             throw new HttpRequestException("Sin conexión");

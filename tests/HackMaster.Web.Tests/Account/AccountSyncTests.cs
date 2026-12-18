@@ -85,8 +85,20 @@ public class AccountSyncTests
         Assert.Equal(AccountState.SignedIn, sync.State);
         Assert.Equal("Ana", sync.Name);
         Assert.Equal("cuenta-a", _session.AccountId);
-        Assert.Equal("Bearer token-de-prueba", _api.LastAuthorization);
+        Assert.Equal("Bearer token-de-prueba", _api.LastToken);
         Assert.Equal(SyncStatus.Synced, sync.Status);
+    }
+
+    [Fact]
+    public async Task Token_Goes_In_Its_Own_Header_Not_In_Authorization__F006_T004()
+    {
+        // La Static Web App sustituye la cabecera Authorization antes de llegar a la función.
+        var sync = NewSync();
+
+        await sync.InitializeAsync();
+
+        Assert.Equal("Bearer token-de-prueba", _api.LastToken);
+        Assert.Null(_api.LastAuthorization);
     }
 
     [Fact]

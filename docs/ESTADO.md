@@ -352,7 +352,8 @@
   Sin la configuración de `wwwroot/appsettings.json` la aplicación es la de siempre.
 
   **Falta, con el usuario**:
-  - T004: probar en una Static Web App real que pasan la cabecera `Authorization` y CORS;
+  - T004: probar en una Static Web App real que pasan el token y CORS (`Authorization` no pasa;
+    ahora va en `X-HackMaster-Token`);
   - T040: la preparación única de quickstart.md, con el presupuesto primero;
   - T041: la comprobación a mano.
 
@@ -388,6 +389,10 @@
     y el permiso `data` concedido, y que «Hackmaster Api» (así se llama en Entra) emite tokens de
     la versión 2 con la notificación `email`. Falta el paso 8 de quickstart.md (entrar y poner el
     identificador en `ADMIN_ACCOUNT_IDS`) y la comprobación a mano.
+  - Al entrar por primera vez (2026-12-15), el inicio de sesión funcionó pero `api/me` respondía
+    401 con un token válido (emisor, audiencia, `scp` y `email` correctos). La Static Web App
+    sustituye la cabecera `Authorization` antes de llegar a la función; es lo que debía comprobar
+    T004. El token va ahora en la cabecera propia `X-HackMaster-Token`.
 
   En Azure ya existen el presupuesto, el grupo `hackmaster-rg` (en `westeurope`, solo metadatos),
   Cosmos DB y la Static Web App.

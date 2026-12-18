@@ -108,7 +108,7 @@ docs/adr/0001-sincronizacion.md
 ## Fases de implementación (resumen para /speckit-tasks)
 
 0. **Prueba de viabilidad**: una función mínima en Static Web Apps Free, llamada desde otro origen
-   con `Authorization` y `OPTIONS`. Si falla, se aplican los planes B o C de research.md R2 antes
+   con el token y `OPTIONS`. Si falla, se aplican los planes B o C de research.md R2 antes
    de seguir.
 1. **Dominio**: `SyncMerge`, `SyncState` y `AccountKeys`, con TDD.
 2. **API**: validación del token, invitaciones, datos, exportar y borrar, con integración contra el

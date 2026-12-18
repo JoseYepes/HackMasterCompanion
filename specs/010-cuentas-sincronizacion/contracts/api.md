@@ -1,8 +1,9 @@
 # Contrato de la API (F006)
 
-Base: `https://{static-web-app}/api`. Todas las peticiones llevan `Authorization: Bearer {token}`
-(token de acceso de External ID, ámbito `api://…/data`), salvo que la prueba T00x obligue a usar
-otra cabecera. Respuestas JSON. CORS solo para el origen de GitHub Pages y `http://localhost:*`.
+Base: `https://{static-web-app}/api`. Todas las peticiones llevan `X-HackMaster-Token: Bearer {token}`
+(token de acceso de External ID, ámbito `api://…/data`). No se usa `Authorization` porque la Static
+Web App la sustituye por la suya antes de llegar a la función (despliegue real, 2026-12-15). Respuestas
+JSON. CORS solo para el origen de GitHub Pages y `http://localhost:*`.
 
 | Código | Cuándo |
 |---|---|
