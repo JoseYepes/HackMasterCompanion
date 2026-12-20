@@ -16,8 +16,8 @@ public class PwaComponentsTests : BunitContext
 {
     public PwaComponentsTests() => JSInterop.Mode = JSRuntimeMode.Loose;
 
-    private static PwaState State(bool updateReady = false, bool canInstall = false, bool isIos = false, bool isStandalone = false) =>
-        new(updateReady, canInstall, isIos, isStandalone);
+    private static PwaState State(bool updateReady = false, bool canInstall = false, bool isIos = false, bool isStandalone = false, bool isAndroid = false, bool isInstalled = false) =>
+        new(updateReady, canInstall, isIos, isStandalone, isAndroid, isInstalled);
 
     [Fact]
     public void Install_Prompt_Shows_Nothing_Until_The_Script_Says_So__FR010()
@@ -64,6 +64,44 @@ public class PwaComponentsTests : BunitContext
 
         Assert.Empty(cut.FindAll("[data-testid=install]"));
         Assert.Empty(cut.FindAll("[data-testid=install-ios]"));
+    }
+
+    [Fact]
+    public async Task Android_Without_The_Browser_Offer_Shows_How_To_Install__FR010()
+    {
+        var cut = Render<InstallPrompt>();
+
+        await cut.InvokeAsync(() => cut.Instance.OnPwaState(State(isAndroid: true)));
+
+        var note = cut.Find("[data-testid=install-android]").TextContent;
+        Assert.Contains("menú del navegador", note, StringComparison.Ordinal);
+        Assert.Contains("Instalar aplicación", note, StringComparison.Ordinal);
+        Assert.Contains("Añadir a pantalla de inicio", note, StringComparison.Ordinal);
+        Assert.Empty(cut.FindAll("[data-testid=install]"));
+    }
+
+    [Fact]
+    public async Task Android_With_The_Browser_Offer_Shows_Only_The_Button__FR010()
+    {
+        var cut = Render<InstallPrompt>();
+        await cut.InvokeAsync(() => cut.Instance.OnPwaState(State(isAndroid: true)));
+
+        await cut.InvokeAsync(() => cut.Instance.OnPwaState(State(isAndroid: true, canInstall: true)));
+
+        Assert.Single(cut.FindAll("[data-testid=install]"));
+        Assert.Empty(cut.FindAll("[data-testid=install-android]"));
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task Android_Installed_App_Shows_No_Note__FR010(bool isStandalone, bool isInstalled)
+    {
+        var cut = Render<InstallPrompt>();
+
+        await cut.InvokeAsync(() => cut.Instance.OnPwaState(State(isAndroid: true, isStandalone: isStandalone, isInstalled: isInstalled)));
+
+        Assert.Empty(cut.FindAll(".install-prompt"));
     }
 
     [Fact]

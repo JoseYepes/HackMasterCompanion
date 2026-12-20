@@ -4,7 +4,7 @@
 > las specs: decisiones tomadas de palabra, hallazgos y lo que queda por decidir. Actualízala al
 > terminar cada sesión.
 
-Última actualización: 2026-12-24
+Última actualización: 2026-12-25
 
 ## Pendiente
 
@@ -24,8 +24,6 @@ añade a esta lista, no solo al historial de «Dónde estamos».
 - Sin prisa: instalar la web de pruebas en un móvil e invitar en ella a otra cuenta (F028, T015).
 - Pulsar «Publicar app» en la consola de Google (sigue en modo «Prueba») y rellenar sus URL; hasta
   entonces solo entran con Google los usuarios de prueba.
-- Decidir si se fusiona el pull request #41 (nota para instalar la aplicación en Android cuando no
-  sale el botón), abierto desde otra sesión; falta probarlo en un móvil real.
 - Revisar con la fuente los 23 conjuntos oficiales, que no tienen componentes en el Excel (puede
   ser un error al pasarlos del manual).
 - F002, T028: añadir a la pestaña «Dudas» de la hoja las dos dudas de
@@ -160,6 +158,9 @@ añade a esta lista, no solo al historial de «Dónde estamos».
   sitio de prueba no hay cuenta configurada); en Android, si la aplicación instalada se queda abierta
   en segundo plano, la versión nueva tarda en entrar hasta que se pulsa «Actualizar» o se cierra.
   **Hecha (2026-12-23)**: el usuario confirma que sus pruebas en el móvil fueron bien (T016).
+  **Nota para Android (2026-12-20)**: el usuario no vio «Instalar» en su móvil. La web publicada es
+  instalable (comprobado con Chromium), pero el navegador no siempre lanza el aviso del que depende el
+  botón. Ahora, en Android y sin ese aviso, el inicio explica cómo instalar desde el menú (FR-010).
 
 - **F008 (Dados personalizables y sonido)**, pedida por el usuario el 2026-11-18. Rama
   `006-dados-personalizables`, `specs/006-dados-personalizables/`. Aclarado con el usuario sobre un

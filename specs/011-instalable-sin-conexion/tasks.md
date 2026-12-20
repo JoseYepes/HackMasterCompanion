@@ -35,6 +35,12 @@ Las pruebas van **antes** del código y se ven fallar.
 - [X] T015 `docs/ESTADO.md`, pull request y CI en verde. — pull request #28 fusionado; F013 anotada en `docs/ESTADO.md`
 - [X] T016 Prueba del usuario en su móvil (SC-002), tras publicar. — hecha el 2026-12-23: el usuario confirma que sus pruebas en el móvil fueron bien
 
+## Fase 6: Nota para Android (2026-12-20)
+
+- [x] T017 [US2] Pruebas bUnit y del sitio publicado (390 y 820 px): nota en Android sin aviso del navegador, el botón la sustituye y nada tras instalar (FR-010). Vistas fallar.
+- [x] T018 [US2] `isAndroid` e `isInstalled` en `js/pwa.js` y `PwaState`; nota en `Components/InstallPrompt.razor`. T017 en verde.
+- [x] T019 Revisión independiente con un subagente; corregido con prueba: la nota asomaba tras el diálogo de instalar, el modo «Sitio de escritorio» no se detectaba y el botón no volvía tras desinstalar.
+
 ## Dependencias
 
 T001–T002 → Fase 2 → Fase 3 (el trabajador necesita el manifiesto y `pwa.js`) → Fase 4 → Fase 5.
