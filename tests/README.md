@@ -112,7 +112,7 @@ Aplicación instalable y sin conexión (F013):
 - `PwaFilesTests` (sin navegador): la descripción de la aplicación (`manifest.webmanifest`), sus iconos
   de 192 y 512 px, los enlaces de `index.html` y que el trabajador de servicio de desarrollo no guarda
   nada.
-- `PwaComponentsTests` (bUnit): botón «Instalar», nota de iPhone, aviso «Hay una versión nueva» e
+- `PwaComponentsTests` (bUnit): botón «Instalar», notas de iPhone y Android, aviso «Hay una versión nueva» e
   «Iniciar sesión» sin conexión, con `js/pwa.js` simulado.
 - `Published/OfflineTests` (`Category=Published`): el **sitio publicado** con su ruta base, servido por
   un servidor de prueba incluido en las pruebas (como GitHub Pages, con `404.html`). Comprueba, sin

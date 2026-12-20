@@ -23,6 +23,11 @@
 - Q: ¿Qué icono? → A: un dibujo propio del agente, hecho con código: un dado de 20 caras dorado
   sobre granate.
 
+### Session 2026-12-20
+
+- Q: En un Android real no salía el botón «Instalar» (el navegador no siempre ofrece instalar) y la
+  página no explicaba nada. ¿Se añade una nota también en Android? → A: sí.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Usar la aplicación en la mesa sin conexión (Priority: P1)
@@ -75,6 +80,9 @@ instalar; instalarla y abrirla: se abre en su propia ventana, sin barra de direc
    **Then** veo una nota que explica «Compartir → Añadir a pantalla de inicio».
 5. **Given** la aplicación ya instalada y abierta desde su icono, **Then** no se ve ni el botón ni la
    nota.
+6. **Given** un Android cuyo navegador no ha ofrecido instalar, **When** abro la página de inicio,
+   **Then** veo una nota que explica cómo instalar desde el menú del navegador; si después lo ofrece,
+   el botón «Instalar» sustituye a la nota, y al terminar de instalar no se ve ninguno de los dos.
 
 ---
 
@@ -147,8 +155,9 @@ siguen ahí.
 - **FR-009**: Ninguna actualización ni la instalación DEBEN borrar ni cambiar los datos guardados en
   el dispositivo (fichas, conjuntos, historial, aspecto de los dados, modo, cuenta).
 - **FR-010**: La página de inicio DEBE mostrar un botón «Instalar» cuando el navegador ofrece
-  instalar la aplicación, y en iPhone y iPad una nota con «Compartir → Añadir a pantalla de inicio»;
-  ninguno de los dos se ve si la aplicación ya está instalada (abierta en su propia ventana).
+  instalar la aplicación; en iPhone y iPad, una nota con «Compartir → Añadir a pantalla de inicio»; y
+  en Android, mientras el navegador no lo ofrezca, una nota con los pasos del menú del navegador.
+  Ninguno se ve si la aplicación está abierta en su propia ventana ni justo después de instalarla.
 - **FR-011**: En desarrollo local la copia sin conexión NO DEBE activarse.
 - **FR-012**: Lo que se añada a la interfaz DEBE estar en castellano, verse en los dos modos (F007) y
   no desbordar en horizontal a 390 px ni a 820 px.

@@ -14,13 +14,20 @@
 `estado` (se lee en C# como `PwaState`):
 
 ```json
-{ "updateReady": false, "canInstall": false, "isIos": false, "isStandalone": false }
+{ "updateReady": false, "canInstall": false, "isIos": false, "isStandalone": false,
+  "isAndroid": false, "isInstalled": false }
 ```
 
 - `updateReady`: hay un trabajador nuevo esperando y la página ya estaba bajo uno anterior.
 - `canInstall`: el navegador lanzó `beforeinstallprompt` y aún no se ha instalado.
 - `isIos`: iPhone, iPad o iPod (también iPad que se presenta como Mac con pantalla táctil).
 - `isStandalone`: abierta como aplicación instalada.
+- `isAndroid`: móvil o tableta Android (también si se presenta como Linux con pantalla táctil; un
+  portátil Linux táctil cuenta como Android).
+- `isInstalled`: se ha aceptado instalar o se ha instalado (`appinstalled`) desde que se abrió esta
+  página; vuelve a `false` si el navegador ofrece instalar otra vez.
+
+`install()` no cambia el estado hasta que la persona responde al diálogo del navegador.
 
 Registro: con la primera suscripción (la aplicación ya se ve, FR-013; la revisión vio que tras `load`
 la copia competía con la descarga de Blazor), `navigator.serviceWorker.register('service-worker.js',

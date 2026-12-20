@@ -2,7 +2,7 @@
 // registra el trabajador de servicio, avisa de las versiones nuevas y guarda el aviso de instalar del
 // navegador para el botón «Instalar». Es un script clásico que se carga antes de Blazor.
 (function () {
-  var state = { updateReady: false, canInstall: false, isIos: false, isStandalone: false };
+  var state = { updateReady: false, canInstall: false, isIos: false, isStandalone: false, isAndroid: false, isInstalled: false };
   var subscribers = {};
   var nextId = 1;
   var installEvent = null;
@@ -11,6 +11,8 @@
   var ua = navigator.userAgent || '';
   // El iPad moderno se presenta como Mac, pero con pantalla táctil.
   state.isIos = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  // Muchas tabletas y el modo «Sitio de escritorio» se presentan como Linux, pero con pantalla táctil.
+  state.isAndroid = /Android/i.test(ua) || (/Linux/.test(ua) && navigator.maxTouchPoints > 1);
 
   function standalone() {
     return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
@@ -19,7 +21,10 @@
   state.isStandalone = standalone();
 
   function snapshot() {
-    return { updateReady: state.updateReady, canInstall: state.canInstall, isIos: state.isIos, isStandalone: state.isStandalone };
+    return {
+      updateReady: state.updateReady, canInstall: state.canInstall, isIos: state.isIos,
+      isStandalone: state.isStandalone, isAndroid: state.isAndroid, isInstalled: state.isInstalled
+    };
   }
 
   function notify() {
@@ -43,12 +48,12 @@
     // Se guarda para el botón «Instalar» de la página de inicio (FR-010).
     event.preventDefault();
     installEvent = event;
-    set({ canInstall: true });
+    set({ canInstall: true, isInstalled: false });
   });
 
   window.addEventListener('appinstalled', function () {
     installEvent = null;
-    set({ canInstall: false });
+    set({ canInstall: false, isInstalled: true });
   });
 
   if (window.matchMedia) {
@@ -113,9 +118,15 @@
       if (!installEvent) return Promise.resolve(false);
       var event = installEvent;
       installEvent = null;
-      set({ canInstall: false });
+      // El estado cambia con la respuesta: antes, la nota de Android asomaría detrás del diálogo.
+      // Si entretanto llega otro aviso del navegador, el botón sigue.
       return event.prompt().then(function () { return event.userChoice; }).then(function (choice) {
-        return choice.outcome === 'accepted';
+        var accepted = choice.outcome === 'accepted';
+        set({ canInstall: !accepted && !!installEvent, isInstalled: accepted });
+        return accepted;
+      }, function (error) {
+        set({ canInstall: !!installEvent });
+        throw error;
       });
     },
     applyUpdate: function () {

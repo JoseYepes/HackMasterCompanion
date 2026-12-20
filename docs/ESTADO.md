@@ -4,7 +4,7 @@
 > las specs: decisiones tomadas de palabra, hallazgos y lo que queda por decidir. Actualízala al
 > terminar cada sesión.
 
-Última actualización: 2026-12-14
+Última actualización: 2026-12-20
 
 ## Dónde estamos
 
@@ -78,6 +78,9 @@
   iPhone no se puede cerrar; el aviso «sin conexión» de la cabecera no se ha visto a 390 px (en el
   sitio de prueba no hay cuenta configurada); en Android, si la aplicación instalada se queda abierta
   en segundo plano, la versión nueva tarda en entrar hasta que se pulsa «Actualizar» o se cierra.
+  **Nota para Android (2026-12-20)**: el usuario no vio «Instalar» en su móvil. La web publicada es
+  instalable (comprobado con Chromium), pero el navegador no siempre lanza el aviso del que depende el
+  botón. Ahora, en Android y sin ese aviso, el inicio explica cómo instalar desde el menú (FR-010).
   **Falta**: la prueba del usuario en su móvil (T016, SC-002: abrir en modo avión en menos de 3 s).
 
 - **F008 (Dados personalizables y sonido)**, pedida por el usuario el 2026-11-18. Rama

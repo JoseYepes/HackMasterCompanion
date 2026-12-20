@@ -54,6 +54,12 @@ Chrome y Edge lanzan `beforeinstallprompt` si la aplicación es instalable; `pwa
 detecta iPhone/iPad (incluido el iPad que se presenta como Mac) y se muestra la nota. Abierta como
 aplicación (`display-mode: standalone` o `navigator.standalone`) no se muestra nada.
 
+**Android sin `beforeinstallprompt` (2026-12-20)**: el evento no está garantizado. Chrome espera a que
+la persona use un poco la página y no lo lanza si la aplicación ya está instalada; otros navegadores
+pueden no lanzarlo nunca. El usuario no vio el botón en su móvil. En Android, sin el evento, se muestra
+una nota con los pasos del menú; si llega, la sustituye el botón. La web no puede saber si ya está
+instalada cuando se abre en el navegador: ahí la nota puede salir aunque lo esté.
+
 ## R5. Icono (aclaración 4)
 
 Dibujo propio: silueta de un d20 (hexágono con sus caras triangulares) dorado `#c9a24a` con el número

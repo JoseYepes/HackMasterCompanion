@@ -32,8 +32,14 @@ Las pruebas van **antes** del código y se ven fallar.
 - [x] T012 Trabajo de CI `published` en `.github/workflows/ci.yml`: publicar, `apply-base-path.sh`, instalar Chromium y `--filter Category=Published`.
 - [x] T013 Comprobar SC-006 (lo descargado antes de verse crece < 1 %) y anotarlo; actualizar `tests/README.md`.
 - [x] T014 Revisión independiente con un subagente; corregir con prueba cada hallazgo.
-- [ ] T015 `docs/ESTADO.md`, pull request y CI en verde.
+- [x] T015 `docs/ESTADO.md`, pull request y CI en verde.
 - [ ] T016 Prueba del usuario en su móvil (SC-002), tras publicar.
+
+## Fase 6: Nota para Android (2026-12-20)
+
+- [x] T017 [US2] Pruebas bUnit y del sitio publicado (390 y 820 px): nota en Android sin aviso del navegador, el botón la sustituye y nada tras instalar (FR-010). Vistas fallar.
+- [x] T018 [US2] `isAndroid` e `isInstalled` en `js/pwa.js` y `PwaState`; nota en `Components/InstallPrompt.razor`. T017 en verde.
+- [x] T019 Revisión independiente con un subagente; corregido con prueba: la nota asomaba tras el diálogo de instalar, el modo «Sitio de escritorio» no se detectaba y el botón no volvía tras desinstalar.
 
 ## Dependencias
 
