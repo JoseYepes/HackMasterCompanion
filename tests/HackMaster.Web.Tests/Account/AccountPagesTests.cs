@@ -98,6 +98,20 @@ public class AccountPagesTests : BunitContext
         Assert.Equal(1, _sync.ReturnSyncs);
     }
 
+    [Fact]
+    public void Closing_Stops_Watching_The_Return__F006_FR006()
+    {
+        JSInterop.Setup<int>("hackmasterPwa.watchReturn", _ => true).SetResult(7);
+        var unwatch = JSInterop.SetupVoid("hackmasterPwa.unwatchReturn", _ => true);
+        _sync.SignIn("Ana");
+        var cut = Render<AccountNotices>();
+        cut.WaitForAssertion(() => Assert.NotNull(cut.Instance));
+
+        cut.Instance.Dispose();
+
+        cut.WaitForAssertion(() => Assert.Equal(7, Assert.Single(unwatch.Invocations).Arguments[0]));
+    }
+
     [Theory]
     [InlineData(SyncStatus.Pending, "sync-pending")]
     [InlineData(SyncStatus.Failed, "sync-failed")]

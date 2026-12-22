@@ -10,6 +10,8 @@
 | `install()` → `bool` | Abre el aviso de instalar del navegador; `true` si se aceptó. |
 | `applyUpdate()` | Manda `{ type: 'SKIP_WAITING' }` al trabajador que espera; la página se recarga al cambiar. |
 | `isOffline()` → `bool` | `true` si el navegador dice que no hay conexión (`navigator.onLine === false`). |
+| `watchReturn(dotnetRef)` → `id` | Llama a `dotnetRef.invokeMethodAsync('OnReturned')` al volver a la aplicación (`visibilitychange` a visible) y al recuperar la conexión (`online`). Lo usa la cuenta (F006 FR-006). |
+| `unwatchReturn(id)` | Deja de avisar. |
 
 `estado` (se lee en C# como `PwaState`):
 

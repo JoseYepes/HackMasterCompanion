@@ -218,6 +218,26 @@ public class AccountSyncTests
     }
 
     [Fact]
+    public async Task A_Failed_Return_Does_Not_Block_The_Next_One__F006_FR006()
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        _api.Offline = true;
+        _clock = At.AddMinutes(1);
+        await sync.SyncOnReturnAsync();
+        _api.Seed("character:c9", SyncKinds.Character, StoredData.CharactersVersion, At.AddMinutes(1),
+            System.Text.Json.JsonSerializer.Serialize(Pj("c9", "Del móvil"), GameDataJson.Options));
+
+        // El móvil vuelve a tener red justo después (`online`), dentro de los 10 s.
+        _api.Offline = false;
+        _clock = At.AddMinutes(1).AddSeconds(2);
+        await sync.SyncOnReturnAsync();
+        await _characters.LoadAsync();
+
+        Assert.Equal(["Del móvil"], _characters.Characters.Select(c => c.Name));
+    }
+
+    [Fact]
     public async Task Returning_Without_Session_Asks_Nothing__F006_FR012()
     {
         _user = null;

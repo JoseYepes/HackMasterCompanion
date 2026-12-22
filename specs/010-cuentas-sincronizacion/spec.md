@@ -135,7 +135,8 @@ Como jugador, quiero poder descargar todo lo que hay en mi cuenta y borrar la cu
   queda pendiente y se sube al volver.
 - **FR-006**: Con sesión, se traen los cambios de la cuenta al abrir la aplicación o recargar, al
   volver a ella (la pestaña o la aplicación vuelve a verse) y al recuperar la conexión. Al volver,
-  como mucho una vez cada 10 s, para no repetir peticiones al cambiar de ventana seguido.
+  como mucho una vez cada 10 s, para no repetir peticiones al cambiar de ventana seguido; una
+  petición que falla no cuenta para ese límite.
 - **FR-007**: Si un elemento se cambió en dos sitios, gana el cambio más reciente y se avisa.
 - **FR-008**: Los datos de cada cuenta solo los lee y cambia esa cuenta; el servicio lo comprueba en
   cada petición.
@@ -178,6 +179,7 @@ Como jugador, quiero poder descargar todo lo que hay en mi cuenta y borrar la cu
 - No se comparten datos entre cuentas (por ejemplo, el DJ viendo las fichas del grupo); queda fuera
   de F006.
 - El historial de tiradas se sincroniza con el mismo límite que tiene hoy en el dispositivo.
-- La sincronización es al abrir, al recargar y tras cada cambio; no hace falta ver en directo lo que
-  cambia otro dispositivo abierto a la vez.
+- La sincronización es al abrir, al recargar, al volver a la aplicación, al recuperar la conexión y
+  tras cada cambio (FR-006); no hace falta ver en directo, sin volver a ella, lo que cambia otro
+  dispositivo abierto a la vez.
 - Los datos del juego siguen publicándose como hoy y no requieren sesión.

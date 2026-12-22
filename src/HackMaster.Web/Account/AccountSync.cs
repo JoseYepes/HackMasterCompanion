@@ -294,8 +294,15 @@ public sealed class AccountSync : IAccountSync, IDisposable
             return;
         }
 
-        _lastReturnSync = now;
+        var before = _state.LastSync;
         await SyncNowAsync();
+
+        // Solo cuenta si la lectura llegó (sin red no cambia LastSync): el `online` que suele llegar
+        // justo después debe poder pedir.
+        if (_state.LastSync != before)
+        {
+            _lastReturnSync = now;
+        }
     }
 
     public async Task SyncNowAsync()

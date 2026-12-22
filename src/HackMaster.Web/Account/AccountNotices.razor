@@ -70,6 +70,7 @@
     private IAccountSync? _sync;
     private DotNetObjectReference<AccountNotices>? _self;
     private int? _watchId;
+    private bool _disposed;
 
     protected override void OnInitialized()
     {
@@ -96,6 +97,11 @@
     /// <summary>Pide a js/pwa.js que avise al volver a la aplicación. Sin el script se sigue como antes.</summary>
     private async Task WatchReturnAsync()
     {
+        if (_disposed)
+        {
+            return;
+        }
+
         _self = DotNetObjectReference.Create(this);
         try
         {
@@ -125,6 +131,7 @@
 
     public void Dispose()
     {
+        _disposed = true;
         if (_sync is not null)
         {
             _sync.Changed -= OnChanged;
