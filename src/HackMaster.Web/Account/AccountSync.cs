@@ -495,6 +495,11 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
         _online = true;
         SetStatus(_state.Pending.Count > 0 ? SyncStatus.Pending : SyncStatus.Synced);
+        if (merge.Apply.Count > 0)
+        {
+            // Las páginas vuelven a leer lo guardado aunque el estado no haya cambiado.
+            RaiseChanged();
+        }
     }
 
     private async Task PushAsync()

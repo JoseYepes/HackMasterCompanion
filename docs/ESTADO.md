@@ -393,6 +393,15 @@
     401 con un token válido (emisor, audiencia, `scp` y `email` correctos). La Static Web App
     sustituye la cabecera `Authorization` antes de llegar a la función; es lo que debía comprobar
     T004. El token va ahora en la cabecera propia `X-HackMaster-Token`.
+  - Paso 13 hecho (2026-12-20): `ADMIN_ACCOUNT_IDS` guardado y desplegado; el usuario entra como
+    administrador y ve «Invitaciones». Un despliegue de la API falló tres veces seguidas con
+    «Failed to deploy the Azure Functions» y salió bien al reintentarlo sin cambios: si vuelve a
+    pasar, reintentar antes de buscar la causa.
+  - Comprobación a mano (2026-12-22): la ficha cambiada sin conexión en el móvil llegó a la cuenta
+    y al ordenador, pero las listas de fichas y conjuntos no se actualizaban al terminar de
+    conectar; solo se veían al volver a entrar en la página. Ahora se vuelven a leer cuando cambia
+    la sesión o llegan datos (`AccountDataRefresh`). Los editores no se refrescan solos, para no
+    pisar lo que se está escribiendo. El historial de los dados tampoco: queda pendiente.
 
   En Azure ya existen el presupuesto, el grupo `hackmaster-rg` (en `westeurope`, solo metadatos),
   Cosmos DB y la Static Web App.

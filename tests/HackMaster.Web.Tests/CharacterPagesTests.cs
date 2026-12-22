@@ -63,6 +63,21 @@ public class CharacterPagesTests : BunitContext
     }
 
     [Fact]
+    public void The_List_Shows_What_Arrives_From_The_Account_Without_Reloading__F006_FR004()
+    {
+        var sync = new Account.FakeAccountSync();
+        Services.AddSingleton<HackMaster.Web.Account.IAccountSync>(sync);
+        var cut = Render<Characters>();
+        Assert.NotEmpty(cut.FindAll("[data-testid=characters-empty]"));
+
+        // La sincronización guarda en el dispositivo lo que llega de la cuenta y avisa.
+        Save(Grimbold());
+        sync.RaiseChanged();
+
+        cut.WaitForAssertion(() => Assert.Equal("Grimbold", cut.Find("[data-testid=character-row] .character-name").TextContent.Trim()));
+    }
+
+    [Fact]
     public void The_List_Shows_Name_Race_Class_And_Level_With_A_Link__FR001()
     {
         Save(Grimbold());

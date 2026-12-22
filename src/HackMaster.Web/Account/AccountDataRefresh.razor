@@ -1,0 +1,32 @@
+@implements IDisposable
+@inject IServiceProvider Services
+
+@* Avisa a la página cuando cambia la sesión o llegan datos de la cuenta (F006 FR-004), para que
+   vuelva a leer lo guardado y lo muestre sin recargar. Sin cuentas configuradas no hace nada. *@
+
+@code {
+    private IAccountSync? _sync;
+
+    /// <summary>Qué hacer al cambiar: normalmente, volver a leer lo guardado en el dispositivo.</summary>
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _sync = Services.GetService(typeof(IAccountSync)) as IAccountSync;
+        if (_sync is not null)
+        {
+            _sync.Changed += OnSyncChanged;
+        }
+    }
+
+    private void OnSyncChanged() => _ = InvokeAsync(() => OnChanged.InvokeAsync());
+
+    public void Dispose()
+    {
+        if (_sync is not null)
+        {
+            _sync.Changed -= OnSyncChanged;
+        }
+    }
+}

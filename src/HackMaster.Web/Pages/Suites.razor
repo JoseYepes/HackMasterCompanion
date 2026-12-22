@@ -10,6 +10,7 @@
 <p><a class="button-link" href="conjuntos/nuevo" data-testid="suite-create">Crear conjunto</a></p>
 
 <PlayerSuitesError />
+<AccountDataRefresh OnChanged="ReloadAsync" />
 
 <div class="search">
     <label for="suite-search">Buscar por nombre</label>
@@ -35,7 +36,10 @@
     private IReadOnlyList<SkillSuite> _official = [];
 
     /// <summary>Los conjuntos del jugador se leen del dispositivo; al llegar se vuelve a filtrar.</summary>
-    protected override async Task OnInitializedAsync()
+    protected override Task OnInitializedAsync() => ReloadAsync();
+
+    /// <summary>Vuelve a leer los conjuntos del jugador (al abrir y al llegar datos de la cuenta).</summary>
+    private async Task ReloadAsync()
     {
         await PlayerSuites.LoadAsync();
         Show(_text);

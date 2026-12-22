@@ -2,6 +2,8 @@
 @inject PlayerSuites PlayerSuites
 @inject NavigationManager Navigation
 
+<AccountDataRefresh OnChanged="ReloadAsync" />
+
 @if (!_loaded)
 {
     <p>Cargando…</p>
@@ -48,10 +50,16 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
+        _confirmDelete = false;
+        await ReloadAsync();
+    }
+
+    /// <summary>Vuelve a leer el conjunto (al abrir y al llegar datos de la cuenta).</summary>
+    private async Task ReloadAsync()
+    {
         await PlayerSuites.LoadAsync();
         _suite = PlayerSuites.FindCustomSuite(Slug);
         _mine = PlayerSuites.IsPlayerSuite(Slug);
-        _confirmDelete = false;
         _loaded = true;
     }
 
