@@ -1,5 +1,6 @@
 using AngleSharp.Dom;
 using Bunit;
+using HackMaster.Domain;
 using HackMaster.Web.Pages;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
@@ -55,6 +56,22 @@ public class SuitesPageTests : BunitContext
         var cut = Render<SuiteEditor>();
 
         cut.WaitForAssertion(() => Assert.Contains("No se pudieron leer tus conjuntos", cut.Find("[data-testid=player-suites-error]").TextContent, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task List_Shows_Suites_That_Arrive_From_The_Account_Without_Reloading__F006_FR004()
+    {
+        var sync = new Account.FakeAccountSync();
+        Services.AddSingleton<HackMaster.Web.Account.IAccountSync>(sync);
+        var cut = RenderList();
+        Assert.DoesNotContain("Naturalista", Names(cut.Find("[data-testid=custom-suites]")));
+
+        // La sincronización guarda en el dispositivo lo que llega de la cuenta y avisa.
+        var suites = Services.GetRequiredService<PlayerSuites>();
+        await suites.SaveAsync("Naturalista", [new(ElementKind.Skill, "botanica"), new(ElementKind.Skill, "zoologia")], [Ability.INT], null, DateTimeOffset.Now);
+        sync.RaiseChanged();
+
+        cut.WaitForAssertion(() => Assert.Contains("Naturalista", Names(cut.Find("[data-testid=custom-suites]"))));
     }
 
     [Fact]
