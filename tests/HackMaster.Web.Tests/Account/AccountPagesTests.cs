@@ -85,6 +85,33 @@ public class AccountPagesTests : BunitContext
         Assert.Equal(1, _sync.Initializations);
     }
 
+    [Fact]
+    public async Task Returning_To_The_App_Asks_The_Account_For_Changes__F006_FR006()
+    {
+        var watch = JSInterop.Setup<int>("hackmasterPwa.watchReturn", _ => true).SetResult(7);
+        _sync.SignIn("Ana");
+        var cut = Render<AccountNotices>();
+        cut.WaitForAssertion(() => Assert.Single(watch.Invocations));
+
+        await cut.InvokeAsync(() => cut.Instance.OnReturned());
+
+        Assert.Equal(1, _sync.ReturnSyncs);
+    }
+
+    [Fact]
+    public void Closing_Stops_Watching_The_Return__F006_FR006()
+    {
+        JSInterop.Setup<int>("hackmasterPwa.watchReturn", _ => true).SetResult(7);
+        var unwatch = JSInterop.SetupVoid("hackmasterPwa.unwatchReturn", _ => true);
+        _sync.SignIn("Ana");
+        var cut = Render<AccountNotices>();
+        cut.WaitForAssertion(() => Assert.NotNull(cut.Instance));
+
+        cut.Instance.Dispose();
+
+        cut.WaitForAssertion(() => Assert.Equal(7, Assert.Single(unwatch.Invocations).Arguments[0]));
+    }
+
     [Theory]
     [InlineData(SyncStatus.Pending, "sync-pending")]
     [InlineData(SyncStatus.Failed, "sync-failed")]
@@ -264,6 +291,8 @@ public sealed class FakeAccountSync : IAccountSync
 
     public int Deletions { get; private set; }
 
+    public int ReturnSyncs { get; private set; }
+
     public int InvitationLists { get; private set; }
 
     public event Action? Changed;
@@ -304,6 +333,12 @@ public sealed class FakeAccountSync : IAccountSync
     }
 
     public Task SyncNowAsync() => Task.CompletedTask;
+
+    public Task SyncOnReturnAsync()
+    {
+        ReturnSyncs++;
+        return Task.CompletedTask;
+    }
 
     public Task ThemeChangedAsync(string mode) => Task.CompletedTask;
 

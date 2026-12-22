@@ -89,6 +89,9 @@ public interface IAccountSync
 
     Task SyncNowAsync();
 
+    /// <summary>Al volver a la aplicación: trae los cambios de la cuenta, como mucho una vez cada 10 s (FR-006).</summary>
+    Task SyncOnReturnAsync();
+
     Task ThemeChangedAsync(string mode);
 
     Task UploadDeviceDataAsync();
@@ -116,6 +119,9 @@ public sealed class AccountSync : IAccountSync, IDisposable
     private const string SyncKey = "hackmaster.sync";
     private const string Unreachable = "No se ha podido conectar con la cuenta. Inténtalo más tarde.";
 
+    /// <summary>Al volver a la aplicación, como mucho una petición cada 10 s (FR-006).</summary>
+    private static readonly TimeSpan ReturnInterval = TimeSpan.FromSeconds(10);
+
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     private readonly AccountAuth _auth;
@@ -131,6 +137,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
     private SyncState _state = SyncState.Empty;
     private Task _tail = Task.CompletedTask;
     private bool _online;
+    private DateTimeOffset _lastReturnSync = DateTimeOffset.MinValue;
     private CancellationTokenSource? _retries;
 
     public AccountSync(
@@ -277,6 +284,25 @@ public sealed class AccountSync : IAccountSync, IDisposable
         _snapshot.Clear();
         RaiseChanged();
         _auth.SignOut();
+    }
+
+    public async Task SyncOnReturnAsync()
+    {
+        var now = _now();
+        if (State != AccountState.SignedIn || now - _lastReturnSync < ReturnInterval)
+        {
+            return;
+        }
+
+        var before = _state.LastSync;
+        await SyncNowAsync();
+
+        // Solo cuenta si la lectura llegó (sin red no cambia LastSync): el `online` que suele llegar
+        // justo después debe poder pedir.
+        if (_state.LastSync != before)
+        {
+            _lastReturnSync = now;
+        }
     }
 
     public async Task SyncNowAsync()

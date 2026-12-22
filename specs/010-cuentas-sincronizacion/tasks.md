@@ -137,6 +137,9 @@
   3. hacer la preparación única de quickstart.md.
 - [ ] T041 Comprobación a mano del usuario (quickstart.md, «Comprobación a mano»); el coste del mes debe ser 0 € (SC-005).
 - [ ] T042 Actualizar `docs/ESTADO.md` y `docs/PRODUCTO.md`: F006 hecho y la dirección de la API.
+- [X] T043 Traer los cambios al volver a la aplicación (FR-006, aclaración del 2026-12-22):
+  - `IAccountSync.SyncOnReturnAsync` en `src/HackMaster.Web/Account/AccountSync.cs`: solo con sesión y como mucho una vez cada 10 s; tests en `AccountSyncTests`;
+  - `hackmasterPwa.watchReturn` en `wwwroot/js/pwa.js` (pestaña visible de nuevo o conexión recuperada), que `AccountNotices` usa; test bUnit en `AccountPagesTests`.
 
 ## Dependencies & Execution Order
 
