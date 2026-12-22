@@ -1,5 +1,7 @@
+@using Microsoft.JSInterop
 @implements IDisposable
 @inject IServiceProvider Services
+@inject IJSRuntime JS
 
 @* Avisos de la cuenta bajo la cabecera (F006; contracts/ui.md): sin invitación, estado de la
    sincronización, conflictos y la pregunta de la primera sesión (US4). También arranca la sesión. *@
@@ -66,6 +68,8 @@
 @code {
     private readonly List<string> _warnings = [];
     private IAccountSync? _sync;
+    private DotNetObjectReference<AccountNotices>? _self;
+    private int? _watchId;
 
     protected override void OnInitialized()
     {
@@ -85,8 +89,27 @@
         {
             await _sync.InitializeAsync();
             _sync.StartRetries();
+            await WatchReturnAsync();
         }
     }
+
+    /// <summary>Pide a js/pwa.js que avise al volver a la aplicación. Sin el script se sigue como antes.</summary>
+    private async Task WatchReturnAsync()
+    {
+        _self = DotNetObjectReference.Create(this);
+        try
+        {
+            _watchId = await JS.InvokeAsync<int>("hackmasterPwa.watchReturn", _self);
+        }
+        catch (JSException)
+        {
+            _watchId = null;
+        }
+    }
+
+    /// <summary>La pestaña o la aplicación vuelve a verse, o vuelve la conexión (js/pwa.js).</summary>
+    [JSInvokable]
+    public Task OnReturned() => _sync?.SyncOnReturnAsync() ?? Task.CompletedTask;
 
     private void OnChanged() => InvokeAsync(StateHasChanged);
 
@@ -107,5 +130,13 @@
             _sync.Changed -= OnChanged;
             _sync.Warning -= OnWarning;
         }
+
+        if (_watchId is { } id)
+        {
+            // Se deja de escuchar sin esperar: al cerrar, el script puede no estar ya.
+            _ = JS.InvokeVoidAsync("hackmasterPwa.unwatchReturn", id).AsTask().ContinueWith(_ => { }, TaskScheduler.Default);
+        }
+
+        _self?.Dispose();
     }
 }

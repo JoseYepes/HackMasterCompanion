@@ -18,6 +18,7 @@ public class AccountSyncTests
     private readonly PlayerCharacters _characters;
     private AccountUser? _user = new("cuenta-a", "Ana");
     private int _signIns;
+    private DateTimeOffset _clock = At;
     private int _signOuts;
 
     public AccountSyncTests()
@@ -41,7 +42,7 @@ public class AccountSyncTests
         _indexed,
         _suites,
         _js,
-        () => At);
+        () => _clock);
 
     private static Character Pj(string id, string name, DateTimeOffset? updated = null) =>
         new() { Id = id, Name = name, CreatedAt = At, UpdatedAt = updated ?? At };
@@ -182,6 +183,53 @@ public class AccountSyncTests
         Assert.Equal(SyncStatus.Failed, sync.Status);
         Assert.Single((await StateAsync()).Pending);
     }
+
+    [Fact]
+    public async Task Returning_To_The_App_Brings_The_Changes_From_Another_Device__F006_FR006()
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        _api.Seed("character:c9", SyncKinds.Character, StoredData.CharactersVersion, At.AddMinutes(1),
+            System.Text.Json.JsonSerializer.Serialize(Pj("c9", "Del móvil"), GameDataJson.Options));
+        _clock = At.AddMinutes(1);
+
+        await sync.SyncOnReturnAsync();
+        await _characters.LoadAsync();
+
+        Assert.Equal(["Del móvil"], _characters.Characters.Select(c => c.Name));
+    }
+
+    [Fact]
+    public async Task Returning_Again_Within_10_Seconds_Does_Not_Ask_Again__F006_FR006()
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        _clock = At.AddMinutes(1);
+        await sync.SyncOnReturnAsync();
+        var pulls = PullCount();
+
+        _clock = At.AddMinutes(1).AddSeconds(9);
+        await sync.SyncOnReturnAsync();
+        Assert.Equal(pulls, PullCount());
+
+        _clock = At.AddMinutes(1).AddSeconds(11);
+        await sync.SyncOnReturnAsync();
+        Assert.Equal(pulls + 1, PullCount());
+    }
+
+    [Fact]
+    public async Task Returning_Without_Session_Asks_Nothing__F006_FR012()
+    {
+        _user = null;
+        var sync = NewSync();
+        await sync.InitializeAsync();
+
+        await sync.SyncOnReturnAsync();
+
+        Assert.Empty(_api.Requests);
+    }
+
+    private int PullCount() => _api.Requests.Count(r => r.Method == HttpMethod.Get && r.RequestUri!.AbsolutePath == "/api/data");
 
     [Fact]
     public async Task Opening_Brings_The_Changes_From_Another_Device__F006_FR006()

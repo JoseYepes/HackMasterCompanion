@@ -15,6 +15,11 @@
 - Q: ¿Con qué cuentas se inicia sesión? → A: Microsoft (personal) y Google.
 - Q: ¿Quién puede crear cuenta? → A: solo las personas que invite el administrador, por correo.
 
+### Session 2026-12-22
+
+- Q: ¿Basta con traer los cambios al abrir? → A: no; también al volver a la aplicación (comprobación
+  a mano: con la web abierta en el ordenador, el cambio hecho en el móvil no se veía sin recargar).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Iniciar sesión y guardar en la cuenta (Priority: P1)
@@ -128,7 +133,9 @@ Como jugador, quiero poder descargar todo lo que hay en mi cuenta y borrar la cu
   historial de tiradas, el aspecto de los dados y el modo de pantalla.
 - **FR-005**: Cada cambio se guarda primero en el dispositivo y después en la cuenta; sin conexión,
   queda pendiente y se sube al volver.
-- **FR-006**: Al abrir la aplicación o recargar con sesión, se traen los cambios de la cuenta.
+- **FR-006**: Con sesión, se traen los cambios de la cuenta al abrir la aplicación o recargar, al
+  volver a ella (la pestaña o la aplicación vuelve a verse) y al recuperar la conexión. Al volver,
+  como mucho una vez cada 10 s, para no repetir peticiones al cambiar de ventana seguido.
 - **FR-007**: Si un elemento se cambió en dos sitios, gana el cambio más reciente y se avisa.
 - **FR-008**: Los datos de cada cuenta solo los lee y cambia esa cuenta; el servicio lo comprueba en
   cada petición.

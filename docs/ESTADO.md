@@ -402,6 +402,11 @@
     conectar; solo se veían al volver a entrar en la página. Ahora se vuelven a leer cuando cambia
     la sesión o llegan datos (`AccountDataRefresh`). Los editores no se refrescan solos, para no
     pisar lo que se está escribiendo. El historial de los dados tampoco: queda pendiente.
+  - El cambio hecho en el móvil sin conexión llegó a la cuenta (comprobación 2, hecha con el wifi
+    apagado), pero el ordenador con la web abierta no lo veía sin recargar: los cambios solo se
+    traían al abrir. Con el visto bueno del usuario se amplió FR-006 (aclaración del 2026-12-22,
+    T043): también al volver a la pestaña o a la aplicación y al recuperar la conexión, como mucho
+    una vez cada 10 s. Comprobado en local con la cuenta real.
 
   En Azure ya existen el presupuesto, el grupo `hackmaster-rg` (en `westeurope`, solo metadatos),
   Cosmos DB y la Static Web App.

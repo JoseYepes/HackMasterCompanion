@@ -4,7 +4,19 @@
 (function () {
   var state = { updateReady: false, canInstall: false, isIos: false, isStandalone: false };
   var subscribers = {};
+  var returnWatchers = {};
   var nextId = 1;
+
+  function notifyReturn() {
+    Object.keys(returnWatchers).forEach(function (id) {
+      returnWatchers[id].invokeMethodAsync('OnReturned').catch(function () { });
+    });
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') notifyReturn();
+  });
+  window.addEventListener('online', notifyReturn);
   var installEvent = null;
   var registration = null;
 
@@ -108,6 +120,16 @@
     },
     unsubscribe: function (id) {
       delete subscribers[id];
+    },
+    // Avisa al volver a la aplicación (la pestaña vuelve a verse) o al recuperar la conexión, para
+    // traer los cambios de la cuenta (F006 FR-006). La aplicación limita cada cuánto pregunta.
+    watchReturn: function (dotnetRef) {
+      var id = nextId++;
+      returnWatchers[id] = dotnetRef;
+      return id;
+    },
+    unwatchReturn: function (id) {
+      delete returnWatchers[id];
     },
     install: function () {
       if (!installEvent) return Promise.resolve(false);
