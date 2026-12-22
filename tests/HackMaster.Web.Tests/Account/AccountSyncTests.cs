@@ -289,6 +289,9 @@ public class AccountSyncTests
     [Fact]
     public async Task Later_Opening_Asks_Only_For_What_Changed__F006_FR006()
     {
+        // Con un dato en la cuenta, la hora de la API avanza y la siguiente lectura no pide todo.
+        _api.Seed("character:c1", SyncKinds.Character, StoredData.CharactersVersion, At,
+            System.Text.Json.JsonSerializer.Serialize(Pj("c1", "Uno"), GameDataJson.Options));
         var sync = NewSync();
         await sync.InitializeAsync();
         var since = (await StateAsync()).LastSync;
@@ -296,7 +299,9 @@ public class AccountSyncTests
         await sync.SyncNowAsync();
 
         Assert.NotNull(since);
-        Assert.Contains($"since={since!.Value.ToUnixTimeSeconds()}", _api.Requests.Last(r => r.RequestUri!.AbsolutePath == "/api/data").RequestUri!.Query);
+        Assert.True(since!.Value.ToUnixTimeSeconds() > 0);
+        var query = _api.Requests.Last(r => r.RequestUri!.AbsolutePath == "/api/data").RequestUri!.Query;
+        Assert.Equal($"since={since.Value.ToUnixTimeSeconds()}", System.Web.HttpUtility.ParseQueryString(query).ToString());
     }
 
     [Fact]

@@ -407,6 +407,10 @@
     traían al abrir. Con el visto bueno del usuario se amplió FR-006 (aclaración del 2026-12-22,
     T043): también al volver a la pestaña o a la aplicación y al recuperar la conexión, como mucho
     una vez cada 10 s. Comprobado en local con la cuenta real.
+  - En la web publicada el límite de 10 s no actuaba: la API real solo adelanta `serverTime`
+    cuando hay datos nuevos, y el cliente miraba `LastSync` para saber si la lectura había ido bien.
+    La API falsa de los tests adelantaba siempre la hora y lo ocultaba; ahora se comporta como la
+    real, y el cliente cuenta las lecturas correctas.
 
   En Azure ya existen el presupuesto, el grupo `hackmaster-rg` (en `westeurope`, solo metadatos),
   Cosmos DB y la Static Web App.
