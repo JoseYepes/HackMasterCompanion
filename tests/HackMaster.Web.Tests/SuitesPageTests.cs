@@ -66,9 +66,19 @@ public class SuitesPageTests : BunitContext
         var cut = RenderList();
         Assert.DoesNotContain("Naturalista", Names(cut.Find("[data-testid=custom-suites]")));
 
-        // La sincronización guarda en el dispositivo lo que llega de la cuenta y avisa.
-        var suites = Services.GetRequiredService<PlayerSuites>();
-        await suites.SaveAsync("Naturalista", [new(ElementKind.Skill, "botanica"), new(ElementKind.Skill, "zoologia")], [Ability.INT], null, DateTimeOffset.Now);
+        // La sincronización guarda en el dispositivo lo que llega de la cuenta (aquí, otra instancia
+        // que escribe en el almacenamiento), invalida lo leído y avisa: la página debe volver a leer.
+        string? written = null;
+        JSInterop.SetupVoid("localStorage.setItem", call =>
+        {
+            written = call.Arguments[1] as string;
+            return (string?)call.Arguments[0] == "hackmaster.suites";
+        }).SetVoidResult();
+        var other = new PlayerSuites(Services.GetRequiredService<GameData>(), new BrowserStore(JSInterop.JSRuntime));
+        await other.SaveAsync("Naturalista", [new(ElementKind.Skill, "botanica"), new(ElementKind.Skill, "zoologia")], [Ability.INT], null, DateTimeOffset.Now);
+        Assert.NotNull(written);
+        JSInterop.Setup<string?>("localStorage.getItem", "hackmaster.suites").SetResult(written);
+        Services.GetRequiredService<PlayerSuites>().Invalidate();
         sync.RaiseChanged();
 
         cut.WaitForAssertion(() => Assert.Contains("Naturalista", Names(cut.Find("[data-testid=custom-suites]"))));

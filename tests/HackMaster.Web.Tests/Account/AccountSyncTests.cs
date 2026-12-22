@@ -202,6 +202,23 @@ public class AccountSyncTests
     }
 
     [Fact]
+    public async Task Data_From_The_Account_Notifies_The_Pages_Even_If_The_Status_Stays_The_Same__F006_FR004()
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        Assert.Equal(SyncStatus.Synced, sync.Status);
+        var changes = 0;
+        sync.Changed += () => changes++;
+        _api.Seed("character:c9", SyncKinds.Character, StoredData.CharactersVersion, At.AddMinutes(1),
+            System.Text.Json.JsonSerializer.Serialize(Pj("c9", "Del móvil"), GameDataJson.Options));
+
+        await sync.SyncNowAsync();
+
+        Assert.Equal(SyncStatus.Synced, sync.Status);
+        Assert.True(changes > 0);
+    }
+
+    [Fact]
     public async Task Later_Opening_Asks_Only_For_What_Changed__F006_FR006()
     {
         var sync = NewSync();
