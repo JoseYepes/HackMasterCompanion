@@ -91,8 +91,10 @@ public sealed class FakeApi : HttpMessageHandler
                 DuringPull?.Invoke();
                 DuringPull = null;
                 var since = long.TryParse(query["since"], out var s) ? s : 0;
-                var items = new JsonArray([.. Docs.Values.Where(d => (long)d["ts"]! >= since).Select(Public)]);
-                return Json(HttpStatusCode.OK, new JsonObject { ["items"] = items, ["serverTime"] = ++ServerTime });
+                var found = Docs.Values.Where(d => (long)d["ts"]! >= since).ToList();
+                // Como la API real (DataApi.GetDataAsync): el _ts más reciente, o el `since` si no hay nada.
+                var serverTime = found.Select(d => (long)d["ts"]!).DefaultIfEmpty(since).Max();
+                return Json(HttpStatusCode.OK, new JsonObject { ["items"] = new JsonArray([.. found.Select(Public)]), ["serverTime"] = serverTime });
             case ("GET", "/api/export"):
                 return Json(HttpStatusCode.OK, new JsonObject { ["schemaVersion"] = 1, ["items"] = new JsonArray([.. Docs.Values.Select(Public)]) });
             case ("DELETE", "/api/account"):

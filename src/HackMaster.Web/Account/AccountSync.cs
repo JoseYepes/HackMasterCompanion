@@ -138,6 +138,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
     private Task _tail = Task.CompletedTask;
     private bool _online;
     private DateTimeOffset _lastReturnSync = DateTimeOffset.MinValue;
+    private int _pullsOk;
     private CancellationTokenSource? _retries;
 
     public AccountSync(
@@ -294,12 +295,12 @@ public sealed class AccountSync : IAccountSync, IDisposable
             return;
         }
 
-        var before = _state.LastSync;
+        var before = _pullsOk;
         await SyncNowAsync();
 
-        // Solo cuenta si la lectura llegó (sin red no cambia LastSync): el `online` que suele llegar
-        // justo después debe poder pedir.
-        if (_state.LastSync != before)
+        // Solo cuenta si la lectura llegó: sin red, el `online` que suele llegar justo después debe
+        // poder pedir. No vale mirar LastSync: la API no lo adelanta si no hay nada nuevo.
+        if (_pullsOk != before)
         {
             _lastReturnSync = now;
         }
@@ -509,6 +510,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
             return;
         }
 
+        _pullsOk++;
         var incoming = body.GetProperty("items").Deserialize<List<DocWire>>(JsonOptions)!.Select(d => d.ToDoc()).ToList();
         var merge = SyncMerge.ApplyIncoming(incoming, _state);
         _state = merge.State with { LastSync = DateTimeOffset.FromUnixTimeSeconds(body.GetProperty("serverTime").GetInt64()) };
