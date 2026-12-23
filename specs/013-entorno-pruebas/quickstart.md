@@ -4,7 +4,8 @@
 
 1. Con la aprobación del usuario, fusionar en `main` el pull request de F028. `azure.yml` baja la base
    `hackmaster` a 600 RU/s. Comprobar en el portal: Cosmos DB → `hackmaster` → Scale.
-2. Crear `develop` desde `main`. `pruebas.yml` comprueba los 600 RU/s, crea los recursos de pruebas y
+2. Esperar a la hora de reloj siguiente: Cosmos cobra el máximo de RU/s de cada hora, y en la hora de la
+   bajada todavía cuentan los 1000. Después, crear `develop` desde `main`. `pruebas.yml` comprueba los 600 RU/s, crea los recursos de pruebas y
    publica la web y la API.
 3. El usuario añade en Entra, en «HackMaster Web», la dirección de vuelta de la web de pruebas.
 4. Entrar en pruebas con la cuenta de administración e invitar a las cuentas de prueba.

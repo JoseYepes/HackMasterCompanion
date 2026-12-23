@@ -25,9 +25,9 @@ Las pruebas van **antes** del código y se ven fallar.
 
 ## Fase 4: Revisión y puesta en marcha
 
-- [ ] T011 Revisión independiente con un subagente; corregir con prueba cada hallazgo.
+- [x] T011 Revisión independiente con un subagente; corregir con prueba cada hallazgo.
 - [ ] T012 Pull request a `main`, CI en verde y fusión. Comprobar que `hackmaster` queda en 600 RU/s y que la web de los usuarios funciona (FR-008).
-- [ ] T013 Crear `develop` desde `main`; `pruebas.yml` crea los recursos y publica.
+- [ ] T013 A partir de la hora de reloj siguiente (research R2), crear `develop` desde `main`; `pruebas.yml` crea los recursos y publica.
 
 ## Fase 5: Probar con cuenta (US3, P2)
 

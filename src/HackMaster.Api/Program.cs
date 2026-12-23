@@ -37,7 +37,8 @@ var host = new HostBuilder()
         services.AddSingleton(_ => CosmosStore.CreateClient(Setting("COSMOS_ENDPOINT"), Setting("COSMOS_KEY")));
         services.AddSingleton(sp => CosmosStore.Create(
             sp.GetRequiredService<Microsoft.Azure.Cosmos.CosmosClient>(),
-            Environment.GetEnvironmentVariable("COSMOS_DATABASE") is { Length: > 0 } db ? db : "hackmaster"));
+            // Sin valor por defecto: la clave es de toda la cuenta y hay una base por entorno (F028).
+            Setting("COSMOS_DATABASE")));
         services.AddSingleton<DataApi>();
     })
     .Build();

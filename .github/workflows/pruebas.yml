@@ -52,7 +52,7 @@ jobs:
           used=$(az cosmosdb sql database throughput show --account-name hackmaster-datos --name hackmaster \
             --resource-group "$RESOURCE_GROUP" --query resource.throughput --output tsv)
           echo "Base de los usuarios: $used RU/s"
-          if [ -z "$used" ] || [ "$used" -gt 600 ]; then
+          if ! [[ "$used" =~ ^[0-9]+$ ]] || [ "$used" -gt 600 ]; then
             echo "::error::La base hackmaster tiene que estar en 600 RU/s antes de crear la de pruebas (azure.yml en main)."
             exit 1
           fi
@@ -99,7 +99,16 @@ jobs:
 
       - name: Comprobar que responde
         run: |
-          curl -sSf --retry 10 --retry-delay 10 --retry-all-errors "${SITE_URL}habilidades" | grep -q '<title>HackMaster Pruebas</title>'
+          # Tiene que ser la versión recién publicada, no la anterior.
+          version=$(sed -nE 's/.*"version": "([^"]+)".*/\1/p' publish/wwwroot/service-worker-assets.js)
+          for i in $(seq 1 30); do
+            online=$(curl -sS "${SITE_URL}service-worker-assets.js" | sed -nE 's/.*"version": "([^"]+)".*/\1/p' || true)
+            [ "$online" = "$version" ] && break
+            sleep 10
+          done
+          echo "Versión publicada: $online; esperada: $version"
+          [ "$online" = "$version" ]
+          curl -sSf --retry 5 --retry-delay 10 --retry-all-errors "${SITE_URL}habilidades" | grep -q '<title>HackMaster Pruebas</title>'
           curl -sSI "$SITE_URL" | grep -qi '^x-robots-tag: noindex'
           # Sin sesión, la API rechaza la petición: responde y está protegida.
           code=$(curl -s -o /dev/null -w '%{http_code}' --retry 5 --retry-delay 10 "${SITE_URL}api/me")

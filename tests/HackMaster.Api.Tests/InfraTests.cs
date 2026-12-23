@@ -203,6 +203,36 @@ public partial class InfraTests
         var create = workflow.IndexOf("infra/pruebas.bicep", StringComparison.Ordinal);
         Assert.InRange(check, 0, create);
         Assert.Contains("-gt 600", workflow);
+        // Una respuesta que no sea un número también para el flujo.
+        Assert.Contains("=~ ^[0-9]+$", workflow);
+    }
+
+    [Fact]
+    public void Users_Deployment_Stops_If_Both_Databases_Would_Exceed_The_Free_Tier__F028_FR009()
+    {
+        // Volver a 1000 RU/s en main con la base de pruebas ya creada costaría dinero cada mes.
+        var workflow = Workflow("azure.yml");
+        var check = workflow.IndexOf("--name hackmaster-pruebas", StringComparison.Ordinal);
+        Assert.InRange(check, 0, workflow.IndexOf("--template-file infra/main.bicep", StringComparison.Ordinal));
+        Assert.Contains("-gt 1000", workflow);
+    }
+
+    [Fact]
+    public void Api_Has_No_Default_Database__F028_FR006()
+    {
+        // La clave de Cosmos es de toda la cuenta: sin el ajuste, la API de pruebas no puede acabar en la
+        // base de los usuarios.
+        var program = File.ReadAllText(Path.Combine(RepoRoot(), "src", "HackMaster.Api", "Program.cs"));
+        Assert.Contains("Setting(\"COSMOS_DATABASE\")", program);
+        Assert.DoesNotContain("\"hackmaster\"", program);
+        Assert.Contains("COSMOS_DATABASE: database.name", Main);
+    }
+
+    [Fact]
+    public void Test_Site_Checks_Cannot_Be_Skipped_In_CI__F028_FR004()
+    {
+        // Sin la variable, las pruebas del sitio se omiten y el trabajo quedaría en verde.
+        Assert.Contains("HACKMASTER_PUBLISHED_PRUEBAS_DIR: ${{ github.workspace }}/publish-pruebas/wwwroot", Workflow("ci.yml"));
     }
 
     private static string TestEnvironment => File.ReadAllText(Path.Combine(Infra, "pruebas.bicep"));

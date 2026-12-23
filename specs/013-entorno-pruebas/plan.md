@@ -66,9 +66,8 @@ infra/pruebas/staticwebapp.config.json # nuevo
 infra/README.md
 .github/workflows/ci.yml               # también develop; compila pruebas.bicep
 .github/workflows/pruebas.yml          # nuevo
-tools/pages/prepare-pruebas.sh         # nuevo: nombre, título y dirección de la API
+tools/pages/prepare-pruebas.sh         # nuevo: nombre, título y appsettings.Pruebas.json
 src/HackMaster.Web/Layout/             # marca «Entorno de pruebas»
-src/HackMaster.Web/wwwroot/appsettings.Pruebas.json
 tests/HackMaster.Api.Tests/InfraTests.cs
 tests/HackMaster.Web.Tests/
 CLAUDE.md, docs/ESTADO.md, tests/README.md

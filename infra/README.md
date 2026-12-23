@@ -29,7 +29,10 @@ claves). Necesita:
 
 El entorno de pruebas lo despliega `.github/workflows/pruebas.yml` al cambiar `develop`, con las mismas
 variables y secretos. Los 1000 RU/s gratuitos son de toda la cuenta: 600 de los usuarios y 400 de
-pruebas. Para no pasar nunca de 1000, el flujo se para si la base de los usuarios tiene más de 600.
+pruebas. Para no pasar nunca de 1000, el flujo se para si la base de los usuarios tiene más de 600, y
+`azure.yml`, si las dos suman más de 1000. **No repitas («Re-run») ejecuciones de `azure.yml` anteriores
+a F028**: usan el código antiguo, con 1000 RU/s, y con la base de pruebas creada costaría dinero cada
+mes. Para volver a 1000 hay que borrar antes la base de pruebas.
 
 Mientras falte `AZURE_CLIENT_ID`, los flujos no hacen nada.
 

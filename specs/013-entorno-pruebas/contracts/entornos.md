@@ -9,7 +9,7 @@
 | API | la misma Static Web App | Static Web App `hackmaster-api` |
 | Base de datos | `hackmaster-pruebas`, 400 RU/s | `hackmaster`, 600 RU/s |
 | Entorno de Blazor | `Pruebas` | `Production` |
-| Nombre al instalar | HackMaster Pruebas | HackMaster |
+| Nombre al instalar | HackMaster Pruebas (corto: HM Pruebas) | HackMaster Companion (corto: HackMaster) |
 | Marca «Entorno de pruebas» | en todas las pantallas | nunca |
 | Buscadores | `X-Robots-Tag: noindex` | como hasta ahora |
 

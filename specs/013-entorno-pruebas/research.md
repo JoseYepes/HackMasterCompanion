@@ -36,8 +36,13 @@ desplegar (constitución VII).
 - **Orden obligatorio**: primero bajar la de los usuarios a 600 y después crear la de pruebas. Al
   revés habría 1400 RU/s y se cobraría el exceso. El flujo de pruebas lee el caudal de la base de los
   usuarios y se para si pasa de 600.
+- **La hora importa**: Cosmos cobra el máximo de RU/s de cada hora de reloj
+  ([Understanding your bill](https://learn.microsoft.com/en-us/azure/cosmos-db/understand-your-bill)),
+  así que la base de pruebas se crea a partir de la hora siguiente a la bajada. `azure.yml` se para si
+  las dos bases sumaran más de 1000.
 - **Límite conocido**: la clave de Cosmos es de la cuenta, así que la API de pruebas podría abrir la
-  otra base si se configurase mal. La base la fija el Bicep y lo vigila una prueba.
+  otra base si se configurase mal. La base la fija el Bicep y lo vigila una prueba. La API no
+  tiene base por defecto: sin `COSMOS_DATABASE` no arranca los datos.
 - **Descartado**: segunda cuenta de Cosmos (de pago) y contenedores de pruebas dentro de la misma base
   (compartirían caudal con los usuarios).
 
