@@ -130,6 +130,24 @@ Aplicación instalable y sin conexión (F013):
 
   En GitHub lo hace el trabajo `published` de `.github/workflows/ci.yml`.
 
+Entorno de pruebas (F028):
+
+- `InfraTests` (API): RU/s de los dos entornos, que `pruebas.bicep` no toca los recursos de los usuarios
+  y que cada flujo publica solo desde su rama.
+- `TestEnvironmentNoticeTests` (bUnit): la marca «Entorno de pruebas».
+- `Published/TestEnvironmentTests` (`Category=Published`): la web de pruebas publicada, con su marca, su
+  nombre y su API, y la de los usuarios sin rastro de ella. Las de pruebas se omiten sin
+  `HACKMASTER_PUBLISHED_PRUEBAS_DIR`. `prepare-pruebas.sh` cambia archivos de `src/`: úsalo en una copia
+  del repositorio.
+
+  ```
+  bash tools/pages/prepare-pruebas.sh https://pruebas.example/
+  dotnet publish src/HackMaster.Web -c Release -o publish-pruebas -p:WasmApplicationEnvironmentName=Pruebas
+  bash tools/pages/apply-base-path.sh publish-pruebas/wwwroot /HackMasterCompanion/
+  ```
+
+  En GitHub lo hace el trabajo `published-pruebas`.
+
 Cuentas y sincronización (F006):
 
 - `Sync/*Tests` (dominio): claves por cuenta, cola de cambios pendientes y reglas de fusión (gana el

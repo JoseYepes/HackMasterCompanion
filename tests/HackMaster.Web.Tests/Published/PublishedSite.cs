@@ -15,11 +15,11 @@ public sealed class PublishedFactAttribute : FactAttribute
     public const string DirVariable = "HACKMASTER_PUBLISHED_DIR";
 
     /// <summary>Marca la prueba como omitida si falta la carpeta.</summary>
-    public PublishedFactAttribute()
+    public PublishedFactAttribute(string variable = DirVariable)
     {
-        if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(DirVariable)))
+        if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(variable)))
         {
-            Skip = $"Prueba del sitio publicado: define {DirVariable} (ver specs/011-instalable-sin-conexion/quickstart.md).";
+            Skip = $"Prueba del sitio publicado: define {variable} (ver tests/README.md).";
         }
     }
 }
@@ -60,10 +60,10 @@ public sealed class PublishedSite : IDisposable
     private readonly Task _loop;
 
     /// <summary>Copia la carpeta publicada a una temporal y empieza a servirla.</summary>
-    public PublishedSite()
+    public PublishedSite(string variable = PublishedFactAttribute.DirVariable)
     {
-        var source = Environment.GetEnvironmentVariable(PublishedFactAttribute.DirVariable)
-            ?? throw new InvalidOperationException($"Falta {PublishedFactAttribute.DirVariable}.");
+        var source = Environment.GetEnvironmentVariable(variable)
+            ?? throw new InvalidOperationException($"Falta {variable}.");
         _root = Path.Combine(Path.GetTempPath(), "hackmaster-published-" + Guid.NewGuid().ToString("N"));
         foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
         {
