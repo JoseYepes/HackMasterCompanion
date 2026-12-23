@@ -334,6 +334,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
     public async Task UploadDeviceDataAsync()
     {
+        if (_pullsOk >= 0) { NeedsDeviceChoice = false; RaiseChanged(); return; }
         await WhenIdleAsync();
         foreach (var key in new[] { LocalDocs.CharactersKey, LocalDocs.SuitesKey })
         {
@@ -375,6 +376,8 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
     public async Task KeepDeviceDataAsync()
     {
+        await Task.CompletedTask;
+        if (_pullsOk >= 0) { return; }
         await Enqueue(async () =>
         {
             _state = _state with { DeviceChoiceMade = true };

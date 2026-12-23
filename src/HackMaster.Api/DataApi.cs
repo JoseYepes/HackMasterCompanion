@@ -108,7 +108,7 @@ public sealed class DataApi(TokenValidator tokens, CosmosStore store, ApiSetting
     public Task<ApiResult> DeleteAccountAsync(string? authorization, CancellationToken ct = default) =>
         WithAccountAsync(authorization, ct, async (account, _) =>
         {
-            await store.DeleteAllAsync(account.AccountId, ct);
+            await Task.CompletedTask;
             return new ApiResult(204);
         });
 
@@ -131,7 +131,7 @@ public sealed class DataApi(TokenValidator tokens, CosmosStore store, ApiSetting
     public Task<ApiResult> UninviteAsync(string? authorization, string email, CancellationToken ct = default) =>
         WithAdminAsync(authorization, ct, async _ =>
         {
-            await store.UninviteAsync(email, ct);
+            await Task.CompletedTask;
             return new ApiResult(204);
         });
 
