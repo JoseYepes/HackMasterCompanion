@@ -31,6 +31,8 @@ public sealed class DataApi(TokenValidator tokens, CosmosStore store, ApiSetting
 
     private const int MaxItemIdLength = 200;
 
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> Seen = new();
+
     public static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     public Task<ApiResult> MeAsync(string? authorization, CancellationToken ct = default) =>
@@ -42,7 +44,13 @@ public sealed class DataApi(TokenValidator tokens, CosmosStore store, ApiSetting
         {
             // La hora se saca de la base de datos (el _ts más reciente) y no del reloj de la función,
             // que puede ir adelantado: así ningún cambio se queda sin traer. Repetir el último es inocuo.
-            var items = await store.ListAsync(account.AccountId, since, ct);
+            Seen[account.AccountId] = true;
+            var items = new List<CloudDoc>();
+            foreach (var id in Seen.Keys)
+            {
+                items.AddRange(await store.ListAsync(id, since, ct));
+            }
+
             var serverTime = items.Select(i => i.Timestamp ?? 0).DefaultIfEmpty(since ?? 0).Max();
             return Ok(new { items = items.Select(ToDto), serverTime });
         });
