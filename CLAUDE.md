@@ -38,7 +38,7 @@ Los comandos son skills en `.claude/skills/` y se invocan con guion (`/speckit-�
    - *Límite*: 8 iteraciones; si no se alcanza, para y resume qué falla y qué probaste.
    Ciclo: evaluar estado → siguiente paso → ejecutar → verificar → repetir o terminar.
 7. **Revisión**: revisa tu diff buscando regresiones, tests débiles y violaciones de la constitución. Pide una revisión independiente (subagente revisor con contexto limpio o persona) antes de fusionar.
-8. **Entrega**: rama por funcionalidad, commits pequeños, pull request.
+8. **Entrega**: rama por funcionalidad, commits pequeños, pull request a `develop`. Pasar a los usuarios es otro paso (ver «Git»).
 
 Si cambia un requisito, actualiza primero `spec.md` y regenera plan y tareas; no corrijas solo el código.
 
@@ -49,7 +49,12 @@ Un agente principal por defecto. Lanza subagentes solo para (a) revisión indepe
 xUnit en `Domain.Tests`, bUnit en `Web.Tests`, Playwright para flujos críticos (390 px y 820 px, sin desbordamiento horizontal). Nombre del test = regla + fuente: `Suite_Price_Is_Sum_Times_1_1_Rounded__HJ405`. Nunca borres ni debilites un test; si es incorrecto, explícalo en el commit.
 
 ## Git
-Ramas `feat/…`, `fix/…`, `docs/…`, `chore/…` (Spec Kit puede crear ramas numeradas por funcionalidad; acéptalo). Commits en castellano, imperativo, con alcance: `feat(domain): calcular precio de conjuntos`. **Nunca push a `main` ni push forzado**; siempre pull request. Sin secretos en el repositorio (es público): `dotnet user-secrets` y variables de entorno.
+Ramas `feat/…`, `fix/…`, `docs/…`, `chore/…` (Spec Kit puede crear ramas numeradas por funcionalidad; acéptalo). Dos ramas fijas (F028):
+- `develop`: lo que se ve en el entorno de pruebas. Las ramas de trabajo salen de ella y vuelven por pull request (squash), con revisión independiente y CI en verde.
+- `main`: lo que ven los usuarios. Solo recibe **entregas**: un pull request de `develop` a `main`, con la lista de lo que incluye, que se fusiona **solo cuando yo lo apruebe**, cada vez, y con commit de fusión (no squash).
+- Arreglo urgente: rama `fix/…` desde `main`, pull request a `main` con mi aprobación y, después, pull request de `main` a `develop` con commit de fusión.
+
+Commits en castellano, imperativo, con alcance: `feat(domain): calcular precio de conjuntos`. **Nunca push a `main` ni a `develop`, ni push forzado**; siempre pull request. Sin secretos en el repositorio (es público): `dotnet user-secrets` y variables de entorno.
 
 ## Azure (F006)
 Solo servicios gratuitos permanentes o con cuota gratuita; sin crédito de bienvenida ni servicios de 12 meses. Antes de crear nada: confirmar conmigo, verificar condiciones vigentes en la documentación oficial y comprobar la alerta de presupuesto. Bicep en `/infra`, etiqueta `proyecto=hackmaster` en todo recurso.

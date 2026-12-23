@@ -52,6 +52,9 @@ Las versiones de los paquetes se fijan en `Directory.Packages.props`.
 
 ## Publicación
 
+Hay dos entornos (`specs/013-entorno-pruebas/contracts/entornos.md`): `develop` se publica en el
+entorno de pruebas (`.github/workflows/pruebas.yml`) y `main`, en la aplicación de los usuarios.
+
 Cada cambio en `main` se publica en GitHub Pages:
 https://joseyepes.github.io/HackMasterCompanion/
 
