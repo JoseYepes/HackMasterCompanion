@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using Microsoft.Playwright;
 
 namespace HackMaster.Web.Tests.E2E;
@@ -21,9 +23,23 @@ public static class Viewports
 /// </summary>
 public sealed class BrowserFixture : IAsyncLifetime
 {
+    /// <summary>
+    /// Espera de las comprobaciones de Playwright (F017 FR-006). Las suyas son de 5 s, y en la CI el
+    /// arranque de la aplicación tras recargar ha tardado más alguna vez. Si algo falta, falla igual.
+    /// </summary>
+    public const int ExpectTimeout = 20_000;
+
+    /// <summary>Carpeta donde dejar el registro de pasos de cada página; sin ella no se graba (F017 FR-005).</summary>
+    public const string TracesVariable = "HACKMASTER_TRACES";
+
+    private static int _traceNumber;
+
+    private readonly ConcurrentQueue<(IBrowserContext Context, string Name)> _traced = new();
     private readonly SemaphoreSlim _gate = new(1, 1);
     private IPlaywright? _playwright;
     private IBrowser? _browser;
+
+    static BrowserFixture() => Assertions.SetDefaultExpectTimeout(ExpectTimeout);
 
     /// <summary>Dirección base de la aplicación, terminada en "/".</summary>
     public static Uri BaseUri
@@ -37,7 +53,7 @@ public sealed class BrowserFixture : IAsyncLifetime
     }
 
     /// <summary>Abre una página nueva del tamaño indicado.</summary>
-    public async Task<IPage> NewPageAsync(ViewportSize viewport)
+    public async Task<IPage> NewPageAsync(ViewportSize viewport, [CallerMemberName] string test = "")
     {
         await _gate.WaitAsync();
         try
@@ -51,7 +67,15 @@ public sealed class BrowserFixture : IAsyncLifetime
             _gate.Release();
         }
 
-        return await _browser.NewPageAsync(new BrowserNewPageOptions { ViewportSize = viewport, Locale = "es-ES" });
+        var context = await _browser.NewContextAsync(new BrowserNewContextOptions { ViewportSize = viewport, Locale = "es-ES" });
+        if (Environment.GetEnvironmentVariable(TracesVariable) is { Length: > 0 })
+        {
+            // Sin copias de la página: guardarían también los 15 MB de la aplicación en cada registro.
+            await context.Tracing.StartAsync(new TracingStartOptions { Title = test, Screenshots = true });
+            _traced.Enqueue((context, test));
+        }
+
+        return await context.NewPageAsync();
     }
 
     /// <summary>Abre una dirección relativa a la base y espera a que la aplicación pinte el título.</summary>
@@ -67,6 +91,22 @@ public sealed class BrowserFixture : IAsyncLifetime
     /// <inheritdoc />
     public async Task DisposeAsync()
     {
+        while (_traced.TryDequeue(out var traced))
+        {
+            var file = $"{Interlocked.Increment(ref _traceNumber):000}-{traced.Name}.zip";
+            try
+            {
+                await traced.Context.Tracing.StopAsync(new TracingStopOptions
+                {
+                    Path = Path.Combine(Environment.GetEnvironmentVariable(TracesVariable)!, file),
+                });
+            }
+            catch (PlaywrightException)
+            {
+                // La prueba ya cerró su contexto: no hay registro que guardar.
+            }
+        }
+
         if (_browser is not null)
         {
             await _browser.DisposeAsync();

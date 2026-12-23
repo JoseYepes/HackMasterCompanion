@@ -31,8 +31,7 @@ public sealed partial class DiceAndSuitesTests(BrowserFixture browser) : IClassF
 
         await page.ReloadAsync();
 
-        // Tras recargar, la aplicación vuelve a arrancar entera; en la CI eso ha pasado de 5 s alguna vez.
-        await Assertions.Expect(page.Locator("[data-testid=history-row]").First).ToContainTextAsync("2d6+3", new() { Timeout = 20_000 });
+        await Assertions.Expect(page.Locator("[data-testid=history-row]").First).ToContainTextAsync("2d6+3");
     }
 
     [E2EFact]
