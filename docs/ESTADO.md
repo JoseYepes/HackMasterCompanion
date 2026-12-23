@@ -4,7 +4,7 @@
 > las specs: decisiones tomadas de palabra, hallazgos y lo que queda por decidir. Actualízala al
 > terminar cada sesión.
 
-Última actualización: 2026-12-14
+Última actualización: 2026-12-23
 
 ## Dónde estamos
 
@@ -14,7 +14,10 @@
   de research.md R2). El usuario pasó las cinco comprobaciones a mano: la ficha llega al otro
   dispositivo, un cambio sin conexión llega al volver la red, otra cuenta (su Gmail, invitada) no ve
   sus fichas, una cuenta sin invitar ve el aviso y la aplicación sigue funcionando, y el coste de
-  diciembre es 0,00 € con el presupuesto creado. Quedan pendientes, fuera de F006:
+  diciembre hasta el día 23 es 0,00 € con el presupuesto creado. Quedan pendientes, fuera de F006:
+  - «Borrar mi cuenta» no deja marcas de borrado: otro dispositivo con la sesión abierta puede
+    volver a crear los datos, y el reintento de 30 s puede subir pendientes antes de cerrar la
+    sesión (hallazgo de F014, más abajo; la política de privacidad lo avisa);
   - el historial de los dados no se refresca solo al llegar datos de la cuenta;
   - el usuario debe pulsar «Publicar app» en Google (sigue en modo «Prueba») y rellenar sus URL;
   - un fallo sin explicar, visto una vez, en la vuelta del inicio de sesión en el navegador del
@@ -362,7 +365,7 @@
 
   Sin la configuración de `wwwroot/appsettings.json` la aplicación es la de siempre.
 
-  **Falta, con el usuario**:
+  **Falta, con el usuario** (hecho el 2026-12-23; ver «Dónde estamos»):
   - T004: probar en una Static Web App real que pasan el token y CORS (`Authorization` no pasa;
     ahora va en `X-HackMaster-Token`);
   - T040: la preparación única de quickstart.md, con el presupuesto primero;
@@ -399,7 +402,7 @@
     API. En Entra se comprobó que «HackMaster Web» tiene las redirecciones de Pages y `localhost`,
     y el permiso `data` concedido, y que «Hackmaster Api» (así se llama en Entra) emite tokens de
     la versión 2 con la notificación `email`. Falta el paso 8 de quickstart.md (entrar y poner el
-    identificador en `ADMIN_ACCOUNT_IDS`) y la comprobación a mano.
+    identificador en `ADMIN_ACCOUNT_IDS`) y la comprobación a mano (hechos; ver «Dónde estamos»).
   - Al entrar por primera vez (2026-12-15), el inicio de sesión funcionó pero `api/me` respondía
     401 con un token válido (emisor, audiencia, `scp` y `email` correctos). La Static Web App
     sustituye la cabecera `Authorization` antes de llegar a la función; es lo que debía comprobar
@@ -427,7 +430,7 @@
     `RemoteAuthenticatorView` busca a la vuelta. La sesión ya está cerrada en ese punto, así que la
     vuelta (`logout-callback`) lleva directamente a `authentication/logged-out`.
   - Las invitaciones se hacen una a una por correo; la API las mira en cada conexión, así que basta
-    con recargar tras invitar. Comprobación 3 pendiente: el usuario no tenía una segunda cuenta.
+    con recargar tras invitar. La comprobación 3 se hizo el mismo día con su cuenta de Gmail, invitada.
 
   En Azure ya existen el presupuesto, el grupo `hackmaster-rg` (en `westeurope`, solo metadatos),
   Cosmos DB y la Static Web App.

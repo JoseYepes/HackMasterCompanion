@@ -132,10 +132,10 @@
   - las pruebas actuales sin sesión siguen pasando (SC-004);
   - `/cuenta` e `/invitaciones` no se desbordan a 390 ni a 820 px en los dos modos (FR-016).
 - [X] T040 Despliegue real, **tras confirmarlo con el usuario**:
-  1. comprobar de nuevo las condiciones (research.md);
+  1. comprobar de nuevo las condiciones (research.md). No consta por escrito que se repitiera la comprobación del 2026-11-24; el coste real de diciembre (0,00 €) confirma que solo se usan niveles gratuitos;
   2. crear el presupuesto primero;
   3. hacer la preparación única de quickstart.md.
-- [X] T041 Comprobación a mano del usuario (quickstart.md, «Comprobación a mano»); el coste del mes debe ser 0 € (SC-005). Hecha el 2026-12-23: las cinco comprobaciones pasan; coste de diciembre 0,00 € y presupuesto creado.
+- [X] T041 Comprobación a mano del usuario (quickstart.md, «Comprobación a mano»); el coste del mes debe ser 0 € (SC-005). Hecha el 2026-12-23: las cinco comprobaciones pasan; coste de diciembre hasta el día 23: 0,00 €, y presupuesto creado.
 - [X] T042 Actualizar `docs/ESTADO.md` y `docs/PRODUCTO.md`: F006 hecho y la dirección de la API.
 - [X] T043 Traer los cambios al volver a la aplicación (FR-006, aclaración del 2026-12-22):
   - `IAccountSync.SyncOnReturnAsync` en `src/HackMaster.Web/Account/AccountSync.cs`: solo con sesión y como mucho una vez cada 10 s; tests en `AccountSyncTests`;
