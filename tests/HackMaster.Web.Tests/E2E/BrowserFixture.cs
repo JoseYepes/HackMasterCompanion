@@ -18,7 +18,7 @@ public static class Viewports
 }
 
 /// <summary>
-/// Navegador Chromium compartido por las pruebas de interfaz de una clase. Se abre la primera vez
+/// Navegador compartido por las pruebas de interfaz de una clase. Se abre la primera vez
 /// que una prueba pide una página, así que no hace nada si las pruebas se omiten.
 /// </summary>
 public sealed class BrowserFixture : IAsyncLifetime
@@ -32,6 +32,9 @@ public sealed class BrowserFixture : IAsyncLifetime
     /// <summary>Carpeta donde dejar el registro de pasos de cada página; sin ella no se graba (F017 FR-005).</summary>
     public const string TracesVariable = "HACKMASTER_TRACES";
 
+    /// <summary>Motor del navegador: <c>webkit</c> (Safari) o, si falta, Chromium (F017 FR-007).</summary>
+    public const string BrowserVariable = "HACKMASTER_BROWSER";
+
     private static int _traceNumber;
 
     private readonly ConcurrentQueue<(IBrowserContext Context, string Name)> _traced = new();
@@ -40,6 +43,9 @@ public sealed class BrowserFixture : IAsyncLifetime
     private IBrowser? _browser;
 
     static BrowserFixture() => Assertions.SetDefaultExpectTimeout(ExpectTimeout);
+
+    /// <summary>Se está probando con el motor de Safari.</summary>
+    public static bool UsesWebKit => Environment.GetEnvironmentVariable(BrowserVariable) == "webkit";
 
     /// <summary>Dirección base de la aplicación, terminada en "/".</summary>
     public static Uri BaseUri
@@ -60,7 +66,9 @@ public sealed class BrowserFixture : IAsyncLifetime
         {
             _playwright ??= await Playwright.CreateAsync();
             // WebGL por software (SwiftShader): el CI no tiene tarjeta gráfica y los dados 3D lo necesitan.
-            _browser ??= await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true, Args = ["--enable-unsafe-swiftshader"] });
+            _browser ??= UsesWebKit
+                ? await _playwright.Webkit.LaunchAsync()
+                : await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true, Args = ["--enable-unsafe-swiftshader"] });
         }
         finally
         {

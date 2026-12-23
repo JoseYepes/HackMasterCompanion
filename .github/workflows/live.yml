@@ -1,0 +1,65 @@
+name: Comprobar lo publicado
+
+# F017: después de publicar, abre la dirección real y prueba lo esencial. Solo lee: no inicia sesión ni
+# guarda nada. Lo usan pages.yml (usuarios) y pruebas.yml (pruebas).
+on:
+  workflow_call:
+    inputs:
+      url:
+        description: Dirección publicada, terminada en "/"
+        required: true
+        type: string
+      version:
+        description: Versión de service-worker-assets.js que tiene que estar en línea
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    name: Pruebas contra la dirección real
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HACKMASTER_LIVE_URL: ${{ inputs.url }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Instalar el SDK de .NET fijado en global.json
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Construir las pruebas
+        run: dotnet build tests/HackMaster.Web.Tests -warnaserror
+
+      - name: Instalar Chromium para Playwright
+        run: pwsh tests/HackMaster.Web.Tests/bin/Debug/net10.0/playwright.ps1 install --with-deps chromium
+
+      # GitHub Pages puede servir la versión anterior durante unos minutos.
+      - name: Esperar a la versión recién publicada
+        run: |
+          [ -n "$VERSION" ] || { echo "::error::Falta la versión esperada."; exit 1; }
+          for i in $(seq 1 60); do
+            online=$(curl -sS "${HACKMASTER_LIVE_URL}service-worker-assets.js" | sed -nE 's/.*"version": "([^"]+)".*/\1/p' || true)
+            if [ "$online" = "$VERSION" ]; then exit 0; fi
+            sleep 10
+          done
+          echo "::error::En línea: $online; esperada: $VERSION"
+          exit 1
+
+      - name: Probar la dirección real
+        env:
+          HACKMASTER_TRACES: ${{ github.workspace }}/traces
+        run: bash tools/tests/run-category.sh Live
+
+      - name: Guardar el registro de las pruebas fallidas
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: registro-live
+          path: traces
+          retention-days: 7
