@@ -43,7 +43,7 @@
 - [X] T016 Actualizar `tests/README.md`, `docs/ESTADO.md` y marcar tareas; `dotnet format`, todas las pruebas
 - [X] T017 Revisión independiente (subagente) del diff y corrección de lo que encuentre
 - [X] T018 Pull request, CI en verde y fusión con el visto bueno del usuario
-- [ ] T019 Comprobación del usuario en su móvil (quickstart, comprobación a mano)
+- [X] T019 Comprobación del usuario en su móvil (quickstart, comprobación a mano) — hecha el 2026-12-23: el usuario confirma que sus pruebas en el móvil fueron bien
 
 ## Dependencies
 

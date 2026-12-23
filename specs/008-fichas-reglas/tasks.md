@@ -24,5 +24,5 @@
 - [X] T009 Prueba de navegador en `E2E/CharacterTests.cs`: apuntar mejora, ver 29 %, tirar y ver la tirada en `/dados`; sin desbordamiento
 - [X] T010 `tests/README.md`, `docs/ESTADO.md`, `dotnet format`, todas las pruebas
 - [X] T011 Revisión independiente y correcciones
-- [ ] T012 Pull request, CI en verde y fusión con el visto bueno del usuario
-- [ ] T013 Comprobación del usuario en su móvil
+- [X] T012 Pull request, CI en verde y fusión con el visto bueno del usuario — pull request #13 fusionado
+- [X] T013 Comprobación del usuario en su móvil — hecha el 2026-12-23: el usuario confirma que sus pruebas en el móvil fueron bien

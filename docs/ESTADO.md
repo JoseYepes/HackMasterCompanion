@@ -6,6 +6,44 @@
 
 Última actualización: 2026-12-23
 
+## Pendiente
+
+Lista única de lo que queda, revisada con el usuario el 2026-12-23. Las funcionalidades publicadas
+tienen todas sus tareas cerradas, salvo las pospuestas que se citan aquí. Lo que salga nuevo se
+añade a esta lista, no solo al historial de «Dónde estamos».
+
+**Funcionalidades sin empezar** (`docs/PRODUCTO.md`, sin orden todavía): F010 (creación de
+personaje guiada, con los Puntos de Construcción), F011 (conjuntos y muchas habilidades en la
+ficha) y F012 (descargar la ficha en PDF). Cada una en un chat nuevo, empezando por
+`/speckit-specify`.
+
+**Del usuario:**
+- Pulsar «Publicar app» en la consola de Google (sigue en modo «Prueba») y rellenar sus URL; hasta
+  entonces solo entran con Google los usuarios de prueba.
+- Decidir si se fusiona el pull request #41 (nota para instalar la aplicación en Android cuando no
+  sale el botón), abierto desde otra sesión; falta probarlo en un móvil real.
+- Revisar con la fuente los 23 conjuntos oficiales, que no tienen componentes en el Excel (puede
+  ser un error al pasarlos del manual).
+- F002, T028: añadir a la pestaña «Dudas» de la hoja las dos dudas de
+  `specs/003-creador-conjuntos-dados/research.md` §1.
+- F001, T035 y T068: pospuestas por el usuario (ver F001 en «Dónde estamos»).
+- F000, T021: no se comprobó en GitHub que una prueba rota deja el CI en rojo (se vio en local).
+
+**Mejoras menores de código o de Azure:**
+- «Borrar mi cuenta» no deja marcas de borrado: otro dispositivo con la sesión abierta puede volver
+  a crear los datos, y el reintento de 30 s puede subir pendientes antes de cerrar la sesión
+  (hallazgo de F014; la política de privacidad lo avisa).
+- El historial de los dados no se refresca solo al llegar datos de la cuenta.
+- Un fallo sin explicar, visto una vez en el navegador del usuario a la vuelta del inicio de sesión
+  («Se ha producido un error inesperado»); no se ha repetido.
+- En el análisis de costes de Azure salen dos grupos de recursos, `hackmaster` y `hackmaster-rg`;
+  aclarar por qué y si sobra uno (no cuesta nada).
+- Hallazgos menores sin corregir que constan en el historial: F003, girar el móvil durante una
+  tirada puede dejar un dado fuera de cámara, y la simulación ocupa el hilo principal; F007, las
+  pestañas abiertas no se avisan del cambio de modo; F001, los latentes con los datos actuales
+  (un emoji en un resumen, `DataWriter` no atómico, una dificultad de 100 %, «Competencia …» mal
+  escrita).
+
 ## Dónde estamos
 
 - **F006 (Cuentas y datos en la nube): terminada y publicada (2026-12-23).** Todas las tareas de
@@ -14,14 +52,8 @@
   de research.md R2). El usuario pasó las cinco comprobaciones a mano: la ficha llega al otro
   dispositivo, un cambio sin conexión llega al volver la red, otra cuenta (su Gmail, invitada) no ve
   sus fichas, una cuenta sin invitar ve el aviso y la aplicación sigue funcionando, y el coste de
-  diciembre hasta el día 23 es 0,00 € con el presupuesto creado. Quedan pendientes, fuera de F006:
-  - «Borrar mi cuenta» no deja marcas de borrado: otro dispositivo con la sesión abierta puede
-    volver a crear los datos, y el reintento de 30 s puede subir pendientes antes de cerrar la
-    sesión (hallazgo de F014, más abajo; la política de privacidad lo avisa);
-  - el historial de los dados no se refresca solo al llegar datos de la cuenta;
-  - el usuario debe pulsar «Publicar app» en Google (sigue en modo «Prueba») y rellenar sus URL;
-  - un fallo sin explicar, visto una vez, en la vuelta del inicio de sesión en el navegador del
-    usuario («Se ha producido un error inesperado»); no se ha repetido.
+  diciembre hasta el día 23 es 0,00 € con el presupuesto creado. Lo que queda está en
+  «Pendiente», arriba.
 - **F000 (Base del proyecto): terminada.** 28 de 28 tareas cerradas (`specs/001-base-proyecto/`).
   Pull requests #1, #2 y #3 fusionados. Sitio publicado en
   https://joseyepes.github.io/HackMasterCompanion/
@@ -662,11 +694,6 @@
   coste, precio ni dificultad; dos conjuntos que incluyen otro conjunto como componente; los
   conjuntos oficiales no detallan componentes.
 - Existe un `Hackhabilidades.xlsx` antiguo (2025, unas 259 habilidades). No usarlo.
-
-## Pendiente menor
-
-- T021 de F000: no se comprobó en GitHub que una prueba rota deja el CI en rojo, por decisión del
-  usuario; se observó en local.
 
 ## Cómo se trabajó y qué conviene saber
 
