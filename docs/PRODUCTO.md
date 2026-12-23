@@ -73,8 +73,13 @@ Como jugador (y para publicar el inicio de sesión con Google), quiero leer sin 
 Como jugador, quiero buscar y filtrar los conjuros de clérigo y de mago, ver su ficha y consultar las reglas de los grimorios y de la transcripción de conjuros, igual que consulto las habilidades.
 **Aceptación:** pestaña «Grimorio» con los conjuros de clérigo y de mago; búsqueda insensible a acentos y mayúsculas y filtros (clase, nivel y los que se decidan al especificarla); ficha de cada conjuro con libro y página; reglas de grimorios y de transcripción resumidas con su fuente; sin desbordamiento a 390 px y 820 px. **Fuentes** (pedidas por el usuario): Manual del Jugador en castellano y en inglés (para cotejar erratas), los manuales de erratas y la guía de magos (*Spellslinger's Guide to Wurld Domination*, SSG); las discrepancias van a `docs/dudas.md` (constitución II). Cómo llegan los datos a la aplicación (pestaña nueva en la hoja u otra vía) se decide al especificarla. Pedida por el usuario el 2026-11-19; numerada F009 para no renumerar las demás.
 
-### Ideas del usuario del 2026-12-23 (sin orden todavía)
-Pedidas por el usuario el 2026-12-23. Unas son funcionalidades nuevas y otras cambian funcionalidades ya hechas; cada una se especifica en su ciclo (`/speckit-specify`), y si cambia una funcionalidad hecha se actualiza primero su `spec.md`. Las que sean pequeñas pueden juntarse en un ciclo si el usuario lo decide. El orden, junto con F010, F011 y F012, lo decide el usuario.
+### Ideas del usuario del 2026-12-23
+Pedidas por el usuario el 2026-12-23. Unas son funcionalidades nuevas y otras cambian funcionalidades ya hechas; cada una se especifica en su ciclo (`/speckit-specify`), y si cambia una funcionalidad hecha se actualiza primero su `spec.md`. Las que sean pequeñas pueden juntarse en un ciclo si el usuario lo decide.
+
+**Orden** (el usuario, 2026-12-23: «primero las pruebas para que se puedan ir probando, luego las más cortas para quitarlas cuanto antes»; el detalle lo propuso el agente y se puede cambiar): F028 y F017 primero; después las cortas, F027, F019, F022, F018 y F023; después las grandes, F015 (y con ella F016, que depende de los roles), F024, F021, F020, F010, F011, F012, F025 y F026.
+
+#### F028 — Entorno de pruebas separado del de los usuarios (cambia F000 y F006)
+Como desarrollador, quiero separar la rama de desarrollo de la rama que ven los usuarios, para probar y hacer cambios en un entorno propio antes de entregarlos. Hoy todo lo que se fusiona en `main` se publica al momento en la web y en la API. Al especificarla se decide cómo (por ejemplo, una rama de desarrollo con su propia web y API de prueba) y se comprueba que el entorno de prueba sigue siendo gratuito (CLAUDE.md, Azure). Cambia las reglas de ramas de `CLAUDE.md`, que necesitan el visto bueno del usuario.
 
 #### F015 — Roles: jugador, máster y administrador (cambia F006)
 Como administrador, quiero que cada cuenta tenga un rol (jugador, máster o administrador) para que cada uno vea y haga lo que le toca. Hoy solo existe el administrador, que invita cuentas. Qué puede hacer cada rol se decide al especificarla.
