@@ -411,6 +411,12 @@
     cuando hay datos nuevos, y el cliente miraba `LastSync` para saber si la lectura había ido bien.
     La API falsa de los tests adelantaba siempre la hora y lo ocultaba; ahora se comporta como la
     real, y el cliente cuenta las lecturas correctas.
+  - Al cerrar sesión la web se quedaba en «Terminando de cerrar sesión…» (2026-12-23): MSAL, al
+    salir sin cuenta indicada, vacía el almacenamiento de la sesión y se lleva el estado que
+    `RemoteAuthenticatorView` busca a la vuelta. La sesión ya está cerrada en ese punto, así que la
+    vuelta (`logout-callback`) lleva directamente a `authentication/logged-out`.
+  - Las invitaciones se hacen una a una por correo; la API las mira en cada conexión, así que basta
+    con recargar tras invitar. Comprobación 3 pendiente: el usuario no tenía una segunda cuenta.
 
   En Azure ya existen el presupuesto, el grupo `hackmaster-rg` (en `westeurope`, solo metadatos),
   Cosmos DB y la Static Web App.

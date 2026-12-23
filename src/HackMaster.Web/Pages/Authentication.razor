@@ -1,12 +1,17 @@
 @page "/authentication/{action}"
 @using Microsoft.AspNetCore.Components.WebAssembly.Authentication
 @inject IServiceProvider Services
+@inject NavigationManager Navigation
 
 @* Vuelta del inicio y cierre de sesión (F006). Sin inicio de sesión configurado no hay nada que hacer. *@
-@if ((Services.GetService(typeof(IAccountSync)) as IAccountSync)?.State is null or AccountState.NotConfigured)
+@if (!IsConfigured)
 {
     <h1>Sesión</h1>
     <p>El inicio de sesión no está disponible en esta versión de la aplicación.</p>
+}
+else if (IsLogoutCallback)
+{
+    <p role="status">Terminando de cerrar sesión…</p>
 }
 else
 {
@@ -24,4 +29,23 @@ else
 @code {
     [Parameter]
     public string? Action { get; set; }
+
+    private bool IsConfigured =>
+        (Services.GetService(typeof(IAccountSync)) as IAccountSync)?.State is not (null or AccountState.NotConfigured);
+
+    private bool IsLogoutCallback =>
+        string.Equals(Action, RemoteAuthenticationActions.LogOutCallback, StringComparison.Ordinal);
+
+    protected override void OnParametersSet()
+    {
+        // Al cerrar sesión, MSAL vacía el almacenamiento de la sesión antes de ir a Entra y se lleva el
+        // estado que RemoteAuthenticatorView necesita a la vuelta: se quedaba en «Terminando de cerrar
+        // sesión…». La sesión ya está cerrada (MSAL borró su caché al salir y procesa la vuelta al
+        // arrancar), así que basta con ir a la página de sesión cerrada. Se pierde distinguir un error
+        // de Entra al salir, pero la sesión de este dispositivo queda cerrada igualmente.
+        if (IsConfigured && IsLogoutCallback)
+        {
+            Navigation.NavigateTo("authentication/logged-out", replace: true);
+        }
+    }
 }
