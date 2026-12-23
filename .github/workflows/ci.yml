@@ -241,3 +241,14 @@ jobs:
           path: traces
           if-no-files-found: error
           retention-days: 7
+
+  tmp-pruebas:
+    uses: ./.github/workflows/live.yml
+    with:
+      url: https://proud-mushroom-02c25910f.4.azurestaticapps.net/
+      version: XoLbYysv
+
+  tmp-usuarios:
+    uses: ./.github/workflows/live.yml
+    with:
+      url: https://joseyepes.github.io/HackMasterCompanion/
