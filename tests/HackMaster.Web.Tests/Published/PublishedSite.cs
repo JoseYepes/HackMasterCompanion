@@ -1,6 +1,8 @@
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Sockets;
+using System.Runtime.CompilerServices;
+using HackMaster.Web.Tests.E2E;
 using Microsoft.Playwright;
 
 namespace HackMaster.Web.Tests.Published;
@@ -121,7 +123,7 @@ public sealed class PublishedSite : IDisposable
     }
 
     /// <summary>Abre una página nueva, con su propio almacenamiento y trabajador de servicio.</summary>
-    public static async Task<IPage> NewPageAsync(IBrowser browser, ViewportSize viewport, string? userAgent = null)
+    public static async Task<IPage> NewPageAsync(IBrowser browser, ViewportSize viewport, string? userAgent = null, [CallerMemberName] string test = "")
     {
         var context = await browser.NewContextAsync(new BrowserNewContextOptions
         {
@@ -130,6 +132,7 @@ public sealed class PublishedSite : IDisposable
             UserAgent = userAgent,
             ServiceWorkers = ServiceWorkerPolicy.Allow,
         });
+        await BrowserTraces.StartAsync(context, test);
         return await context.NewPageAsync();
     }
 

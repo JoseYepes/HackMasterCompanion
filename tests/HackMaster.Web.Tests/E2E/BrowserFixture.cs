@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using Microsoft.Playwright;
 
@@ -29,15 +28,9 @@ public sealed class BrowserFixture : IAsyncLifetime
     /// </summary>
     public const int ExpectTimeout = 20_000;
 
-    /// <summary>Carpeta donde dejar el registro de pasos de cada página; sin ella no se graba (F017 FR-005).</summary>
-    public const string TracesVariable = "HACKMASTER_TRACES";
-
     /// <summary>Motor del navegador: <c>webkit</c> (Safari) o, si falta, Chromium (F017 FR-007).</summary>
     public const string BrowserVariable = "HACKMASTER_BROWSER";
 
-    private static int _traceNumber;
-
-    private readonly ConcurrentQueue<(IBrowserContext Context, string Name)> _traced = new();
     private readonly SemaphoreSlim _gate = new(1, 1);
     private IPlaywright? _playwright;
     private IBrowser? _browser;
@@ -76,13 +69,7 @@ public sealed class BrowserFixture : IAsyncLifetime
         }
 
         var context = await _browser.NewContextAsync(new BrowserNewContextOptions { ViewportSize = viewport, Locale = "es-ES" });
-        if (Environment.GetEnvironmentVariable(TracesVariable) is { Length: > 0 })
-        {
-            // Sin copias de la página: guardarían también los 15 MB de la aplicación en cada registro.
-            await context.Tracing.StartAsync(new TracingStartOptions { Title = test, Screenshots = true });
-            _traced.Enqueue((context, test));
-        }
-
+        await BrowserTraces.StartAsync(context, test);
         return await context.NewPageAsync();
     }
 
@@ -99,24 +86,9 @@ public sealed class BrowserFixture : IAsyncLifetime
     /// <inheritdoc />
     public async Task DisposeAsync()
     {
-        while (_traced.TryDequeue(out var traced))
-        {
-            var file = $"{Interlocked.Increment(ref _traceNumber):000}-{traced.Name}.zip";
-            try
-            {
-                await traced.Context.Tracing.StopAsync(new TracingStopOptions
-                {
-                    Path = Path.Combine(Environment.GetEnvironmentVariable(TracesVariable)!, file),
-                });
-            }
-            catch (PlaywrightException)
-            {
-                // La prueba ya cerró su contexto: no hay registro que guardar.
-            }
-        }
-
         if (_browser is not null)
         {
+            await BrowserTraces.SaveAsync(_browser);
             await _browser.DisposeAsync();
         }
 

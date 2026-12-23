@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using HackMaster.Api.Tests;
 using HackMaster.Web.Tests.E2E;
@@ -160,11 +161,13 @@ public sealed class AccountJourneyTests(BrowserFixture browser, EmulatorFixture 
     {
         var eva = TestAccount.New("Eva");
         var device = await DeviceAsync();
+        await CreateCharacterAsync(device.Page, "De antes");
 
         await device.SignInAsync(eva);
 
         await Assertions.Expect(device.Page.Locator("[data-testid=not-invited]")).ToContainTextAsync(eva.Oid);
         await CreateCharacterAsync(device.Page, "Solo aqui");
+        await Assertions.Expect(Character(device.Page, "De antes")).ToBeVisibleAsync();
         Assert.Empty(await cloud.Store.ListAsync(eva.Oid, null));
     }
 
@@ -182,6 +185,11 @@ public sealed class AccountJourneyTests(BrowserFixture browser, EmulatorFixture 
         await SignedInAsync(computer, ana);
         await OpenCharactersAsync(computer.Page);
         await Assertions.Expect(Character(computer.Page, "De antes")).ToBeVisibleAsync();
+
+        // La copia del dispositivo sigue donde estaba.
+        await phone.SignOutAsync();
+        await OpenCharactersAsync(phone.Page);
+        await Assertions.Expect(Character(phone.Page, "De antes")).ToBeVisibleAsync();
     }
 
     [AccountsFact]
@@ -192,9 +200,14 @@ public sealed class AccountJourneyTests(BrowserFixture browser, EmulatorFixture 
         await CreateCharacterAsync(device.Page, "De antes");
         await SignedInAsync(device, ana);
         await device.Page.Locator("[data-testid=device-keep]").ClickAsync();
+        await Assertions.Expect(device.Page.Locator("[data-testid=device-choice]")).ToHaveCountAsync(0);
 
         await OpenCharactersAsync(device.Page);
         await Assertions.Expect(device.Page.Locator("[data-testid=characters-empty]")).ToBeVisibleAsync();
+        // Que un cambio llegue a la nube indica que la sincronización ha arrancado: no vuelve a preguntar.
+        await CreateCharacterAsync(device.Page, "Nueva");
+        await InCloudAsync(ana, "Nueva");
+        await Assertions.Expect(device.Page.Locator("[data-testid=device-choice]")).ToHaveCountAsync(0);
         Assert.DoesNotContain(await cloud.Store.ListAsync(ana.Oid, null), doc => doc.Payload?.Contains("De antes", StringComparison.Ordinal) == true);
 
         await device.SignOutAsync();
@@ -216,6 +229,8 @@ public sealed class AccountJourneyTests(BrowserFixture browser, EmulatorFixture 
 
         var guest = await DeviceAsync();
         await SignedInAsync(guest, eva);
+        await CreateCharacterAsync(guest.Page, "Ficha de Eva");
+        await InCloudAsync(eva, "Ficha de Eva");
 
         await row.Locator("[data-testid=uninvite]").ClickAsync();
         await Assertions.Expect(row).ToHaveCountAsync(0);
@@ -239,8 +254,7 @@ public sealed class AccountJourneyTests(BrowserFixture browser, EmulatorFixture 
         await device.Page.Locator("[data-testid=account-delete-confirm]").FillAsync("BORRAR");
         await device.Page.Locator("[data-testid=account-delete]").ClickAsync();
         // Al borrar la cuenta se cierra la sesión; la copia del dispositivo se queda.
-        await Assertions.Expect(device.Page.Locator("[data-testid=sign-in]")).ToBeVisibleAsync();
-        await Assertions.Expect(device.Page.Locator("main")).ToContainTextAsync("Has cerrado la sesión");
+        await device.SignedOutAsync();
         Assert.Empty(await cloud.Store.ListAsync(ana.Oid, null));
     }
 }
@@ -253,6 +267,10 @@ public sealed class TestDeviceTests(BrowserFixture browser) : IClassFixture<Brow
     public async Task Requests_To_Real_Sites_Are_Cut_And_Reported__F017_FR002()
     {
         var device = await TestDevice.OpenAsync(browser, new TestTokens(), api: null, "corte");
+        var answered = new ConcurrentQueue<string>();
+        var failed = new ConcurrentQueue<string>();
+        device.Page.Response += (_, response) => answered.Enqueue(response.Url);
+        device.Page.RequestFailed += (_, request) => failed.Enqueue(request.Url);
         await BrowserFixture.GoToAsync(device.Page, "");
         Assert.Empty(device.Blocked);
 
@@ -261,11 +279,15 @@ public sealed class TestDeviceTests(BrowserFixture browser) : IClassFixture<Brow
 
         await Assertions.Expect(device.Page.Locator("[data-testid=sign-in], [data-testid=account-name], [data-testid=sync-failed]").First).ToBeVisibleAsync();
         await device.Page.WaitForURLAsync(url => !url.Contains("authentication/", StringComparison.Ordinal));
-        for (var i = 0; i < 80 && device.Blocked.IsEmpty; i++)
+        for (var i = 0; i < 80 && !failed.Any(IsApi); i++)
         {
             await Task.Delay(250);
         }
 
-        Assert.Contains(device.Blocked, request => request.Contains("/api/me", StringComparison.Ordinal));
+        Assert.Contains(device.Blocked, IsApi);
+        Assert.Contains(failed, IsApi);
+        Assert.DoesNotContain(answered, IsApi);
+
+        static bool IsApi(string request) => request.Contains("/api/me", StringComparison.Ordinal);
     }
 }

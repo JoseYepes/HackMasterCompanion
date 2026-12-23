@@ -117,3 +117,11 @@ jobs:
           api_location: api-publish
           skip_app_build: true
           skip_api_build: true
+
+  # F017: la API de los usuarios acaba de cambiar; se prueba desde su web.
+  live:
+    name: Comprobar la API de los usuarios
+    needs: deploy
+    uses: ./.github/workflows/live.yml
+    with:
+      url: https://joseyepes.github.io/HackMasterCompanion/

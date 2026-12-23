@@ -54,10 +54,12 @@ public sealed class EssentialJourneysTests(BrowserFixture browser) : IClassFixtu
         await NoOverflowAsync(page);
         await page.Locator("[data-testid=character-save]").ClickAsync();
         await Assertions.Expect(page.Locator("[data-testid=character-row]")).ToContainTextAsync("Grimbold");
+        await NoOverflowAsync(page);
 
         await page.ReloadAsync();
 
         await Assertions.Expect(page.Locator("[data-testid=character-row]")).ToContainTextAsync("Grimbold");
+        await NoOverflowAsync(page);
     }
 
     [WebKitFact]
@@ -79,6 +81,7 @@ public sealed class EssentialJourneysTests(BrowserFixture browser) : IClassFixtu
         await page.ReloadAsync();
 
         await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync("Prueba Safari");
+        await NoOverflowAsync(page);
     }
 
     [WebKitFact]
@@ -94,5 +97,6 @@ public sealed class EssentialJourneysTests(BrowserFixture browser) : IClassFixtu
         await page.ReloadAsync();
 
         await Assertions.Expect(page.Locator("[data-testid=history-row]").First).ToContainTextAsync("2d6+3");
+        await NoOverflowAsync(page);
     }
 }

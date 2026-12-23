@@ -44,5 +44,6 @@
 
 ## R5. Motor de Safari
 
-- **Decisión**: WebKit de Playwright, en un trabajo paralelo de la CI, con una clase de recorridos
+- **Decisión**: WebKit de Playwright, en un grupo paralelo de la CI con la imagen oficial de Playwright
+  (instalarlo sobre Ubuntu tardó entre 2,5 y 12 minutos según la red), con una clase de recorridos
   esenciales sin 3D ni sonido. No es un iPhone real, pero comparte motor.

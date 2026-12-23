@@ -4,7 +4,7 @@
 
    ```
    dotnet test tests/HackMaster.Web.Tests --no-build --filter "Category=Accounts"
-   dotnet test tests/HackMaster.Web.Tests --no-build --filter "Category=WebKit"
+   HACKMASTER_BROWSER=webkit dotnet test tests/HackMaster.Web.Tests --no-build --filter "Category=WebKit"
    ```
 
 2. Estropear a propósito el aislamiento (usar la misma cuenta para todos en `DataApi`) y ver que

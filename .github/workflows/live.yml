@@ -1,7 +1,7 @@
 name: Comprobar lo publicado
 
 # F017: después de publicar, abre la dirección real y prueba lo esencial. Solo lee: no inicia sesión ni
-# guarda nada. Lo usan pages.yml (usuarios) y pruebas.yml (pruebas).
+# guarda nada. Lo usan pages.yml y azure.yml (usuarios) y pruebas.yml (pruebas).
 on:
   workflow_call:
     inputs:
@@ -10,8 +10,9 @@ on:
         required: true
         type: string
       version:
-        description: Versión de service-worker-assets.js que tiene que estar en línea
-        required: true
+        description: Versión de service-worker-assets.js que tiene que estar en línea; vacía si solo ha cambiado la API
+        required: false
+        default: ""
         type: string
 
 permissions:
@@ -39,12 +40,12 @@ jobs:
       - name: Instalar Chromium para Playwright
         run: pwsh tests/HackMaster.Web.Tests/bin/Debug/net10.0/playwright.ps1 install --with-deps chromium
 
-      # GitHub Pages puede servir la versión anterior durante unos minutos.
+      # GitHub Pages puede servir la versión anterior durante un rato; la consulta evita la copia intermedia.
       - name: Esperar a la versión recién publicada
+        if: inputs.version != ''
         run: |
-          [ -n "$VERSION" ] || { echo "::error::Falta la versión esperada."; exit 1; }
-          for i in $(seq 1 60); do
-            online=$(curl -sS "${HACKMASTER_LIVE_URL}service-worker-assets.js" | sed -nE 's/.*"version": "([^"]+)".*/\1/p' || true)
+          for i in $(seq 1 24); do
+            online=$(curl -sS "${HACKMASTER_LIVE_URL}service-worker-assets.js?v=$VERSION-$i" | sed -nE 's/.*"version": "([^"]+)".*/\1/p' || true)
             if [ "$online" = "$VERSION" ]; then exit 0; fi
             sleep 10
           done
@@ -57,7 +58,7 @@ jobs:
         run: bash tools/tests/run-category.sh Live
 
       - name: Guardar el registro de las pruebas fallidas
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: registro-live

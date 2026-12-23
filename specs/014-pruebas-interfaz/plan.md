@@ -37,7 +37,7 @@ referenciar `HackMaster.Api`.
 |---|---|---|
 | I y II. Contenido y fuentes | N/A | Sin datos de juego nuevos. |
 | III. Arquitectura mínima | Sí | Sin proyectos nuevos; todo en `Web.Tests`. |
-| IV. Test primero | Sí | Cada recorrido se ve fallar estropeando a propósito lo que vigila, porque la función ya existe. |
+| IV. Test primero | Sí | La función ya existe: se estropea a propósito y se ve qué recorridos fallan (research R6). |
 | V. Local primero | Sí | La aplicación no cambia. |
 | VI. Entrega verificable | Sí | Refuerza la verificación; ninguna prueba se quita ni se debilita. |
 | VII. Coste y seguridad | Sí | Sin recursos nuevos ni secretos. |
@@ -49,7 +49,9 @@ tests/HackMaster.Web.Tests/E2E/BrowserFixture.cs   # espera común y registro de
 tests/HackMaster.Web.Tests/Accounts/               # nuevo: Entra simulado, puente a DataApi, recorridos
 tests/HackMaster.Web.Tests/WebKit/                 # nuevo
 tests/HackMaster.Web.Tests/Live/                   # nuevo
-.github/workflows/{ci,pruebas,pages}.yml
+.github/workflows/live.yml                         # nuevo: comprobar lo publicado
+.github/workflows/{ci,pruebas,pages,azure}.yml
+tools/tests/run-category.sh                        # nuevo: falla si se omiten pruebas en la CI
 tests/README.md
 ```
 

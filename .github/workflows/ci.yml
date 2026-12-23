@@ -68,6 +68,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # Un flujo con un error de YAML no se ejecuta y nada más avisa (revisión de F017). yq viene en el equipo.
+      - name: Comprobar que los flujos son YAML válido
+        run: |
+          for file in .github/workflows/*.yml; do
+            yq eval '.jobs | keys' "$file" > /dev/null || { echo "::error file=$file::YAML no válido"; exit 1; }
+          done
+
       # Solo compila: despliegan azure.yml (main) y pruebas.yml (develop), con la cuenta de Azure.
       - name: Compilar los archivos Bicep
         run: |
@@ -92,6 +99,10 @@ jobs:
             navegador: chromium
           - categoria: WebKit
             navegador: webkit
+            # Trae WebKit y lo que necesita de Ubuntu: instalarlo aparte ha llegado a tardar 12 minutos.
+            # Tiene que ser la misma versión que Microsoft.Playwright en Directory.Packages.props.
+            imagen: mcr.microsoft.com/playwright/dotnet:v1.64.1-noble@sha256:6955861f6e17b2580c00f0970198e446f006cdae6c34fb8f9ad5318aaab50da0
+    container: ${{ matrix.imagen }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -104,6 +115,7 @@ jobs:
         run: dotnet build -warnaserror
 
       - name: Instalar el navegador para Playwright
+        if: matrix.imagen == ''
         run: pwsh tests/HackMaster.Web.Tests/bin/Debug/net10.0/playwright.ps1 install --with-deps ${{ matrix.navegador }}
 
       # La misma imagen que en el trabajo verify.
@@ -142,7 +154,7 @@ jobs:
 
       # Registro de pasos con capturas (F017): se abre en https://trace.playwright.dev.
       - name: Guardar el registro de las pruebas fallidas
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: registro-${{ matrix.categoria }}
@@ -177,7 +189,17 @@ jobs:
       - name: Ejecutar las pruebas del sitio publicado
         env:
           HACKMASTER_PUBLISHED_DIR: ${{ github.workspace }}/publish/wwwroot
-        run: dotnet test tests/HackMaster.Web.Tests --no-build --filter "Category=Published"
+          HACKMASTER_TRACES: ${{ github.workspace }}/traces
+        # Las 3 de la web de pruebas se omiten aquí.
+        run: bash tools/tests/run-category.sh Published 6
+
+      - name: Guardar el registro de las pruebas fallidas
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: registro-published
+          path: traces
+          retention-days: 7
 
   published-pruebas:
     name: Pruebas de la web de pruebas publicada
@@ -208,4 +230,14 @@ jobs:
       - name: Ejecutar las pruebas de la web de pruebas
         env:
           HACKMASTER_PUBLISHED_PRUEBAS_DIR: ${{ github.workspace }}/publish-pruebas/wwwroot
-        run: dotnet test tests/HackMaster.Web.Tests --no-build --filter "Category=Published"
+          HACKMASTER_TRACES: ${{ github.workspace }}/traces
+        # Las 6 de la web de los usuarios se omiten aquí.
+        run: bash tools/tests/run-category.sh Published 3
+
+      - name: Guardar el registro de las pruebas fallidas
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: registro-published-pruebas
+          path: traces
+          retention-days: 7

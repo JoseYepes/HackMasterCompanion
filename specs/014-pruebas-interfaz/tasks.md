@@ -2,7 +2,7 @@
 
 **Input**: `spec.md`, `plan.md`, `research.md`, `contracts/pruebas.md`, `quickstart.md`
 
-La función ya existe, así que cada prueba nueva se ve fallar estropeando a propósito lo que vigila.
+La función ya existe, así que las pruebas nuevas se ven fallar estropeando a propósito lo que vigilan (research R6).
 
 ## Fase 1: Base (US3, P2; la usan las demás)
 
@@ -11,15 +11,15 @@ La función ya existe, así que cada prueba nueva se ve fallar estropeando a pro
 
 ## Fase 2: Recorridos con cuenta (US1, P1)
 
-- [X] T003 [US1] `Accounts/FakeSignIn.cs`: Entra simulado y corte de toda petición no simulada (FR-002, research R1), con una prueba de que el corte hace fallar.
-- [X] T004 [US1] `Accounts/ApiBridge.cs`: peticiones de la API a `DataApi` con el emulador (FR-001, research R2). `Web.Tests` referencia `HackMaster.Api`.
+- [X] T003 [US1] `Accounts/TestDevice.cs`: Entra simulado y corte de toda petición no simulada (FR-002, research R1), con una prueba de que el corte hace fallar.
+- [X] T004 [US1] `Accounts/TestDevice.cs`: peticiones de la API a `DataApi` con el emulador (FR-001, research R2). `Web.Tests` referencia `HackMaster.Api`.
 - [X] T005 [US1] `Accounts/AccountJourneyTests.cs`: los siete recorridos de la historia 1, a 390 px.
 - [X] T006 [US1] Grupo `Accounts` del trabajo `e2e` de `ci.yml`, con el emulador; falla si las pruebas se omiten.
 
 ## Fase 3: Lo publicado (US2, P1)
 
 - [X] T007 [US2] `Live/LiveSiteTests.cs`: comprobaciones de research R3, solo de lectura (FR-004).
-- [X] T008 [US2] Usarlas al final de `pruebas.yml` y de `pages.yml`. Quitar de «Pendiente» en `docs/ESTADO.md` la prueba de `/privacidad`.
+- [X] T008 [US2] `live.yml`, al final de `pruebas.yml`, `pages.yml` y `azure.yml`. Quitar de «Pendiente» en `docs/ESTADO.md` la prueba de `/privacidad`.
 
 ## Fase 4: Motor de Safari (US4, P3)
 

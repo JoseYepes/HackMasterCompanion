@@ -54,6 +54,11 @@ public sealed class TestDevice
 
     public static async Task<TestDevice> OpenAsync(BrowserFixture browser, TestTokens tokens, DataApi? api, string test)
     {
+        if (!BrowserFixture.BaseUri.IsLoopback)
+        {
+            throw new InvalidOperationException($"Los recorridos con cuenta solo se prueban en local, no en {BrowserFixture.BaseUri}.");
+        }
+
         var device = new TestDevice(await browser.NewPageAsync(Viewports.Phone, test), tokens, api);
         await device.Page.Context.RouteAsync("**/*", device.HandleAsync);
         return device;
@@ -66,11 +71,18 @@ public sealed class TestDevice
         await Page.Locator("[data-testid=sign-in]").ClickAsync();
     }
 
+    /// <summary>
+    /// Cierra la sesión y espera a que termine: el botón «Iniciar sesión» sale antes de ir a Entra y volver.
+    /// </summary>
     public async Task SignOutAsync()
     {
         await Page.Locator("[data-testid=sign-out]").ClickAsync();
-        await Page.Locator("[data-testid=sign-in]").WaitForAsync();
+        await SignedOutAsync();
+        await BrowserFixture.GoToAsync(Page, "");
+        await Assertions.Expect(Page.Locator("[data-testid=sign-in]")).ToBeVisibleAsync();
     }
+
+    public Task SignedOutAsync() => Assertions.Expect(Page.Locator("main")).ToContainTextAsync("Has cerrado la sesión");
 
     /// <summary>Corta o devuelve la conexión. Las respuestas simuladas no pasan por la red, así que se cortan aparte.</summary>
     public async Task SetOfflineAsync(bool offline)
