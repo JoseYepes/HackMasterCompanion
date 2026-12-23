@@ -73,6 +73,48 @@ Como jugador (y para publicar el inicio de sesión con Google), quiero leer sin 
 Como jugador, quiero buscar y filtrar los conjuros de clérigo y de mago, ver su ficha y consultar las reglas de los grimorios y de la transcripción de conjuros, igual que consulto las habilidades.
 **Aceptación:** pestaña «Grimorio» con los conjuros de clérigo y de mago; búsqueda insensible a acentos y mayúsculas y filtros (clase, nivel y los que se decidan al especificarla); ficha de cada conjuro con libro y página; reglas de grimorios y de transcripción resumidas con su fuente; sin desbordamiento a 390 px y 820 px. **Fuentes** (pedidas por el usuario): Manual del Jugador en castellano y en inglés (para cotejar erratas), los manuales de erratas y la guía de magos (*Spellslinger's Guide to Wurld Domination*, SSG); las discrepancias van a `docs/dudas.md` (constitución II). Cómo llegan los datos a la aplicación (pestaña nueva en la hoja u otra vía) se decide al especificarla. Pedida por el usuario el 2026-11-19; numerada F009 para no renumerar las demás.
 
+### Ideas del usuario del 2026-12-23 (sin orden todavía)
+Pedidas por el usuario el 2026-12-23. Unas son funcionalidades nuevas y otras cambian funcionalidades ya hechas; cada una se especifica en su ciclo (`/speckit-specify`), y si cambia una funcionalidad hecha se actualiza primero su `spec.md`. Las que sean pequeñas pueden juntarse en un ciclo si el usuario lo decide. El orden, junto con F010, F011 y F012, lo decide el usuario.
+
+#### F015 — Roles: jugador, máster y administrador (cambia F006)
+Como administrador, quiero que cada cuenta tenga un rol (jugador, máster o administrador) para que cada uno vea y haga lo que le toca. Hoy solo existe el administrador, que invita cuentas. Qué puede hacer cada rol se decide al especificarla.
+
+#### F016 — Dudas solo para el administrador (cambia F001 y F009)
+Como usuario, no quiero ver el apartado de dudas, que es para el desarrollador; como mucho lo ve el rol de administrador (F015).
+
+#### F017 — Pruebas de interfaz automáticas (cambia F000)
+Como desarrollador, quiero automatizar las pruebas de extremo a extremo con Playwright u otra tecnología recomendada. Ya hay pruebas de Playwright en la CI; al especificarla se decide qué falta (por ejemplo, los recorridos con cuenta e inicio de sesión que hoy se comprueban a mano).
+
+#### F018 — Icono de yelmo (cambia F013 y F007)
+Como jugador, quiero que el icono de la aplicación sea un yelmo parecido al del logotipo de HackMaster, o algo similar, en lugar de un dado. Sin copiar el logotipo oficial (marca registrada): un diseño propio inspirado en él.
+
+#### F019 — Conjuntos de habilidades con los estilos de combate dentro (cambia F002)
+Como jugador, quiero que la pestaña «Conjuntos» se llame «Conjuntos de habilidades» y que los estilos de combate estén dentro de ella, no en una pestaña aparte.
+
+#### F020 — Ficha avanzada como la de papel (amplía F004 y F012)
+Como jugador, quiero un tipo de ficha avanzada que se parezca a la ficha original de papel pero editable, donde rellene cada campo, y que se pueda descargar en un archivo imprimible. Sin copiar la ficha oficial tal cual: el diseño se decide al especificarla.
+
+#### F021 — Buzón de sugerencias
+Como usuario, quiero escribir sugerencias de mejora y adjuntar una captura, y que lleguen a un destino fácil de leer para el agente, para automatizar la mejora continua. Al especificarla se decide el destino (por ejemplo, las incidencias de GitHub) y cómo proteger los datos de quien escribe, porque el repositorio es público.
+
+#### F022 — Pantalla principal con el índice de las pestañas (cambia F000)
+Como jugador, quiero que la pantalla principal muestre un índice con el resto de pestañas (dados, fichas…), para llegar a cada una desde ahí.
+
+#### F023 — «Grimorio» pasa a «Magia» (cambia F009)
+Como jugador, quiero que la pestaña «Grimorio» se llame «Magia»; que el filtro de clase separe mago, clérigo y druida; y que la lista de conjuros muestre más datos sin desplegar (alcance, componentes V, S y M, libro y página), pero no la descripción.
+
+#### F024 — Mi grimorio: libro de conjuros propio
+Como jugador, quiero armar mi propio libro de conjuros siguiendo las reglas de la guía de magos (*Spellslinger's Guide to Wurld Domination*, SSG), con enlace a las reglas de libros de conjuros y de transcripción, guardarlo y asignarlo a mi PJ. Va como subsección de «Magia» (F023).
+
+#### F025 — Crónica de las aventuras
+Como jugador, quiero una pestaña donde anotar la cronología de nuestras aventuras, con imágenes y hojas de Excel del tesoro.
+
+#### F026 — Documentos de la compañía
+Como jugador, quiero una pestaña con los documentos de la compañía que describe el Manual del Jugador (contrato de la compañía, procedimientos, testamento…). Qué documentos y con qué campos se toma del MJ al especificarla (constitución I).
+
+#### F027 — Quitar la nota de origen de las descripciones (cambia F009)
+Como jugador, no quiero ver la nota «Descripción del documento del usuario, con el texto del Manual del Jugador.» en los conjuros (ni en las habilidades futuras); solo queda la nota de los resúmenes del autor. Al especificarla se comprueba que no choca con la excepción 1.1.0 del principio I de la constitución.
+
 ## A5. Dudas abiertas
 Desde F001 la lista viva está en la pestaña "Dudas" de la hoja y se publica en `docs/dudas.md` (generado por `DataImport`); estas son las dudas de partida, ya trasladadas a la hoja.
 
