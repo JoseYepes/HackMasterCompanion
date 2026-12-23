@@ -26,6 +26,10 @@ ficha) y F012 (descargar la ficha en PDF). Cada una en un chat nuevo, empezando 
   ser un error al pasarlos del manual).
 - F002, T028: añadir a la pestaña «Dudas» de la hoja las dos dudas de
   `specs/003-creador-conjuntos-dados/research.md` §1.
+- Dos correcciones en la hoja de habilidades: en la tabla de Actor, borrar «C86=» del principio de
+  la fórmula de PC de «Imitar voces» (fila 85, columna C), y en Mantenimiento decidir qué hacer con
+  el dado «*» de sus 3 habilidades. Al corregirlas, quitar sus excepciones (`actor` y
+  `mantenimiento`) de `SuiteRulesMatchSheetTests` (la prueba falla si sobran).
 - F001, T035 y T068: pospuestas por el usuario (ver F001 en «Dónde estamos»).
 - F000, T021: no se comprobó en GitHub que una prueba rota deja el CI en rojo (se vio en local).
 
@@ -38,11 +42,22 @@ ficha) y F012 (descargar la ficha en PDF). Cada una en un chat nuevo, empezando 
   («Se ha producido un error inesperado»); no se ha repetido.
 - En el análisis de costes de Azure salen dos grupos de recursos, `hackmaster` y `hackmaster-rg`;
   aclarar por qué y si sobra uno (no cuesta nada).
-- Hallazgos menores sin corregir que constan en el historial: F003, girar el móvil durante una
-  tirada puede dejar un dado fuera de cámara, y la simulación ocupa el hilo principal; F007, las
-  pestañas abiertas no se avisan del cambio de modo; F001, los latentes con los datos actuales
-  (un emoji en un resumen, `DataWriter` no atómico, una dificultad de 100 %, «Competencia …» mal
-  escrita).
+- Sin prueba automática de que `/privacidad` responde 200 en el sitio publicado (F014); puede ir en
+  las pruebas del sitio publicado de F013.
+- Por confirmar: los rangos de las características y de su fracción quedaban pendientes de
+  verificar con el MJ en F005 (F004 en «Dónde estamos»); no consta que se cerrara.
+- Hallazgos menores sin corregir que constan en el historial:
+  - F003: girar el móvil durante una tirada puede dejar un dado fuera de cámara, y la simulación
+    ocupa el hilo principal;
+  - F007: las pestañas abiertas no se avisan del cambio de modo;
+  - F013: la nota de iPhone no se puede cerrar; el aviso «sin conexión» de la cabecera no se ha
+    visto a 390 px; en Android, con la aplicación abierta en segundo plano, la versión nueva tarda
+    en entrar hasta pulsar «Actualizar» o cerrarla;
+  - F002: si una reimportación añade un conjunto con el mismo slug que uno del jugador, los dos
+    comparten dirección sin aviso;
+  - F001: latentes con los datos actuales (un emoji en un resumen, `DataWriter` no atómico, una
+    dificultad de 100 %, «Competencia …» mal escrita) y la prueba de desbordamiento no visita
+    nombres muy largos ni conjuntos oficiales.
 
 ## Dónde estamos
 
@@ -124,7 +139,7 @@ ficha) y F012 (descargar la ficha en PDF). Cada una en un chat nuevo, empezando 
   iPhone no se puede cerrar; el aviso «sin conexión» de la cabecera no se ha visto a 390 px (en el
   sitio de prueba no hay cuenta configurada); en Android, si la aplicación instalada se queda abierta
   en segundo plano, la versión nueva tarda en entrar hasta que se pulsa «Actualizar» o se cierra.
-  **Falta**: la prueba del usuario en su móvil (T016, SC-002: abrir en modo avión en menos de 3 s).
+  **Hecha (2026-12-23)**: el usuario confirma que sus pruebas en el móvil fueron bien (T016).
 
 - **F008 (Dados personalizables y sonido)**, pedida por el usuario el 2026-11-18. Rama
   `006-dados-personalizables`, `specs/006-dados-personalizables/`. Aclarado con el usuario sobre un
@@ -161,7 +176,7 @@ ficha) y F012 (descargar la ficha en PDF). Cada una en un chat nuevo, empezando 
   (el d4, 0,9 vueltas de campana; ahora entre 2,4 y 3,2, saliendo rodando) y el sonido apenas cambiaba con
   la fuerza (ahora el volumen varía unas 25 veces, los golpes flojos suenan apagados y el compresor
   ya no los iguala); research §3 y §3 bis. Pull request #11 fusionado el 2026-11-19 con la CI en
-  verde. **Falta**: la prueba del usuario en su móvil (T023 y T027).
+  verde. **Hecha (2026-12-23)**: el usuario confirma que sus pruebas en el móvil fueron bien (T023 y T027).
 - **Forma de trabajar (2026-11-19)**: el usuario pidió más autonomía: el agente decide dentro de
   cada fase o tarea y le pregunta solo al terminarla. Siguen necesitando su permiso las descargas,
   las dependencias nuevas, ampliar el alcance, cambiar `CLAUDE.md` y crear recursos en Azure.
@@ -204,7 +219,7 @@ ficha) y F012 (descargar la ficha en PDF). Cada una en un chat nuevo, empezando 
   Las pruebas nuevas de la revisión se escribieron antes de corregir, pero las del servicio solo se
   vieron fallar al compilar (cambiaba su interfaz). Pruebas: 297 de dominio, 253 bUnit, 143 del
   importador y 52 de navegador, en verde. Pull request #12 fusionado el 2026-11-19 con la CI en
-  verde (T018). **Falta**: la prueba del usuario en su móvil (T019).
+  verde (T018). **Hecha (2026-12-23)**: el usuario confirma que sus pruebas en el móvil fueron bien (T019).
 - **F005 cambiada (2026-11-20)**: el usuario aclaró que los PC solo sirven al crear el personaje; salen
   de F005 y van a una futura creación de PJ (F010, sin orden). F005 queda en maestría calculada y
   tiradas de habilidad desde la ficha. La publicación tras fusionar el #12 falló por una prueba de
@@ -229,7 +244,7 @@ ficha) y F012 (descargar la ficha en PDF). Cada una en un chat nuevo, empezando 
   archivo se rechaza); los resultados de una ficha seguían al abrir otra; doble toque en «Tirar»;
   límites 06 y 97 probados; región viva para el resultado. Los dados de maestría «5», «3» y
   «2» de algunas habilidades ya están como dudas: hasta resolverlas, sus mejoras se apuntan a mano.
-  Pull request #13 fusionado el 2026-11-20 y publicado. **Falta**: la prueba del usuario (T013).
+  Pull request #13 fusionado el 2026-11-20 y publicado. **Hecha (2026-12-23)**: el usuario confirma que sus pruebas en el móvil fueron bien (T013).
 - **F009 (Grimorio)**, pedida por el usuario el 2026-11-19: conjuros de clérigo y de mago y reglas de
   grimorios y transcripción, desde el MJ en castellano y en inglés, las erratas y la SSG. Va después
   de F005; el agente la colocó antes de F006 (el usuario solo dijo «después de F005»). Rama
