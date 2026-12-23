@@ -27,7 +27,7 @@ jobs:
   deploy:
     name: Presupuesto, recursos y API
     needs: verify
-    if: vars.AZURE_CLIENT_ID != ''
+    if: vars.AZURE_CLIENT_ID != '' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: azure

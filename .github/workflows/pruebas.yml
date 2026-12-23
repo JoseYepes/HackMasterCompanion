@@ -1,0 +1,107 @@
+name: Publicar en pruebas
+
+# Entorno de pruebas (F028, specs/013-entorno-pruebas): cada cambio de develop publica la web y la API
+# de pruebas, con su propia base de datos. Nunca toca lo que ven los usuarios (pages.yml y azure.yml).
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Recursos, web y API de pruebas
+    needs: verify
+    if: vars.AZURE_CLIENT_ID != '' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: azure
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Instalar el SDK de .NET fijado en global.json
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Entrar en Azure (OIDC)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # Los 1000 RU/s gratuitos son de toda la cuenta: 600 de los usuarios y 400 de pruebas. Si la base
+      # de los usuarios sigue por encima, crear la de pruebas costaría dinero (constitución VII).
+      - name: Comprobar que hay sitio en el nivel gratuito
+        run: |
+          used=$(az cosmosdb sql database throughput show --account-name hackmaster-datos --name hackmaster \
+            --resource-group "$RESOURCE_GROUP" --query resource.throughput --output tsv)
+          echo "Base de los usuarios: $used RU/s"
+          if [ -z "$used" ] || [ "$used" -gt 600 ]; then
+            echo "::error::La base hackmaster tiene que estar en 600 RU/s antes de crear la de pruebas (azure.yml en main)."
+            exit 1
+          fi
+
+      - name: Recursos de pruebas
+        env:
+          ADMIN_ACCOUNT_IDS: ${{ secrets.ADMIN_ACCOUNT_IDS }}
+          AUTH_AUTHORITY: ${{ vars.AUTH_AUTHORITY }}
+          AUTH_AUDIENCE: ${{ vars.AUTH_AUDIENCE }}
+        run: |
+          az deployment group create --name hackmaster-pruebas --resource-group "$RESOURCE_GROUP" \
+            --template-file infra/pruebas.bicep \
+            --parameters authAuthority="$AUTH_AUTHORITY" authAudience="$AUTH_AUDIENCE" adminAccountIds="$ADMIN_ACCOUNT_IDS" \
+            --output none
+          outputs() { az deployment group show --name hackmaster-pruebas --resource-group "$RESOURCE_GROUP" --query "properties.outputs.$1.value" --output tsv; }
+          site=$(outputs siteName)
+          url=$(outputs siteUrl)
+          echo "SITE_NAME=$site" >> "$GITHUB_ENV"
+          echo "SITE_URL=$url" >> "$GITHUB_ENV"
+          echo "Web de pruebas: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar la web y la API
+        run: |
+          bash tools/pages/prepare-pruebas.sh "$SITE_URL"
+          dotnet publish src/HackMaster.Web -c Release -o publish -p:WasmApplicationEnvironmentName=Pruebas
+          cp infra/pruebas/staticwebapp.config.json publish/wwwroot/
+          dotnet publish src/HackMaster.Api -c Release -o api-publish
+
+      - name: Obtener el token de despliegue
+        run: |
+          token=$(az staticwebapp secrets list --name "$SITE_NAME" --resource-group "$RESOURCE_GROUP" --query properties.apiKey --output tsv)
+          echo "::add-mask::$token"
+          echo "SWA_TOKEN=$token" >> "$GITHUB_ENV"
+
+      - name: Desplegar en pruebas
+        uses: Azure/static-web-apps-deploy@1a947af9992250f3bc2e68ad0754c0b0c11566c9 # v1
+        with:
+          azure_static_web_apps_api_token: ${{ env.SWA_TOKEN }}
+          action: upload
+          app_location: publish/wwwroot
+          api_location: api-publish
+          skip_app_build: true
+          skip_api_build: true
+
+      - name: Comprobar que responde
+        run: |
+          curl -sSf --retry 10 --retry-delay 10 --retry-all-errors "${SITE_URL}habilidades" | grep -q '<title>HackMaster Pruebas</title>'
+          curl -sSI "$SITE_URL" | grep -qi '^x-robots-tag: noindex'
+          # Sin sesión, la API rechaza la petición: responde y está protegida.
+          code=$(curl -s -o /dev/null -w '%{http_code}' --retry 5 --retry-delay 10 "${SITE_URL}api/me")
+          echo "api/me sin sesión: $code"
+          [ "$code" = 401 ]

@@ -7,7 +7,9 @@ comprobaron el 2026-11-24 (research.md) y se vuelven a comprobar antes de cada d
 | Archivo | Alcance | Qué crea |
 |---|---|---|
 | `budget.bicep` | suscripción | Presupuesto de 1 € al mes con avisos por correo (10 % real, 100 % previsto). Va primero. |
-| `main.bicep` | grupo de recursos | Static Web App Free (aloja la API, en `eastus2`), Cosmos DB con nivel gratuito (en `swedencentral`), base de datos `hackmaster` (1000 RU/s compartidos) y contenedores `userdata` e `invitations`. |
+| `main.bicep` | grupo de recursos | Static Web App Free (aloja la API, en `eastus2`), Cosmos DB con nivel gratuito (en `swedencentral`), base de datos `hackmaster` (600 RU/s compartidos) y contenedores `userdata` e `invitations`. |
+| `pruebas.bicep` | grupo de recursos | Entorno de pruebas (F028): Static Web App Free `hackmaster-pruebas` (web y API) y base de datos `hackmaster-pruebas` (400 RU/s) en la misma cuenta de Cosmos DB. |
+| `pruebas/` | — | `staticwebapp.config.json` de la web de pruebas. |
 | `swa-placeholder/` | — | Página mínima de la Static Web App y su `staticwebapp.config.json` (API en .NET 10 aislado); la aplicación sigue en GitHub Pages. |
 
 Todo recurso lleva la etiqueta `proyecto=hackmaster` (lo comprueba `InfraTests`).
@@ -25,7 +27,11 @@ claves). Necesita:
   opcional: mientras esté vacío no se crea el ajuste en la Static Web App, porque con un ajuste
   vacío falló el despliegue de la API («Failed to deploy the Azure Functions», 2026-12-14).
 
-Mientras falte `AZURE_CLIENT_ID`, el flujo no hace nada.
+El entorno de pruebas lo despliega `.github/workflows/pruebas.yml` al cambiar `develop`, con las mismas
+variables y secretos. Los 1000 RU/s gratuitos son de toda la cuenta: 600 de los usuarios y 400 de
+pruebas. Para no pasar nunca de 1000, el flujo se para si la base de los usuarios tiene más de 600.
+
+Mientras falte `AZURE_CLIENT_ID`, los flujos no hacen nada.
 
 Lo que no se puede describir con Bicep (inquilino de External ID, registros de las aplicaciones,
 cliente de Google y credencial federada) se prepara una vez a mano: ver

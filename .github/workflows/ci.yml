@@ -1,10 +1,11 @@
 name: CI
 
 # Verifica cada cambio propuesto: construcción sin avisos, pruebas, formato y publicación de prueba.
-# pages.yml lo reutiliza antes de publicar, así que también se ejecuta en cada cambio de main.
+# pages.yml, azure.yml y pruebas.yml lo reutilizan antes de publicar, así que también se ejecuta en cada
+# cambio de main y de develop.
 on:
   pull_request:
-    branches: [main]
+    branches: [main, develop]
   workflow_call:
 
 permissions:
@@ -67,12 +68,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Solo compila: el despliegue lo hace azure.yml en main, con la cuenta de Azure.
+      # Solo compila: despliegan azure.yml (main) y pruebas.yml (develop), con la cuenta de Azure.
       - name: Compilar los archivos Bicep
         run: |
           az bicep install
           az bicep build --file infra/budget.bicep --stdout > /dev/null
           az bicep build --file infra/main.bicep --stdout > /dev/null
+          az bicep build --file infra/pruebas.bicep --stdout > /dev/null
 
   e2e:
     name: Pruebas de navegador (Playwright)
@@ -137,4 +139,35 @@ jobs:
       - name: Ejecutar las pruebas del sitio publicado
         env:
           HACKMASTER_PUBLISHED_DIR: ${{ github.workspace }}/publish/wwwroot
+        run: dotnet test tests/HackMaster.Web.Tests --no-build --filter "Category=Published"
+
+  published-pruebas:
+    name: Pruebas de la web de pruebas publicada
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Instalar el SDK de .NET fijado en global.json
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Construir
+        run: dotnet build -warnaserror
+
+      - name: Instalar Chromium para Playwright
+        run: pwsh tests/HackMaster.Web.Tests/bin/Debug/net10.0/playwright.ps1 install --with-deps chromium
+
+      # F028: con su marca, su nombre y su configuración. Va en su propio trabajo porque
+      # prepare-pruebas.sh cambia archivos de src/.
+      - name: Publicar la web de pruebas
+        run: |
+          bash tools/pages/prepare-pruebas.sh https://pruebas.example/
+          dotnet publish src/HackMaster.Web -c Release -o publish-pruebas -p:WasmApplicationEnvironmentName=Pruebas
+          bash tools/pages/apply-base-path.sh publish-pruebas/wwwroot /HackMasterCompanion/
+
+      - name: Ejecutar las pruebas de la web de pruebas
+        env:
+          HACKMASTER_PUBLISHED_PRUEBAS_DIR: ${{ github.workspace }}/publish-pruebas/wwwroot
         run: dotnet test tests/HackMaster.Web.Tests --no-build --filter "Category=Published"
