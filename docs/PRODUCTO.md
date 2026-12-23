@@ -63,6 +63,7 @@ Como jugador, quiero una función o pestaña que me guíe al crear un personaje,
 ### F006 — Backend y cuentas en Azure
 Como jugador, quiero tener mi propia cuenta e iniciar sesión para ver mis datos en cualquier dispositivo: fichas, historial de tiradas, configuración de los dados (F008), conjuntos propios y modo de pantalla.
 **Aceptación:** lo creado o cambiado en un dispositivo aparece en otro con la misma cuenta; dos personas en el mismo dispositivo ven cada una sus datos; sin sesión, la aplicación sigue funcionando con los datos del dispositivo, como hasta ahora; tests de integración; despliegue repetible por CI; solo servicios gratuitos, con alerta de presupuesto. Ampliada por el usuario el 2026-11-18 (antes solo hablaba de fichas); se mantiene el orden F008 → F004 → F005 → F006.
+**Hecha (2026-12-23)**: API en https://wonderful-desert-05f0bee0f.6.azurestaticapps.net/ (funciones gestionadas de Azure Static Web Apps Free, datos en Cosmos DB gratuito); inicio de sesión con Entra External ID; solo entran las cuentas que invita el administrador.
 
 ### F014 — Política de privacidad
 Como jugador (y para publicar el inicio de sesión con Google), quiero leer sin sesión qué datos guarda la aplicación, dónde y cómo descargarlos o borrarlos.

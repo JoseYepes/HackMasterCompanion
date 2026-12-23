@@ -14,11 +14,11 @@
 
 ## Phase 2: Base (bloquea todo lo demás)
 
-- [ ] T004 Prueba de viabilidad (research.md R2). **Se hizo el código con el plan A antes de esta prueba**, porque necesita Azure; si falla, se cambia la forma de enviar el token o el alojamiento de la API antes del despliegue real (T040):
+- [X] T004 Prueba de viabilidad (research.md R2). **Se hizo el código con el plan A antes de esta prueba**, porque necesita Azure; si falla, se cambia la forma de enviar el token o el alojamiento de la API antes del despliegue real (T040):
   - una función `GET /api/ping` que devuelve la cabecera `Authorization` recibida y responde a `OPTIONS` con CORS;
   - desplegarla en una Static Web App Free de prueba **solo tras confirmarlo con el usuario**, y llamarla desde `http://localhost`;
   - anotar el resultado en research.md; si falla, aplicar el plan B o C antes de seguir.
-  - Resultado (2026-12-15, en el despliegue real en vez de en una aplicación de prueba): `Authorization` no llega a la función; se aplica el plan B (`X-HackMaster-Token`). Se marca cuando `api/me` responda con el token en la cabecera nueva.
+  - Resultado (2026-12-15, en el despliegue real en vez de en una aplicación de prueba): `Authorization` no llega a la función; se aplica el plan B (`X-HackMaster-Token`). Comprobado: `api/me` respondió 403 (cuenta sin invitar) y 200 (administrador) con el token en la cabecera nueva.
 - [X] T005 [P] Tests de `AccountKeys` en `tests/HackMaster.Domain.Tests/Sync/AccountKeysTests.cs`:
   - sin sesión, las claves de siempre;
   - con sesión, `hackmaster.u.{oid}.{clave}`;
@@ -131,12 +131,12 @@
 - [X] T039 [P] Playwright, con el servicio de cuentas falso:
   - las pruebas actuales sin sesión siguen pasando (SC-004);
   - `/cuenta` e `/invitaciones` no se desbordan a 390 ni a 820 px en los dos modos (FR-016).
-- [ ] T040 Despliegue real, **tras confirmarlo con el usuario**:
+- [X] T040 Despliegue real, **tras confirmarlo con el usuario**:
   1. comprobar de nuevo las condiciones (research.md);
   2. crear el presupuesto primero;
   3. hacer la preparación única de quickstart.md.
-- [ ] T041 Comprobación a mano del usuario (quickstart.md, «Comprobación a mano»); el coste del mes debe ser 0 € (SC-005).
-- [ ] T042 Actualizar `docs/ESTADO.md` y `docs/PRODUCTO.md`: F006 hecho y la dirección de la API.
+- [X] T041 Comprobación a mano del usuario (quickstart.md, «Comprobación a mano»); el coste del mes debe ser 0 € (SC-005). Hecha el 2026-12-23: las cinco comprobaciones pasan; coste de diciembre 0,00 € y presupuesto creado.
+- [X] T042 Actualizar `docs/ESTADO.md` y `docs/PRODUCTO.md`: F006 hecho y la dirección de la API.
 - [X] T043 Traer los cambios al volver a la aplicación (FR-006, aclaración del 2026-12-22):
   - `IAccountSync.SyncOnReturnAsync` en `src/HackMaster.Web/Account/AccountSync.cs`: solo con sesión y como mucho una vez cada 10 s; tests en `AccountSyncTests`;
   - `hackmasterPwa.watchReturn` en `wwwroot/js/pwa.js` (pestaña visible de nuevo o conexión recuperada), que `AccountNotices` usa; test bUnit en `AccountPagesTests`.

@@ -8,6 +8,17 @@
 
 ## Dónde estamos
 
+- **F006 (Cuentas y datos en la nube): terminada y publicada (2026-12-23).** Todas las tareas de
+  `specs/010-cuentas-sincronizacion/` cerradas. API en
+  https://wonderful-desert-05f0bee0f.6.azurestaticapps.net/ (token en `X-HackMaster-Token`, plan B
+  de research.md R2). El usuario pasó las cinco comprobaciones a mano: la ficha llega al otro
+  dispositivo, un cambio sin conexión llega al volver la red, otra cuenta (su Gmail, invitada) no ve
+  sus fichas, una cuenta sin invitar ve el aviso y la aplicación sigue funcionando, y el coste de
+  diciembre es 0,00 € con el presupuesto creado. Quedan pendientes, fuera de F006:
+  - el historial de los dados no se refresca solo al llegar datos de la cuenta;
+  - el usuario debe pulsar «Publicar app» en Google (sigue en modo «Prueba») y rellenar sus URL;
+  - un fallo sin explicar, visto una vez, en la vuelta del inicio de sesión en el navegador del
+    usuario («Se ha producido un error inesperado»); no se ha repetido.
 - **F000 (Base del proyecto): terminada.** 28 de 28 tareas cerradas (`specs/001-base-proyecto/`).
   Pull requests #1, #2 y #3 fusionados. Sitio publicado en
   https://joseyepes.github.io/HackMasterCompanion/
