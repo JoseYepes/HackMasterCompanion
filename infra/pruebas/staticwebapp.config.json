@@ -1,0 +1,15 @@
+{
+  "platform": {
+    "apiRuntime": "dotnet-isolated:10.0"
+  },
+  "navigationFallback": {
+    "rewrite": "/index.html",
+    "exclude": ["/_framework/*", "/_content/*", "/css/*", "/js/*", "/lib/*", "/fonts/*", "/sounds/*", "/*.{js,json,png,webmanifest}"]
+  },
+  "globalHeaders": {
+    "X-Robots-Tag": "noindex, nofollow"
+  },
+  "mimeTypes": {
+    ".webmanifest": "application/manifest+json"
+  }
+}

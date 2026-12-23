@@ -27,7 +27,7 @@ jobs:
   deploy:
     name: Presupuesto, recursos y API
     needs: verify
-    if: vars.AZURE_CLIENT_ID != ''
+    if: vars.AZURE_CLIENT_ID != '' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: azure
@@ -64,6 +64,26 @@ jobs:
 
       - name: Grupo de recursos
         run: az group create --name "$RESOURCE_GROUP" --location westeurope --tags proyecto=hackmaster --output none
+
+      # F028: los 1000 RU/s gratuitos se reparten con la base de pruebas. No protege si se repite una
+      # ejecución antigua, que usa su propio código (infra/README.md).
+      - name: Comprobar que las dos bases caben en el nivel gratuito
+        run: |
+          users=$(sed -nE "s/^ *throughput: *([0-9]+).*/\1/p" infra/main.bicep)
+          tests=0
+          accounts=$(az cosmosdb list --resource-group "$RESOURCE_GROUP" --query "length([?name=='hackmaster-datos'])" --output tsv)
+          if [ "$accounts" != 0 ]; then
+            databases=$(az cosmosdb sql database list --account-name hackmaster-datos --resource-group "$RESOURCE_GROUP" --query "length([?name=='hackmaster-pruebas'])" --output tsv)
+            if [ "$databases" != 0 ]; then
+              tests=$(az cosmosdb sql database throughput show --account-name hackmaster-datos --name hackmaster-pruebas \
+                --resource-group "$RESOURCE_GROUP" --query resource.throughput --output tsv)
+            fi
+          fi
+          echo "Usuarios: $users RU/s; pruebas: $tests RU/s"
+          if ! [[ "$users" =~ ^[0-9]+$ && "$tests" =~ ^[0-9]+$ ]] || [ $((users + tests)) -gt 1000 ]; then
+            echo "::error::Las dos bases suman más de 1000 RU/s: borra o baja antes la de pruebas."
+            exit 1
+          fi
 
       - name: Recursos
         env:

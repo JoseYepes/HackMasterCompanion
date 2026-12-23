@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace HackMaster.Api.Tests;
@@ -114,6 +115,134 @@ public partial class InfraTests
         Assert.Contains("empty(adminAccountIds) ? {} : { ADMIN_ACCOUNT_IDS: adminAccountIds }", settings.Body);
         Assert.DoesNotContain("\n    ADMIN_ACCOUNT_IDS:", settings.Body.Replace("\r\n", "\n"));
     }
+
+    [Fact]
+    public void Both_Databases_Fit_In_The_Free_Throughput__F028_FR009()
+    {
+        // Los 1000 RU/s gratuitos son de la cuenta: se suman las bases de los dos entornos.
+        Assert.Equal(600, Throughput(Main));
+        Assert.Equal(400, Throughput(TestEnvironment));
+    }
+
+    [Fact]
+    public void Test_Environment_Never_Touches_User_Resources__F028_FR006()
+    {
+        var resources = Resources(TestEnvironment).ToList();
+        var account = resources.Single(r => r.Type == "Microsoft.DocumentDB/databaseAccounts");
+        Assert.Matches(@"^resource\s+\w+\s+'[^']+'\s+existing\s*=", account.Body);
+
+        // Solo puede declarar la cuenta (existente), su propia base con sus contenedores y su propia web.
+        var database = resources.Single(r => r.Type == "Microsoft.DocumentDB/databaseAccounts/sqlDatabases");
+        Assert.Contains("name: 'hackmaster-pruebas'", database.Body);
+        foreach (var container in resources.Where(r => r.Type.EndsWith("/containers", StringComparison.Ordinal)))
+        {
+            Assert.Contains($"parent: {database.Name}\n", container.Body.Replace("\r\n", "\n"));
+        }
+
+        var site = resources.Single(r => r.Type == "Microsoft.Web/staticSites");
+        Assert.Contains("name: 'hackmaster-pruebas'", site.Body);
+        var settings = resources.Single(r => r.Type == "Microsoft.Web/staticSites/config");
+        Assert.Contains($"parent: {site.Name}\n", settings.Body.Replace("\r\n", "\n"));
+        Assert.Contains($"COSMOS_DATABASE: {database.Name}.name", settings.Body);
+        Assert.Contains("empty(adminAccountIds) ? {} : { ADMIN_ACCOUNT_IDS: adminAccountIds }", settings.Body);
+    }
+
+    [Fact]
+    public void Test_Environment_Is_Free_And_Tagged__F028_FR009()
+    {
+        Assert.Contains("proyecto: 'hackmaster'", TestEnvironment);
+        Assert.DoesNotContain("autoscale", TestEnvironment, StringComparison.OrdinalIgnoreCase);
+        var created = Resources(TestEnvironment)
+            .Where(r => !r.Type.EndsWith("/config", StringComparison.Ordinal) && !r.Body.Contains(" existing ", StringComparison.Ordinal))
+            .ToList();
+        Assert.Equal(4, created.Count);
+        Assert.All(created, r => Assert.Contains("tags: tags", r.Body));
+        var site = created.Single(r => r.Type == "Microsoft.Web/staticSites");
+        Assert.Contains("name: 'Free'", site.Body);
+        Assert.Contains("tier: 'Free'", site.Body);
+    }
+
+    [Fact]
+    public void Test_Site_Serves_Internal_Addresses_And_Is_Not_Indexed__F028_FR012()
+    {
+        using var config = JsonDocument.Parse(File.ReadAllText(Path.Combine(Infra, "pruebas", "staticwebapp.config.json")));
+        var root = config.RootElement;
+        Assert.Equal("/index.html", root.GetProperty("navigationFallback").GetProperty("rewrite").GetString());
+        Assert.Contains("noindex", root.GetProperty("globalHeaders").GetProperty("X-Robots-Tag").GetString());
+        Assert.Equal("dotnet-isolated:10.0", root.GetProperty("platform").GetProperty("apiRuntime").GetString());
+    }
+
+    [Theory]
+    [InlineData("pruebas.yml", "develop")]
+    [InlineData("pages.yml", "main")]
+    [InlineData("azure.yml", "main")]
+    public void Each_Environment_Is_Published_Only_From_Its_Branch__F028_FR002_FR003(string file, string branch)
+    {
+        var workflow = Workflow(file);
+        var branches = BranchesRegex().Matches(workflow).Select(m => m.Groups[1].Value.Trim()).ToList();
+        Assert.Equal([branch], branches);
+        // Lanzado a mano desde otra rama tampoco publica.
+        Assert.Contains($"github.ref == 'refs/heads/{branch}'", workflow);
+        // Sin las comprobaciones de ci.yml no se publica (FR-004).
+        Assert.Contains("uses: ./.github/workflows/ci.yml", workflow);
+        Assert.Contains("needs: verify", workflow);
+    }
+
+    [Fact]
+    public void Pull_Requests_To_Both_Branches_Are_Verified__F028_FR004()
+    {
+        Assert.Equal("main, develop", BranchesRegex().Match(Workflow("ci.yml")).Groups[1].Value.Trim());
+    }
+
+    [Fact]
+    public void Free_Throughput_Is_Checked_Before_Creating_Test_Resources__F028_FR009()
+    {
+        // Crear 400 RU/s con la base de los usuarios aún en 1000 costaría dinero (research R2).
+        var workflow = Workflow("pruebas.yml");
+        var check = workflow.IndexOf("az cosmosdb sql database throughput show", StringComparison.Ordinal);
+        var create = workflow.IndexOf("infra/pruebas.bicep", StringComparison.Ordinal);
+        Assert.InRange(check, 0, create);
+        Assert.Contains("-gt 600", workflow);
+        // Una respuesta que no sea un número también para el flujo.
+        Assert.Contains("=~ ^[0-9]+$", workflow);
+    }
+
+    [Fact]
+    public void Users_Deployment_Stops_If_Both_Databases_Would_Exceed_The_Free_Tier__F028_FR009()
+    {
+        // Volver a 1000 RU/s en main con la base de pruebas ya creada costaría dinero cada mes.
+        var workflow = Workflow("azure.yml");
+        var check = workflow.IndexOf("--name hackmaster-pruebas", StringComparison.Ordinal);
+        Assert.InRange(check, 0, workflow.IndexOf("--template-file infra/main.bicep", StringComparison.Ordinal));
+        Assert.Contains("-gt 1000", workflow);
+    }
+
+    [Fact]
+    public void Api_Has_No_Default_Database__F028_FR006()
+    {
+        // La clave de Cosmos es de toda la cuenta: sin el ajuste, la API de pruebas no puede acabar en la
+        // base de los usuarios.
+        var program = File.ReadAllText(Path.Combine(RepoRoot(), "src", "HackMaster.Api", "Program.cs"));
+        Assert.Contains("Setting(\"COSMOS_DATABASE\")", program);
+        Assert.DoesNotContain("\"hackmaster\"", program);
+        Assert.Contains("COSMOS_DATABASE: database.name", Main);
+    }
+
+    [Fact]
+    public void Test_Site_Checks_Cannot_Be_Skipped_In_CI__F028_FR004()
+    {
+        // Sin la variable, las pruebas del sitio se omiten y el trabajo quedaría en verde.
+        Assert.Contains("HACKMASTER_PUBLISHED_PRUEBAS_DIR: ${{ github.workspace }}/publish-pruebas/wwwroot", Workflow("ci.yml"));
+    }
+
+    private static string TestEnvironment => File.ReadAllText(Path.Combine(Infra, "pruebas.bicep"));
+
+    private static string Workflow(string name) => File.ReadAllText(Path.Combine(RepoRoot(), ".github", "workflows", name));
+
+    private static int Throughput(string bicep) => ThroughputRegex().Matches(bicep).Sum(m => int.Parse(m.Groups[1].Value));
+
+    [GeneratedRegex(@"branches:\s*\[([^\]]*)\]")]
+    private static partial Regex BranchesRegex();
 
     [GeneratedRegex(@"^resource\s+(\w+)\s+'([^@']+)@", RegexOptions.Multiline)]
     private static partial Regex ResourceRegex();

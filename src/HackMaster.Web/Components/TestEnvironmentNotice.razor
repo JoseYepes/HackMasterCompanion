@@ -1,0 +1,16 @@
+@using Microsoft.AspNetCore.Components.WebAssembly.Hosting
+@inject IWebAssemblyHostEnvironment Host
+
+@* Marca del entorno de pruebas (F028 FR-007). El entorno se elige al publicar
+   (-p:WasmApplicationEnvironmentName=Pruebas, pruebas.yml). *@
+@if (Host.Environment == EnvironmentName)
+{
+    <p class="storage-warning" role="note" data-testid="test-environment">
+        <strong>Entorno de pruebas.</strong> Lo que guardes aquí no llega a la aplicación de siempre y puede borrarse.
+    </p>
+}
+
+@code {
+    /// <summary>Nombre del entorno de Blazor con el que se publica la web de pruebas.</summary>
+    public const string EnvironmentName = "Pruebas";
+}

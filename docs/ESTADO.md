@@ -12,10 +12,11 @@ Lista única de lo que queda, revisada con el usuario el 2026-12-23. Las funcion
 tienen todas sus tareas cerradas, salvo las pospuestas que se citan aquí. Lo que salga nuevo se
 añade a esta lista, no solo al historial de «Dónde estamos».
 
-**Funcionalidades sin empezar** (`docs/PRODUCTO.md`, sin orden todavía): F010 (creación de
-personaje guiada, con los Puntos de Construcción), F011 (conjuntos y muchas habilidades en la
-ficha) y F012 (descargar la ficha en PDF). Cada una en un chat nuevo, empezando por
-`/speckit-specify`.
+**Funcionalidades sin empezar**: F010, F011, F012 y F015 a F027, en el orden de `docs/PRODUCTO.md`
+(«Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
+
+**En curso**: F028 (entorno de pruebas), `specs/013-entorno-pruebas/`. Después, F017, en un ciclo
+aparte: F028 cambia ramas, Azure y publicación, y F017 usará ese entorno para las pruebas con cuenta.
 
 **Del usuario:**
 - Pulsar «Publicar app» en la consola de Google (sigue en modo «Prueba») y rellenar sus URL; hasta
@@ -60,6 +61,11 @@ ficha) y F012 (descargar la ficha en PDF). Cada una en un chat nuevo, empezando 
     nombres muy largos ni conjuntos oficiales.
 
 ## Dónde estamos
+
+- **F028 (Entorno de pruebas): en curso (2026-12-23).** Decidido por el usuario: ramas `develop`
+  (pruebas) y `main` (usuarios); copia propia de web, API y datos; él aprueba cada entrega a los
+  usuarios; y los cambios de Azure (base de los usuarios de 1000 a 600 RU/s, base de pruebas con 400 y
+  una segunda Static Web App gratuita). Lo que falta está en `specs/013-entorno-pruebas/tasks.md`.
 
 - **F006 (Cuentas y datos en la nube): terminada y publicada (2026-12-23).** Todas las tareas de
   `specs/010-cuentas-sincronizacion/` cerradas. API en

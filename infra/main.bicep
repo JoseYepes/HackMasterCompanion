@@ -69,8 +69,9 @@ resource database 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases@2024-11-15
       id: 'hackmaster'
     }
     options: {
-      // Compartido por los dos contenedores; 1000 es todo el nivel gratuito.
-      throughput: 1000
+      // Compartido por los dos contenedores. El nivel gratuito son 1000 RU/s para toda la cuenta:
+      // 600 aquí y 400 en la base de pruebas (pruebas.bicep, F028).
+      throughput: 600
     }
   }
 }
