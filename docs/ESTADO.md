@@ -38,6 +38,8 @@ F017 (pruebas de interfaz), `specs/014-pruebas-interfaz/`, en un ciclo aparte.
 - «Borrar mi cuenta» no deja marcas de borrado: otro dispositivo con la sesión abierta puede volver
   a crear los datos, y el reintento de 30 s puede subir pendientes antes de cerrar la sesión
   (hallazgo de F014; la política de privacidad lo avisa).
+- Al borrar la cuenta se cierra la sesión y se ve «Has cerrado la sesión»: el mensaje «Cuenta borrada» no
+  llega a verse (hallazgo de F017).
 - El historial de los dados no se refresca solo al llegar datos de la cuenta.
 - Un fallo sin explicar, visto una vez en el navegador del usuario a la vuelta del inicio de sesión
   («Se ha producido un error inesperado»); no se ha repetido.

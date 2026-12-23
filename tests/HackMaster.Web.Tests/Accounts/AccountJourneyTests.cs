@@ -238,7 +238,9 @@ public sealed class AccountJourneyTests(BrowserFixture browser, EmulatorFixture 
 
         await device.Page.Locator("[data-testid=account-delete-confirm]").FillAsync("BORRAR");
         await device.Page.Locator("[data-testid=account-delete]").ClickAsync();
-        await Assertions.Expect(device.Page.Locator("[data-testid=account-message]")).ToContainTextAsync("Cuenta borrada");
+        // Al borrar la cuenta se cierra la sesión; la copia del dispositivo se queda.
+        await Assertions.Expect(device.Page.Locator("[data-testid=sign-in]")).ToBeVisibleAsync();
+        await Assertions.Expect(device.Page.Locator("main")).ToContainTextAsync("Has cerrado la sesión");
         Assert.Empty(await cloud.Store.ListAsync(ana.Oid, null));
     }
 }
