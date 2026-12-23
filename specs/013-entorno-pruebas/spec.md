@@ -8,6 +8,16 @@
 
 **Input**: User description: "F028 — Entorno de pruebas separado del de los usuarios (cambia F000 y F006). Como desarrollador, quiero separar la rama de desarrollo de la rama que ven los usuarios, para probar y hacer cambios en un entorno propio antes de entregarlos. Hoy todo lo que se fusiona en `main` se publica al momento en la web y en la API. Al especificarla se decide cómo (por ejemplo, una rama de desarrollo con su propia web y API de prueba) y se comprueba que el entorno de prueba sigue siendo gratuito (CLAUDE.md, Azure). Cambia las reglas de ramas de `CLAUDE.md`, que necesitan el visto bueno del usuario."
 
+## Clarifications
+
+### Session 2026-12-23
+
+- Q: ¿Qué reglas de ramas? → A: dos ramas, `develop` (pruebas) y `main` (usuarios); el usuario
+  aprueba cambiar así `CLAUDE.md`.
+- Q: ¿Qué tiene copia propia en pruebas? → A: la web, el servicio de cuentas y los datos. Los
+  recursos nuevos se le consultan antes de crearlos.
+- Q: ¿Quién decide que algo pase a los usuarios? → A: el usuario, en cada entrega.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Probar un cambio sin que lo vean los usuarios (Priority: P1)
@@ -102,12 +112,12 @@ las fichas de esa cuenta en la aplicación de los usuarios siguen igual, y al re
 - **FR-002**: Integrar un cambio en la línea de desarrollo DEBE publicarlo solo en el entorno de
   pruebas, y únicamente si pasa todas las comprobaciones.
 - **FR-003**: La aplicación de los usuarios (web y servicio de cuentas) DEBE cambiar solo con una
-  entrega expresa. [NEEDS CLARIFICATION: ¿quién decide cada entrega: el usuario, o el agente cuando
-  la funcionalidad está comprobada en pruebas?]
+  entrega expresa, que decide el usuario cada vez. Integrar en la línea de desarrollo no necesita su
+  permiso si el cambio tiene la revisión independiente hecha y las comprobaciones correctas.
 - **FR-004**: Las comprobaciones que hoy se exigen antes de publicar DEBEN exigirse en los dos
   entornos, sin quitar ni debilitar ninguna.
-- **FR-005**: El entorno de pruebas DEBE comprender [NEEDS CLARIFICATION: ¿la web, el servicio de
-  cuentas y unos datos propios, o solo la web?].
+- **FR-005**: El entorno de pruebas DEBE comprender la web, el servicio de cuentas y unos datos propios, de modo
+  que se pueda iniciar sesión y sincronizar en él.
 - **FR-006**: Los datos de cuenta, las invitaciones y los datos guardados en el dispositivo de un
   entorno NO DEBEN ser visibles ni modificables desde el otro.
 - **FR-007**: El entorno de pruebas DEBE llevar una marca visible en todas las pantallas y un nombre
@@ -120,9 +130,10 @@ las fichas de esa cuenta en la aplicación de los usuarios siguen igual, y al re
   usuario aprueba cada recurso nuevo antes de crearlo (constitución VII).
 - **FR-010**: Un arreglo urgente DEBE poder entregarse sin incluir los cambios pendientes en pruebas,
   y DEBE incorporarse después a la línea de desarrollo.
-- **FR-011**: Las reglas de ramas de `CLAUDE.md` DEBEN describir el nuevo recorrido de un cambio
-  [NEEDS CLARIFICATION: ¿aprueba el usuario una rama `develop` para pruebas y `main` para los
-  usuarios?]. Se mantienen: siempre pull request, nunca subir directamente a `main`, nunca push
+- **FR-011**: Las reglas de ramas de `CLAUDE.md` DEBEN describir el nuevo recorrido de un cambio:
+  las funcionalidades entran por pull request en `develop` (pruebas); una entrega es un pull request
+  de `develop` a `main` (usuarios); un arreglo urgente va a `main` y después se lleva a `develop`.
+  Se mantienen: siempre pull request, nunca subir directamente a `main`, nunca push
   forzado y revisión independiente antes de fusionar.
 - **FR-012**: El entorno de pruebas NO DEBE aparecer en los buscadores ni enlazarse desde la
   aplicación de los usuarios.
