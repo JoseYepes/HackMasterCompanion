@@ -38,6 +38,19 @@ public class AccountPagesTests : BunitContext
     }
 
     [Fact]
+    public void Returning_From_Sign_Out_Goes_To_The_Signed_Out_Page__F006_FR001()
+    {
+        // Al cerrar sesión sin cuenta indicada, MSAL vacía el almacenamiento de la sesión y se lleva
+        // el estado que la vuelta necesita; la página se quedaba en «Terminando de cerrar sesión…».
+        _sync.State = AccountState.SignedOut;
+        var navigation = Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>();
+
+        Render<Authentication>(parameters => parameters.Add(page => page.Action, "logout-callback"));
+
+        Assert.EndsWith("authentication/logged-out", navigation.Uri, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Signed_Out_Shows_Sign_In__F006_FR001()
     {
         _sync.State = AccountState.SignedOut;
