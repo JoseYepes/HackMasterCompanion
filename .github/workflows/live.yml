@@ -23,6 +23,8 @@ jobs:
     name: Pruebas contra la dirección real
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Trae el navegador (como el grupo WebKit de ci.yml): instalarlo aparte puede tardar varios minutos.
+    container: mcr.microsoft.com/playwright/dotnet:v1.64.1-noble@sha256:6955861f6e17b2580c00f0970198e446f006cdae6c34fb8f9ad5318aaab50da0
     env:
       HACKMASTER_LIVE_URL: ${{ inputs.url }}
       VERSION: ${{ inputs.version }}
@@ -37,15 +39,12 @@ jobs:
       - name: Construir las pruebas
         run: dotnet build tests/HackMaster.Web.Tests -warnaserror
 
-      - name: Instalar Chromium para Playwright
-        run: pwsh tests/HackMaster.Web.Tests/bin/Debug/net10.0/playwright.ps1 install --with-deps chromium
-
-      # GitHub Pages puede servir la versión anterior durante un rato; la consulta evita la copia intermedia.
+      # GitHub Pages puede servir la versión anterior durante un rato; se pide la misma dirección que pedirá el navegador.
       - name: Esperar a la versión recién publicada
         if: inputs.version != ''
         run: |
           for i in $(seq 1 24); do
-            online=$(curl -sS "${HACKMASTER_LIVE_URL}service-worker-assets.js?v=$VERSION-$i" | sed -nE 's/.*"version": "([^"]+)".*/\1/p' || true)
+            online=$(curl -sS "${HACKMASTER_LIVE_URL}service-worker-assets.js" | sed -nE 's/.*"version": "([^"]+)".*/\1/p' || true)
             if [ "$online" = "$VERSION" ]; then exit 0; fi
             sleep 10
           done
@@ -53,8 +52,6 @@ jobs:
           exit 1
 
       - name: Probar la dirección real
-        env:
-          HACKMASTER_TRACES: ${{ github.workspace }}/traces
         run: bash tools/tests/run-category.sh Live
 
       - name: Guardar el registro de las pruebas fallidas
@@ -63,4 +60,5 @@ jobs:
         with:
           name: registro-live
           path: traces
+          if-no-files-found: error
           retention-days: 7

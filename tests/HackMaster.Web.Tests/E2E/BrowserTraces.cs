@@ -33,10 +33,18 @@ public static class BrowserTraces
         {
             if (Folder is { } folder && Names.TryGetValue(context, out var test))
             {
-                await context.Tracing.StopAsync(new TracingStopOptions
+                try
                 {
-                    Path = Path.Combine(folder, $"{Interlocked.Increment(ref _number):000}-{test}.zip"),
-                });
+                    await context.Tracing.StopAsync(new TracingStopOptions
+                    {
+                        Path = Path.Combine(folder, $"{Interlocked.Increment(ref _number):000}-{test}.zip"),
+                    });
+                }
+                catch (Exception e) when (e is PlaywrightException or IOException)
+                {
+                    // El registro es una ayuda: no guardarlo no puede hacer fallar una prueba que ha pasado.
+                    Console.Error.WriteLine($"No se ha guardado el registro de {test}: {e.Message}");
+                }
             }
         }
     }

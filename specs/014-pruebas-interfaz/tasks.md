@@ -11,7 +11,7 @@ La función ya existe, así que las pruebas nuevas se ven fallar estropeando a p
 
 ## Fase 2: Recorridos con cuenta (US1, P1)
 
-- [X] T003 [US1] `Accounts/TestDevice.cs`: Entra simulado y corte de toda petición no simulada (FR-002, research R1), con una prueba de que el corte hace fallar.
+- [X] T003 [US1] `Accounts/TestDevice.cs`: Entra simulado y corte de toda petición no simulada (FR-002, research R1), con una prueba de que corta y lo apunta.
 - [X] T004 [US1] `Accounts/TestDevice.cs`: peticiones de la API a `DataApi` con el emulador (FR-001, research R2). `Web.Tests` referencia `HackMaster.Api`.
 - [X] T005 [US1] `Accounts/AccountJourneyTests.cs`: los siete recorridos de la historia 1, a 390 px.
 - [X] T006 [US1] Grupo `Accounts` del trabajo `e2e` de `ci.yml`, con el emulador; falla si las pruebas se omiten.

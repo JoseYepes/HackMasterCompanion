@@ -7,6 +7,10 @@
 set -euo pipefail
 
 export DOTNET_CLI_UI_LANGUAGE=en
+# Registro de pasos (F017). Aquí y no en el flujo: dentro de un contenedor la ruta del repositorio es otra.
+if [ -n "${GITHUB_WORKSPACE:-}" ]; then
+  export HACKMASTER_TRACES="$GITHUB_WORKSPACE/traces"
+fi
 log=$(mktemp)
 dotnet test tests/HackMaster.Web.Tests --no-build --filter "Category=$1" | tee "$log"
 passed=$(sed -nE 's/.*Passed: +([0-9]+), Skipped.*/\1/p' "$log" | tail -1)

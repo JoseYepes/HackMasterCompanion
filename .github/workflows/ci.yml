@@ -149,7 +149,6 @@ jobs:
         env:
           HACKMASTER_E2E_URL: http://localhost:5238/
           HACKMASTER_BROWSER: ${{ matrix.navegador }}
-          HACKMASTER_TRACES: ${{ github.workspace }}/traces
         run: bash tools/tests/run-category.sh ${{ matrix.categoria }}
 
       # Registro de pasos con capturas (F017): se abre en https://trace.playwright.dev.
@@ -159,6 +158,7 @@ jobs:
         with:
           name: registro-${{ matrix.categoria }}
           path: traces
+          if-no-files-found: error
           retention-days: 7
 
   published:
@@ -189,7 +189,6 @@ jobs:
       - name: Ejecutar las pruebas del sitio publicado
         env:
           HACKMASTER_PUBLISHED_DIR: ${{ github.workspace }}/publish/wwwroot
-          HACKMASTER_TRACES: ${{ github.workspace }}/traces
         # Las 3 de la web de pruebas se omiten aquí.
         run: bash tools/tests/run-category.sh Published 6
 
@@ -199,6 +198,7 @@ jobs:
         with:
           name: registro-published
           path: traces
+          if-no-files-found: error
           retention-days: 7
 
   published-pruebas:
@@ -230,7 +230,6 @@ jobs:
       - name: Ejecutar las pruebas de la web de pruebas
         env:
           HACKMASTER_PUBLISHED_PRUEBAS_DIR: ${{ github.workspace }}/publish-pruebas/wwwroot
-          HACKMASTER_TRACES: ${{ github.workspace }}/traces
         # Las 6 de la web de los usuarios se omiten aquí.
         run: bash tools/tests/run-category.sh Published 3
 
@@ -240,4 +239,5 @@ jobs:
         with:
           name: registro-published-pruebas
           path: traces
+          if-no-files-found: error
           retention-days: 7
