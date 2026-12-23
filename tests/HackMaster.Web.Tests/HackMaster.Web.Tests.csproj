@@ -26,11 +26,18 @@
 
   <!-- Archivos que hacen instalable la aplicación, que comprueba PwaFilesTests (F013). -->
   <ItemGroup>
-    <None Include="..\..\src\HackMaster.Web\wwwroot\*.webmanifest;..\..\src\HackMaster.Web\wwwroot\icon-*.png;..\..\src\HackMaster.Web\wwwroot\index.html;..\..\src\HackMaster.Web\wwwroot\service-worker*.js;..\..\src\HackMaster.Web\HackMaster.Web.csproj" Link="pwa\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\HackMaster.Web\wwwroot\*.webmanifest;..\..\src\HackMaster.Web\wwwroot\icon-*.png;..\..\src\HackMaster.Web\wwwroot\index.html;..\..\src\HackMaster.Web\wwwroot\appsettings.json;..\..\src\HackMaster.Web\wwwroot\service-worker*.js;..\..\src\HackMaster.Web\HackMaster.Web.csproj" Link="pwa\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\HackMaster.Api.Tests\TestTokens.cs" Link="Accounts\TestTokens.cs" />
+    <Compile Include="..\HackMaster.Api.Tests\EmulatorFixture.cs" Link="Accounts\EmulatorFixture.cs" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\HackMaster.Web\HackMaster.Web.csproj" />
+    <!-- Recorridos con cuenta (F017): la lógica real de la API contra el emulador. -->
+    <ProjectReference Include="..\..\src\HackMaster.Api\HackMaster.Api.csproj" />
   </ItemGroup>
 
 </Project>

@@ -12,11 +12,11 @@ Lista única de lo que queda, revisada con el usuario el 2026-12-23. Las funcion
 tienen todas sus tareas cerradas, salvo las pospuestas que se citan aquí. Lo que salga nuevo se
 añade a esta lista, no solo al historial de «Dónde estamos».
 
-**Funcionalidades sin empezar**: F010, F011, F012 y F015 a F027, en el orden de `docs/PRODUCTO.md`
+**Funcionalidades sin empezar**: F010, F011, F012, F015, F016 y F018 a F027, en el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**En curso**: F028 (entorno de pruebas), `specs/013-entorno-pruebas/`. Después, F017, en un ciclo
-aparte: F028 cambia ramas, Azure y publicación, y F017 usará ese entorno para las pruebas con cuenta.
+**En curso**: F028 (entorno de pruebas), `specs/013-entorno-pruebas/`, a falta de publicarlo y comprobarlo; y
+F017 (pruebas de interfaz), `specs/014-pruebas-interfaz/`, en un ciclo aparte.
 
 **Del usuario:**
 - Pulsar «Publicar app» en la consola de Google (sigue en modo «Prueba») y rellenar sus URL; hasta
@@ -38,13 +38,13 @@ aparte: F028 cambia ramas, Azure y publicación, y F017 usará ese entorno para 
 - «Borrar mi cuenta» no deja marcas de borrado: otro dispositivo con la sesión abierta puede volver
   a crear los datos, y el reintento de 30 s puede subir pendientes antes de cerrar la sesión
   (hallazgo de F014; la política de privacidad lo avisa).
+- Al borrar la cuenta se cierra la sesión y se ve «Has cerrado la sesión»: el mensaje «Cuenta borrada» no
+  llega a verse (hallazgo de F017).
 - El historial de los dados no se refresca solo al llegar datos de la cuenta.
 - Un fallo sin explicar, visto una vez en el navegador del usuario a la vuelta del inicio de sesión
   («Se ha producido un error inesperado»); no se ha repetido.
 - En el análisis de costes de Azure salen dos grupos de recursos, `hackmaster` y `hackmaster-rg`;
   aclarar por qué y si sobra uno (no cuesta nada).
-- Sin prueba automática de que `/privacidad` responde 200 en el sitio publicado (F014); puede ir en
-  las pruebas del sitio publicado de F013.
 - Por confirmar: los rangos de las características y de su fracción quedaban pendientes de
   verificar con el MJ en F005 (F004 en «Dónde estamos»); no consta que se cerrara.
 - Hallazgos menores sin corregir que constan en el historial:
@@ -62,6 +62,12 @@ aparte: F028 cambia ramas, Azure y publicación, y F017 usará ese entorno para 
 
 ## Dónde estamos
 
+- **F017 (Pruebas de interfaz automáticas): en curso (2026-12-23).** Decidido por el usuario: las pruebas
+  con cuenta usan un inicio de sesión de prueba, no una cuenta real de Entra. Se simula en el navegador y
+  la API es la real, contra el emulador de Cosmos DB. Además: comprobación de la dirección real tras cada
+  publicación (incluye el código 200 de `/privacidad`), registro de pasos al fallar, espera común de 20 s y
+  lo esencial con el motor de Safari. Entrar de verdad con Google y Microsoft se sigue mirando a mano,
+  solo cuando cambie el inicio de sesión.
 - **F028 (Entorno de pruebas): en curso (2026-12-23).** Decidido por el usuario: ramas `develop`
   (pruebas) y `main` (usuarios); copia propia de web, API y datos; él aprueba cada entrega a los
   usuarios; y los cambios de Azure (base de los usuarios de 1000 a 600 RU/s, base de pruebas con 400 y

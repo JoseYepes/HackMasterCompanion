@@ -35,6 +35,7 @@ public sealed class PublishedBrowserFixture : IAsyncLifetime
     {
         if (_browser is not null)
         {
+            await BrowserTraces.SaveAsync(_browser);
             await _browser.DisposeAsync();
         }
 
