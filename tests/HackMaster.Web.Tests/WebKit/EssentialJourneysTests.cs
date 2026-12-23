@@ -73,7 +73,7 @@ public sealed class EssentialJourneysTests(BrowserFixture browser) : IClassFixtu
             await page.Locator("[data-testid=suite-result] button").First.ClickAsync();
         }
 
-        await page.Locator("[data-testid=suite-name]").FillAsync("Prueba Safari");
+        await page.Locator("[data-testid=suite-name]").FillAsync("Fallo a propósito");
         await NoOverflowAsync(page);
         await page.Locator("[data-testid=suite-save]").ClickAsync();
         await page.WaitForURLAsync(new Regex("/conjuntos/prueba-safari$"));
