@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Queda una pregunta para el usuario: cómo se inicia sesión en las pruebas (FR-002).
+- La pregunta sobre el inicio de sesión (FR-002) se resolvió el 2026-12-23.
 - «Navegador» y «motor de Safari» se nombran porque son parte de lo pedido.

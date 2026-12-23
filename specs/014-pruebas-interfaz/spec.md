@@ -22,6 +22,13 @@ grimorio, modos de pantalla, privacidad y uso sin conexión, a 390 y 820 px. Fal
 - **Fiabilidad**: varias pruebas han fallado por lentitud del arranque, no por un error, y una de ellas
   paró un despliegue el 2026-12-23. Al fallar no queda ninguna captura para saber qué pasó.
 
+## Clarifications
+
+### Session 2026-12-23
+
+- Q: ¿Con qué inicio de sesión entran las pruebas? → A: uno de prueba, dentro de la verificación. Entrar
+  con Google y Microsoft se mira a mano solo cuando cambie el inicio de sesión.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Recorridos con cuenta sin probar a mano (Priority: P1)
@@ -118,8 +125,8 @@ Como jugador con iPhone, quiero que los recorridos esenciales se prueben con el 
 
 - **FR-001**: Cada cambio propuesto DEBE comprobar en un navegador real los siete recorridos de la
   historia 1, con el servicio de cuentas real del proyecto y una base de datos de prueba.
-- **FR-002**: El inicio de sesión de las pruebas DEBE hacerse [NEEDS CLARIFICATION: ¿con un servicio de
-  inicio de sesión de prueba, dentro de la propia verificación, o con el real y una cuenta de prueba?].
+- **FR-002**: El inicio de sesión de las pruebas DEBE hacerse con un servicio de inicio de sesión de prueba, que
+  arranca la propia verificación, con cuentas inventadas y sin contraseñas ni servicios externos.
 - **FR-003**: Nada de lo que permita entrar con cuentas de prueba DEBE existir en la aplicación
   publicada ni en su servicio de cuentas.
 - **FR-004**: Tras cada publicación DEBE comprobarse la dirección real como describe la historia 2; en la
