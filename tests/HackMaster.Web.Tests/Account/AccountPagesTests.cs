@@ -45,9 +45,23 @@ public class AccountPagesTests : BunitContext
         _sync.State = AccountState.SignedOut;
         var navigation = Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>();
 
-        Render<Authentication>(parameters => parameters.Add(page => page.Action, "logout-callback"));
+        var cut = Render<Authentication>(parameters => parameters.Add(page => page.Action, "logout-callback"));
 
         Assert.EndsWith("authentication/logged-out", navigation.Uri, StringComparison.Ordinal);
+        Assert.Empty(cut.FindComponents<Microsoft.AspNetCore.Components.WebAssembly.Authentication.RemoteAuthenticatorView>());
+    }
+
+    [Fact]
+    public void Without_Configuration_Returning_From_Sign_Out_Stays_Put__F006_FR012()
+    {
+        _sync.State = AccountState.NotConfigured;
+        var navigation = Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>();
+        var before = navigation.Uri;
+
+        var cut = Render<Authentication>(parameters => parameters.Add(page => page.Action, "logout-callback"));
+
+        Assert.Equal(before, navigation.Uri);
+        Assert.Contains("no está disponible", cut.Markup, StringComparison.Ordinal);
     }
 
     [Fact]
