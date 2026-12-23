@@ -151,7 +151,7 @@ marcha, reiniciándola tras cada compilación.
 - [X] T020 [P] Actualizar `tests/README.md`, `specs/004-dados-3d/contracts/dice3d-js.md` (enlace al contrato nuevo) y `docs/ESTADO.md`
 - [X] T021 Revisión independiente del diff (subagente con contexto limpio); corregir lo que encuentre
 - [X] T022 Pull request; tras fusionar, comprobar el sitio publicado
-- [ ] T023 Comprobación del usuario en su móvil: fluidez en calidad alta y si le gustan los dados (SC-003, SC-006)
+- [X] T023 Comprobación del usuario en su móvil: fluidez en calidad alta y si le gustan los dados (SC-003, SC-006) — hecha el 2026-12-23: el usuario confirma que sus pruebas en el móvil fueron bien
 
 ### Sonido grabado (aclaración del 2026-11-19: «los sonidos son demasiado cutres»)
 
@@ -159,7 +159,7 @@ marcha, reiniciándola tras cada compilación.
 - [X] T025 Copiar las grabaciones elegidas de Kenney y OpenGameArt a `wwwroot/sounds/` con sus licencias y un README (origen, tamaño y SHA-256); marcarlas como binarias en `.gitattributes`
 - [X] T026 En `dice3d.js`: cargar las grabaciones en `unlockAudio`, reproducir una al azar por golpe según material y fuerza, y quitar la síntesis, hasta pasar T024
 - [X] T028 Comprobación del usuario (2026-11-19: «no es del todo realista; los dados no giran mucho y el sonido no cambia con la fuerza»): tests primero (`Every_Kind_Of_Die_Rolls_Over_Several_Times_Not_Just_Slides__User`, `Harder_Hits_Sound_Much_Louder_And_Brighter_Than_Soft_Ones__FR008_User`); lanzamiento rodando; volumen, filtro y tono según la fuerza; compresor suave (research §3 y §3 bis)
-- [ ] T027 Revisión independiente (hecha: corregidos la espera a la descarga, el silencio con calidad baja, los reintentos y el corte final, con pruebas), pull request y comprobación del usuario en su móvil (sustituye la parte de sonido de T023)
+- [X] T027 Revisión independiente (hecha: corregidos la espera a la descarga, el silencio con calidad baja, los reintentos y el corte final, con pruebas), pull request y comprobación del usuario en su móvil (sustituye la parte de sonido de T023) — pull request #10 fusionado; comprobación en el móvil hecha el 2026-12-23: el usuario confirma que sus pruebas en el móvil fueron bien
 
 ---
 

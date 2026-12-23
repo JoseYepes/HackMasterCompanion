@@ -32,8 +32,8 @@ Las pruebas van **antes** del código y se ven fallar.
 - [x] T012 Trabajo de CI `published` en `.github/workflows/ci.yml`: publicar, `apply-base-path.sh`, instalar Chromium y `--filter Category=Published`.
 - [x] T013 Comprobar SC-006 (lo descargado antes de verse crece < 1 %) y anotarlo; actualizar `tests/README.md`.
 - [x] T014 Revisión independiente con un subagente; corregir con prueba cada hallazgo.
-- [ ] T015 `docs/ESTADO.md`, pull request y CI en verde.
-- [ ] T016 Prueba del usuario en su móvil (SC-002), tras publicar.
+- [X] T015 `docs/ESTADO.md`, pull request y CI en verde. — pull request #28 fusionado; F013 anotada en `docs/ESTADO.md`
+- [X] T016 Prueba del usuario en su móvil (SC-002), tras publicar. — hecha el 2026-12-23: el usuario confirma que sus pruebas en el móvil fueron bien
 
 ## Dependencias
 
