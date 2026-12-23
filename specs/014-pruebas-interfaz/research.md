@@ -47,3 +47,17 @@
 - **Decisión**: WebKit de Playwright, en un grupo paralelo de la CI con la imagen oficial de Playwright
   (instalarlo sobre Ubuntu tardó entre 2,5 y 12 minutos según la red), con una clase de recorridos
   esenciales sin 3D ni sonido. No es un iPhone real, pero comparte motor.
+
+## R6. Qué detectan las pruebas
+
+Roturas hechas a propósito en ramas temporales, que se cerraron sin fusionar (2026-12-23):
+
+- **La API devuelve los datos de otras cuentas**: fallan `Two_Accounts_On_One_Device…`,
+  `Device_Data_Is_Kept_Apart…` y 6 pruebas de la API.
+- **Subir los datos del dispositivo no hace nada, dejarlos aparte no se recuerda, quitar una invitación no la
+  quita y borrar la cuenta no borra**: falla el recorrido de cada una (`Device_Data_Is_Uploaded…`,
+  `Device_Data_Is_Kept_Apart…`, `An_Invitation_Gives_And_Removes…` y `Data_Is_Downloaded…`).
+- **Sin rotura propia**: la ficha en otro dispositivo, el cambio sin conexión y la cuenta sin invitar.
+  Comprueban el resultado en la nube o en pantalla, pero no se han visto fallar.
+
+Tiempo de la verificación completa (SC-002): unos 9 minutos; el grupo más lento es `E2E`.

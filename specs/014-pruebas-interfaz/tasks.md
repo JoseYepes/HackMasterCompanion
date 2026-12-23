@@ -28,8 +28,8 @@ La función ya existe, así que las pruebas nuevas se ven fallar estropeando a p
 ## Fase 5: Cierre
 
 - [X] T010 `tests/README.md` y `docs/ESTADO.md` (FR-009).
-- [ ] T011 Medir SC-002 y SC-003 y anotarlos.
-- [ ] T012 Revisión independiente con un subagente; corregir cada hallazgo.
+- [ ] T011 Medir SC-002 (hecho: unos 9 minutos, research R6) y SC-003 (faltan las 20 ejecuciones) y anotarlos.
+- [X] T012 Revisión independiente con un subagente; corregir cada hallazgo.
 - [ ] T013 Pull request a `develop`, CI en verde, fusión y comprobación en la web de pruebas.
 
 ## Dependencias
