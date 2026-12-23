@@ -88,6 +88,7 @@ public sealed partial class SkillsFlowTests(BrowserFixture browser) : IClassFixt
 
         await page.ReloadAsync();
 
-        await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync(name);
+        // Tras recargar, la aplicación vuelve a arrancar entera; en la CI eso ha pasado de 5 s alguna vez.
+        await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync(name, new() { Timeout = 20_000 });
     }
 }
