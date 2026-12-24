@@ -26,13 +26,13 @@ Las pruebas van **antes** del código y se ven fallar.
 ## Fase 4: Revisión y puesta en marcha
 
 - [x] T011 Revisión independiente con un subagente; corregir con prueba cada hallazgo.
-- [ ] T012 Pull request a `main`, CI en verde y fusión. Comprobar que `hackmaster` queda en 600 RU/s y que la web de los usuarios funciona (FR-008).
-- [ ] T013 A partir de la hora de reloj siguiente (research R2), crear `develop` desde `main`; `pruebas.yml` crea los recursos y publica.
+- [x] T012 Pull request a `main`, CI en verde y fusión. Comprobar que `hackmaster` queda en 600 RU/s y que la web de los usuarios funciona (FR-008).
+- [x] T013 A partir de la hora de reloj siguiente (research R2), crear `develop` desde `main`; `pruebas.yml` crea los recursos y publica.
 
 ## Fase 5: Probar con cuenta (US3, P2)
 
-- [ ] T014 [US3] El usuario añade en Entra la dirección de vuelta de pruebas, con la guía de `quickstart.md`.
-- [ ] T015 [US3] Comprobar `quickstart.md`: datos separados, invitaciones propias, instalación y coste. Cerrar en `docs/ESTADO.md` y `docs/PRODUCTO.md`.
+- [x] T014 [US3] El usuario añade en Entra la dirección de vuelta de pruebas, con la guía de `quickstart.md`.
+- [x] T015 [US3] Comprobar `quickstart.md`: datos separados, invitaciones propias, instalación y coste. Cerrar en `docs/ESTADO.md` y `docs/PRODUCTO.md`.
 
 ## Dependencias
 
