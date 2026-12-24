@@ -105,8 +105,8 @@ conjuros, resumidas y con su página, sin buscar en el manual.
 - **FR-010** (2026-12-01): El usuario dio un documento con las descripciones de los conjuros de mago
   y los trucos, que es el texto del MJ. Por su decisión, se publica (constitución 1.1.0). La
   descripción va en la columna N de «Conjuros» («Descripción (documento del usuario)»), solo para
-  los conjuros que trae el documento. La ficha muestra la descripción con el título «Descripción» y
-  la nota de que viene del documento del usuario. Si el conjuro no está en el documento, muestra el
+  los conjuros que trae el documento. La ficha muestra la descripción con el título «Descripción»,
+  sin nota de origen (cambio de F027, 2026-12-24). Si el conjuro no está en el documento, muestra el
   resumen que ya tenía, con el título «Resumen del autor». Lo que no encaja o es dudoso va a la
   pestaña «Dudas» y no se adivina. La descripción usa un Markdown sencillo (líneas, listas con guion,
   tablas con barras y cursivas o negritas con asteriscos) y se muestra siempre como texto, nunca como
