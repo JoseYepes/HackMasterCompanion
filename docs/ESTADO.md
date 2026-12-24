@@ -4,7 +4,7 @@
 > las specs: decisiones tomadas de palabra, hallazgos y lo que queda por decidir. Actualízala al
 > terminar cada sesión.
 
-Última actualización: 2026-12-23
+Última actualización: 2026-12-24
 
 ## Pendiente
 
@@ -15,10 +15,13 @@ añade a esta lista, no solo al historial de «Dónde estamos».
 **Funcionalidades sin empezar**: F010, F011, F012, F015, F016 y F018 a F027, en el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**En curso**: F028 (entorno de pruebas), `specs/013-entorno-pruebas/`, a falta de publicarlo y comprobarlo; y
-F017 (pruebas de interfaz), `specs/014-pruebas-interfaz/`, en un ciclo aparte.
+**En curso**: ninguna. La siguiente es F027. F028 ya está en `main`; F017 está en
+`develop`, a falta de la primera entrega a los usuarios.
 
 **Del usuario:**
+- Volver a mirar el coste de Azure el 2026-12-25 o después: el entorno de pruebas se creó la tarde del 23 y
+  los costes tardan en aparecer (el 24 eran 0,00 €).
+- Sin prisa: instalar la web de pruebas en un móvil e invitar en ella a otra cuenta (F028, T015).
 - Pulsar «Publicar app» en la consola de Google (sigue en modo «Prueba») y rellenar sus URL; hasta
   entonces solo entran con Google los usuarios de prueba.
 - Decidir si se fusiona el pull request #41 (nota para instalar la aplicación en Android cuando no
@@ -40,6 +43,7 @@ F017 (pruebas de interfaz), `specs/014-pruebas-interfaz/`, en un ciclo aparte.
   (hallazgo de F014; la política de privacidad lo avisa).
 - Al borrar la cuenta se cierra la sesión y se ve «Has cerrado la sesión»: el mensaje «Cuenta borrada» no
   llega a verse (hallazgo de F017).
+- En un equipo muy lento una tirada 3D puede pasar algo de los 4 s de F003 (hallazgo de F017, research R7).
 - El historial de los dados no se refresca solo al llegar datos de la cuenta.
 - Un fallo sin explicar, visto una vez en el navegador del usuario a la vuelta del inicio de sesión
   («Se ha producido un error inesperado»); no se ha repetido.
@@ -62,16 +66,20 @@ F017 (pruebas de interfaz), `specs/014-pruebas-interfaz/`, en un ciclo aparte.
 
 ## Dónde estamos
 
-- **F017 (Pruebas de interfaz automáticas): en curso (2026-12-23).** Decidido por el usuario: las pruebas
+- **F017 (Pruebas de interfaz automáticas): terminada (2026-12-24).** Decidido por el usuario: las pruebas
   con cuenta usan un inicio de sesión de prueba, no una cuenta real de Entra. Se simula en el navegador y
   la API es la real, contra el emulador de Cosmos DB. Además: comprobación de la dirección real tras cada
   publicación (incluye el código 200 de `/privacidad`), registro de pasos al fallar, espera común de 20 s y
   lo esencial con el motor de Safari. Entrar de verdad con Google y Microsoft se sigue mirando a mano,
-  solo cuando cambie el inicio de sesión.
-- **F028 (Entorno de pruebas): en curso (2026-12-23).** Decidido por el usuario: ramas `develop`
-  (pruebas) y `main` (usuarios); copia propia de web, API y datos; él aprueba cada entrega a los
-  usuarios; y los cambios de Azure (base de los usuarios de 1000 a 600 RU/s, base de pruebas con 400 y
-  una segunda Static Web App gratuita). Lo que falta está en `specs/013-entorno-pruebas/tasks.md`.
+  solo cuando cambie el inicio de sesión. Las repeticiones descubrieron que la medida de los
+  dados 3D dependía de las pruebas que se ejecutaban a la vez: las que miden tiempo van ahora solas (research R7).
+- **F028 (Entorno de pruebas): terminada (2026-12-24).** `develop` se publica en
+  https://proud-mushroom-02c25910f.4.azurestaticapps.net/, con su propia API y sus propios datos; `main` es
+  lo que ven los usuarios. Decidido por el usuario: las dos ramas, la copia de web, API y datos, que él
+  aprueba cada entrega a los usuarios y los cambios de Azure (base de los usuarios de 1000 a 600 RU/s, base
+  de pruebas con 400 y una segunda Static Web App gratuita). El usuario añadió la dirección en Entra, entró
+  con su cuenta y dio por buena la prueba; el coste de diciembre seguía en 0,00 € el día 24. No se ha
+  probado a instalarla en un móvil real.
 
 - **F006 (Cuentas y datos en la nube): terminada y publicada (2026-12-23).** Todas las tareas de
   `specs/010-cuentas-sincronizacion/` cerradas. API en

@@ -235,12 +235,37 @@ public partial class InfraTests
         Assert.Contains("HACKMASTER_PUBLISHED_PRUEBAS_DIR: ${{ github.workspace }}/publish-pruebas/wwwroot", Workflow("ci.yml"));
     }
 
+    // azure.yml solo publica la API: no hay versión de la web que esperar.
     [Theory]
-    [InlineData("pages.yml")]
-    [InlineData("azure.yml")]
-    [InlineData("pruebas.yml")]
-    public void Every_Publication_Is_Checked_At_Its_Real_Address__F017_FR004(string file) =>
-        Assert.Contains("uses: ./.github/workflows/live.yml", Workflow(file));
+    [InlineData("pages.yml", "build")]
+    [InlineData("azure.yml", null)]
+    [InlineData("pruebas.yml", "deploy")]
+    public void Every_Publication_Is_Checked_At_Its_Real_Address__F017_FR004(string file, string? versionFrom)
+    {
+        var lines = Workflow(file).Split('\n').Select(line => line.Trim()).ToList();
+
+        Assert.Contains("uses: ./.github/workflows/live.yml", lines);
+        if (versionFrom is not null)
+        {
+            // Sin la versión no se espera y se podría dar por buena la web anterior.
+            Assert.Contains("version: ${{ needs." + versionFrom + ".outputs.version }}", lines);
+            Assert.Contains(lines, line => line.StartsWith("version: ${{ steps.", StringComparison.Ordinal));
+        }
+    }
+
+    [Fact]
+    public void Every_Browser_Test_Category_Runs_In_A_Workflow__F017()
+    {
+        // Una categoría que no ejecuta ningún trabajo se omitiría siempre, con todo en verde.
+        var tests = Directory.EnumerateDirectories(Path.Combine(RepoRoot(), "tests", "HackMaster.Web.Tests"))
+            .Where(folder => Path.GetFileName(folder) is not ("bin" or "obj"))
+            .SelectMany(folder => Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories));
+        var categories = tests.SelectMany(file => CategoryRegex().Matches(File.ReadAllText(file))).Select(match => match.Groups[1].Value).Distinct().ToList();
+        var workflows = Workflow("ci.yml") + Workflow("live.yml");
+
+        Assert.Contains("Timed", categories);
+        Assert.All(categories, category => Assert.Matches($@"(?m)^\s*(- categoria: |run: bash tools/tests/run-category\.sh ){category}\b", workflows));
+    }
 
     [Fact]
     public void No_Workflow_Defines_A_Version_Variable__F017()
@@ -264,8 +289,11 @@ public partial class InfraTests
     [GeneratedRegex(@"^resource\s+(\w+)\s+'([^@']+)@", RegexOptions.Multiline)]
     private static partial Regex ResourceRegex();
 
-    [GeneratedRegex(@"^\s+VERSION:", RegexOptions.Multiline)]
+    [GeneratedRegex(@"^\s+VERSION:|\bVERSION=", RegexOptions.Multiline)]
     private static partial Regex VersionVariableRegex();
+
+    [GeneratedRegex(@"\[Trait\(""Category"", ""(\w+)""\)\]")]
+    private static partial Regex CategoryRegex();
 
     [GeneratedRegex(@"throughput:\s*(\d+)")]
     private static partial Regex ThroughputRegex();

@@ -80,6 +80,7 @@ Pedidas por el usuario el 2026-12-23. Unas son funcionalidades nuevas y otras ca
 
 #### F028 — Entorno de pruebas separado del de los usuarios (cambia F000 y F006)
 Como desarrollador, quiero separar la rama de desarrollo de la rama que ven los usuarios, para probar y hacer cambios en un entorno propio antes de entregarlos. Hoy todo lo que se fusiona en `main` se publica al momento en la web y en la API. Al especificarla se decide cómo (por ejemplo, una rama de desarrollo con su propia web y API de prueba) y se comprueba que el entorno de prueba sigue siendo gratuito (CLAUDE.md, Azure). Cambia las reglas de ramas de `CLAUDE.md`, que necesitan el visto bueno del usuario.
+**Hecha (2026-12-24)**: `develop` se publica en https://proud-mushroom-02c25910f.4.azurestaticapps.net/ con API y datos propios; `main` es lo que ven los usuarios y solo cambia con una entrega aprobada.
 
 #### F015 — Roles: jugador, máster y administrador (cambia F006)
 Como administrador, quiero que cada cuenta tenga un rol (jugador, máster o administrador) para que cada uno vea y haga lo que le toca. Hoy solo existe el administrador, que invita cuentas. Qué puede hacer cada rol se decide al especificarla.
@@ -89,6 +90,7 @@ Como usuario, no quiero ver el apartado de dudas, que es para el desarrollador; 
 
 #### F017 — Pruebas de interfaz automáticas (cambia F000)
 Como desarrollador, quiero automatizar las pruebas de extremo a extremo con Playwright u otra tecnología recomendada. Ya hay pruebas de Playwright en la CI; al especificarla se decide qué falta (por ejemplo, los recorridos con cuenta e inicio de sesión que hoy se comprueban a mano).
+**Hecha (2026-12-24)**: recorridos con cuenta con un inicio de sesión de prueba, lo esencial con el motor de Safari y comprobación de la dirección real tras cada publicación.
 
 #### F018 — Icono de yelmo (cambia F013 y F007)
 Como jugador, quiero que el icono de la aplicación sea un yelmo parecido al del logotipo de HackMaster, o algo similar, en lugar de un dado. Sin copiar el logotipo oficial (marca registrada): un diseño propio inspirado en él.

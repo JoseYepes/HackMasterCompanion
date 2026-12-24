@@ -87,13 +87,16 @@ jobs:
     name: Pruebas de navegador (${{ matrix.categoria }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # Tres grupos a la vez (F017): la aplicación sin cuenta, los recorridos con cuenta (sesión de prueba
-    # y emulador de Cosmos DB) y lo esencial con el motor de Safari.
+    # Cuatro grupos a la vez (F017): la aplicación sin cuenta, lo que mide tiempo (solo, para que nada le
+    # quite potencia), los recorridos con cuenta (sesión de prueba y emulador de Cosmos DB) y lo esencial
+    # con el motor de Safari.
     strategy:
       fail-fast: false
       matrix:
         include:
           - categoria: E2E
+            navegador: chromium
+          - categoria: Timed
             navegador: chromium
           - categoria: Accounts
             navegador: chromium

@@ -3,6 +3,7 @@
 | Categoría | Contra qué | Dónde corre | Se omite en local sin |
 |---|---|---|---|
 | `E2E` | servidor de desarrollo, Chromium | trabajo `e2e` | `HACKMASTER_E2E_URL` |
+| `Timed` | lo mismo, las clases que miden tiempo: solas, de una en una | trabajo `e2e` | `HACKMASTER_E2E_URL` |
 | `Accounts` | servidor de desarrollo, sesión de prueba y emulador | trabajo `e2e` | las dos variables: `HACKMASTER_E2E_URL` y `COSMOS_EMULATOR_ENDPOINT` |
 | `WebKit` | servidor de desarrollo, motor de Safari | trabajo `e2e` | `HACKMASTER_E2E_URL` y `HACKMASTER_BROWSER=webkit` |
 | `Published` | carpeta publicada (F013, F028) | trabajos `published…` | su carpeta |
