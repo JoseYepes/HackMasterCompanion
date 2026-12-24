@@ -7,6 +7,7 @@ namespace HackMaster.Web.Tests.E2E;
 /// Dados 3D en un navegador real: la cara que queda arriba es siempre la que manda el tirador
 /// (SC-001, FR-001). Usa la simulación sin dibujar del módulo (contracts/dice3d-js.md).
 /// </summary>
+[Collection(TimedTests.Name)]
 [Trait("Category", "E2E")]
 public sealed class Dice3DTests(BrowserFixture browser) : IClassFixture<BrowserFixture>
 {

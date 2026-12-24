@@ -7,6 +7,7 @@ namespace HackMaster.Web.Tests.E2E;
 /// Estilo de fantasía heroica (F007): letras propias, modo normal y noche, botón de modo y mesa de
 /// dados en un navegador real (specs/005-estilo-fantasia/contracts/theme.md).
 /// </summary>
+[Collection(TimedTests.Name)]
 [Trait("Category", "E2E")]
 public sealed class ThemeTests(BrowserFixture browser) : IClassFixture<BrowserFixture>
 {
