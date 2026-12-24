@@ -44,14 +44,17 @@ Necesitan los datos reales en `data/` (por ejemplo, esperan 343 habilidades).
 
    ```
    $env:HACKMASTER_E2E_URL = "http://localhost:5238/"
-   dotnet test tests/HackMaster.Web.Tests --no-build --filter "Category=E2E"
+   dotnet test tests/HackMaster.Web.Tests --no-build --filter "Category=E2E|Category=Timed"
    ```
 
-   En bash: `HACKMASTER_E2E_URL=http://localhost:5238/ dotnet test tests/HackMaster.Web.Tests --no-build --filter "Category=E2E"`.
+   En bash: `HACKMASTER_E2E_URL=http://localhost:5238/ dotnet test tests/HackMaster.Web.Tests --no-build --filter "Category=E2E|Category=Timed"`.
 
 En GitHub, el trabajo `e2e` de `.github/workflows/ci.yml` hace estos mismos pasos en cada pull request, a
-la vez para tres grupos (`E2E`, `Accounts` y `WebKit`). Allí `tools/tests/run-category.sh` falla también si
-alguna prueba se omite.
+la vez para cuatro grupos (`E2E`, `Timed`, `Accounts` y `WebKit`). Allí `tools/tests/run-category.sh` falla
+también si alguna prueba se omite.
+
+xUnit ejecuta varias clases a la vez. Las que miden tiempo llevan `[Collection(TimedTests.Name)]` y la categoría
+`Timed`: van solas, para que otros navegadores no les quiten potencia.
 
 Si una prueba falla en GitHub, su ejecución guarda durante 7 días un archivo `registro-…` con los pasos y
 capturas de cada página: se descomprime y se abre en <https://trace.playwright.dev>. En local se graba

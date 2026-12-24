@@ -15,7 +15,7 @@ añade a esta lista, no solo al historial de «Dónde estamos».
 **Funcionalidades sin empezar**: F010, F011, F012, F015, F016 y F018 a F027, en el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**En curso**: F017 (pruebas de interfaz), `specs/014-pruebas-interfaz/`.
+**En curso**: ninguna. La siguiente es F027. F017 y F028 están en `develop`, a falta de la primera entrega a los usuarios.
 
 **Del usuario:**
 - Volver a mirar el coste de Azure el 2026-12-25 o después: el entorno de pruebas se creó la tarde del 23 y
@@ -41,6 +41,7 @@ añade a esta lista, no solo al historial de «Dónde estamos».
   (hallazgo de F014; la política de privacidad lo avisa).
 - Al borrar la cuenta se cierra la sesión y se ve «Has cerrado la sesión»: el mensaje «Cuenta borrada» no
   llega a verse (hallazgo de F017).
+- En un equipo muy lento una tirada 3D puede pasar algo de los 4 s de F003 (hallazgo de F017, research R7).
 - El historial de los dados no se refresca solo al llegar datos de la cuenta.
 - Un fallo sin explicar, visto una vez en el navegador del usuario a la vuelta del inicio de sesión
   («Se ha producido un error inesperado»); no se ha repetido.
@@ -63,12 +64,14 @@ añade a esta lista, no solo al historial de «Dónde estamos».
 
 ## Dónde estamos
 
-- **F017 (Pruebas de interfaz automáticas): en curso (2026-12-23).** Decidido por el usuario: las pruebas
+- **F017 (Pruebas de interfaz automáticas): terminada (2026-12-24).** Decidido por el usuario: las pruebas
   con cuenta usan un inicio de sesión de prueba, no una cuenta real de Entra. Se simula en el navegador y
   la API es la real, contra el emulador de Cosmos DB. Además: comprobación de la dirección real tras cada
   publicación (incluye el código 200 de `/privacidad`), registro de pasos al fallar, espera común de 20 s y
   lo esencial con el motor de Safari. Entrar de verdad con Google y Microsoft se sigue mirando a mano,
-  solo cuando cambie el inicio de sesión.
+  solo cuando cambie el inicio de sesión. Las
+  repeticiones descubrieron que la medida de los dados 3D dependía de las pruebas que se ejecutaban a la vez: las
+  que miden tiempo van ahora solas (research R7).
 - **F028 (Entorno de pruebas): terminada (2026-12-24).** `develop` se publica en
   https://proud-mushroom-02c25910f.4.azurestaticapps.net/, con su propia API y sus propios datos; `main` es
   lo que ven los usuarios. Decidido por el usuario: las dos ramas, la copia de web, API y datos, que él

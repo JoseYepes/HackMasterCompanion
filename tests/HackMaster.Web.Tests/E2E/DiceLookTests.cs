@@ -8,7 +8,7 @@ namespace HackMaster.Web.Tests.E2E;
 /// (specs/006-dados-personalizables/contracts/dice3d-look.md).
 /// </summary>
 [Collection(TimedTests.Name)]
-[Trait("Category", "E2E")]
+[Trait("Category", "Timed")]
 public sealed class DiceLookTests(BrowserFixture browser) : IClassFixture<BrowserFixture>
 {
     /// <summary>Historial versión 3 con los dados 3D activados y el aspecto indicado.</summary>

@@ -61,3 +61,20 @@ Roturas hechas a propósito en ramas temporales, que se cerraron sin fusionar (2
   Comprueban el resultado en la nube o en pantalla, pero no se han visto fallar.
 
 Tiempo de la verificación completa (SC-002): unos 9 minutos; el grupo más lento es `E2E`.
+
+## R7. Repeticiones (SC-003) y publicación (SC-004)
+
+Medido el 2026-12-24 en GitHub, con ramas temporales que se borraron:
+
+- **20 vueltas de cada grupo**: `Accounts`, `WebKit` y `Published` (las 6 del sitio de los usuarios), 20 de 20;
+  `E2E`, 19 de 20. Se repartieron en trabajos a la vez, no una detrás de otra.
+- **El fallo**: `Dice3DTests…SC004` midió 4,14 s con un límite de 4 s. La misma prueba sola tardó entre 3,40 y
+  3,47 s las 36 veces que se repitió. xUnit ejecuta varias clases a la vez, cada una con su navegador y el 3D dibujado sin tarjeta
+  gráfica: en ese momento la página iba a unos 10 fotogramas por segundo en vez de 60.
+- **Decisión**: las clases que miden tiempo (`Dice3DTests`, `DiceLookTests` y `ThemeTests`) van solas
+  (`TimedTests`). El límite no cambia. Con eso, `E2E` dio 20 de 20, pero pasó de unos 5 minutos a entre 7,5 y 11,5; por
+  eso tienen su propio trabajo en la CI, con la categoría `Timed`.
+- **Queda sabido**: en un equipo muy lento (10 fotogramas por segundo) una tirada 3D puede pasar algo de 4 s, porque el
+  módulo solo descuenta lo que tarda en prepararse, no lo que tarda la página antes y después.
+- **SC-004**: la comprobación de la web de pruebas tardó 1 minuto y medio. La de los usuarios con versión
+  (`pages.yml`) se estrena en la primera entrega.

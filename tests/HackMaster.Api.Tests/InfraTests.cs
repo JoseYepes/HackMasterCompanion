@@ -253,6 +253,20 @@ public partial class InfraTests
     }
 
     [Fact]
+    public void Every_Browser_Test_Category_Runs_In_A_Workflow__F017()
+    {
+        // Una categoría que no ejecuta ningún trabajo se omitiría siempre, con todo en verde.
+        var tests = Directory.EnumerateDirectories(Path.Combine(RepoRoot(), "tests", "HackMaster.Web.Tests"))
+            .Where(folder => Path.GetFileName(folder) is not ("bin" or "obj"))
+            .SelectMany(folder => Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories));
+        var categories = tests.SelectMany(file => CategoryRegex().Matches(File.ReadAllText(file))).Select(match => match.Groups[1].Value).Distinct().ToList();
+        var workflows = Workflow("ci.yml") + Workflow("live.yml");
+
+        Assert.Contains("Timed", categories);
+        Assert.All(categories, category => Assert.Matches($@"(categoria: |run-category\.sh ){category}\b", workflows));
+    }
+
+    [Fact]
     public void No_Workflow_Defines_A_Version_Variable__F017()
     {
         // .NET toma la variable VERSION como versión de los proyectos y no los puede restaurar.
@@ -276,6 +290,9 @@ public partial class InfraTests
 
     [GeneratedRegex(@"^\s+VERSION:|\bVERSION=", RegexOptions.Multiline)]
     private static partial Regex VersionVariableRegex();
+
+    [GeneratedRegex(@"\[Trait\(""Category"", ""(\w+)""\)\]")]
+    private static partial Regex CategoryRegex();
 
     [GeneratedRegex(@"throughput:\s*(\d+)")]
     private static partial Regex ThroughputRegex();

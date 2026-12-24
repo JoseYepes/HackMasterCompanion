@@ -8,7 +8,7 @@ namespace HackMaster.Web.Tests.E2E;
 /// dados en un navegador real (specs/005-estilo-fantasia/contracts/theme.md).
 /// </summary>
 [Collection(TimedTests.Name)]
-[Trait("Category", "E2E")]
+[Trait("Category", "Timed")]
 public sealed class ThemeTests(BrowserFixture browser) : IClassFixture<BrowserFixture>
 {
     private const string Dark = """{"schemaVersion":1,"mode":"dark"}""";

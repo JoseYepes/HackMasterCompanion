@@ -90,6 +90,7 @@ Como usuario, no quiero ver el apartado de dudas, que es para el desarrollador; 
 
 #### F017 — Pruebas de interfaz automáticas (cambia F000)
 Como desarrollador, quiero automatizar las pruebas de extremo a extremo con Playwright u otra tecnología recomendada. Ya hay pruebas de Playwright en la CI; al especificarla se decide qué falta (por ejemplo, los recorridos con cuenta e inicio de sesión que hoy se comprueban a mano).
+**Hecha (2026-12-24)**: recorridos con cuenta con un inicio de sesión de prueba, lo esencial con el motor de Safari y comprobación de la dirección real tras cada publicación.
 
 #### F018 — Icono de yelmo (cambia F013 y F007)
 Como jugador, quiero que el icono de la aplicación sea un yelmo parecido al del logotipo de HackMaster, o algo similar, en lugar de un dado. Sin copiar el logotipo oficial (marca registrada): un diseño propio inspirado en él.

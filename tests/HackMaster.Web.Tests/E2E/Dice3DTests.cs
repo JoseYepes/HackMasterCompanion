@@ -8,7 +8,7 @@ namespace HackMaster.Web.Tests.E2E;
 /// (SC-001, FR-001). Usa la simulación sin dibujar del módulo (contracts/dice3d-js.md).
 /// </summary>
 [Collection(TimedTests.Name)]
-[Trait("Category", "E2E")]
+[Trait("Category", "Timed")]
 public sealed class Dice3DTests(BrowserFixture browser) : IClassFixture<BrowserFixture>
 {
     /// <summary>
