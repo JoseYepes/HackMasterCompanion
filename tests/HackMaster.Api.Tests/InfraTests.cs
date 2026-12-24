@@ -235,6 +235,23 @@ public partial class InfraTests
         Assert.Contains("HACKMASTER_PUBLISHED_PRUEBAS_DIR: ${{ github.workspace }}/publish-pruebas/wwwroot", Workflow("ci.yml"));
     }
 
+    [Theory]
+    [InlineData("pages.yml")]
+    [InlineData("azure.yml")]
+    [InlineData("pruebas.yml")]
+    public void Every_Publication_Is_Checked_At_Its_Real_Address__F017_FR004(string file) =>
+        Assert.Contains("uses: ./.github/workflows/live.yml", Workflow(file));
+
+    [Fact]
+    public void No_Workflow_Defines_A_Version_Variable__F017()
+    {
+        // .NET toma la variable VERSION como versión de los proyectos y no los puede restaurar.
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(RepoRoot(), ".github", "workflows"), "*.yml"))
+        {
+            Assert.False(VersionVariableRegex().IsMatch(File.ReadAllText(file)), $"{Path.GetFileName(file)} define VERSION.");
+        }
+    }
+
     private static string TestEnvironment => File.ReadAllText(Path.Combine(Infra, "pruebas.bicep"));
 
     private static string Workflow(string name) => File.ReadAllText(Path.Combine(RepoRoot(), ".github", "workflows", name));
@@ -246,6 +263,9 @@ public partial class InfraTests
 
     [GeneratedRegex(@"^resource\s+(\w+)\s+'([^@']+)@", RegexOptions.Multiline)]
     private static partial Regex ResourceRegex();
+
+    [GeneratedRegex(@"^\s+VERSION:", RegexOptions.Multiline)]
+    private static partial Regex VersionVariableRegex();
 
     [GeneratedRegex(@"throughput:\s*(\d+)")]
     private static partial Regex ThroughputRegex();

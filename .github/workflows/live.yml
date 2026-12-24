@@ -27,7 +27,6 @@ jobs:
     container: mcr.microsoft.com/playwright/dotnet:v1.64.1-noble@sha256:6955861f6e17b2580c00f0970198e446f006cdae6c34fb8f9ad5318aaab50da0
     env:
       HACKMASTER_LIVE_URL: ${{ inputs.url }}
-      VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -42,13 +41,16 @@ jobs:
       # GitHub Pages puede servir la versión anterior durante un rato; se pide la misma dirección que pedirá el navegador.
       - name: Esperar a la versión recién publicada
         if: inputs.version != ''
+        env:
+          # No se puede llamar VERSION: .NET la tomaría como versión de los proyectos al construir.
+          EXPECTED_VERSION: ${{ inputs.version }}
         run: |
           for i in $(seq 1 24); do
             online=$(curl -sS "${HACKMASTER_LIVE_URL}service-worker-assets.js" | sed -nE 's/.*"version": "([^"]+)".*/\1/p' || true)
-            if [ "$online" = "$VERSION" ]; then exit 0; fi
+            if [ "$online" = "$EXPECTED_VERSION" ]; then exit 0; fi
             sleep 10
           done
-          echo "::error::En línea: $online; esperada: $VERSION"
+          echo "::error::En línea: $online; esperada: $EXPECTED_VERSION"
           exit 1
 
       - name: Probar la dirección real
