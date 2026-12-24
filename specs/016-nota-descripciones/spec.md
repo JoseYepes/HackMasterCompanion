@@ -26,6 +26,7 @@ Como jugador, abro un conjuro con descripción y leo solo la descripción, sin u
 ### Edge Cases
 
 - El libro y la página siguen en la ficha de todos los conjuros: la fuente no se pierde.
+- El aviso «Duda abierta» puede citar el documento del usuario: no es esta nota y lo trata F016.
 
 ## Requirements
 

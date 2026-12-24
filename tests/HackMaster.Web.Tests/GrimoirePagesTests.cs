@@ -171,7 +171,7 @@ public class GrimoirePagesTests : BunitContext
         var section = cut.Find("[data-testid=spell-text]");
         Assert.Equal("Resumen del autor", section.QuerySelector("h2")!.TextContent.Trim());
         Assert.Contains("Resumen de prueba de Agrandar.", cut.Find("[data-testid=spell-summary]").TextContent, StringComparison.Ordinal);
-        Assert.Contains("Resumen del autor", cut.Find("[data-testid=spell-text-source]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("Resumen del autor, no el texto del manual", cut.Find("[data-testid=spell-text-source]").TextContent, StringComparison.Ordinal);
         Assert.Empty(cut.FindAll("[data-testid=spell-description]"));
     }
 

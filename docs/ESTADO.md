@@ -12,10 +12,10 @@ Lista única de lo que queda, revisada con el usuario el 2026-12-23. Las funcion
 tienen todas sus tareas cerradas, salvo las pospuestas que se citan aquí. Lo que salga nuevo se
 añade a esta lista, no solo al historial de «Dónde estamos».
 
-**Funcionalidades sin empezar**: F010, F011, F012, F015, F016 y F018 a F027, en el orden de `docs/PRODUCTO.md`
+**Funcionalidades sin empezar**: F010, F011, F012, F015, F016 y F018 a F026, en el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**En curso**: ninguna. La siguiente es F027. F028 ya está en `main`; F017 está en
+**En curso**: F027 (quitar la nota de origen), hecha a falta de fusionarla. La siguiente es F019. F028 ya está en `main`; F017 está en
 `develop`, a falta de la primera entrega a los usuarios.
 
 **Del usuario:**
@@ -390,7 +390,7 @@ añade a esta lista, no solo al historial de «Dónde estamos».
   - **Hoja**: columna N de «Conjuros», «Descripción (documento del usuario)», con el Markdown del
     documento. Hay copia de la hoja anterior junto a ella, con la fecha 2026-12-01. El importador la
     lee si tiene esa cabecera; si la columna N tiene otra, falla.
-  - **Ficha**: título «Descripción» y la nota de que viene del documento del usuario. Sin descripción,
+  - **Ficha**: título «Descripción» y la nota de que viene del documento del usuario (quitada en F027, 2026-12-24). Sin descripción,
     título «Resumen del autor» con el resumen de siempre. El texto se muestra como texto, sin HTML:
     líneas, listas con guion, tablas con barras (con desplazamiento propio en el móvil) y cursivas o
     negritas con asteriscos (`SpellDescription` en el dominio).
