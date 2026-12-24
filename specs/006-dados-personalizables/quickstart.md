@@ -17,7 +17,7 @@ Con la aplicación arrancada (`tests/README.md`):
 
 ```
 $env:HACKMASTER_E2E_URL = "http://localhost:5238/"
-dotnet test tests/HackMaster.Web.Tests --no-build --filter "Category=E2E"
+dotnet test tests/HackMaster.Web.Tests --no-build --filter "Category=E2E|Category=Timed"
 ```
 
 Esperado: las 1 000 tiradas siguen con la cara correcta y los dados redondeados apoyados en su

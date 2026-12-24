@@ -32,7 +32,7 @@ Las pruebas van **antes** del código y se ven fallar.
 ## Fase 5: Probar con cuenta (US3, P2)
 
 - [x] T014 [US3] El usuario añade en Entra la dirección de vuelta de pruebas, con la guía de `quickstart.md`.
-- [x] T015 [US3] Comprobar `quickstart.md`: datos separados, invitaciones propias, instalación y coste. Cerrar en `docs/ESTADO.md` y `docs/PRODUCTO.md`.
+- [x] T015 [US3] Comprobar `quickstart.md`: datos separados, invitaciones propias, instalación y coste. Cerrar en `docs/ESTADO.md` y `docs/PRODUCTO.md`. El usuario entró con su cuenta, dio por buena la prueba y vio 0,00 € (2026-12-24). No se ha probado a mano la instalación en un móvil ni una invitación hecha en pruebas (pendientes en `docs/ESTADO.md`).
 
 ## Dependencias
 

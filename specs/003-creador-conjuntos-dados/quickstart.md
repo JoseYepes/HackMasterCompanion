@@ -48,7 +48,7 @@ Arrancar la aplicación (`dotnet run --project src/HackMaster.Web --launch-profi
 
 ```
 $env:HACKMASTER_E2E_URL = "http://localhost:5238/"
-dotnet test tests/HackMaster.Web.Tests --no-build --filter "Category=E2E"
+dotnet test tests/HackMaster.Web.Tests --no-build --filter "Category=E2E|Category=Timed"
 ```
 
 **Esperado**: todas en verde, también las nuevas de `/dados` y del creador a 390 px y 820 px.

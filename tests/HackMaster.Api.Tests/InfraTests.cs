@@ -249,6 +249,7 @@ public partial class InfraTests
         {
             // Sin la versión no se espera y se podría dar por buena la web anterior.
             Assert.Contains("version: ${{ needs." + versionFrom + ".outputs.version }}", lines);
+            Assert.Contains(lines, line => line.StartsWith("version: ${{ steps.", StringComparison.Ordinal));
         }
     }
 
@@ -263,7 +264,7 @@ public partial class InfraTests
         var workflows = Workflow("ci.yml") + Workflow("live.yml");
 
         Assert.Contains("Timed", categories);
-        Assert.All(categories, category => Assert.Matches($@"(categoria: |run-category\.sh ){category}\b", workflows));
+        Assert.All(categories, category => Assert.Matches($@"(?m)^\s*(- categoria: |run: bash tools/tests/run-category\.sh ){category}\b", workflows));
     }
 
     [Fact]

@@ -84,7 +84,7 @@ En ningún paso debe aparecer desplazamiento horizontal. Repetir un recorrido br
 Con la aplicación en marcha (paso 4) y su dirección en `HACKMASTER_E2E_URL`:
 
 ```
-dotnet test tests/HackMaster.Web.Tests --no-build --filter "Category=E2E"
+dotnet test tests/HackMaster.Web.Tests --no-build --filter "Category=E2E|Category=Timed"
 ```
 
 **Esperado**: pasan a 390 px y 820 px, incluida la comprobación de que no hay desbordamiento

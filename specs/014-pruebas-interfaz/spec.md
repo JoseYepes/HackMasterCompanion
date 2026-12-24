@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: Terminada (2026-12-24)
+**Status**: Draft
 
 **Input**: User description: "F017 — Pruebas de interfaz automáticas (cambia F000). Como desarrollador, quiero automatizar las pruebas de extremo a extremo con Playwright u otra tecnología recomendada. Ya hay pruebas de Playwright en la CI; al especificarla se decide qué falta (por ejemplo, los recorridos con cuenta e inicio de sesión que hoy se comprueban a mano)."
 

@@ -15,11 +15,13 @@ añade a esta lista, no solo al historial de «Dónde estamos».
 **Funcionalidades sin empezar**: F010, F011, F012, F015, F016 y F018 a F027, en el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**En curso**: ninguna. La siguiente es F027. F017 y F028 están en `develop`, a falta de la primera entrega a los usuarios.
+**En curso**: ninguna. La siguiente es F027. F028 ya está en `main`; F017 está en
+`develop`, a falta de la primera entrega a los usuarios.
 
 **Del usuario:**
 - Volver a mirar el coste de Azure el 2026-12-25 o después: el entorno de pruebas se creó la tarde del 23 y
   los costes tardan en aparecer (el 24 eran 0,00 €).
+- Sin prisa: instalar la web de pruebas en un móvil e invitar en ella a otra cuenta (F028, T015).
 - Pulsar «Publicar app» en la consola de Google (sigue en modo «Prueba») y rellenar sus URL; hasta
   entonces solo entran con Google los usuarios de prueba.
 - Decidir si se fusiona el pull request #41 (nota para instalar la aplicación en Android cuando no
@@ -69,9 +71,8 @@ añade a esta lista, no solo al historial de «Dónde estamos».
   la API es la real, contra el emulador de Cosmos DB. Además: comprobación de la dirección real tras cada
   publicación (incluye el código 200 de `/privacidad`), registro de pasos al fallar, espera común de 20 s y
   lo esencial con el motor de Safari. Entrar de verdad con Google y Microsoft se sigue mirando a mano,
-  solo cuando cambie el inicio de sesión. Las
-  repeticiones descubrieron que la medida de los dados 3D dependía de las pruebas que se ejecutaban a la vez: las
-  que miden tiempo van ahora solas (research R7).
+  solo cuando cambie el inicio de sesión. Las repeticiones descubrieron que la medida de los
+  dados 3D dependía de las pruebas que se ejecutaban a la vez: las que miden tiempo van ahora solas (research R7).
 - **F028 (Entorno de pruebas): terminada (2026-12-24).** `develop` se publica en
   https://proud-mushroom-02c25910f.4.azurestaticapps.net/, con su propia API y sus propios datos; `main` es
   lo que ven los usuarios. Decidido por el usuario: las dos ramas, la copia de web, API y datos, que él
