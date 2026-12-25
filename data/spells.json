@@ -23057,7 +23057,7 @@
           "page": "278"
         }
       ],
-      "summary": "Rodea criaturas u objetos con una luz pálida azul, verde o violeta que no daña y los hace visibles a 80 yardas en la oscuridad. Atacarlos tiene +2 a oscuras y +1 con más luz. Descubre a los invisibles, pero no a los etéreos, gaseosos o incorpóreos.",
+      "summary": "Rodea criaturas u objetos con una luz pálida azul, verde o violeta que no daña y los hace visibles a 80 yardas en la oscuridad. Atacarlos tiene +2 a oscuras y +1 con luz cenital o mejor. Descubre a los invisibles, pero no a los etéreos, gaseosos o incorpóreos.",
       "pending": []
     },
     {
@@ -23680,7 +23680,7 @@
       "slug": "as-de-bastos",
       "source": "MJ 276",
       "question": "El MJ da el tiempo de lanzamiento «1», sin unidad. No se ha podido cotejar: al PDF del manual en inglés le falta la página 278.",
-      "provisional": "Se deja «1», como en el MJ; parece ser 1 segmento."
+      "provisional": "Se deja «1», como en el MJ; se lee como 1 segmento, igual que los demás tiempos sin unidad (ver la duda general)."
     },
     {
       "id": "conjuro-39",
@@ -23716,7 +23716,7 @@
       "slug": "fuego-feerico",
       "source": "MJ 278; PHB 277",
       "question": "El MJ da un área de 10' de lado por nivel dentro de un radio de 40'; el manual en inglés, 10 pies cuadrados por nivel. El +1 al ataque es con luz cenital o mejor en el MJ y desde el crepúsculo en el inglés.",
-      "provisional": "Se sigue el MJ en el área."
+      "provisional": "Se sigue el MJ en las dos cosas."
     },
     {
       "id": "conjuro-43",
@@ -23735,6 +23735,22 @@
       "source": "MJ 279, 161",
       "question": "El Apéndice A del MJ lo llama «visión en la bruma».",
       "provisional": "Se usa el nombre del Apéndice D, igual que en la versión de mago."
+    },
+    {
+      "id": "conjuro-45",
+      "subject": "Detectar venenos",
+      "class": "Druid",
+      "slug": "detectar-venenos",
+      "source": "MJ 278; PHB 276",
+      "question": "El MJ examina por asalto una masa de 5 pies cúbicos; el manual en inglés, un cubo de 5 pies de lado, que son 125 pies cúbicos.",
+      "provisional": "Se sigue el MJ."
+    },
+    {
+      "id": "conjuro-46",
+      "subject": "General",
+      "source": "MJ 278-279; PHB 278",
+      "question": "Al PDF del manual en inglés le falta la página 278, así que hay conjuros de druida de nivel 1 sin cotejar con él: as de bastos, hablar con los animales, precipitación, predecir el clima y purificar el agua.",
+      "provisional": "Se usan los datos del MJ."
     }
   ]
 }

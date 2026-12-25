@@ -8,7 +8,7 @@
 
 ## Conjuros de druida (MJ p. 276–293)
 
-- [X] T004 Nivel 1, cotejado con las imágenes de las páginas y con las erratas (SC-002): 18 conjuros (MJ p. 276–279) y 8 dudas.
+- [X] T004 Nivel 1, cotejado con las imágenes de las páginas y con las erratas (SC-002): 18 conjuros (MJ p. 276–279) y 10 dudas.
 - [ ] T005 Revisión independiente, pull request a `develop`, CI en verde y comprobación en la web de pruebas.
 - [ ] T006 Niveles 2 y 3.
 - [ ] T007 Niveles 4 a 7.

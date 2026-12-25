@@ -223,7 +223,7 @@
 
 - **Fuente**: MJ 276
 - **Duda**: El MJ da el tiempo de lanzamiento «1», sin unidad. No se ha podido cotejar: al PDF del manual en inglés le falta la página 278.
-- **Decisión provisional**: Se deja «1», como en el MJ; parece ser 1 segmento.
+- **Decisión provisional**: Se deja «1», como en el MJ; se lee como 1 segmento, igual que los demás tiempos sin unidad (ver la duda general).
 
 ### Ceremonia (druida)
 
@@ -247,7 +247,7 @@
 
 - **Fuente**: MJ 278; PHB 277
 - **Duda**: El MJ da un área de 10' de lado por nivel dentro de un radio de 40'; el manual en inglés, 10 pies cuadrados por nivel. El +1 al ataque es con luz cenital o mejor en el MJ y desde el crepúsculo en el inglés.
-- **Decisión provisional**: Se sigue el MJ en el área.
+- **Decisión provisional**: Se sigue el MJ en las dos cosas.
 
 ### Localizar animales o plantas (druida)
 
@@ -260,3 +260,15 @@
 - **Fuente**: MJ 279, 161
 - **Duda**: El Apéndice A del MJ lo llama «visión en la bruma».
 - **Decisión provisional**: Se usa el nombre del Apéndice D, igual que en la versión de mago.
+
+### Detectar venenos (druida)
+
+- **Fuente**: MJ 278; PHB 276
+- **Duda**: El MJ examina por asalto una masa de 5 pies cúbicos; el manual en inglés, un cubo de 5 pies de lado, que son 125 pies cúbicos.
+- **Decisión provisional**: Se sigue el MJ.
+
+### General
+
+- **Fuente**: MJ 278-279; PHB 278
+- **Duda**: Al PDF del manual en inglés le falta la página 278, así que hay conjuros de druida de nivel 1 sin cotejar con él: as de bastos, hablar con los animales, precipitación, predecir el clima y purificar el agua.
+- **Decisión provisional**: Se usan los datos del MJ.

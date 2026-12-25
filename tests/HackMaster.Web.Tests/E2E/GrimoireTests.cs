@@ -73,6 +73,19 @@ public sealed class GrimoireTests(BrowserFixture browser) : IClassFixture<Browse
     }
 
     [E2EFact]
+    public async Task Old_Spell_And_Rules_Addresses_Reach_Their_Page__F023_FR004_SC003()
+    {
+        var page = await browser.NewPageAsync(Viewports.Phone);
+        foreach (var (old, title) in new[] { ("mago/proyectil-magico", "Proyectil mágico"), ("reglas", "Libros de conjuros y transcripción") })
+        {
+            await BrowserFixture.GoToAsync(page, "grimorio/" + old);
+            await page.WaitForURLAsync("**/magia/" + old);
+
+            await Assertions.Expect(page.Locator("h1")).ToHaveTextAsync(title);
+        }
+    }
+
+    [E2EFact]
     public async Task The_Grimoire_Pages_Do_Not_Overflow_At_390_Or_820_In_Either_Mode__FR008()
     {
         foreach (var (viewport, mode) in Viewports.All.SelectMany(viewport => new[] { (viewport, "light"), (viewport, "dark") }))

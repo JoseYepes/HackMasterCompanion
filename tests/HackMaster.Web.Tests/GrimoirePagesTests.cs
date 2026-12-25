@@ -354,6 +354,7 @@ public class GrimoirePagesTests : BunitContext
 
     [Theory]
     [InlineData("mago", "no-existe")]
+    [InlineData("bardo", "agrandar")]
     [InlineData("druida", "agrandar")]
     [InlineData("clerigo", "agrandar")]
     public void An_Unknown_Spell_Shows_Not_Found__FR004(string spellClass, string slug)
