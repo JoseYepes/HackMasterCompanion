@@ -40,7 +40,7 @@ Las pruebas van **antes** del código y se ven fallar.
 - [x] T017 [US2] Pruebas bUnit y del sitio publicado (390 y 820 px): nota en Android sin aviso del navegador, el botón la sustituye y nada tras instalar (FR-010). Vistas fallar.
 - [x] T018 [US2] `isAndroid` e `isInstalled` en `js/pwa.js` y `PwaState`; nota en `Components/InstallPrompt.razor`. T017 en verde.
 - [x] T019 Revisión independiente con un subagente; corregido con prueba: la nota asomaba tras el diálogo de instalar, el modo «Sitio de escritorio» no se detectaba y el botón no volvía tras desinstalar.
-- [x] T020 [US2] Botón «Instalar» con los colores de los demás botones principales, en los dos modos y a 390 y 820 px; prueba del sitio publicado vista fallar (salía gris).
+- [x] T020 [US2] Botón «Instalar» con los colores y la forma de los demás botones principales, en los dos modos y a 390 y 820 px; prueba del sitio publicado vista fallar (salía gris).
 
 ## Dependencias
 

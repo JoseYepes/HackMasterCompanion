@@ -300,21 +300,24 @@ public sealed class OfflineTests(PublishedBrowserFixture fixture) : IClassFixtur
             await OfferInstallAsync(page);
             await page.Locator("[data-testid=install]").WaitForAsync();
 
-            // Los colores de los botones principales de cada modo, tal como los calcula el navegador.
-            var colors = await page.EvaluateAsync<string[]>(
+            // Se compara con un botón principal de los demás («Guardar», «Invitar»…) en la misma página.
+            var styles = await page.EvaluateAsync<string[]>(
                 """
                 () => {
-                  const probe = document.createElement('span');
-                  probe.style.cssText = 'background: var(--button-bg); color: var(--button-ink)';
-                  document.body.append(probe);
-                  const expected = getComputedStyle(probe);
-                  const button = getComputedStyle(document.querySelector('[data-testid=install]'));
-                  const result = [expected.backgroundColor, expected.color, button.backgroundColor, button.color];
-                  probe.remove();
+                  const box = document.createElement('div');
+                  box.className = 'suite-actions';
+                  box.innerHTML = '<button type="button" class="primary">Guardar</button>';
+                  document.body.append(box);
+                  const look = element => {
+                    const style = getComputedStyle(element);
+                    return [style.backgroundColor, style.color, style.border, style.borderRadius, style.padding, style.fontWeight].join(' | ');
+                  };
+                  const result = [look(box.firstElementChild), look(document.querySelector('[data-testid=install]'))];
+                  box.remove();
                   return result;
                 }
                 """);
-            Assert.Equal(colors[..2], colors[2..]);
+            Assert.Equal(styles[0], styles[1]);
             await page.Context.CloseAsync();
         }
     }

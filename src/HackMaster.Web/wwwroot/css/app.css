@@ -991,7 +991,8 @@ button {
 .suite-actions button,
 .suite-results button,
 .suite-components button,
-.doubt-notice button {
+.doubt-notice button,
+.install-prompt button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
