@@ -1,5 +1,6 @@
 @page "/conjuntos"
 @page "/estilos"
+@implements IDisposable
 @inject GameData Data
 @inject PlayerSuites PlayerSuites
 @inject NavigationManager Navigation
@@ -48,7 +49,13 @@
     private bool _goToStyles;
 
     /// <summary>Los conjuntos del jugador se leen del dispositivo; al llegar se vuelve a filtrar.</summary>
-    protected override Task OnInitializedAsync() => ReloadAsync();
+    protected override Task OnInitializedAsync()
+    {
+        Navigation.LocationChanged += OnLocationChanged;
+        return ReloadAsync();
+    }
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
 
     /// <summary>Vuelve a leer los conjuntos del jugador (al abrir y al llegar datos de la cuenta).</summary>
     private async Task ReloadAsync()
@@ -57,7 +64,24 @@
         Show(_text);
     }
 
-    protected override void OnParametersSet()
+    protected override void OnParametersSet() => ReadAddress();
+
+    /// <summary>
+    /// Pasar de una dirección de esta página a otra (menú, atrás) no la vuelve a crear ni le pasa
+    /// parámetros: se lee la dirección aquí.
+    /// </summary>
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        if (Routes.IsPage(CurrentPath, Path) || Routes.IsPage(CurrentPath, StylesPath))
+        {
+            ReadAddress();
+            StateHasChanged();
+        }
+    }
+
+    private string CurrentPath => Navigation.ToBaseRelativePath(Navigation.Uri);
+
+    private void ReadAddress()
     {
         if (Navigation.Uri == _shownUri)
         {
@@ -66,7 +90,7 @@
 
         _shownUri = Navigation.Uri;
         var uri = new Uri(Navigation.Uri);
-        _goToStyles = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0] == StylesPath;
+        _goToStyles = Routes.IsPage(CurrentPath, StylesPath);
         var q = uri.Query.TrimStart('?')
             .Split('&', StringSplitOptions.RemoveEmptyEntries)
             .Select(part => part.Split('=', 2))

@@ -20,7 +20,7 @@ public sealed class SuitesNavLink : NavLink
             return true;
         }
 
-        var path = Navigation.ToBaseRelativePath(uriAbsolute).Split('?', '#')[0];
-        return path == "estilos" || path.StartsWith("estilos/", StringComparison.Ordinal);
+        var path = Navigation.ToBaseRelativePath(uriAbsolute);
+        return Routes.IsPage(path, "estilos") || path.StartsWith("estilos/", StringComparison.OrdinalIgnoreCase);
     }
 }

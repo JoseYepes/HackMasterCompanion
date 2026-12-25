@@ -33,6 +33,21 @@ public sealed class StylesInSuitesTests(BrowserFixture browser) : IClassFixture<
             await page.Locator(".site-nav a[href=conjuntos]").ClickAsync();
             await Assertions.Expect(page.Locator("h1")).ToBeInViewportAsync();
             await Assertions.Expect(title).Not.ToBeInViewportAsync();
+
+            // Atrás después de una búsqueda: los estilos vuelven a estar todos y a la vista (revisión independiente).
+            await page.Locator("[data-testid=search-input]").FillAsync("herbal");
+            await Assertions.Expect(page.Locator("[data-testid=style-row]")).ToHaveCountAsync(0);
+            await page.GoBackAsync();
+            await Assertions.Expect(page.Locator("[data-testid=style-row]")).ToHaveCountAsync(5);
+            await Assertions.Expect(title).ToBeInViewportAsync();
+
+            // Abierta por su dirección, la página empieza por arriba.
+            await BrowserFixture.GoToAsync(page, "conjuntos");
+            await page.Locator("[data-testid=style-row]").First.WaitForAsync();
+            await Assertions.Expect(page.Locator("h1")).ToBeFocusedAsync();
+            await page.WaitForTimeoutAsync(300);
+            await Assertions.Expect(title).Not.ToBeFocusedAsync();
+            await Assertions.Expect(title).Not.ToBeInViewportAsync();
             await page.CloseAsync();
         }
     }

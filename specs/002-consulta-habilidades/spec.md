@@ -305,10 +305,10 @@ dónde.
   distinguir mayúsculas) en la columna de elemento y no se enlaza. Cualquier otra fila que nombra
   un elemento inexistente es un error de referencia (FR-005).
 - **FR-024**: Los jugadores DEBEN poder consultar los 5 estilos de combate de la hoja dentro de
-  «Conjuntos de habilidades», como un apartado propio (F019, 2026-12-25; antes, una sección aparte), con sus valores, requisitos y libro tal como figuran en la fuente, y con las
-  mismas reglas de enlaces y marcas que los conjuntos. La búsqueda por nombre de esa
-  página también los encuentra. La importación
-  los carga y valida igual que el resto de elementos.
+  «Conjuntos de habilidades», como un apartado propio (F019, 2026-12-25; antes, una sección
+  aparte), con sus valores, requisitos y libro tal como figuran en la fuente, y con las mismas
+  reglas de enlaces y marcas que los conjuntos. La búsqueda por nombre de esa página también los
+  encuentra. La importación los carga y valida igual que el resto de elementos.
 
 **Presentación**
 

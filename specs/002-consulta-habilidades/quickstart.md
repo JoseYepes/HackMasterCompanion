@@ -70,10 +70,10 @@ Abrir la dirección que indique la consola y, con el navegador a 390 px de ancho
 | Abrir "Herbalismo" | Requisito "Botánica" enlazado; conjuntos que la contienen |
 | Volver atrás | La lista conserva búsqueda y filtros |
 | Abrir "Cerrajería" | Aviso con la duda abierta |
-| Entrar en "Conjuntos" y abrir "Alquimista" | 5 componentes enlazados; valores de la hoja |
+| Entrar en "Conjuntos de habilidades" y abrir "Alquimista" | 5 componentes enlazados; valores de la hoja |
 | Abrir un conjunto oficial | Componentes "pendiente de verificar" |
 | Abrir "Cartógrafo" desde cada una de las dos listas | Dos fichas distintas: la del conjunto de habilidades y la del oficial |
-| Entrar en "Estilos" | 5 estilos |
+| Bajar al final de "Conjuntos de habilidades" | 5 estilos |
 | Entrar en "Dudas" | Las mismas dudas que `docs/dudas.md` |
 | Recargar una ficha | Carga la misma ficha |
 

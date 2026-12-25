@@ -62,28 +62,39 @@ public class StylesPageTests : BunitContext
         Assert.Equal(expected == 0, cut.Find("[data-testid=combat-styles]").TextContent.Contains("Ningún estilo coincide", StringComparison.Ordinal));
     }
 
-    [Fact]
-    public void The_Old_Address_Opens_The_Page_At_The_Styles__F019_FR006()
+    [Theory]
+    [InlineData("estilos")]
+    [InlineData("estilos/")]
+    [InlineData("Estilos")]
+    public void The_Old_Address_Opens_The_Page_At_The_Styles__F019_FR006(string address)
     {
         Assert.Contains(typeof(Suites).GetCustomAttributes<RouteAttribute>(), route => route.Template == "/estilos");
 
-        var cut = RenderList("estilos");
+        var cut = RenderList(address);
 
         cut.WaitForAssertion(() => JSInterop.VerifyFocusAsyncInvoke());
     }
 
     [Fact]
-    public void The_Usual_Address_Does_Not_Move_To_The_Styles__F019_FR006()
+    public void Coming_Back_To_The_Styles_After_A_Search_Shows_Them_Again__F019_FR006()
     {
-        RenderList();
+        // La misma página atiende las dos direcciones y Blazor no la vuelve a crear (revisión independiente).
+        var cut = RenderList();
+        cut.Find("[data-testid=search-input]").Input("herbal");
+        Assert.Empty(cut.FindAll("[data-testid=style-row]"));
 
-        JSInterop.VerifyNotInvoke("Blazor._internal.domWrapper.focus");
+        cut.InvokeAsync(() => Services.GetRequiredService<NavigationManager>().NavigateTo("estilos"));
+
+        cut.WaitForAssertion(() => JSInterop.VerifyFocusAsyncInvoke());
+        Assert.Single(cut.FindAll("[data-testid=style-row]"));
+        Assert.Equal(string.Empty, cut.Find("[data-testid=search-input]").GetAttribute("value"));
     }
 
     [Theory]
     [InlineData("conjuntos", true)]
     [InlineData("conjuntos/herbalista", true)]
     [InlineData("estilos", true)]
+    [InlineData("Estilos/", true)]
     [InlineData("estilos/estilo-del-yunque", true)]
     [InlineData("dados", false)]
     public void The_Menu_Has_One_Entry_For_Suites_And_Styles__F019_FR001_FR002(string address, bool active)
