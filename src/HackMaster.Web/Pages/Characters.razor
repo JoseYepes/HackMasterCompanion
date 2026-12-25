@@ -13,6 +13,7 @@
 
 <p class="suite-actions">
     <a class="button-link primary" href="fichas/nueva" data-testid="character-new">Nueva ficha</a>
+    <RoleOnly Role="AccountRole.Master"><a class="button-link" href="fichas/compartidas">Fichas compartidas</a></RoleOnly>
 </p>
 
 <div class="character-import">
@@ -55,7 +56,7 @@ else
         {
             <li class="item-row" data-testid="character-row">
                 <a class="item-name character-name" href="fichas/@Uri.EscapeDataString(character.Id)">@character.Name</a>
-                <span class="character-summary">@Summary(character)</span>
+                <span class="character-summary">@Display.CharacterSummary(character)</span>
             </li>
         }
     </ul>
@@ -78,14 +79,6 @@ else
         await PlayerCharacters.LoadAsync();
         _loaded = true;
     }
-
-    /// <summary>Raza, clase y nivel, separados por puntos medios; lo que falte no se muestra.</summary>
-    private static string Summary(Character character) => string.Join(" · ", new[]
-    {
-        character.Race,
-        character.Class,
-        character.Level is { } level ? $"nivel {level}" : null,
-    }.Where(part => !string.IsNullOrWhiteSpace(part)));
 
     private async Task ImportAsync(InputFileChangeEventArgs args)
     {

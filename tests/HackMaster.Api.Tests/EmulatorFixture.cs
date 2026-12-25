@@ -19,6 +19,12 @@ public sealed class EmulatorFactAttribute : FactAttribute
     }
 }
 
+/// <summary>Como <see cref="EmulatorFactAttribute"/>, con casos.</summary>
+public sealed class EmulatorTheoryAttribute : TheoryAttribute
+{
+    public EmulatorTheoryAttribute() => Skip = new EmulatorFactAttribute().Skip;
+}
+
 [CollectionDefinition(Name)]
 public sealed class EmulatorCollection : ICollectionFixture<EmulatorFixture>
 {

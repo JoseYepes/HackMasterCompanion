@@ -15,7 +15,8 @@ JSON. CORS solo para el origen de GitHub Pages y `http://localhost:*`.
 | 503 | Cosmos no responde o cuota agotada (`{ "error": "unavailable" }`) |
 
 ## `GET /api/me`
-200 `{ "name": "…", "email": "…", "isAdmin": false }`.
+200 `{ "name": "…", "email": "…", "isAdmin": false, "role": "player" }`. `role` es `player`, `master` o `admin`
+(F015); `isAdmin` se queda para las aplicaciones sin actualizar.
 
 ## `GET /api/data?since={segundos Unix}`
 200 `{ "items": [Doc…], "serverTime": 1795000000 }`. `serverTime` es la hora de la base de datos
@@ -34,8 +35,14 @@ Cabecera `If-Match: {etag}` o `If-None-Match: *` si es nuevo. Cuerpo: `Doc` sin 
 ## `DELETE /api/account`
 Borra todos los documentos de `userdata` de la cuenta. 204. La exportación no incluye las marcas de borrado.
 
+## `GET /api/shared-characters` (F015)
+Solo máster y administrador; si no, 403 `{ "error": "not-master" }`. 200 `[{ id, owner, schemaVersion, updatedAt, payload }]`:
+las fichas de otras cuentas cuyo contenido tiene `"sharedWithMaster": true`. La API apunta esa marca y el nombre de la
+cuenta al guardar la ficha (`shared`, `ownerName`); lo que mande el cliente en esos campos se ignora.
+
 ## Administración (solo las cuentas de `ADMIN_ACCOUNT_IDS`, por su `oid`; nunca por el correo)
-- `GET /api/invitations` → 200 `[{ email, invitedAt }]`
-- `PUT /api/invitations/{email}` → 204
+- `GET /api/invitations` → 200 `[{ email, invitedAt, role }]`
+- `PUT /api/invitations/{email}?role=player|master` → 204. Si ya estaba invitado, solo cambia el rol; sin `role`,
+  conserva el que tuviera (jugador si es nuevo). Otro rol, 400 `{ "error": "invalid-role" }`
 - `DELETE /api/invitations/{email}` → 204. Las sesiones abiertas reciben 403 en la siguiente
   petición.

@@ -27,6 +27,9 @@ public sealed class FakeApi : HttpMessageHandler
 
     public bool IsAdmin { get; set; }
 
+    /// <summary>Rol que dice la API; nulo, como una API anterior a los roles (F015).</summary>
+    public string? Role { get; set; }
+
     public long ServerTime { get; set; } = 1000;
 
     public string? LastAuthorization { get; private set; }
@@ -86,7 +89,9 @@ public sealed class FakeApi : HttpMessageHandler
         switch (request.Method.Method, path)
         {
             case ("GET", "/api/me"):
-                return Json(HttpStatusCode.OK, new JsonObject { ["name"] = "Ana", ["email"] = "ana@pruebas.example", ["isAdmin"] = IsAdmin });
+                return Json(HttpStatusCode.OK, new JsonObject { ["name"] = "Ana", ["email"] = "ana@pruebas.example", ["isAdmin"] = IsAdmin, ["role"] = Role });
+            case ("GET", "/api/shared-characters"):
+                return Role is "master" or "admin" ? Json(HttpStatusCode.OK, new JsonArray([.. Docs.Values.Select(Shared)])) : Json(HttpStatusCode.Forbidden, new JsonObject { ["error"] = "not-master" });
             case ("GET", "/api/data"):
                 DuringPull?.Invoke();
                 DuringPull = null;
@@ -128,6 +133,13 @@ public sealed class FakeApi : HttpMessageHandler
         }
 
         return new HttpResponseMessage(HttpStatusCode.NotFound);
+    }
+
+    private static JsonObject Shared(JsonObject doc)
+    {
+        var copy = Public(doc);
+        copy["owner"] = "Bo";
+        return copy;
     }
 
     private static JsonObject Public(JsonObject doc)

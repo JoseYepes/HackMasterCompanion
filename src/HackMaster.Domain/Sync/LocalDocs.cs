@@ -119,7 +119,7 @@ public static class LocalDocs
                     var items = file.Characters.ToList();
                     foreach (var doc in mine)
                     {
-                        var item = doc.Deleted ? null : StoredData.ReadCharacters(Wrap(doc, "characters")).Value?.Characters.SingleOrDefault();
+                        var item = ReadCharacter(doc);
                         Merge(items, doc, item, c => c.Id);
                     }
 
@@ -182,6 +182,36 @@ public static class LocalDocs
     }
 
     /// <summary>Un elemento suelto dentro de un archivo de su versión, para leerlo y migrarlo como siempre.</summary>
+    /// <summary>La ficha de un documento, migrada si es antigua; nulo si no es una ficha o no se puede leer.</summary>
+    public static Character? ReadCharacter(SyncDoc doc) =>
+        doc.Kind == SyncKinds.Character && !doc.Deleted
+            ? StoredData.ReadCharacters(Wrap(doc, "characters")).Value?.Characters.SingleOrDefault()
+            : null;
+
+    /// <summary>
+    /// Si el documento es una ficha que su dueño comparte con el máster (F015). Ante la duda, no: solo
+    /// vale la marca escrita como verdadera.
+    /// </summary>
+    public static bool IsSharedCharacter(SyncDoc doc)
+    {
+        if (doc.Kind != SyncKinds.Character || doc.Deleted || doc.Payload is null)
+        {
+            return false;
+        }
+
+        try
+        {
+            using var payload = JsonDocument.Parse(doc.Payload);
+            return payload.RootElement.ValueKind == JsonValueKind.Object
+                && payload.RootElement.TryGetProperty("sharedWithMaster", out var shared)
+                && shared.ValueKind == JsonValueKind.True;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
     private static string Wrap(SyncDoc doc, string listName)
     {
         try

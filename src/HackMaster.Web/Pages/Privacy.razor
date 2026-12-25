@@ -7,7 +7,7 @@
 <article class="privacy">
     <h1>Política de privacidad</h1>
 
-    <p data-testid="privacy-updated">Última actualización: <time datetime="@LastUpdated.ToString("yyyy-MM-dd")">14 de diciembre de 2026</time>.</p>
+    <p data-testid="privacy-updated">Última actualización: <time datetime="@LastUpdated.ToString("yyyy-MM-dd")">25 de diciembre de 2026</time>.</p>
 
     <p>
         @AppInfo.Name es una aplicación gratuita para jugar a HackMaster: consultar habilidades y
@@ -60,7 +60,15 @@
             Microsoft, en la región Centro de Suecia (Suecia). La parte de la aplicación que recibe y
             entrega esos datos (la API) funciona en la región Este de Estados Unidos 2: tus datos pasan por
             allí al sincronizarse, pero no se guardan allí. Tu correo no se guarda con tus datos: solo está en
-            la lista de invitaciones, donde lo escribe el administrador al invitarte, con la fecha.
+            la lista de invitaciones, donde lo escribe el administrador al invitarte, con la fecha y tu rol
+            (jugador o máster).
+        </li>
+        <li>
+            <strong>Fichas compartidas con el máster.</strong> Ninguna ficha se comparte por defecto: solo si marcas
+            «Compartir con el máster» en ella. Entonces, las cuentas con el rol de máster y el administrador ven
+            toda la ficha, también el equipo y las notas, y el nombre de tu cuenta (o tu correo, si la cuenta no
+            tiene nombre), que se guarda con ella. No pueden cambiarla. Puedes dejar de compartirla cuando quieras;
+            también deja de verse si la borras o si borras tu cuenta, pero no si solo se quita tu invitación.
         </li>
         <li>
             <strong>La primera vez.</strong> Si ya tenías datos en el dispositivo, la aplicación te
@@ -74,8 +82,9 @@
             cifrada. El modo de pantalla es del dispositivo, no de cada cuenta.
         </li>
         <li>
-            <strong>Quién puede verlos.</strong> A través de la aplicación, solo tu cuenta puede leer y
-            cambiar tus datos; el servicio lo comprueba en cada petición. Las conexiones van cifradas
+            <strong>Quién puede verlos.</strong> A través de la aplicación, solo tu cuenta puede cambiar tus
+            datos, y solo ella puede leerlos, salvo las fichas que compartas; el servicio lo comprueba en cada
+            petición. Las conexiones van cifradas
             (HTTPS). El administrador gestiona Azure y Microsoft Entra, así que técnicamente puede ver la
             base de datos, la lista de cuentas y los registros de inicio de sesión de Microsoft Entra.
         </li>
@@ -106,7 +115,7 @@
     <ul>
         <li>No hay publicidad.</li>
         <li>No hay analítica ni seguimiento, y la aplicación no usa cookies propias.</li>
-        <li>No vende ni comparte tus datos con nadie.</li>
+        <li>No vende tus datos ni se los da a nadie. Las fichas solo las ve el máster si tú las compartes.</li>
     </ul>
 
     <h2>Servicios de terceros</h2>
@@ -128,7 +137,7 @@
 
 @code {
     /// <summary>Fecha de la última versión del texto; cámbiala al cambiarlo (también el texto de la página).</summary>
-    public static readonly DateOnly LastUpdated = new(2026, 12, 14);
+    public static readonly DateOnly LastUpdated = new(2026, 12, 25);
 
     public const string RepositoryUrl = "https://github.com/JoseYepes/HackMasterCompanion";
 

@@ -1694,6 +1694,8 @@ html[data-theme="dark"] .dice-board {
 }
 
 .invitation-email {
+  flex: 1 1 12rem;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
@@ -1715,4 +1717,50 @@ html[data-theme="dark"] .dice-board {
   color: var(--nav-ink);
   font-size: 0.875rem;
   line-height: 1.2;
+}
+
+/* F015: rol en las invitaciones, compartir una ficha y fichas compartidas. */
+.invite-form select,
+.invitation-list select {
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+}
+
+.invite-form select {
+  display: block;
+  min-width: 10rem;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.character-share {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+}
+
+.shared-character {
+  margin-bottom: 0.625rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.5rem;
+}
+
+.shared-character summary {
+  min-height: 2.75rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.shared-character summary > span {
+  margin-right: 0.75rem;
+}
+
+.shared-skills li,
+.shared-text {
+  overflow-wrap: anywhere;
+}
+
+.shared-text {
+  white-space: pre-wrap;
 }

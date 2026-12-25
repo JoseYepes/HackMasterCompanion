@@ -1,0 +1,155 @@
+@page "/fichas/compartidas"
+@implements IDisposable
+@inject IServiceProvider Services
+@inject GameData Data
+
+<PageTitle>Fichas compartidas · @AppInfo.Name</PageTitle>
+
+<p class="back-link"><a href="fichas">← Fichas</a></p>
+
+<h1>Fichas compartidas</h1>
+
+<RoleOnly Role="AccountRole.Master">
+    <Denied>
+        <p data-testid="shared-denied">Solo el máster puede ver las fichas que comparten los jugadores.</p>
+    </Denied>
+    <ChildContent>
+        <p>Las fichas que los jugadores comparten contigo. Puedes leerlas, no cambiarlas.</p>
+
+        @if (!_loaded)
+        {
+            <p role="status">Cargando…</p>
+        }
+        else if (_shared is null)
+        {
+            <p role="alert" data-testid="shared-error">No se han podido traer las fichas. Comprueba la conexión y vuelve a abrir la página.</p>
+        }
+        else if (_shared.Count == 0)
+        {
+            <p class="section-note" data-testid="shared-empty">Nadie ha compartido una ficha todavía. Cada jugador lo elige en su ficha.</p>
+        }
+        else
+        {
+            @foreach (var shared in _shared)
+            {
+                if (shared.Character is not { } character)
+                {
+                    <p class="section-note" data-testid="shared-unreadable">Una ficha de @Owner(shared) no se puede leer.</p>
+                    continue;
+                }
+
+                <details class="shared-character" data-testid="shared-character">
+                    <summary>
+                        <span class="character-name">@character.Name</span>
+                        <span class="character-summary">@Display.CharacterSummary(character)</span>
+                        <span class="character-summary">De @Owner(shared), @shared.UpdatedAt.ToLocalTime().ToString("dd/MM/yyyy")</span>
+                    </summary>
+
+                    <dl class="fields">
+                        @foreach (var (label, value) in Fields(character))
+                        {
+                            <dt>@label</dt>
+                            <dd>@value</dd>
+                        }
+                    </dl>
+
+                    @if (character.Skills.Count > 0)
+                    {
+                        <h2>Habilidades (@character.Skills.Count)</h2>
+                        <ul class="shared-skills">
+                            @foreach (var skill in character.Skills)
+                            {
+                                <li>@skill.Name: @SkillMastery.Of(character.Abilities, skill, Data.FindSkill(skill.Slug)).Text</li>
+                            }
+                        </ul>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(character.Equipment))
+                    {
+                        <h2>Equipo</h2>
+                        <p class="shared-text">@character.Equipment</p>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(character.Notes))
+                    {
+                        <h2>Notas</h2>
+                        <p class="shared-text">@character.Notes</p>
+                    }
+                </details>
+            }
+        }
+    </ChildContent>
+</RoleOnly>
+
+@code {
+    private IAccountSync? _sync;
+    private IReadOnlyList<SharedCharacter>? _shared;
+    private string? _account;
+    private bool _loaded;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _sync = Services.GetService(typeof(IAccountSync)) as IAccountSync;
+        if (_sync is null)
+        {
+            return;
+        }
+
+        _sync.Changed += OnChanged;
+        await LoadAsync();
+    }
+
+    /// <summary>Las trae al abrir la página o al terminar de entrar en la cuenta; las de otra cuenta se olvidan.</summary>
+    private async Task LoadAsync()
+    {
+        if (_sync is not { State: AccountState.SignedIn, Role: >= AccountRole.Master })
+        {
+            _shared = null;
+            _loaded = false;
+            return;
+        }
+
+        if (_loaded && _account == _sync.AccountId)
+        {
+            return;
+        }
+
+        _account = _sync.AccountId;
+        _loaded = true;
+        var shared = await _sync.ListSharedCharactersAsync();
+        _shared = shared is null ? null : [.. shared
+            .OrderBy(s => TextNormalizer.Normalize(s.Owner ?? string.Empty), StringComparer.Ordinal)
+            .ThenBy(s => TextNormalizer.Normalize(s.Character?.Name ?? string.Empty), StringComparer.Ordinal)];
+    }
+
+    private static string Owner(SharedCharacter shared) => string.IsNullOrWhiteSpace(shared.Owner) ? "un jugador" : shared.Owner;
+
+    private static IEnumerable<(string Label, string Value)> Fields(Character character)
+    {
+        var fields = new (string Label, string? Value)[]
+        {
+            ("Alineamiento", character.Alignment),
+            ("Puntos de golpe", character.HitPoints?.ToString()),
+            ("Honor", character.Honor?.ToString()),
+            ("Dado de Honor", character.HonorDie?.ToString()),
+            ("Características", string.Join(" · ", Enum.GetValues<Ability>()
+                .Where(ability => character.Abilities[ability].Score is not null)
+                .Select(ability => $"{ability} {character.Abilities[ability]}"))),
+        };
+        return fields.Where(field => !string.IsNullOrWhiteSpace(field.Value)).Select(field => (field.Label, field.Value!));
+    }
+
+    private void OnChanged() => InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    public void Dispose()
+    {
+        if (_sync is not null)
+        {
+            _sync.Changed -= OnChanged;
+        }
+    }
+}

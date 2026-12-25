@@ -518,7 +518,61 @@ public class AccountSyncTests
 
         Assert.True(sync.IsAdmin);
         Assert.Equal(["bo@pruebas.example"], list!.Select(i => i.Email));
-        Assert.Null(await sync.InviteAsync("cid@pruebas.example"));
+        Assert.Equal(AccountRole.Admin, sync.Role);
+        Assert.Equal(AccountRole.Player, list!.Single().AccountRole);
+        Assert.Null(await sync.InviteAsync("cid@pruebas.example", AccountRole.Master));
+        Assert.EndsWith("/api/invitations/cid%40pruebas.example?role=master", _api.Requests[^1].RequestUri!.AbsoluteUri, StringComparison.Ordinal);
         Assert.Null(await sync.UninviteAsync("bo@pruebas.example"));
+    }
+
+    [Theory]
+    [InlineData("player", AccountRole.Player)]
+    [InlineData("master", AccountRole.Master)]
+    [InlineData("admin", AccountRole.Admin)]
+    [InlineData("otro", AccountRole.Player)]
+    [InlineData(null, AccountRole.Player)]
+    public async Task The_Role_Comes_From_The_Service__F015_FR001_FR004(string? role, AccountRole expected)
+    {
+        _api.Role = role;
+        var sync = NewSync();
+
+        await sync.InitializeAsync();
+
+        Assert.Equal(expected, sync.Role);
+        await sync.SignOutAsync();
+        Assert.Equal(AccountRole.Player, sync.Role);
+    }
+
+    [Fact]
+    public async Task Another_Account_Does_Not_Inherit_The_Role__F015_FR003()
+    {
+        _api.Role = "admin";
+        var sync = NewSync();
+        await sync.InitializeAsync();
+
+        _user = new("cuenta-b", "Bo");
+        _api.Offline = true;
+        await sync.InitializeAsync();
+
+        Assert.Equal(AccountRole.Player, sync.Role);
+    }
+
+    [Fact]
+    public async Task A_Master_Reads_The_Shared_Sheets_Even_If_One_Is_Broken__F015_US4()
+    {
+        _api.Role = "master";
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        var file = StoredData.Write(CharactersFile.Empty with { Characters = [Pj("c1", "Brunilda")] });
+        var doc = LocalDocs.Split(LocalDocs.CharactersKey, file, At)!.Single();
+        _api.Seed(doc.Id, doc.Kind, doc.SchemaVersion, At, doc.Payload);
+        _api.Seed("character:c2", SyncKinds.Character, doc.SchemaVersion, At, "no es json");
+
+        var shared = await sync.ListSharedCharactersAsync();
+
+        Assert.Equal(["Brunilda", null], shared!.Select(s => s.Character?.Name));
+        Assert.All(shared!, s => Assert.Equal("Bo", s.Owner));
+        _api.Offline = true;
+        Assert.Null(await sync.ListSharedCharactersAsync());
     }
 }

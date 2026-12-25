@@ -15,13 +15,11 @@ añade a esta lista, no solo al historial de «Dónde estamos».
 **Funcionalidades sin empezar**: F010, F011, F012, F020, F021 y F024 a F026, en el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**En curso**: F015 y F016 (roles, y dudas solo para el administrador), en `021-roles`; falta que el usuario decida FR-006 y FR-009.
-**En `develop`, a falta de entrega a los usuarios**: F027 (quitar la nota de origen, #58), F019 (estilos
-de combate al final de «Conjuntos de habilidades», #60), F022 (índice en el inicio, #61), F018 (icono de yelmo, #62)
-y F023 («Magia» y los 111 conjuros de druida del MJ, #63 a #65). La hoja `Hackconjuros.xlsx` tiene copia de antes
-(`Hackconjuros.copia-2026-12-25.xlsx`).
-
-**Última entrega a los usuarios**: 2026-12-25 (#57), con F017 y la nota para instalar en Android (F013, #59).
+**En curso**: F015 y F016 (roles, y dudas solo para el administrador), en `021-roles`: el máster ve las fichas que
+los jugadores compartan con él (decisión del usuario). Los avisos de duda de las fichas los ve solo el administrador por
+recomendación del agente; el usuario aún no lo ha confirmado.
+**Última entrega a los usuarios**: 2026-12-25 (#66), con F027, F019, F022, F018 y F023 («Magia» y los 111 conjuros de druida
+del MJ). La hoja `Hackconjuros.xlsx` tiene copia de antes (`Hackconjuros.copia-2026-12-25.xlsx`).
 
 **Del usuario:**
 - Volver a mirar el coste de Azure el 2026-12-25 o después: el entorno de pruebas se creó la tarde del 23 y

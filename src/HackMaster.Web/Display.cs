@@ -23,4 +23,12 @@ public static class Display
 
     /// <summary>Lista de textos separados por comas, o "—".</summary>
     public static string List<T>(IReadOnlyList<T> values) => values.Count == 0 ? Missing : string.Join(", ", values);
+
+    /// <summary>Raza, clase y nivel de una ficha, separados por puntos medios; lo que falte no se muestra.</summary>
+    public static string CharacterSummary(Character character) => string.Join(" · ", new[]
+    {
+        character.Race,
+        character.Class,
+        character.Level is { } level ? $"nivel {level}" : null,
+    }.Where(part => !string.IsNullOrWhiteSpace(part)));
 }

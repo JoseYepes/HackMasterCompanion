@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using HackMaster.Api.Tests;
+using HackMaster.Domain;
 using HackMaster.Web.Tests.E2E;
 using Microsoft.Playwright;
 
@@ -45,10 +46,10 @@ public sealed class AccountJourneyTests(BrowserFixture browser, EmulatorFixture 
         return device;
     }
 
-    private async Task<TestAccount> InvitedAsync(string name)
+    private async Task<TestAccount> InvitedAsync(string name, AccountRole role = AccountRole.Player)
     {
         var account = TestAccount.New(name);
-        await cloud.Store.InviteAsync(account.Email, EmulatorFixture.AdminOid);
+        await cloud.Store.InviteAsync(account.Email, EmulatorFixture.AdminOid, role);
         return account;
     }
 
@@ -256,6 +257,116 @@ public sealed class AccountJourneyTests(BrowserFixture browser, EmulatorFixture 
         // Al borrar la cuenta se cierra la sesión; la copia del dispositivo se queda.
         await device.SignedOutAsync();
         Assert.Empty(await cloud.Store.ListAsync(ana.Oid, null));
+    }
+}
+
+/// <summary>Roles y fichas compartidas (F015 y F016; specs/021-roles/spec.md).</summary>
+[Trait("Category", "Accounts")]
+public sealed class RoleJourneyTests(BrowserFixture browser, EmulatorFixture cloud) : IClassFixture<BrowserFixture>, IClassFixture<EmulatorFixture>
+{
+    private async Task<TestDevice> SignedInAsync(TestAccount account, [CallerMemberName] string test = "")
+    {
+        var device = await TestDevice.OpenAsync(browser, cloud.Tokens, cloud.Api(), test);
+        await BrowserFixture.GoToAsync(device.Page, "");
+        await device.SignInAsync(account);
+        await Assertions.Expect(device.Page.Locator("[data-testid=account-name]")).ToContainTextAsync(account.Name);
+        return device;
+    }
+
+    private async Task<TestAccount> InvitedAsync(string name, AccountRole role)
+    {
+        var account = TestAccount.New(name);
+        await cloud.Store.InviteAsync(account.Email, EmulatorFixture.AdminOid, role);
+        return account;
+    }
+
+    private static async Task SaveAsync(IPage page, bool share)
+    {
+        await page.Locator("[data-testid=character-share]").SetCheckedAsync(share);
+        await page.Locator("[data-testid=character-save]").ClickAsync();
+        await Assertions.Expect(page.Locator("[data-testid=character-new]")).ToBeVisibleAsync();
+    }
+
+    private async Task SharedInCloudAsync(TestAccount account, int count)
+    {
+        for (var i = 0; i < 80; i++)
+        {
+            if ((await cloud.Store.ListAsync(account.Oid, null)).Count(doc => doc.Shared == true) == count)
+            {
+                return;
+            }
+
+            await Task.Delay(250);
+        }
+
+        Assert.Fail($"No hay {count} fichas compartidas en la nube tras 20 s.");
+    }
+
+    [AccountsFact]
+    public async Task A_Sheet_Is_Shared_With_The_Master_And_Stops_Being_Shared__F015_US4()
+    {
+        // Un nombre propio: el máster de otra prueba también vería esta ficha.
+        var ana = await InvitedAsync("Ana " + Guid.NewGuid().ToString("N")[..8], AccountRole.Player);
+        var player = await SignedInAsync(ana);
+        foreach (var name in new[] { "Privada", "Brunilda" })
+        {
+            await player.Page.Locator(".site-nav a[href=fichas]").ClickAsync();
+            await player.Page.Locator("[data-testid=character-new]").ClickAsync();
+            await player.Page.Locator("[data-testid=character-name]").FillAsync(name);
+            await SaveAsync(player.Page, share: name == "Brunilda");
+        }
+
+        await SharedInCloudAsync(ana, 1);
+        var master = await SignedInAsync(await InvitedAsync("Marta", AccountRole.Master));
+        await master.Page.Locator(".site-nav a[href=fichas]").ClickAsync();
+        await master.Page.Locator("a[href='fichas/compartidas']").ClickAsync();
+        var sheets = master.Page.Locator("[data-testid=shared-character]", new PageLocatorOptions { HasText = ana.Name });
+        await Assertions.Expect(sheets).ToHaveCountAsync(1);
+        await Assertions.Expect(sheets).ToContainTextAsync("Brunilda");
+
+        await player.Page.Locator("[data-testid=character-row]", new PageLocatorOptions { HasText = "Brunilda" }).Locator("a").ClickAsync();
+        await SaveAsync(player.Page, share: false);
+        await SharedInCloudAsync(ana, 0);
+        await BrowserFixture.GoToAsync(master.Page, "fichas/compartidas");
+        await Assertions.Expect(master.Page.Locator("[data-testid=shared-character], [data-testid=shared-empty]").First).ToBeVisibleAsync();
+        await Assertions.Expect(sheets).ToHaveCountAsync(0);
+
+        Assert.Empty(player.Blocked.Concat(master.Blocked));
+    }
+
+    [AccountsFact]
+    public async Task Only_The_Admin_Sees_The_Doubts_And_Gives_Roles__F015_US2_F016_US1()
+    {
+        var bo = await InvitedAsync("Bo", AccountRole.Player);
+        var guest = await SignedInAsync(bo);
+        await Assertions.Expect(guest.Page.Locator(".site-nav a[href=dudas]")).ToHaveCountAsync(0);
+        await BrowserFixture.GoToAsync(guest.Page, "dudas");
+        await Assertions.Expect(guest.Page.Locator("[data-testid=doubts-denied]")).ToBeVisibleAsync();
+
+        var admin = await SignedInAsync(new TestAccount(EmulatorFixture.AdminOid, EmulatorFixture.AdminEmail, "Admin"));
+        await admin.Page.Locator(".site-nav a[href=dudas]").ClickAsync();
+        await Assertions.Expect(admin.Page.Locator("[data-testid=sheet-doubts]")).ToBeVisibleAsync();
+        await BrowserFixture.GoToAsync(admin.Page, "invitaciones");
+        await admin.Page.Locator("[data-testid=invitation-list] li", new PageLocatorOptions { HasText = bo.Email }).Locator("select").SelectOptionAsync("master");
+        await Assertions.Expect(admin.Page.Locator("[data-testid=invitations-message]")).ToContainTextAsync("máster");
+
+        await BrowserFixture.GoToAsync(guest.Page, "cuenta");
+        await Assertions.Expect(guest.Page.Locator("[data-testid=account-role]")).ToHaveTextAsync("Máster");
+
+        foreach (var (viewport, mode) in Viewports.All.SelectMany(viewport => new[] { (viewport, "light"), (viewport, "dark") }))
+        {
+            await admin.Page.SetViewportSizeAsync(viewport.Width, viewport.Height);
+            await admin.Page.EvaluateAsync("mode => localStorage.setItem('hackmaster.theme', JSON.stringify({ schemaVersion: 1, mode }))", mode);
+            foreach (var (path, ready) in new[] { ("", ".sections a[href=dudas]"), ("dudas", "[data-testid=sheet-doubts]"), ("invitaciones", "[data-testid=invitation-list] li"), ("cuenta", "[data-testid=account-role]"), ("fichas/nueva", "[data-testid=character-share]") })
+            {
+                await BrowserFixture.GoToAsync(admin.Page, path);
+                await admin.Page.Locator(ready).First.WaitForAsync();
+                var widths = await admin.Page.EvaluateAsync<int[]>("() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]");
+                Assert.True(widths[0] <= widths[1], $"/{path} a {viewport.Width} px ({mode}): el contenido mide {widths[0]} px y la pantalla {widths[1]} px.");
+            }
+        }
+
+        Assert.Empty(guest.Blocked.Concat(admin.Blocked));
     }
 }
 

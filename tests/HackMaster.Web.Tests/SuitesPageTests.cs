@@ -176,6 +176,7 @@ public class SuitesPageTests : BunitContext
     [Fact]
     public void Detail_Shows_The_Doubts_Of_The_Suite__FR022()
     {
+        Services.AddSingleton<HackMaster.Web.Account.IAccountSync>(Account.FakeAccountSync.Admin());
         var official = RenderOfficial("cartografo");
         var custom = RenderCustom("cartografo");
 

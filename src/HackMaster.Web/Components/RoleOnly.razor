@@ -1,0 +1,47 @@
+@* Muestra su contenido a partir de un rol, y sigue los cambios de sesión (F015). Es comodidad, no seguridad: los
+   permisos los comprueba el servicio. Sin rol, el contenido se ve siempre. *@
+@implements IDisposable
+@inject IServiceProvider Services
+
+@if (Role is null || (_sync is { State: AccountState.SignedIn } && _sync.Role >= Role))
+{
+    @ChildContent
+}
+else if (_sync is not { State: AccountState.Connecting })
+{
+    @Denied
+}
+
+@code {
+    private IAccountSync? _sync;
+
+    /// <summary>Rol mínimo, con la sesión iniciada; nulo, cualquiera, también sin sesión.</summary>
+    [Parameter, EditorRequired]
+    public AccountRole? Role { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Lo que se ve sin ese rol; mientras se comprueba la cuenta, nada.</summary>
+    [Parameter]
+    public RenderFragment? Denied { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _sync = Services.GetService(typeof(IAccountSync)) as IAccountSync;
+        if (_sync is not null)
+        {
+            _sync.Changed += OnChanged;
+        }
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        if (_sync is not null)
+        {
+            _sync.Changed -= OnChanged;
+        }
+    }
+}
