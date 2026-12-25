@@ -4,12 +4,31 @@
 
 <h1>@AppInfo.Name</h1>
 
-<p>Consulta de habilidades de HackMaster 4.ª edición en castellano.</p>
+<p>Habilidades, conjuros, dados y fichas de personaje para HackMaster 4.ª edición, en castellano.</p>
 
 <InstallPrompt />
 
+@* Las mismas pestañas que el menú (MainLayout), en el mismo orden (F022). *@
 <ul class="sections">
-    <li><a href="habilidades">Habilidades</a>: busca y filtra todas las habilidades.</li>
-    <li><a href="conjuntos">Conjuntos de habilidades</a>: conjuntos personalizados, conjuntos oficiales y estilos de combate.</li>
-    <li><a href="dudas">Dudas</a>: datos pendientes de verificar en las fuentes.</li>
+    @foreach (var (href, name, description) in Sections)
+    {
+        <li>
+            <a class="section-card" href="@href" data-testid="home-section">
+                <span class="section-name">@name</span>
+                <span class="section-description">@description</span>
+            </a>
+        </li>
+    }
 </ul>
+
+@code {
+    private static readonly (string Href, string Name, string Description)[] Sections =
+    [
+        ("habilidades", "Habilidades", "Busca y filtra todas las habilidades y abre su ficha."),
+        ("conjuntos", "Conjuntos de habilidades", "Conjuntos personalizados, conjuntos oficiales y estilos de combate; también puedes crear los tuyos."),
+        ("grimorio", "Grimorio", "Conjuros de mago y de clérigo, por clase, nivel y escuela."),
+        ("dudas", "Dudas", "Datos pendientes de verificar en las fuentes."),
+        ("dados", "Dados", "Tira dados en 2D o en 3D y consulta el historial de tiradas."),
+        ("fichas", "Fichas", "Crea y guarda las fichas de tus personajes."),
+    ];
+}

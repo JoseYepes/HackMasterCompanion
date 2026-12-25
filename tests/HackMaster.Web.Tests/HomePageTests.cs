@@ -1,5 +1,8 @@
+using AngleSharp.Dom;
 using Bunit;
+using HackMaster.Web.Layout;
 using HackMaster.Web.Pages;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace HackMaster.Web.Tests;
 
@@ -14,5 +17,23 @@ public class HomePageTests : BunitContext
         var cut = Render<Home>();
 
         Assert.Equal("HackMaster Companion", cut.Find("h1").TextContent.Trim());
+    }
+
+    [Fact]
+    public void Home_Lists_Every_Menu_Section_With_A_Description__F022_FR001_FR002()
+    {
+        Services.AddSingleton(TestData.Create());
+        Services.AddSingleton<BrowserStore>();
+        Services.AddSingleton<PlayerSuites>();
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        static (string? Href, string Name) Entry(IElement link, string selector) =>
+            (link.GetAttribute("href"), (selector.Length == 0 ? link : link.QuerySelector(selector)!).TextContent.Trim());
+
+        var menu = Render<MainLayout>().FindAll(".site-nav a").Select(link => Entry(link, string.Empty)).ToList();
+        var cards = Render<Home>().FindAll("[data-testid=home-section]");
+
+        Assert.NotEmpty(menu);
+        Assert.Equal(menu, cards.Select(card => Entry(card, ".section-name")));
+        Assert.All(cards, card => Assert.False(string.IsNullOrWhiteSpace(card.QuerySelector(".section-description")?.TextContent)));
     }
 }

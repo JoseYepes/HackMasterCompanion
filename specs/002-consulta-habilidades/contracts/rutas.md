@@ -5,7 +5,7 @@ publicada) y deben cargar al abrirse directamente o al recargar.
 
 | Dirección | Página | Contenido |
 |---|---|---|
-| `/` | Inicio | Nombre de la aplicación y enlaces a las secciones |
+| `/` | Inicio | Nombre de la aplicación e índice de las pestañas del menú (F022) |
 | `/habilidades` | Lista de habilidades | Búsqueda, filtros, orden y contador de resultados |
 | `/habilidades/{slug}` | Ficha de habilidad | Datos, resumen, requisitos, conjuntos y dudas |
 | `/conjuntos` | Conjuntos de habilidades | 36 conjuntos personalizados (más los del jugador), 23 oficiales y 5 estilos de combate, distinguidos; búsqueda por nombre |

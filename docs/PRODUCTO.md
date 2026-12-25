@@ -107,6 +107,7 @@ Como usuario, quiero escribir sugerencias de mejora y adjuntar una captura, y qu
 
 #### F022 — Pantalla principal con el índice de las pestañas (cambia F000)
 Como jugador, quiero que la pantalla principal muestre un índice con el resto de pestañas (dados, fichas…), para llegar a cada una desde ahí.
+**Hecha (2026-12-25)**: tarjetas con las mismas pestañas que el menú y una frase cada una; una prueba comprueba que coinciden.
 
 #### F023 — «Grimorio» pasa a «Magia» (cambia F009)
 Como jugador, quiero que la pestaña «Grimorio» se llame «Magia»; que el filtro de clase separe mago, clérigo y druida; y que la lista de conjuros muestre más datos sin desplegar (alcance, componentes V, S y M, libro y página), pero no la descripción.
