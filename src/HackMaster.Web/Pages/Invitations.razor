@@ -8,7 +8,11 @@
 
 @if (_sync is null || _sync.State != AccountState.SignedIn || !_sync.IsAdmin)
 {
-    <p data-testid="invitations-denied">Solo quien administra la aplicación puede ver las invitaciones.</p>
+    <RoleOnly Role="AccountRole.Admin">
+        <Denied>
+            <p data-testid="invitations-denied">Solo quien administra la aplicación puede ver las invitaciones.</p>
+        </Denied>
+    </RoleOnly>
 }
 else
 {

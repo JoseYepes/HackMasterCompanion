@@ -211,6 +211,22 @@ public static class LocalDocs
         }
     }
 
+    /// <summary>
+    /// La ficha del dispositivo con la marca de compartir que tiene en la nube y sin tocar nada más (F015);
+    /// nulo si no hay nada que recuperar.
+    /// </summary>
+    public static SyncDoc? RestoreSharing(SyncDoc cloud, string? charactersJson)
+    {
+        if (!IsSharedCharacter(cloud) || StoredData.ReadCharacters(charactersJson).Value is not { } file
+            || file.Characters.FirstOrDefault(c => c.Id == cloud.ItemId) is not { SharedWithMaster: false } local)
+        {
+            return null;
+        }
+
+        var shared = StoredData.Write(CharactersFile.Empty with { Characters = [local with { SharedWithMaster = true }] });
+        return Split(CharactersKey, shared, cloud.UpdatedAt)?.SingleOrDefault() is { } doc ? doc with { ETag = cloud.ETag } : null;
+    }
+
     /// <summary>Un elemento suelto dentro de un archivo de su versión, para leerlo y migrarlo como siempre.</summary>
     private static string Wrap(SyncDoc doc, string listName)
     {

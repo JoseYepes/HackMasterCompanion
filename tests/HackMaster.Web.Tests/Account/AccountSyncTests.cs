@@ -586,6 +586,36 @@ public class AccountSyncTests
     }
 
     [Fact]
+    public async Task Recovering_The_Mark_Keeps_What_Is_Only_On_The_Device__F015_FR013()
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        foreach (var (id, shared) in new[] { ("c1", true), ("c2", false) })
+        {
+            var file = StoredData.Write(CharactersFile.Empty with { Characters = [Pj(id, "En la nube") with { SharedWithMaster = shared }] });
+            var doc = LocalDocs.Split(LocalDocs.CharactersKey, file, At)!.Single();
+            _api.Seed(doc.Id, doc.Kind, doc.SchemaVersion, At, doc.Payload);
+        }
+
+        await sync.SyncNowAsync();
+        sync.Dispose();
+        // Cambios guardados aquí que nunca llegaron a la cola de subida.
+        await _browser.SetAsync("hackmaster.sync", SyncState.Write(await StateAsync() with { SharingRead = false }));
+        await _indexed.SetAsync(LocalDocs.CharactersKey, StoredData.Write(CharactersFile.Empty with { Characters = [Pj("c1", "Solo aquí 1"), Pj("c2", "Solo aquí 2")] }));
+        // Lo que ha cambiado en la nube sí se trae.
+        var other = StoredData.Write(CharactersFile.Empty with { Characters = [Pj("c3", "Nueva")] });
+        var added = LocalDocs.Split(LocalDocs.CharactersKey, other, At)!.Single();
+        _api.Seed(added.Id, added.Kind, added.SchemaVersion, At, added.Payload);
+
+        await NewSync().InitializeAsync();
+
+        await _characters.LoadAsync();
+        Assert.Equal(("Solo aquí 1", true), (_characters.Find("c1")!.Name, _characters.Find("c1")!.SharedWithMaster));
+        Assert.Equal(("Solo aquí 2", false), (_characters.Find("c2")!.Name, _characters.Find("c2")!.SharedWithMaster));
+        Assert.Equal("Nueva", _characters.Find("c3")!.Name);
+    }
+
+    [Fact]
     public async Task After_Updating_The_App_The_Sharing_Mark_Is_Recovered__F015_FR013()
     {
         var sync = NewSync();

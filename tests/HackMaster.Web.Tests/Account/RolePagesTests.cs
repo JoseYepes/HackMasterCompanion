@@ -283,10 +283,10 @@ public class RolePagesTests : BunitContext
         _sync.RoleKnown = false;
 
         Assert.Contains("sin comprobar", Render<AccountPage>().Find("[data-testid=account-role]").TextContent, StringComparison.Ordinal);
-        foreach (var cut in new IRenderedComponent<IComponent>[] { Render<Doubts>(), Render<SharedCharacters>() })
+        foreach (var cut in new IRenderedComponent<IComponent>[] { Render<Doubts>(), Render<SharedCharacters>(), Render<Invitations>() })
         {
             Assert.Single(cut.FindAll("[data-testid=role-unknown]"));
-            Assert.Empty(cut.FindAll("[data-testid=doubts-denied], [data-testid=shared-denied]"));
+            Assert.Empty(cut.FindAll("[data-testid=doubts-denied], [data-testid=shared-denied], [data-testid=invitations-denied]"));
         }
 
         Assert.Empty(Doubts());

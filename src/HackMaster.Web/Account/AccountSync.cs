@@ -247,7 +247,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
         RaiseChanged();
 
         var status = await AskAccountAsync();
-        if (status == HttpStatusCode.Forbidden)
+        if (status == HttpStatusCode.Forbidden || AccountId != user.AccountId)
         {
             return;
         }
@@ -601,6 +601,16 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
         _pullsOk++;
         var incoming = body.GetProperty("items").Deserialize<List<DocWire>>(JsonOptions)!.Select(d => d.ToDoc()).ToList();
+        if (!_state.SharingRead)
+        {
+            // De lo que ya se conocía solo se recupera la marca: aquí puede haber cambios sin subir.
+            incoming = [.. incoming
+                .Select(doc => doc.ETag is not null && _state.Known.GetValueOrDefault(doc.Id) == doc.ETag
+                    ? LocalDocs.RestoreSharing(doc, _snapshot.GetValueOrDefault(LocalDocs.CharactersKey))
+                    : doc)
+                .OfType<SyncDoc>()];
+        }
+
         var merge = SyncMerge.ApplyIncoming(incoming, _state);
         _state = merge.State with { LastSync = DateTimeOffset.FromUnixTimeSeconds(body.GetProperty("serverTime").GetInt64()), SharingRead = true };
         await ApplyLocalAsync(merge.Apply);

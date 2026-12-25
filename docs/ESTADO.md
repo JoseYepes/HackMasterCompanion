@@ -39,6 +39,8 @@ del MJ). La hoja `Hackconjuros.xlsx` tiene copia de antes (`Hackconjuros.copia-2
 - F000, T021: no se comprobó en GitHub que una prueba rota deja el CI en rojo (se vio en local).
 
 **Mejoras menores de código o de Azure:**
+- Lo que se guarda mientras la cabecera dice «Conectando…» se queda en el dispositivo y no se sube hasta que se vuelve a
+  cambiar esa ficha o ese conjunto (hallazgo de la revisión de F015; ya pasaba desde F006).
 - «Borrar mi cuenta» no deja marcas de borrado: otro dispositivo con la sesión abierta puede volver
   a crear los datos, y el reintento de 30 s puede subir pendientes antes de cerrar la sesión
   (hallazgo de F014; la política de privacidad lo avisa).
