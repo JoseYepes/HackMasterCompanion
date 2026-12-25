@@ -15,7 +15,7 @@ añade a esta lista, no solo al historial de «Dónde estamos».
 **Funcionalidades sin empezar**: F010, F011, F012, F015, F016, F020, F021 y F023 a F026, en el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**En curso**: F018 (icono de yelmo), en `019-icono-yelmo`; tres diseños propuestos al usuario, a falta de que elija.
+**En curso**: F018 (icono de yelmo cerrado, elegido por el usuario entre tres), hecha a falta de fusionarla. La siguiente es F023.
 **En `develop`, a falta de entrega a los usuarios**: F027 (quitar la nota de origen, #58), F019 (estilos
 de combate al final de «Conjuntos de habilidades», #60) y F022 (índice en el inicio, #61). Las tres, comprobadas en la web de pruebas.
 

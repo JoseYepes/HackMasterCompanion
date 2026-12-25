@@ -75,6 +75,42 @@ public sealed partial class PwaFilesTests
         Assert.Equal((512, 512), PngSize(WebFile(icon.GetProperty("src").GetString()!)));
     }
 
+    [Theory]
+    [InlineData("icon-192.png", 192)]
+    [InlineData("icon-512.png", 512)]
+    [InlineData("favicon.png", 64)]
+    public void Icons_Show_The_Helmet_With_Its_Two_Eye_Slits__F018_FR001(string file, int size)
+    {
+        var png = PngPixels.Read(WebFile(file));
+
+        Assert.Equal((size, size), (png.Width, png.Height));
+        // La visera: dos ranuras oscuras, a los lados de la cruz central dorada.
+        Assert.Equal("#2a0d0b", png.Color(0.36, 0.42));
+        Assert.Equal("#f0c75e", png.Color(0.5, 0.42));
+        Assert.Equal("#2a0d0b", png.Color(0.64, 0.42));
+    }
+
+    [Theory]
+    [InlineData("icon-192.png")]
+    [InlineData("icon-512.png")]
+    public void Helmet_Fits_In_The_Circle_Android_Never_Crops__F018_FR003_SC002(string file)
+    {
+        var png = PngPixels.Read(WebFile(file));
+        var background = png.Color(0.01, 0.01);
+
+        for (var y = 0; y < png.Height; y++)
+        {
+            for (var x = 0; x < png.Width; x++)
+            {
+                var (dx, dy) = (((x + 0.5) / png.Width) - 0.5, ((y + 0.5) / png.Height) - 0.5);
+                if ((dx * dx) + (dy * dy) > 0.4 * 0.4)
+                {
+                    Assert.True(png.Pixel(x, y) == background, $"{file}: el yelmo llega a ({x}, {y}), fuera del círculo central del 80 %.");
+                }
+            }
+        }
+    }
+
     [Fact]
     public void Index_Links_The_Manifest_And_The_Apple_Icon__FR001()
     {

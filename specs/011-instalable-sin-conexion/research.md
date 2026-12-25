@@ -62,6 +62,9 @@ instalada cuando se abre en el navegador: ahí la nota puede salir aunque lo est
 
 ## R5. Icono (aclaración 4)
 
+**Sustituido en F018 (2026-12-25)** por un yelmo, con el mismo generador: `specs/019-icono-yelmo/plan.md`. Lo que sigue es el
+icono anterior.
+
 Dibujo propio: silueta de un d20 (hexágono con sus caras triangulares) dorado `#c9a24a` con el número
 20, sobre fondo granate `#5a1f1b` a sangre, con el dibujo dentro del 80 % central para que sirva
 también como icono «maskable» (Android lo recorta en círculo). Se genera con

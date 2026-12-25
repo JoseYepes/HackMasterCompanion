@@ -22,6 +22,7 @@
   la primera visita.
 - Q: ¿Qué icono? → A: un dibujo propio del agente, hecho con código: un dado de 20 caras dorado
   sobre granate.
+  **Cambiado en F018 (2026-12-25)**: un yelmo cerrado, elegido por el usuario.
 
 ### Session 2026-12-20
 
