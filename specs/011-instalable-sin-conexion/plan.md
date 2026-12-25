@@ -15,7 +15,7 @@ paquetes nuevos, con tres cambios: la ruta base sale del ámbito del trabajador 
 pasar a la red `authentication/…` (F006). Un script pequeño (`js/pwa.js`) registra el trabajador
 tras la carga, detecta la versión nueva y el aviso de instalar del navegador, y se lo cuenta a dos
 componentes: `UpdateNotice` (aviso «Hay una versión nueva» con «Actualizar», en el diseño) e
-`InstallPrompt` (botón «Instalar» o nota de iPhone, en el inicio). `LoginDisplay` avisa sin conexión
+`InstallPrompt` (botón «Instalar» o nota de iPhone o Android, en el inicio). `LoginDisplay` avisa sin conexión
 en lugar de ir al inicio de sesión.
 
 ## Technical Context
