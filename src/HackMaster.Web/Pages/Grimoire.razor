@@ -1,13 +1,13 @@
-@page "/grimorio"
+@page "/magia"
 @using System.Globalization
 @inject GrimoireData Data
 @inject NavigationManager Navigation
 
-<PageTitle>Grimorio · @AppInfo.Name</PageTitle>
+<PageTitle>Magia · @AppInfo.Name</PageTitle>
 
-<h1>Grimorio</h1>
+<h1>Magia</h1>
 
-<p><a href="grimorio/reglas" data-testid="grimoire-rules-link">Reglas de los libros de conjuros y la transcripción</a></p>
+<p><a href="magia/reglas" data-testid="grimoire-rules-link">Reglas de los libros de conjuros y la transcripción</a></p>
 
 @if (Data.LoadError is not null)
 {
@@ -25,6 +25,7 @@
             <option value="">Todas</option>
             <option value="mago">Mago</option>
             <option value="clerigo">Clérigo</option>
+            <option value="druida">Druida</option>
         </select>
     </label>
     <label>Nivel
@@ -59,12 +60,15 @@
 }
 else
 {
-    <ul class="item-list">
+    <ul class="item-list spell-list">
         @foreach (var spell in Matches)
         {
             <li class="item-row" data-testid="spell-row" @key="(spell.Class, spell.Slug)">
-                <a class="item-name spell-name" href="grimorio/@SpellClasses.Slug(spell.Class)/@spell.Slug">@spell.Name</a>
+                <a class="item-name spell-name" href="magia/@SpellClasses.Slug(spell.Class)/@spell.Slug">@spell.Name</a>
                 <span class="spell-meta">@SpellClasses.Name(spell.Class), @(spell.Level == 0 ? "truco" : $"nivel {spell.Level}") · @Display.List(spell.Schools)</span>
+                <span class="spell-range">Alcance: @if (spell.Pending.Contains("range")) { <PendingMark /> } else { @(spell.Range ?? Display.Missing) }</span>
+                <span class="spell-components">Componentes: @if (spell.Pending.Contains("components")) { <PendingMark /> } else { @(spell.Components ?? Display.Missing) }</span>
+                <span class="spell-book">@Display.Books(spell.Books)</span>
             </li>
         }
     </ul>

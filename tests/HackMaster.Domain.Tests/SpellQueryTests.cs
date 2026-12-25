@@ -60,7 +60,10 @@ public class SpellQueryTests
         Assert.Equal(("Mago", "mago"), (SpellClasses.Name(SpellClass.Mage), SpellClasses.Slug(SpellClass.Mage)));
         Assert.Equal(("Clérigo", "clerigo"), (SpellClasses.Name(SpellClass.Cleric), SpellClasses.Slug(SpellClass.Cleric)));
         Assert.Equal(SpellClass.Cleric, SpellClasses.FromSlug("clerigo"));
-        Assert.Null(SpellClasses.FromSlug("druida"));
+        // F023: el druida pasa a ser una clase del filtro.
+        Assert.Equal(("Druida", "druida"), (SpellClasses.Name(SpellClass.Druid), SpellClasses.Slug(SpellClass.Druid)));
+        Assert.Equal(SpellClass.Druid, SpellClasses.FromSlug("druida"));
+        Assert.Null(SpellClasses.FromSlug("bardo"));
     }
 
     [Theory]

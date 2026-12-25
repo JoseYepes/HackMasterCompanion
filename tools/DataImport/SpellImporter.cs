@@ -160,13 +160,13 @@ public static partial class SpellImporter
             {
                 if (classText.Length == 0)
                 {
-                    errors.Add(new ImportMessage(SpellSheetNames.Doubts, row.RowNumber, name, "falta la clase del conjuro (Mago o Clérigo)."));
+                    errors.Add(new ImportMessage(SpellSheetNames.Doubts, row.RowNumber, name, "falta la clase del conjuro (Mago, Clérigo o Druida)."));
                     continue;
                 }
 
                 if (SpellClasses.FromSlug(classText) is not { } spellClass)
                 {
-                    errors.Add(new ImportMessage(SpellSheetNames.Doubts, row.RowNumber, name, $"la clase «{classText}» no es Mago ni Clérigo."));
+                    errors.Add(new ImportMessage(SpellSheetNames.Doubts, row.RowNumber, name, $"la clase «{classText}» no es Mago, Clérigo ni Druida."));
                     continue;
                 }
 
@@ -208,18 +208,13 @@ public static partial class SpellImporter
             problems.Add($"el nombre «{name}» no vale: tiene que tener letras o números.");
         }
 
-        SpellClass? spellClass = TextNormalizer.Normalize(row["B"]) switch
-        {
-            "mago" => SpellClass.Mage,
-            "clerigo" => SpellClass.Cleric,
-            _ => null,
-        };
+        SpellClass? spellClass = SpellClasses.FromSlug(row["B"]);
         if (spellClass is null)
         {
-            problems.Add($"la clase «{row["B"]}» no es «Mago» ni «Clérigo».");
+            problems.Add($"la clase «{row["B"]}» no es «Mago», «Clérigo» ni «Druida».");
         }
 
-        var (minLevel, maxLevel) = spellClass == SpellClass.Cleric ? (1, 7) : (0, 9);
+        var (minLevel, maxLevel) = spellClass is SpellClass.Cleric or SpellClass.Druid ? (1, 7) : (0, 9);
         if (!int.TryParse(row["C"], NumberStyles.None, CultureInfo.InvariantCulture, out var level) || level < minLevel || level > maxLevel)
         {
             problems.Add($"el nivel «{row["C"]}» no es válido (de {minLevel} a {maxLevel}).");

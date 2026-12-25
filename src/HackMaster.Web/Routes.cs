@@ -18,4 +18,11 @@ public static class Routes
     /// <summary>Ficha de un conjunto según su tipo.</summary>
     public static string Suite(SkillSuite suite) =>
         Element(suite.Kind == SuiteKind.Official ? ElementKind.OfficialSuite : ElementKind.Suite, suite.Slug);
+
+    /// <summary>
+    /// Indica si una dirección relativa a la base es la de una página, con las mismas reglas que las
+    /// rutas de Blazor: sin distinguir mayúsculas y con o sin barra final.
+    /// </summary>
+    public static bool IsPage(string relativeUri, string page) =>
+        string.Equals(relativeUri.Split('?', '#')[0].TrimEnd('/'), page, StringComparison.OrdinalIgnoreCase);
 }

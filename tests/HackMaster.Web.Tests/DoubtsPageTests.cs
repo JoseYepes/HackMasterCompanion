@@ -92,7 +92,7 @@ public class DoubtsPageTests : BunitContext
         var section = cut.Find("[data-testid=spell-doubts]");
         var rows = section.QuerySelectorAll("[data-testid=spell-doubt-row]");
         Assert.Equal(2, rows.Length);
-        Assert.Equal("grimorio/mago/agrandar", rows[0].QuerySelector(".doubt-subject a")?.GetAttribute("href"));
+        Assert.Equal("magia/mago/agrandar", rows[0].QuerySelector(".doubt-subject a")?.GetAttribute("href"));
         Assert.Contains("Prueba: se deja pendiente.", rows[0].TextContent);
         Assert.Empty(rows[1].QuerySelectorAll("a"));
     }

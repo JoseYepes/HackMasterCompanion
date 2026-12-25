@@ -26,7 +26,7 @@ public sealed class TestEnvironmentTests(PublishedBrowserFixture fixture) : ICla
             {
                 var page = await PublishedSite.NewPageAsync(browser, viewport);
                 await page.AddInitScriptAsync($"localStorage.setItem('hackmaster.theme', JSON.stringify({{ schemaVersion: 1, mode: '{mode}' }}))");
-                foreach (var path in new[] { "", "habilidades", "conjuntos", "estilos", "grimorio", "dudas", "dados", "fichas", "privacidad", "cuenta", "invitaciones", "conjuntos/nuevo", "fichas/nueva", "grimorio/reglas" })
+                foreach (var path in new[] { "", "habilidades", "conjuntos", "estilos", "magia", "dudas", "dados", "fichas", "privacidad", "cuenta", "invitaciones", "conjuntos/nuevo", "fichas/nueva", "grimorio/reglas" })
                 {
                     await page.GotoAsync(new Uri(site.AppUri, path).ToString());
                     await page.Locator("h1").First.WaitForAsync();

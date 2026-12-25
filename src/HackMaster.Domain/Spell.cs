@@ -1,30 +1,38 @@
 namespace HackMaster.Domain;
 
-/// <summary>Clase que lanza el conjuro (F009). Los de druida quedan fuera hasta que se pidan.</summary>
+/// <summary>Clase que lanza el conjuro (F009; el druida, desde F023).</summary>
 public enum SpellClass
 {
     Mage,
     Cleric,
+    Druid,
 }
 
 /// <summary>Nombres y direcciones de las clases de conjuro, en castellano.</summary>
 public static class SpellClasses
 {
-    public static string Name(SpellClass spellClass) => spellClass == SpellClass.Mage ? "Mago" : "Clérigo";
+    public static string Name(SpellClass spellClass) => spellClass switch
+    {
+        SpellClass.Mage => "Mago",
+        SpellClass.Cleric => "Clérigo",
+        SpellClass.Druid => "Druida",
+        _ => throw new ArgumentOutOfRangeException(nameof(spellClass), spellClass, null),
+    };
 
-    public static string Slug(SpellClass spellClass) => spellClass == SpellClass.Mage ? "mago" : "clerigo";
+    public static string Slug(SpellClass spellClass) => TextNormalizer.Normalize(Name(spellClass));
 
     /// <summary>Clase de una dirección, sin importar mayúsculas ni acentos («Mago», «CLÉRIGO»).</summary>
     public static SpellClass? FromSlug(string? slug) => TextNormalizer.Normalize(slug) switch
     {
         "mago" => SpellClass.Mage,
         "clerigo" => SpellClass.Cleric,
+        "druida" => SpellClass.Druid,
         _ => null,
     };
 }
 
 /// <summary>
-/// Conjuro de mago o de clérigo (F009), con los datos de su cabecera en el manual, un resumen del
+/// Conjuro de mago, de clérigo o de druida (F009, F023), con los datos de su cabecera en el manual, un resumen del
 /// autor y, si el documento del usuario lo trae, su descripción (FR-010).
 /// </summary>
 public sealed record Spell
@@ -42,7 +50,7 @@ public sealed record Spell
     /// <summary>Nivel del conjuro; 0 para los trucos.</summary>
     public required int Level { get; init; }
 
-    /// <summary>Escuelas de magia, como en el manual (en los de clérigo, «a efectos de referencia», MJ p. 253).</summary>
+    /// <summary>Escuelas de magia, como en el manual (en los de clérigo y druida, «a efectos de referencia», MJ p. 253 y 276).</summary>
     public IReadOnlyList<string> Schools { get; init; } = [];
 
     /// <summary>Verdadero si el conjuro tiene versión inversa (el MJ a veces no le da nombre).</summary>

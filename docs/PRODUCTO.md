@@ -94,9 +94,11 @@ Como desarrollador, quiero automatizar las pruebas de extremo a extremo con Play
 
 #### F018 — Icono de yelmo (cambia F013 y F007)
 Como jugador, quiero que el icono de la aplicación sea un yelmo parecido al del logotipo de HackMaster, o algo similar, en lugar de un dado. Sin copiar el logotipo oficial (marca registrada): un diseño propio inspirado en él.
+**Hecha (2026-12-25)**: yelmo cerrado con visera y cruz, en la aplicación instalada y en la pestaña del navegador.
 
 #### F019 — Conjuntos de habilidades con los estilos de combate dentro (cambia F002)
 Como jugador, quiero que la pestaña «Conjuntos» se llame «Conjuntos de habilidades» y que los estilos de combate estén dentro de ella, no en una pestaña aparte.
+**Hecha (2026-12-25)**: los estilos son el último apartado de la página (decisión del usuario); la búsqueda los encuentra y `/estilos` sigue funcionando.
 
 #### F020 — Ficha avanzada como la de papel (amplía F004 y F012)
 Como jugador, quiero un tipo de ficha avanzada que se parezca a la ficha original de papel pero editable, donde rellene cada campo, y que se pueda descargar en un archivo imprimible. Sin copiar la ficha oficial tal cual: el diseño se decide al especificarla.
@@ -106,6 +108,7 @@ Como usuario, quiero escribir sugerencias de mejora y adjuntar una captura, y qu
 
 #### F022 — Pantalla principal con el índice de las pestañas (cambia F000)
 Como jugador, quiero que la pantalla principal muestre un índice con el resto de pestañas (dados, fichas…), para llegar a cada una desde ahí.
+**Hecha (2026-12-25)**: tarjetas con las mismas pestañas que el menú y una frase cada una; una prueba comprueba que coinciden.
 
 #### F023 — «Grimorio» pasa a «Magia» (cambia F009)
 Como jugador, quiero que la pestaña «Grimorio» se llame «Magia»; que el filtro de clase separe mago, clérigo y druida; y que la lista de conjuros muestre más datos sin desplegar (alcance, componentes V, S y M, libro y página), pero no la descripción.
@@ -121,6 +124,7 @@ Como jugador, quiero una pestaña con los documentos de la compañía que descri
 
 #### F027 — Quitar la nota de origen de las descripciones (cambia F009)
 Como jugador, no quiero ver la nota «Descripción del documento del usuario, con el texto del Manual del Jugador.» en los conjuros (ni en las habilidades futuras); solo queda la nota de los resúmenes del autor. Al especificarla se comprueba que no choca con la excepción 1.1.0 del principio I de la constitución.
+**Hecha (2026-12-24)**: la ficha del conjuro muestra solo la descripción; no hizo falta enmendar la constitución.
 
 ## A5. Dudas abiertas
 Desde F001 la lista viva está en la pestaña "Dudas" de la hoja y se publica en `docs/dudas.md` (generado por `DataImport`); estas son las dudas de partida, ya trasladadas a la hoja.

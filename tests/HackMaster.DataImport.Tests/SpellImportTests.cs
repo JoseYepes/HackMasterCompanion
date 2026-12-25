@@ -101,7 +101,9 @@ public sealed class SpellImportTests : IDisposable
 
     [Theory]
     [InlineData("", "Mago", "1", "MJ 175", "falta el nombre")]
-    [InlineData("Agrandar", "Druida", "1", "MJ 175", "clase")]
+    [InlineData("Agrandar", "Bardo", "1", "MJ 175", "clase")]
+    [InlineData("Agrandar", "Druida", "0", "MJ 275", "nivel")]
+    [InlineData("Agrandar", "Druida", "8", "MJ 275", "nivel")]
     [InlineData("Agrandar", "Mago", "uno", "MJ 175", "nivel")]
     [InlineData("Agrandar", "Mago", "10", "MJ 175", "nivel")]
     [InlineData("Agrandar", "Clérigo", "0", "MJ 175", "nivel")]
@@ -114,6 +116,15 @@ public sealed class SpellImportTests : IDisposable
 
         Assert.Null(result.File);
         Assert.Contains(result.Errors, error => error.Text.Contains(message, StringComparison.Ordinal) && error.Rows.SequenceEqual([2]));
+    }
+
+    [Fact]
+    public void Druid_Spells_Are_Imported_Apart_From_The_Other_Classes__F023_FR002_FR005()
+    {
+        var result = Import(Spell(2, spellClass: "Clérigo"), Spell(3, spellClass: "Druida"));
+
+        Assert.Empty(result.Errors);
+        Assert.Equal([SpellClass.Cleric, SpellClass.Druid], result.File!.Spells.Select(spell => spell.Class));
     }
 
     [Fact]

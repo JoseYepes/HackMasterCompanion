@@ -79,7 +79,7 @@ src/HackMaster.Web/
 ├── wwwroot/
 │   ├── index.html                   # enlace al manifiesto, iconos de Apple, js/pwa.js
 │   ├── manifest.webmanifest
-│   ├── icon-192.png, icon-512.png   # dado de 20 caras dorado sobre granate
+│   ├── icon-192.png, icon-512.png   # dado de 20 caras dorado sobre granate (en F018, icon-yelmo-*.png)
 │   ├── service-worker.js            # desarrollo: no guarda nada (FR-011)
 │   ├── service-worker.published.js  # publicado: copia por versión
 │   └── js/pwa.js                    # registro, versión nueva, instalar

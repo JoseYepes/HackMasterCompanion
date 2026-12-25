@@ -1,13 +1,7 @@
-@page "/estilos"
-@inject GameData Data
-
-<PageTitle>Estilos de combate · @AppInfo.Name</PageTitle>
-
-<h1>Estilos de combate</h1>
-
-@if (Data.Styles.Count == 0)
+@* Lista de estilos de combate: tarjetas en móvil, tabla a partir de 820 px. *@
+@if (Styles.Count == 0)
 {
-    <p class="no-results">No hay estilos de combate en los datos.</p>
+    <p class="no-results">Ningún estilo coincide con la búsqueda.</p>
 }
 else
 {
@@ -15,7 +9,7 @@ else
         <li class="item-head" aria-hidden="true">
             <span>Nombre</span><span>Características</span><span>Dado</span><span>Precio</span><span>Dificultad</span><span>Libro</span>
         </li>
-        @foreach (var style in Data.Styles)
+        @foreach (var style in Styles)
         {
             <li class="item-row" data-testid="style-row" @key="style.Slug">
                 <a class="item-name style-name" href="@Routes.Element(ElementKind.Style, style.Slug)">@style.Name</a>
@@ -27,4 +21,10 @@ else
             </li>
         }
     </ul>
+}
+
+@code {
+    /// <summary>Estilos que se muestran, ya ordenados.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<CombatStyle> Styles { get; set; } = [];
 }

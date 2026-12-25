@@ -30,14 +30,14 @@ else if (Data.Doubts.Count > 0)
 {
     <section data-testid="spell-doubts">
         <h2>Conjuros (@Grimoire.Doubts.Count)</h2>
-        <p class="section-note">Erratas aplicadas, datos en blanco o contradictorios en el manual y otras decisiones sobre el Grimorio.</p>
+        <p class="section-note">Erratas aplicadas, datos en blanco o contradictorios en el manual y otras decisiones sobre los conjuros.</p>
         <ul class="doubt-list">
             @foreach (var doubt in Grimoire.Doubts)
             {
                 <li class="doubt-row" data-testid="spell-doubt-row" @key="doubt.Id">
                     <p class="doubt-subject">@if (doubt.Class is { } spellClass && doubt.Slug is not null)
                         {
-                            <a href="grimorio/@SpellClasses.Slug(spellClass)/@doubt.Slug">@doubt.Subject (@SpellClasses.Name(spellClass).ToLowerInvariant())</a>
+                            <a href="magia/@SpellClasses.Slug(spellClass)/@doubt.Slug">@doubt.Subject (@SpellClasses.Name(spellClass).ToLowerInvariant())</a>
                         }
                         else
                         {

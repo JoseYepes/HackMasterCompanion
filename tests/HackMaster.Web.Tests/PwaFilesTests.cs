@@ -75,11 +75,69 @@ public sealed partial class PwaFilesTests
         Assert.Equal((512, 512), PngSize(WebFile(icon.GetProperty("src").GetString()!)));
     }
 
+    private const string Background = "#5a1f1b";
+
+    [Theory]
+    [InlineData("icon-yelmo-192.png", 192)]
+    [InlineData("icon-yelmo-512.png", 512)]
+    [InlineData("favicon.png", 64)]
+    public void Icons_Show_The_Helmet_With_Its_Two_Eye_Slits__F018_FR001(string file, int size)
+    {
+        var png = PngPixels.Read(WebFile(file));
+
+        Assert.Equal((size, size), (png.Width, png.Height));
+        // El fondo granate, sin que el yelmo llegue al borde.
+        for (var i = 0; i < size; i++)
+        {
+            Assert.All([png.Pixel(i, 0), png.Pixel(i, size - 1), png.Pixel(0, i), png.Pixel(size - 1, i)], color => Assert.Equal(Background, color));
+        }
+
+        // La visera: dos ranuras oscuras, a los lados de la cruz central dorada.
+        Assert.Equal("#2a0d0b", png.Color(0.36, 0.42));
+        Assert.Equal("#f0c75e", png.Color(0.5, 0.42));
+        Assert.Equal("#2a0d0b", png.Color(0.64, 0.42));
+    }
+
+    [Theory]
+    [InlineData("icon-yelmo-192.png", 1.15)]
+    [InlineData("icon-yelmo-512.png", 1.15)]
+    [InlineData("favicon.png", 1.42)]
+    public void Helmet_Has_Its_Breathing_Holes__F018_FR001(string file, double scale)
+    {
+        var png = PngPixels.Read(WebFile(file));
+
+        // Dos respiraderos de cada lado, en la cuadrícula de 512 del generador, con el centro en (256, 269).
+        foreach (var (x, y) in new[] { (182, 300), (212, 332), (300, 332), (330, 300) })
+        {
+            Assert.Equal(Background, png.Color(0.5 + ((x - 256) * scale / 512), 0.5 + ((y - 269) * scale / 512)));
+        }
+    }
+
+    [Theory]
+    [InlineData("icon-yelmo-192.png")]
+    [InlineData("icon-yelmo-512.png")]
+    public void Helmet_Fits_In_The_Circle_Android_Never_Crops__F018_FR003_SC002(string file)
+    {
+        var png = PngPixels.Read(WebFile(file));
+
+        for (var y = 0; y < png.Height; y++)
+        {
+            for (var x = 0; x < png.Width; x++)
+            {
+                var (dx, dy) = (((x + 0.5) / png.Width) - 0.5, ((y + 0.5) / png.Height) - 0.5);
+                if ((dx * dx) + (dy * dy) > 0.4 * 0.4)
+                {
+                    Assert.True(png.Pixel(x, y) == Background, $"{file}: el yelmo llega a ({x}, {y}), fuera del círculo central del 80 %.");
+                }
+            }
+        }
+    }
+
     [Fact]
     public void Index_Links_The_Manifest_And_The_Apple_Icon__FR001()
     {
         Assert.Contains("<link rel=\"manifest\" href=\"manifest.webmanifest\" />", IndexHtml, StringComparison.Ordinal);
-        Assert.Contains("<link rel=\"apple-touch-icon\" href=\"icon-192.png\" />", IndexHtml, StringComparison.Ordinal);
+        Assert.Contains("<link rel=\"apple-touch-icon\" href=\"icon-yelmo-192.png\" />", IndexHtml, StringComparison.Ordinal);
         Assert.Contains("<meta name=\"apple-mobile-web-app-title\" content=\"HackMaster\" />", IndexHtml, StringComparison.Ordinal);
     }
 

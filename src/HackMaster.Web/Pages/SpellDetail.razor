@@ -1,4 +1,4 @@
-@page "/grimorio/{Class}/{Slug}"
+@page "/magia/{Class}/{Slug}"
 @inject GrimoireData Data
 
 @if (Spell is not { } spell)
@@ -9,7 +9,7 @@ else
 {
     <PageTitle>@spell.Name · @AppInfo.Name</PageTitle>
 
-    <p class="back"><a href="grimorio">← Grimorio</a></p>
+    <p class="back"><a href="magia">← Magia</a></p>
 
     <h1>@spell.Name</h1>
     <p class="suite-kind" data-testid="spell-class-level">@SpellClasses.Name(spell.Class), @(spell.Level == 0 ? "truco" : $"nivel {spell.Level}")</p>
@@ -112,7 +112,6 @@ else
                     }
                 }
             </div>
-            <p class="section-note" data-testid="spell-text-source">Descripción del documento del usuario, con el texto del Manual del Jugador.</p>
         }
         else
         {
@@ -133,7 +132,7 @@ else
 }
 
 @code {
-    /// <summary>Clase en la dirección: <c>mago</c> o <c>clerigo</c>.</summary>
+    /// <summary>Clase en la dirección: <c>mago</c>, <c>clerigo</c> o <c>druida</c>.</summary>
     [Parameter]
     public string? Class { get; set; }
 

@@ -110,18 +110,18 @@ Fichas con reglas (F005):
   maestría escrita de F004 y prueba de habilidad guardada en el historial.
 - `E2E/CharacterTests`: el flujo completo en el navegador, hasta ver la tirada en `/dados`.
 
-Grimorio (F009):
+Magia (F009 y F023, antes «Grimorio»):
 
 - `SpellQueryTests` (dominio): búsqueda sin acentos ni mayúsculas y filtros de clase, nivel y escuela.
 - `SpellImportTests` (importador): la hoja `Hackconjuros.xlsx`, campos pendientes con «?», errores y
   la orden `DataImport conjuros`.
-- `GrimoirePagesTests` (bUnit) y `E2E/GrimoireTests`: lista, filtros en la dirección, ficha, reglas
-  y desbordamiento.
+- `GrimoirePagesTests` (bUnit) y `E2E/GrimoireTests`: lista, filtros en la dirección, direcciones antiguas de `/grimorio`,
+  ficha, reglas y desbordamiento.
 
 Aplicación instalable y sin conexión (F013):
 
 - `PwaFilesTests` (sin navegador): la descripción de la aplicación (`manifest.webmanifest`), sus iconos
-  de 192 y 512 px, los enlaces de `index.html` y que el trabajador de servicio de desarrollo no guarda
+  de 192 y 512 px y el de la pestaña (el yelmo de F018, entero dentro de lo que Android no recorta), los enlaces de `index.html` y que el trabajador de servicio de desarrollo no guarda
   nada.
 - `PwaComponentsTests` (bUnit): botón «Instalar», notas de iPhone y Android, aviso «Hay una versión nueva» e
   «Iniciar sesión» sin conexión, con `js/pwa.js` simulado.

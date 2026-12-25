@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace HackMaster.Web.Tests;
 
-/// <summary>Páginas del Grimorio (F009). Los conjuros son de prueba, no del manual.</summary>
+/// <summary>Páginas de «Magia» (F009, F023). Los conjuros son de prueba, no del manual.</summary>
 public class GrimoirePagesTests : BunitContext
 {
     private static Spell Spell(string name, SpellClass spellClass, int level, string school, params string[] pending) => new()
@@ -36,6 +36,7 @@ public class GrimoirePagesTests : BunitContext
             Spell("Proyectil mágico", SpellClass.Mage, 1, "Evocación", "range"),
             Spell("Bola de fuego", SpellClass.Mage, 3, "Evocación"),
             Spell("Bendecir", SpellClass.Cleric, 1, "Todas"),
+            Spell("Zarza de prueba", SpellClass.Druid, 1, "Alteración"),
         ],
         [new GrimoireRule("Libros de conjuros", "Resumen de prueba de la regla.", [new BookRef("MJ", "123")])]);
 
@@ -55,20 +56,20 @@ public class GrimoirePagesTests : BunitContext
     [Fact]
     public void The_Grimoire_Lists_Every_Spell_With_Class_Level_And_School__FR001()
     {
-        var cut = Open("grimorio");
+        var cut = Open("magia");
 
-        Assert.Equal(["Agrandar", "Bendecir", "Bola de fuego", "Proyectil mágico"], Names(cut));
-        Assert.Contains("4 conjuros", cut.Find("[data-testid=spell-count]").TextContent, StringComparison.Ordinal);
+        Assert.Equal(["Agrandar", "Bendecir", "Bola de fuego", "Proyectil mágico", "Zarza de prueba"], Names(cut));
+        Assert.Contains("5 conjuros", cut.Find("[data-testid=spell-count]").TextContent, StringComparison.Ordinal);
         var bendecir = cut.FindAll("[data-testid=spell-row]")[1];
         Assert.Contains("Clérigo, nivel 1", bendecir.TextContent, StringComparison.Ordinal);
         Assert.Contains("Todas", bendecir.TextContent, StringComparison.Ordinal);
-        Assert.Equal("grimorio/clerigo/bendecir", bendecir.QuerySelector("a")!.GetAttribute("href"));
+        Assert.Equal("magia/clerigo/bendecir", bendecir.QuerySelector("a")!.GetAttribute("href"));
     }
 
     [Fact]
     public void Searching_Ignores_Accents_And_Capitals__FR002()
     {
-        var cut = Open("grimorio");
+        var cut = Open("magia");
 
         cut.Find("[data-testid=spell-search]").Input("MAGICO");
 
@@ -78,7 +79,7 @@ public class GrimoirePagesTests : BunitContext
     [Fact]
     public void Filters_Are_Read_From_The_Address__FR003()
     {
-        var cut = Open("grimorio?clase=mago&nivel=1&escuela=Evocación");
+        var cut = Open("magia?clase=mago&nivel=1&escuela=Evocación");
 
         Assert.Equal(["Proyectil mágico"], Names(cut));
         Assert.Equal("mago", cut.Find("[data-testid=spell-class]").GetAttribute("value"));
@@ -87,20 +88,68 @@ public class GrimoirePagesTests : BunitContext
     [Fact]
     public void Choosing_A_Filter_Puts_It_In_The_Address__FR003()
     {
-        var cut = Open("grimorio");
+        var cut = Open("magia");
 
         cut.Find("[data-testid=spell-class]").Change("clerigo");
 
         Assert.Equal(["Bendecir"], Names(cut));
-        Assert.EndsWith("grimorio?clase=clerigo", Navigation.Uri, StringComparison.Ordinal);
+        Assert.EndsWith("magia?clase=clerigo", Navigation.Uri, StringComparison.Ordinal);
         cut.Find("[data-testid=spell-level]").Change("1");
-        Assert.EndsWith("grimorio?clase=clerigo&nivel=1", Navigation.Uri, StringComparison.Ordinal);
+        Assert.EndsWith("magia?clase=clerigo&nivel=1", Navigation.Uri, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Each_Row_Shows_Range_Components_And_Book_But_No_Text__F023_FR003()
+    {
+        var cut = Open("magia");
+
+        var row = cut.FindAll("[data-testid=spell-row]")[0];
+        Assert.Equal("Alcance: 5 yardas por nivel", row.QuerySelector(".spell-range")!.TextContent.Trim());
+        Assert.Equal("Componentes: V, S, M", row.QuerySelector(".spell-components")!.TextContent.Trim());
+        Assert.Equal("MJ 175", row.QuerySelector(".spell-book")!.TextContent.Trim());
+        Assert.DoesNotContain("Resumen de prueba", cut.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_Pending_Range_Is_Marked_In_The_List__F023_FR003()
+    {
+        var cut = Open("magia?q=proyectil");
+
+        Assert.NotEmpty(cut.FindAll("[data-testid=spell-row] .spell-range .pending-mark"));
+        Assert.Empty(cut.FindAll("[data-testid=spell-row] .spell-components .pending-mark"));
+    }
+
+    [Fact]
+    public void Druid_Is_A_Class_Of_Its_Own__F023_FR002()
+    {
+        var cut = Open("magia");
+
+        Assert.Equal(["Todas", "Mago", "Clérigo", "Druida"], cut.FindAll("[data-testid=spell-class] option").Select(option => option.TextContent.Trim()));
+        cut.Find("[data-testid=spell-class]").Change("druida");
+
+        Assert.Equal(["Zarza de prueba"], Names(cut));
+        Assert.Contains("Druida, nivel 1", cut.Find("[data-testid=spell-row]").TextContent, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("grimorio", "magia")]
+    [InlineData("grimorio?clase=mago&nivel=1&escuela=Evocaci%C3%B3n", "magia?clase=mago&nivel=1&escuela=Evocaci%C3%B3n")]
+    [InlineData("grimorio/mago/agrandar", "magia/mago/agrandar")]
+    [InlineData("Grimorio/reglas", "magia/reglas")]
+    public void Old_Addresses_Lead_To_The_New_Ones__F023_FR004(string old, string expected)
+    {
+        Navigation.NavigateTo(old);
+
+        Render<GrimoireRedirect>();
+
+        Assert.Equal(expected, Navigation.ToBaseRelativePath(Navigation.Uri));
+        Assert.True(((Bunit.TestDoubles.BunitNavigationManager)Navigation).History.First().Options.ReplaceHistoryEntry);
     }
 
     [Fact]
     public void Without_Matches_It_Says_So__FR001()
     {
-        var cut = Open("grimorio?nivel=9");
+        var cut = Open("magia?nivel=9");
 
         Assert.Contains("Ningún conjuro", cut.Find("[data-testid=spell-none]").TextContent, StringComparison.Ordinal);
     }
@@ -109,7 +158,7 @@ public class GrimoirePagesTests : BunitContext
     public void Without_Spells_Loaded_It_Says_They_Arrive_In_Batches__Spec()
     {
         Services.AddSingleton(new GrimoireData([], []));
-        Navigation.NavigateTo("grimorio");
+        Navigation.NavigateTo("magia");
 
         var cut = Render<Grimoire>();
 
@@ -171,7 +220,7 @@ public class GrimoirePagesTests : BunitContext
         var section = cut.Find("[data-testid=spell-text]");
         Assert.Equal("Resumen del autor", section.QuerySelector("h2")!.TextContent.Trim());
         Assert.Contains("Resumen de prueba de Agrandar.", cut.Find("[data-testid=spell-summary]").TextContent, StringComparison.Ordinal);
-        Assert.Contains("Resumen del autor", cut.Find("[data-testid=spell-text-source]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("Resumen del autor, no el texto del manual", cut.Find("[data-testid=spell-text-source]").TextContent, StringComparison.Ordinal);
         Assert.Empty(cut.FindAll("[data-testid=spell-description]"));
     }
 
@@ -192,7 +241,9 @@ public class GrimoirePagesTests : BunitContext
         Assert.Equal(["Nivel", "Efecto"], text.QuerySelectorAll("th").Select(cell => cell.TextContent.Trim()));
         Assert.Equal(["1-3", "Pequeño"], text.QuerySelectorAll("td").Select(cell => cell.TextContent.Trim()));
         Assert.Equal(["Agua", "Aire"], text.QuerySelectorAll("li").Select(item => item.TextContent.Trim()));
-        Assert.Contains("documento del usuario", cut.Find("[data-testid=spell-text-source]").TextContent, StringComparison.Ordinal);
+        // F027: sin nota de origen (antes FR-010 la pedía).
+        Assert.Empty(cut.FindAll("[data-testid=spell-text-source]"));
+        Assert.DoesNotContain("documento del usuario", cut.Markup, StringComparison.Ordinal);
         Assert.DoesNotContain("Resumen de prueba de Agrandar.", cut.Markup, StringComparison.Ordinal);
         Assert.Empty(cut.FindAll("[data-testid=spell-summary]"));
     }
@@ -303,6 +354,7 @@ public class GrimoirePagesTests : BunitContext
 
     [Theory]
     [InlineData("mago", "no-existe")]
+    [InlineData("bardo", "agrandar")]
     [InlineData("druida", "agrandar")]
     [InlineData("clerigo", "agrandar")]
     public void An_Unknown_Spell_Shows_Not_Found__FR004(string spellClass, string slug)

@@ -108,13 +108,13 @@ public sealed class OfflineTests(PublishedBrowserFixture fixture) : IClassFixtur
 
             await GoAsync(page, site, "habilidades");
             var skill = await page.Locator("[data-testid=skill-row] a").First.GetAttributeAsync("href");
-            await GoAsync(page, site, "grimorio");
+            await GoAsync(page, site, "magia");
             var spell = await page.Locator("[data-testid=spell-row] a").First.GetAttributeAsync("href");
             Assert.False(string.IsNullOrEmpty(skill));
             Assert.False(string.IsNullOrEmpty(spell));
 
             // Cada dirección se abre escribiéndola (recarga completa), no navegando dentro de la aplicación.
-            foreach (var uri in new[] { string.Empty, "habilidades", "habilidades?q=" + Uri.EscapeDataString("espada"), skill!, "conjuntos", "conjuntos/nuevo", "estilos", "grimorio", spell!, "grimorio/reglas", "dudas", "dados", "fichas", "fichas/nueva" })
+            foreach (var uri in new[] { string.Empty, "habilidades", "habilidades?q=" + Uri.EscapeDataString("espada"), skill!, "conjuntos", "conjuntos/nuevo", "estilos", "magia", spell!, "magia/reglas", "grimorio", "dudas", "dados", "fichas", "fichas/nueva" })
             {
                 await GoAsync(page, site, uri);
                 await AssertNoOverflowAsync(page, $"/{uri} sin conexión a {viewport.Width} px");
@@ -147,7 +147,7 @@ public sealed class OfflineTests(PublishedBrowserFixture fixture) : IClassFixtur
         Assert.All(urls, url => Assert.StartsWith(app, url, StringComparison.Ordinal));
         Assert.DoesNotContain(urls, url => url.Contains("/authentication/", StringComparison.Ordinal));
         Assert.DoesNotContain(urls, url => url.EndsWith(".br", StringComparison.Ordinal) || url.EndsWith(".gz", StringComparison.Ordinal));
-        foreach (var file in new[] { "index.html", "manifest.webmanifest", "icon-512.png", "js/dice3d.js", "lib/three.module.js", "lib/cannon-es.js", "fonts/cinzel-latin-600-normal.woff2" })
+        foreach (var file in new[] { "index.html", "manifest.webmanifest", "icon-yelmo-512.png", "js/dice3d.js", "lib/three.module.js", "lib/cannon-es.js", "fonts/cinzel-latin-600-normal.woff2" })
         {
             Assert.Contains(app + file, urls);
         }

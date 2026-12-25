@@ -212,3 +212,243 @@
 - **Fuente**: MJ 251; documento del usuario
 - **Duda**: El documento del usuario lo llama «muerte aferrante de Fawilgar».
 - **Decisión provisional**: Se le pone la descripción del documento (mismo nivel y página) y se deja el nombre del MJ.
+
+### Amistad animal (druida)
+
+- **Fuente**: MJ 276; Erratas PHB 275
+- **Duda**: El MJ dice que solo sirve con animales no alineados; las erratas en inglés lo cambian a animales de alineamiento neutral, porque todos los animales tienen alineamiento.
+- **Decisión provisional**: Se aplica la errata.
+
+### As de bastos (druida)
+
+- **Fuente**: MJ 276
+- **Duda**: El MJ da el tiempo de lanzamiento «1», sin unidad. No se ha podido cotejar: al PDF del manual en inglés le falta la página 278.
+- **Decisión provisional**: Se deja «1», como en el MJ; se lee como 1 segmento, igual que los demás tiempos sin unidad (ver la duda general).
+
+### Ceremonia (druida)
+
+- **Fuente**: MJ 277; PHB 275
+- **Duda**: El manual en inglés pide más nivel para algunos ritos: iniciación y votos especiales, 7; terreno sagrado, 9; descastar, 12. El MJ dice 5, 7 y 9.
+- **Decisión provisional**: Se ponen los niveles del MJ.
+
+### Curar daño menor (druida)
+
+- **Fuente**: MJ 277; PHB 276
+- **Duda**: El manual en inglés cura como mínimo 1 punto por nivel; el MJ solo da ese mínimo para la versión invertida.
+- **Decisión provisional**: Se sigue el MJ.
+
+### Detectar magia (druida)
+
+- **Fuente**: MJ 278; PHB 276
+- **Duda**: El MJ da un área de «10 × 30 yardas»; el manual en inglés, 10' × 30 yardas, como en la versión de clérigo.
+- **Decisión provisional**: Se pone 10' × 30 yardas.
+
+### Fuego feérico (druida)
+
+- **Fuente**: MJ 278; PHB 277
+- **Duda**: El MJ da un área de 10' de lado por nivel dentro de un radio de 40'; el manual en inglés, 10 pies cuadrados por nivel. El +1 al ataque es con luz cenital o mejor en el MJ y desde el crepúsculo en el inglés.
+- **Decisión provisional**: Se sigue el MJ en las dos cosas.
+
+### Localizar animales o plantas (druida)
+
+- **Fuente**: MJ 278, 161; PHB 277
+- **Duda**: El Apéndice A del MJ lo cuenta como dos conjuros, localizar animales y localizar plantas; el Apéndice D lo describe como uno.
+- **Decisión provisional**: Se carga uno, con el nombre del Apéndice D.
+
+### Ver en la bruma (druida)
+
+- **Fuente**: MJ 279, 161
+- **Duda**: El Apéndice A del MJ lo llama «visión en la bruma».
+- **Decisión provisional**: Se usa el nombre del Apéndice D, igual que en la versión de mago.
+
+### Detectar venenos (druida)
+
+- **Fuente**: MJ 278; PHB 276
+- **Duda**: El MJ examina por asalto una masa de 5 pies cúbicos; el manual en inglés, un cubo de 5 pies de lado, que son 125 pies cúbicos.
+- **Decisión provisional**: Se sigue el MJ.
+
+### General
+
+- **Fuente**: MJ 278-279; PHB 278
+- **Duda**: Al PDF del manual en inglés le falta la página 278, así que hay conjuros de druida de nivel 1 sin cotejar con él: as de bastos, hablar con los animales, precipitación, predecir el clima y purificar el agua.
+- **Decisión provisional**: Se usan los datos del MJ.
+
+### Fingir muerte (druida)
+
+- **Fuente**: MJ 280; PHB 279
+- **Duda**: El manual en inglés solo pide componente verbal y dura 1 turno + 1 asalto por nivel, como la versión de clérigo; el MJ da V, S y 1 hora + 1 turno por nivel.
+- **Decisión provisional**: Se sigue el MJ.
+
+### Flambear (druida)
+
+- **Fuente**: MJ 280, 161
+- **Duda**: El Apéndice A del MJ lo llama «generar llama».
+- **Decisión provisional**: Se usa el nombre del Apéndice D.
+
+### Hoja de llamas (druida)
+
+- **Fuente**: MJ 281; PHB 279
+- **Duda**: El manual en inglés dura 4 asaltos + 1 por cada 2 niveles; el MJ, 4 asaltos + 1 por nivel. El MJ da además el tiempo de lanzamiento «4», sin unidad; el inglés dice 4 segmentos.
+- **Decisión provisional**: Se sigue el MJ en la duración y se ponen 4 segmentos.
+
+### Piel de corteza (druida)
+
+- **Fuente**: MJ 281, 161
+- **Duda**: El Apéndice A del MJ lo llama «piel de roble». No se ha podido cotejar con el manual en inglés: a su PDF le falta la página 278.
+- **Decisión provisional**: Se usan el nombre y los datos del Apéndice D.
+
+### Chaparrón (druida)
+
+- **Fuente**: MJ 282; PHB 281
+- **Duda**: El manual en inglés da un cilindro de 30' de diámetro y hasta 60' de alto; el MJ, de 3' y 6', como en las versiones de mago y de clérigo.
+- **Decisión provisional**: Se sigue el MJ; parece una errata.
+
+### Convocar insectos (druida)
+
+- **Fuente**: MJ 282; PHB 283
+- **Duda**: Bajo tierra se pueden convocar d4 hormigas gigantes. En el MJ hay un 30 % de que estén cerca; en el manual en inglés, un 30 % de lograrlo salvo que ya estén cerca.
+- **Decisión provisional**: No se cuenta en el resumen.
+
+### Luz de las estrellas (druida)
+
+- **Fuente**: MJ 283
+- **Duda**: El MJ pone la escuela «Ilusión/Fantasmagoría» solo en este conjuro; en los demás es «Ilusión/Fantasma».
+- **Decisión provisional**: Se pone «Ilusión/Fantasma», para que el filtro no la separe.
+
+### Modelar la madera (druida)
+
+- **Fuente**: MJ 283; PHB 283
+- **Duda**: El manual en inglés da un área de 9 pies cúbicos + 1 por nivel; el MJ, 1 pie cúbico por nivel.
+- **Decisión provisional**: Se sigue el MJ.
+
+### General
+
+- **Fuente**: MJ 161
+- **Duda**: El Apéndice A del MJ nombra dos conjuros de druida que el Apéndice D no describe: curar heridas luminosas (nivel 2) y sanar heridas luminosas (nivel 3). Parecen repetir curar y sanar heridas ligeras.
+- **Decisión provisional**: No se cargan.
+
+### Hechizar persona o mamífero (druida)
+
+- **Fuente**: MJ 280; PHB 278-279
+- **Duda**: No se ha podido cotejar la cabecera con el manual en inglés: a su PDF le falta la página 278.
+- **Decisión provisional**: Se sigue el MJ.
+
+### Comulgar con la naturaleza (druida)
+
+- **Fuente**: MJ 287; PHB 287
+- **Duda**: Al aire libre, el manual en inglés alcanza media milla por nivel; el MJ, una milla.
+- **Decisión provisional**: Se sigue el MJ.
+
+### Crecimiento animal (druida)
+
+- **Fuente**: MJ 287; PHB 286
+- **Duda**: El manual en inglés dura 2 asaltos por nivel; el MJ, 1 asalto por nivel.
+- **Decisión provisional**: Se sigue el MJ.
+
+### Muro de fuego (druida)
+
+- **Fuente**: MJ 287; PHB 289
+- **Duda**: El MJ lo iguala al de mago y es de Evocación. En el manual en inglés es de Conjuración/Convocación y tiene texto propio: cruzarlo hace 4d4 de daño +1 por nivel, y no 2d6 +1 por nivel como el de mago.
+- **Decisión provisional**: Se sigue el MJ.
+
+### Protección contra petrificación (druida)
+
+- **Fuente**: MJ 288; PHB 288
+- **Duda**: El MJ pone la duración «Especial» y no dice cuánto dura; el manual en inglés, 1 turno por nivel.
+- **Decisión provisional**: Se sigue el MJ; conviene usar 1 turno por nivel.
+
+### Trasmigración menor (druida)
+
+- **Fuente**: MJ 289; PHB 287
+- **Duda**: En la tabla, con 65-68 el MJ pone «pájaro carpintero» y el manual en inglés «Woodchuck», que es una marmota.
+- **Decisión provisional**: No se cuenta en el resumen.
+
+### Conjurar elemental de fuego (druida)
+
+- **Fuente**: MJ 289; PHB 289
+- **Duda**: Las probabilidades del MJ suman 95 %: da un 60 % al elemental de 12 DG, y el manual en inglés, un 65 %.
+- **Decisión provisional**: Se sigue el MJ; parece una errata.
+
+### Debilidad mental (druida)
+
+- **Fuente**: MJ 290, 220
+- **Duda**: El Apéndice D remite al conjuro de mago de 6.º nivel, pero el MJ lo describe entre los de 5.º.
+- **Decisión provisional**: El resumen remite al de 5.º nivel.
+
+### Confusión (druida)
+
+- **Fuente**: MJ 292; PHB 292
+- **Duda**: En el MJ, la cabecera dura 1 asalto por nivel y el texto, 1 asalto más 1 por nivel. El manual en inglés da 1 asalto por nivel en los dos sitios.
+- **Decisión provisional**: Se usa la cabecera.
+
+### Conjurar elemental de tierra (druida)
+
+- **Fuente**: MJ 292; PHB 292
+- **Duda**: El manual en inglés lo marca como reversible; el MJ, no.
+- **Decisión provisional**: Se sigue el MJ.
+
+### Controlar el clima (druida)
+
+- **Fuente**: MJ 292; PHB 292
+- **Duda**: El manual en inglés dura 4d12 horas, como la versión de clérigo, y afecta a 4d4 millas cuadradas; el MJ dura 4d6 horas en un área de 4d4 millas de lado.
+- **Decisión provisional**: Se sigue el MJ.
+
+### Dedo de muerte (druida)
+
+- **Fuente**: MJ 292; PHB 293
+- **Duda**: En el manual en inglés es de Encantamiento/Hechizo, llega a 60 pies, pide componente material y no hace nada a quien salva. En el MJ es de Nigromancia, llega a 60 yardas, pide V, S y remite al de mago, que hace 2d8 + 1 de daño a quien salva.
+- **Decisión provisional**: Se sigue el MJ.
+
+### Provocar tiempo inclemente (druida)
+
+- **Fuente**: MJ 293; PHB 291
+- **Duda**: El manual en inglés afecta a 4d4 millas cuadradas; el MJ, a un área de 4d4 millas de lado.
+- **Decisión provisional**: Se sigue el MJ.
+
+### Rayo de sol (druida)
+
+- **Fuente**: MJ 293; PHB 294
+- **Duda**: La cabecera del MJ dice que no hay salvación, pero su texto la pide; el manual en inglés pone «Especial».
+- **Decisión provisional**: Se deja «No», como en el MJ, y el resumen cuenta cuándo se salva.
+
+### Repeler criaturas y plantas vivas (druida)
+
+- **Fuente**: MJ 293; PHB 294
+- **Duda**: El manual en inglés da un círculo de 10' de diámetro; el MJ, un radio de 10'.
+- **Decisión provisional**: Se sigue el MJ.
+
+### Transmutar roca en lava (druida)
+
+- **Fuente**: MJ 294; PHB 294
+- **Duda**: El manual en inglés da 2 pies cúbicos por nivel, 1 asalto de lanzamiento y salvación especial; el MJ, 2 pies cúbicos en total, 7 segmentos y sin salvación.
+- **Decisión provisional**: Se sigue el MJ.
+
+### Trasmigrar (druida)
+
+- **Fuente**: MJ 294; PHB 293
+- **Duda**: Quien vuelve con otra clase empieza a nivel 1; el manual en inglés añade que conserva la mitad de sus puntos de golpe, y el MJ no lo dice.
+- **Decisión provisional**: Se sigue el MJ.
+
+### General
+
+- **Fuente**: MJ 161
+- **Duda**: El Apéndice A del MJ da otro nombre a varios conjuros de druida: «convocar animal I, II y III», «carro de Sustrae», «reincarnate» (trasmigrar) y «transmutar metal a madera».
+- **Decisión provisional**: Se usan los nombres del Apéndice D.
+
+### Rayo de sol (druida)
+
+- **Fuente**: MJ 293; PHB 294
+- **Duda**: En el MJ, dentro del rayo no se puede hacer nada salvo moverse. En el manual en inglés es el druida quien puede crear un rayo en cada asalto en el que solo se mueva.
+- **Decisión provisional**: Se sigue el MJ.
+
+### Puerta vegetal (druida)
+
+- **Fuente**: MJ 286; PHB 285
+- **Duda**: El manual en inglés tampoco funciona con plantas de Inteligencia mayor que 1; el MJ no lo dice.
+- **Decisión provisional**: Se sigue el MJ.
+
+### Muro de fuego (mago)
+
+- **Fuente**: MJ 214
+- **Duda**: La descripción del documento dice 4d4 puntos de daño a 20'; el MJ dice d4.
+- **Decisión provisional**: El resumen sigue el MJ; la descripción se deja como está en el documento.

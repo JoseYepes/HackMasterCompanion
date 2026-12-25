@@ -178,7 +178,8 @@ h1 {
   border-bottom: 2px solid var(--gold);
 }
 
-h1:focus {
+h1:focus,
+h2:focus {
   outline: none;
 }
 
@@ -307,8 +308,38 @@ button {
   height: 1.375rem;
 }
 
-.sections li {
-  margin-bottom: 0.5rem;
+.sections {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.section-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  height: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.section-name {
+  color: var(--accent);
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+@media (min-width: 820px) {
+  .sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Marca de pendiente de verificar */
@@ -1521,7 +1552,7 @@ html[data-theme="dark"] .dice-board {
   color: var(--ink);
 }
 
-/* Grimorio (F009) */
+/* Magia (F009, F023) */
 
 .grimoire-filters {
   display: grid;
@@ -1544,7 +1575,13 @@ html[data-theme="dark"] .dice-board {
   color: var(--ink);
 }
 
+.spell-list .item-row {
+  display: flex;
+  gap: 0.125rem 1rem;
+}
+
 .spell-meta {
+  flex-basis: 100%;
   color: var(--muted);
 }
 
