@@ -49,7 +49,7 @@ public sealed class GrimoireTests(BrowserFixture browser) : IClassFixture<Browse
     }
 
     [E2EFact]
-    public async Task The_18_Druid_Spells_Of_Level_1_Are_Listed_With_Their_Data__F023_SC001_SC002()
+    public async Task The_Druid_Spells_Loaded_From_The_Manual_Are_Listed_By_Level__F023_SC001_SC002()
     {
         var page = await browser.NewPageAsync(Viewports.Phone);
         await BrowserFixture.GoToAsync(page, "magia?clase=druida&nivel=1");
@@ -59,6 +59,15 @@ public sealed class GrimoireTests(BrowserFixture browser) : IClassFixture<Browse
         Assert.Equal(18, await rows.CountAsync());
         var first = await rows.First.InnerTextAsync();
         Assert.All(["Amistad animal", "Druida, nivel 1", "Alcance: 10 yardas", "Componentes: V, S, M", "MJ 276"], text => Assert.Contains(text, first, StringComparison.Ordinal));
+
+        // Cuántos conjuros describe el Apéndice D del MJ en cada nivel ya cargado.
+        foreach (var (level, count) in new[] { (2, 16), (3, 19) })
+        {
+            await BrowserFixture.GoToAsync(page, $"magia?clase=druida&nivel={level}");
+            await rows.First.WaitForAsync();
+            Assert.Equal(count, await rows.CountAsync());
+            Assert.All(await rows.AllInnerTextsAsync(), text => Assert.Contains($"Druida, nivel {level}", text, StringComparison.Ordinal));
+        }
     }
 
     [E2EFact]
