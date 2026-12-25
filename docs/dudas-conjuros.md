@@ -272,3 +272,63 @@
 - **Fuente**: MJ 278-279; PHB 278
 - **Duda**: Al PDF del manual en inglés le falta la página 278, así que hay conjuros de druida de nivel 1 sin cotejar con él: as de bastos, hablar con los animales, precipitación, predecir el clima y purificar el agua.
 - **Decisión provisional**: Se usan los datos del MJ.
+
+### Fingir muerte (druida)
+
+- **Fuente**: MJ 280; PHB 279
+- **Duda**: El manual en inglés solo pide componente verbal y dura 1 turno + 1 asalto por nivel, como la versión de clérigo; el MJ da V, S y 1 hora + 1 turno por nivel.
+- **Decisión provisional**: Se sigue el MJ.
+
+### Flambear (druida)
+
+- **Fuente**: MJ 280, 161
+- **Duda**: El Apéndice A del MJ lo llama «generar llama».
+- **Decisión provisional**: Se usa el nombre del Apéndice D.
+
+### Hoja de llamas (druida)
+
+- **Fuente**: MJ 281; PHB 279
+- **Duda**: El manual en inglés dura 4 asaltos + 1 por cada 2 niveles; el MJ, 4 asaltos + 1 por nivel. El MJ da además el tiempo de lanzamiento «4», sin unidad; el inglés dice 4 segmentos.
+- **Decisión provisional**: Se sigue el MJ en la duración y se ponen 4 segmentos.
+
+### Piel de corteza (druida)
+
+- **Fuente**: MJ 281, 161
+- **Duda**: El Apéndice A del MJ lo llama «piel de roble». No se ha podido cotejar con el manual en inglés: a su PDF le falta la página 278.
+- **Decisión provisional**: Se usan el nombre y los datos del Apéndice D.
+
+### Chaparrón (druida)
+
+- **Fuente**: MJ 282; PHB 281
+- **Duda**: El manual en inglés da un cilindro de 30' de diámetro y hasta 60' de alto; el MJ, de 3' y 6', como en las versiones de mago y de clérigo.
+- **Decisión provisional**: Se sigue el MJ; parece una errata.
+
+### Convocar insectos (druida)
+
+- **Fuente**: MJ 282; PHB 283
+- **Duda**: Bajo tierra se pueden convocar d4 hormigas gigantes. En el MJ hay un 30 % de que estén cerca; en el manual en inglés, un 30 % de lograrlo salvo que ya estén cerca.
+- **Decisión provisional**: No se cuenta en el resumen.
+
+### Luz de las estrellas (druida)
+
+- **Fuente**: MJ 283
+- **Duda**: El MJ pone la escuela «Ilusión/Fantasmagoría» solo en este conjuro; en los demás es «Ilusión/Fantasma».
+- **Decisión provisional**: Se pone «Ilusión/Fantasma», para que el filtro no la separe.
+
+### Modelar la madera (druida)
+
+- **Fuente**: MJ 283; PHB 283
+- **Duda**: El manual en inglés da un área de 9 pies cúbicos + 1 por nivel; el MJ, 1 pie cúbico por nivel.
+- **Decisión provisional**: Se sigue el MJ.
+
+### General
+
+- **Fuente**: MJ 161
+- **Duda**: El Apéndice A del MJ nombra dos conjuros de druida que el Apéndice D no describe: curar heridas luminosas (nivel 2) y sanar heridas luminosas (nivel 3). Parecen repetir curar y sanar heridas ligeras.
+- **Decisión provisional**: No se cargan.
+
+### Hechizar persona o mamífero (druida)
+
+- **Fuente**: MJ 280; PHB 278-279
+- **Duda**: No se ha podido cotejar la cabecera con el manual en inglés: a su PDF le falta la página 278.
+- **Decisión provisional**: Se sigue el MJ.

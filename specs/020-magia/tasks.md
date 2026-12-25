@@ -10,5 +10,5 @@
 
 - [X] T004 Nivel 1, cotejado con las imágenes de las páginas y con las erratas (SC-002): 18 conjuros (MJ p. 276–279) y 10 dudas.
 - [ ] T005 Revisión independiente, pull request a `develop`, CI en verde y comprobación en la web de pruebas.
-- [ ] T006 Niveles 2 y 3.
+- [X] T006 Niveles 2 y 3, con el mismo método: 16 y 19 conjuros (MJ p. 279–284) y 10 dudas.
 - [ ] T007 Niveles 4 a 7.
