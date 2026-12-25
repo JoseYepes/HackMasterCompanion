@@ -12,13 +12,14 @@ Lista única de lo que queda, revisada con el usuario el 2026-12-23. Las funcion
 tienen todas sus tareas cerradas, salvo las pospuestas que se citan aquí. Lo que salga nuevo se
 añade a esta lista, no solo al historial de «Dónde estamos».
 
-**Funcionalidades sin empezar**: F010, F011, F012, F015, F016, F020, F021 y F024 a F026, en el orden de `docs/PRODUCTO.md`
+**Funcionalidades sin empezar**: F010, F011, F012, F020, F021 y F024 a F026, en el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**En curso**: F023 («Grimorio» pasa a «Magia»), por tandas: pantalla y conjuros de druida de nivel 1 en `develop` (#63);
-niveles 2 y 3 en #64 y niveles 4 a 7 en `022-druida-4-7`. Con eso están los 111 conjuros de druida del MJ. La hoja `Hackconjuros.xlsx` tiene copia de antes (`Hackconjuros.copia-2026-12-25.xlsx`).
+**En curso**: F015 y F016 (roles, y dudas solo para el administrador), en `021-roles`; falta que el usuario decida FR-006 y FR-009.
 **En `develop`, a falta de entrega a los usuarios**: F027 (quitar la nota de origen, #58), F019 (estilos
-de combate al final de «Conjuntos de habilidades», #60), F022 (índice en el inicio, #61) y F018 (icono de yelmo, #62).
+de combate al final de «Conjuntos de habilidades», #60), F022 (índice en el inicio, #61), F018 (icono de yelmo, #62)
+y F023 («Magia» y los 111 conjuros de druida del MJ, #63 a #65). La hoja `Hackconjuros.xlsx` tiene copia de antes
+(`Hackconjuros.copia-2026-12-25.xlsx`).
 
 **Última entrega a los usuarios**: 2026-12-25 (#57), con F017 y la nota para instalar en Android (F013, #59).
 
