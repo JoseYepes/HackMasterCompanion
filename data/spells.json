@@ -23488,7 +23488,7 @@
           "page": "281"
         }
       ],
-      "summary": "Un filo de fuego que se maneja como una cimitarra y hace d4+4 de daño: +2 contra muertos vivientes o vulnerables al fuego y -2 contra protegidos. Prende lo que arda. No cuenta como arma mágica ni funciona bajo el agua.",
+      "summary": "Un filo de fuego que se maneja como una cimitarra y hace d4+4 de daño: +2 contra muertos vivientes o vulnerables al fuego y -2 contra protegidos. Prende lo que arda. No daña a quien vive en el fuego o ataca con él. Solo cuenta como arma mágica contra muertos vivientes. No funciona bajo el agua.",
       "pending": []
     },
     {
@@ -23614,7 +23614,7 @@
           "page": "281"
         }
       ],
-      "summary": "Comba para siempre madera equivalente a una vara de 15 pulgadas de largo y 1 de grosor por nivel. Inutiliza arcos y proyectiles, da -4 al ataque a las armas cuerpo a cuerpo y puede abrir puertas o barcos. Con madera encantada, 20 % por nivel de ventaja. Invertido, la endereza.",
+      "summary": "Comba para siempre madera equivalente a una vara de 15 pulgadas de largo y 1 de grosor por nivel. Inutiliza arcos y proyectiles, da -4 al ataque a las armas cuerpo a cuerpo y puede desencajar puertas o abrir vías de agua en un barco. Con madera encantada, 20 % por nivel de ventaja. Invertido, la endereza.",
       "pending": []
     },
     {
@@ -23739,7 +23739,7 @@
           "page": "282"
         }
       ],
-      "summary": "Como el conjuro de mago de 3.er nivel chaparrón. No sirve para llamar al relámpago, ni pueden usarse los dos conjuros en la misma zona a la vez. Pide además muérdago.",
+      "summary": "Como el conjuro de mago de 3.er nivel chaparrón, salvo la duración. No sirve para llamar al relámpago, ni pueden usarse los dos conjuros en la misma zona a la vez. Pide además muérdago.",
       "pending": []
     },
     {
@@ -23790,7 +23790,7 @@
           "page": "282"
         }
       ],
-      "summary": "Un enjambre (70 % volador, 30 % reptante) ataca a una criatura: 2 puntos por asalto si solo huye o se defiende, 4 si no, con -2 al ataque y 2 a la CA si lo ignora. Lo dispersan el humo, el fuego o el agua, y pide concentración.",
+      "summary": "Un enjambre (70 % volador, 30 % reptante) ataca a una criatura: 2 puntos por asalto si solo huye o se defiende, 4 si no. Si lo ignora, tiene -2 al ataque y su CA empeora 2. Lo dispersan el humo, el fuego o el agua, y pide concentración.",
       "pending": []
     },
     {
@@ -24717,6 +24717,15 @@
       "source": "MJ 161",
       "question": "El Apéndice A del MJ nombra dos conjuros de druida que el Apéndice D no describe: curar heridas luminosas (nivel 2) y sanar heridas luminosas (nivel 3). Parecen repetir curar y sanar heridas ligeras.",
       "provisional": "No se cargan."
+    },
+    {
+      "id": "conjuro-56",
+      "subject": "Hechizar persona o mamífero",
+      "class": "Druid",
+      "slug": "hechizar-persona-o-mamifero",
+      "source": "MJ 280; PHB 278-279",
+      "question": "No se ha podido cotejar la cabecera con el manual en inglés: a su PDF le falta la página 278.",
+      "provisional": "Se sigue el MJ."
     }
   ]
 }

@@ -326,3 +326,9 @@
 - **Fuente**: MJ 161
 - **Duda**: El Apéndice A del MJ nombra dos conjuros de druida que el Apéndice D no describe: curar heridas luminosas (nivel 2) y sanar heridas luminosas (nivel 3). Parecen repetir curar y sanar heridas ligeras.
 - **Decisión provisional**: No se cargan.
+
+### Hechizar persona o mamífero (druida)
+
+- **Fuente**: MJ 280; PHB 278-279
+- **Duda**: No se ha podido cotejar la cabecera con el manual en inglés: a su PDF le falta la página 278.
+- **Decisión provisional**: Se sigue el MJ.
