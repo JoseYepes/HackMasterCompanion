@@ -24147,6 +24147,1470 @@
       ],
       "summary": "Igual que el conjuro de clérigo de 5.º nivel vegetación espinosa.",
       "pending": []
+    },
+    {
+      "slug": "bosque-alucinatorio",
+      "name": "Bosque alucinatorio",
+      "searchName": "bosque alucinatorio",
+      "class": "Druid",
+      "level": 4,
+      "schools": [
+        "Ilusión/Fantasma"
+      ],
+      "reversible": true,
+      "range": "80 yardas",
+      "components": "V, S",
+      "duration": "Permanente",
+      "castingTime": "7 segmentos",
+      "areaOfEffect": "Cuadrado de 40' de lado por nivel",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "284"
+        }
+      ],
+      "summary": "Hace aparecer un bosque ilusorio que todos toman por real, incluso al tocarlo, salvo los druidas y criaturas del bosque como dríadas o ents. Dura hasta que lo quite su inverso o un disipar magia.",
+      "pending": []
+    },
+    {
+      "slug": "convocar-animales-i",
+      "name": "Convocar animales I",
+      "searchName": "convocar animales i",
+      "class": "Druid",
+      "level": 4,
+      "schools": [
+        "Conjuración/Convocación"
+      ],
+      "reversible": false,
+      "range": "Radio de 1 milla",
+      "components": "V, S",
+      "duration": "Especial",
+      "castingTime": "7 segmentos",
+      "areaOfEffect": "Especial",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "284"
+        }
+      ],
+      "summary": "Acuden hasta ocho animales, normales o gigantes, de 4 DG o menos y de la clase que se nombre, si los hay dentro del alcance. Se puede probar con tres clases distintas. Ayudan hasta que acabe la lucha o la misión.",
+      "pending": []
+    },
+    {
+      "slug": "crecer",
+      "name": "Crecer",
+      "searchName": "crecer",
+      "class": "Druid",
+      "level": 4,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": false,
+      "range": "3 yardas por nivel",
+      "components": "V, S, M",
+      "duration": "Instantáneo",
+      "castingTime": "3 segmentos",
+      "areaOfEffect": "1 criatura",
+      "savingThrow": "Niega",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "285"
+        }
+      ],
+      "summary": "Igual que el conjuro de mago de 3.er nivel crecer.",
+      "pending": []
+    },
+    {
+      "slug": "curar-heridas-graves",
+      "name": "Curar heridas graves",
+      "searchName": "curar heridas graves",
+      "class": "Druid",
+      "level": 4,
+      "schools": [
+        "Nigromancia"
+      ],
+      "reversible": true,
+      "reverse": "Causar heridas graves",
+      "range": "Toque",
+      "components": "V, S",
+      "duration": "Permanente",
+      "castingTime": "7 segmentos",
+      "areaOfEffect": "Criatura tocada",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "285"
+        }
+      ],
+      "summary": "Igual que el conjuro de clérigo de 4.º nivel curar heridas graves, salvo el tiempo de lanzamiento.",
+      "pending": []
+    },
+    {
+      "slug": "disipar-magia",
+      "name": "Disipar magia",
+      "searchName": "disipar magia",
+      "class": "Druid",
+      "level": 4,
+      "schools": [
+        "Abjuración"
+      ],
+      "reversible": false,
+      "range": "60 yardas",
+      "components": "V, S",
+      "duration": "Instantáneo",
+      "castingTime": "6 segmentos",
+      "areaOfEffect": "Cubo de 30' de lado o 1 objeto",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "285"
+        }
+      ],
+      "summary": "Igual que el conjuro de mago de 3.er nivel disipar magia, salvo los datos de la cabecera.",
+      "pending": []
+    },
+    {
+      "slug": "hablar-con-las-plantas",
+      "name": "Hablar con las plantas",
+      "searchName": "hablar con las plantas",
+      "class": "Druid",
+      "level": 4,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": false,
+      "range": "0",
+      "components": "V, S, M",
+      "duration": "1 asalto por nivel",
+      "castingTime": "1 turno",
+      "areaOfEffect": "Radio de 30'",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "285"
+        }
+      ],
+      "summary": "El druida se entiende de forma muy básica con cualquier vegetal, hongos y monstruos vegetales incluidos, y manda un poco sobre las plantas normales: que se aparten, que enreden a alguien o que lo suelten. No pueden desplazarse.",
+      "pending": []
+    },
+    {
+      "slug": "llamar-criaturas-del-bosque",
+      "name": "Llamar criaturas del bosque",
+      "searchName": "llamar criaturas del bosque",
+      "class": "Druid",
+      "level": 4,
+      "schools": [
+        "Conjuración/Convocación"
+      ],
+      "reversible": false,
+      "range": "100 yardas por nivel",
+      "components": "V, S, M",
+      "duration": "Especial",
+      "castingTime": "Especial",
+      "areaOfEffect": "Especial",
+      "savingThrow": "Niega",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "285"
+        }
+      ],
+      "summary": "Al aire libre, atrae a un tipo de criatura del bosque (centauros, dríadas, un unicornio…) según una tabla de probabilidades, tras hasta dos turnos de llamada. Salvan con -4. Vienen dispuestas a ayudar, pero si hay alguien maligno en el grupo pueden huir.",
+      "pending": []
+    },
+    {
+      "slug": "pasar-por-la-piedra",
+      "name": "Pasar por la piedra",
+      "searchName": "pasar por la piedra",
+      "class": "Druid",
+      "level": 4,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": false,
+      "range": "Toque",
+      "components": "V, S",
+      "duration": "1 turno",
+      "castingTime": "4 segmentos",
+      "areaOfEffect": "1 criatura",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "286"
+        }
+      ],
+      "summary": "Igual que el conjuro de mago de 4.º nivel pasar por la piedra.",
+      "pending": []
+    },
+    {
+      "slug": "producir-fuego",
+      "name": "Producir fuego",
+      "searchName": "producir fuego",
+      "class": "Druid",
+      "level": 4,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": true,
+      "reverse": "Apagar fuego",
+      "range": "40 yardas",
+      "components": "V, S, M",
+      "duration": "1 asalto",
+      "castingTime": "7 segmentos",
+      "areaOfEffect": "Cuadrado de 12' de lado",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "286"
+        }
+      ],
+      "summary": "Prende un fuego normal que hace d4 de daño +1 por nivel a quien esté dentro e incendia lo que arda. Invertido (apagar fuego), extingue los fuegos normales de la zona.",
+      "pending": []
+    },
+    {
+      "slug": "proteccion-contra-el-relampago",
+      "name": "Protección contra el relámpago",
+      "searchName": "proteccion contra el relampago",
+      "class": "Druid",
+      "level": 4,
+      "schools": [
+        "Abjuración"
+      ],
+      "reversible": false,
+      "range": "Toque",
+      "components": "V, S, M",
+      "duration": "Especial",
+      "castingTime": "7 segmentos",
+      "areaOfEffect": "1 criatura",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "286"
+        }
+      ],
+      "summary": "Dura hasta un turno por nivel. Sobre el propio druida, lo hace invulnerable a la electricidad hasta absorber 10 puntos de daño por nivel. Sobre otro, +4 a las salvaciones contra ella y mitad de daño.",
+      "pending": []
+    },
+    {
+      "slug": "puerta-vegetal",
+      "name": "Puerta vegetal",
+      "searchName": "puerta vegetal",
+      "class": "Druid",
+      "level": 4,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": false,
+      "range": "Toque",
+      "components": "V, S, M",
+      "duration": "Especial",
+      "castingTime": "7 segmentos",
+      "areaOfEffect": "Especial",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "286"
+        }
+      ],
+      "summary": "Abre un paso de 4' de ancho, 8' de alto y 12' de largo por nivel entre la vegetación, o permite esconderse dentro de un árbol. Dura un turno por nivel: el triple en un fresno y nueve veces más en un roble. Si el árbol cae o arde, quien siga dentro muere.",
+      "pending": []
+    },
+    {
+      "slug": "repeler-insectos",
+      "name": "Repeler insectos",
+      "searchName": "repeler insectos",
+      "class": "Druid",
+      "level": 4,
+      "schools": [
+        "Abjuración",
+        "Alteración"
+      ],
+      "reversible": false,
+      "range": "0",
+      "components": "V, S, M",
+      "duration": "1 turno por nivel",
+      "castingTime": "1 asalto",
+      "areaOfEffect": "Radio de 10'",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "286"
+        }
+      ],
+      "summary": "Una barrera invisible detiene a los insectos normales y a los gigantes con menos DG que un tercio del nivel del druida. Los mayores solo entran si salvan, y sufren d6 de daño. No sirve contra arañas ni ciempiés.",
+      "pending": []
+    },
+    {
+      "slug": "retener-planta",
+      "name": "Retener planta",
+      "searchName": "retener planta",
+      "class": "Druid",
+      "level": 4,
+      "schools": [
+        "Encantamiento/Hechizo"
+      ],
+      "reversible": false,
+      "range": "80 yardas",
+      "components": "V, S",
+      "duration": "1 asalto por nivel",
+      "castingTime": "7 segmentos",
+      "areaOfEffect": "d4 plantas en un cuadrado de 40' de lado",
+      "savingThrow": "Niega",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "286"
+        }
+      ],
+      "summary": "Inmoviliza y hace callar a plantas, hongos y monstruos vegetales, o a un cuadrado de 4 a 16 yardas de hierba o moho. Salvan con -4 si es una, -2 si son dos, -1 si son tres y sin penalizador si son cuatro.",
+      "pending": []
+    },
+    {
+      "slug": "zona-de-control-de-temperatura",
+      "name": "Zona de control de temperatura",
+      "searchName": "zona de control de temperatura",
+      "class": "Druid",
+      "level": 4,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": false,
+      "range": "0",
+      "components": "V, S, M",
+      "duration": "4 turnos + 1 turno por nivel",
+      "castingTime": "7 segmentos",
+      "areaOfEffect": "Radio de 10'",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "286"
+        }
+      ],
+      "summary": "Sube o baja la temperatura alrededor del druida hasta 10 °F por nivel. Un ataque de calor o frío más intenso hace 5 puntos menos de daño por nivel, después de la salvación, y acaba con el conjuro.",
+      "pending": []
+    },
+    {
+      "slug": "caparazon-antivegetal",
+      "name": "Caparazón antivegetal",
+      "searchName": "caparazon antivegetal",
+      "class": "Druid",
+      "level": 5,
+      "schools": [
+        "Abjuración"
+      ],
+      "reversible": false,
+      "range": "0",
+      "components": "V, S",
+      "duration": "1 turno por nivel",
+      "castingTime": "8 segmentos",
+      "areaOfEffect": "Diámetro de 15'",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "287"
+        }
+      ],
+      "summary": "Una barrera invisible que se mueve con el druida protege a los de dentro de las criaturas vegetales. Se rompe si se empuja contra ellas.",
+      "pending": []
+    },
+    {
+      "slug": "comulgar-con-la-naturaleza",
+      "name": "Comulgar con la naturaleza",
+      "searchName": "comulgar con la naturaleza",
+      "class": "Druid",
+      "level": 5,
+      "schools": [
+        "Adivinación"
+      ],
+      "reversible": false,
+      "range": "0",
+      "components": "V, S",
+      "duration": "Especial",
+      "castingTime": "1 turno",
+      "areaOfEffect": "Especial",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "287"
+        }
+      ],
+      "summary": "El druida averigua un dato por nivel sobre el entorno: suelo, plantas, minerales, agua, habitantes o criaturas poderosas. Llega a una milla por nivel al aire libre y a 10 yardas por nivel en cuevas. No funciona en mazmorras ni ciudades.",
+      "pending": []
+    },
+    {
+      "slug": "controlar-los-vientos",
+      "name": "Controlar los vientos",
+      "searchName": "controlar los vientos",
+      "class": "Druid",
+      "level": 5,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": false,
+      "range": "0",
+      "components": "V, S",
+      "duration": "1 turno por nivel",
+      "castingTime": "8 segmentos",
+      "areaOfEffect": "Radio de 40' por nivel",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "287"
+        }
+      ],
+      "summary": "Sube o baja la fuerza del viento un grado por cada tres niveles, a razón de 3 millas por hora cada asalto, desde brisa hasta huracán. Alrededor del druida queda un ojo en calma de 40' de radio, menor si el lugar es pequeño.",
+      "pending": []
+    },
+    {
+      "slug": "convocar-animales-ii",
+      "name": "Convocar animales II",
+      "searchName": "convocar animales ii",
+      "class": "Druid",
+      "level": 5,
+      "schools": [
+        "Conjuración/Convocación"
+      ],
+      "reversible": false,
+      "range": "60 yardas por nivel",
+      "components": "V, S",
+      "duration": "Especial",
+      "castingTime": "8 segmentos",
+      "areaOfEffect": "Especial",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "287"
+        }
+      ],
+      "summary": "Como convocar animales I, pero acuden hasta seis animales de 8 DG o menos, o doce de 4 DG o menos.",
+      "pending": []
+    },
+    {
+      "slug": "crecimiento-animal",
+      "name": "Crecimiento animal",
+      "searchName": "crecimiento animal",
+      "class": "Druid",
+      "level": 5,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": true,
+      "reverse": "Encoger animal",
+      "range": "80 yardas",
+      "components": "V, S, M",
+      "duration": "1 asalto por nivel",
+      "castingTime": "8 segmentos",
+      "areaOfEffect": "Hasta 8 animales en un cubo de 20' de lado",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "287"
+        }
+      ],
+      "summary": "Igual que el conjuro de mago de 5.º nivel crecimiento animal, salvo el alcance y el tiempo de lanzamiento.",
+      "pending": []
+    },
+    {
+      "slug": "muro-de-fuego",
+      "name": "Muro de fuego",
+      "searchName": "muro de fuego",
+      "class": "Druid",
+      "level": 5,
+      "schools": [
+        "Evocación"
+      ],
+      "reversible": false,
+      "range": "80 yardas",
+      "components": "V, S, M",
+      "duration": "Especial",
+      "castingTime": "8 segmentos",
+      "areaOfEffect": "Especial",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "287"
+        }
+      ],
+      "summary": "Igual que el conjuro de mago de 4.º nivel muro de fuego, salvo el alcance y el tiempo de lanzamiento.",
+      "pending": []
+    },
+    {
+      "slug": "palos-a-serpientes",
+      "name": "Palos a serpientes",
+      "searchName": "palos a serpientes",
+      "class": "Druid",
+      "level": 5,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": true,
+      "reverse": "Serpientes a palos",
+      "range": "30 yardas",
+      "components": "V, S, M",
+      "duration": "2 asaltos por nivel",
+      "castingTime": "7 segmentos",
+      "areaOfEffect": "d4 palos + 1 palo por nivel en un cubo de 10'",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "288"
+        }
+      ],
+      "summary": "Igual que el conjuro de clérigo de 4.º nivel palos a serpientes.",
+      "pending": []
+    },
+    {
+      "slug": "pasar-por-las-plantas",
+      "name": "Pasar por las plantas",
+      "searchName": "pasar por las plantas",
+      "class": "Druid",
+      "level": 5,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": false,
+      "range": "Toque",
+      "components": "V, S, M",
+      "duration": "Especial",
+      "castingTime": "8 segmentos",
+      "areaOfEffect": "Especial",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "288"
+        }
+      ],
+      "summary": "El druida entra en un árbol y sale, un asalto después, de otro vivo de la misma clase: a 600 yardas como mucho si es un roble, 540 si es un fresno y así hasta 180. Puede quedarse dentro un asalto por nivel; si talan o queman el árbol y no sale a tiempo, muere.",
+      "pending": []
+    },
+    {
+      "slug": "piedras-aguzadas",
+      "name": "Piedras aguzadas",
+      "searchName": "piedras aguzadas",
+      "class": "Druid",
+      "level": 5,
+      "schools": [
+        "Alteración",
+        "Encantamiento"
+      ],
+      "reversible": false,
+      "range": "30 yardas",
+      "components": "V, S, M",
+      "duration": "3d4 turnos + 1 por nivel",
+      "castingTime": "6 segmentos",
+      "areaOfEffect": "Cuadrado de 10' por nivel, 1 punta por pie²",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "288"
+        }
+      ],
+      "summary": "Igual que el conjuro de clérigo de 4.º nivel piedras aguzadas.",
+      "pending": []
+    },
+    {
+      "slug": "plaga-de-insectos",
+      "name": "Plaga de insectos",
+      "searchName": "plaga de insectos",
+      "class": "Druid",
+      "level": 5,
+      "schools": [
+        "Conjuración/Convocación"
+      ],
+      "reversible": false,
+      "range": "120 yardas",
+      "components": "V, S, M",
+      "duration": "2 asaltos por nivel",
+      "castingTime": "1 turno",
+      "areaOfEffect": "Nube de 180' × 60'",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "288"
+        }
+      ],
+      "summary": "Igual que el conjuro de clérigo de 5.º nivel plaga de insectos.",
+      "pending": []
+    },
+    {
+      "slug": "proteccion-contra-el-acido",
+      "name": "Protección contra el ácido",
+      "searchName": "proteccion contra el acido",
+      "class": "Druid",
+      "level": 5,
+      "schools": [
+        "Abjuración"
+      ],
+      "reversible": false,
+      "range": "Toque",
+      "components": "V, S, M",
+      "duration": "Especial",
+      "castingTime": "8 segmentos",
+      "areaOfEffect": "1 criatura",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "288"
+        }
+      ],
+      "summary": "Dura hasta un turno por nivel. Sobre el propio druida, lo hace invulnerable al ácido hasta absorber 10 puntos de daño por nivel. Sobre otro, +4 a las salvaciones contra ácido y mitad de daño.",
+      "pending": []
+    },
+    {
+      "slug": "proteccion-contra-petrificacion",
+      "name": "Protección contra petrificación",
+      "searchName": "proteccion contra petrificacion",
+      "class": "Druid",
+      "level": 5,
+      "schools": [
+        "Abjuración"
+      ],
+      "reversible": false,
+      "range": "Toque",
+      "components": "V, S, M",
+      "duration": "Especial",
+      "castingTime": "5 segmentos",
+      "areaOfEffect": "1 criatura",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "288"
+        }
+      ],
+      "summary": "La criatura tocada no puede ser convertida en piedra, ni por la mirada de un basilisco ni por conjuros.",
+      "pending": []
+    },
+    {
+      "slug": "rayo-de-luna",
+      "name": "Rayo de luna",
+      "searchName": "rayo de luna",
+      "class": "Druid",
+      "level": 5,
+      "schools": [
+        "Evocación",
+        "Alteración"
+      ],
+      "reversible": false,
+      "range": "60 yardas + 10 yardas por nivel",
+      "components": "V, S, M",
+      "duration": "1 asalto por nivel",
+      "castingTime": "7 segmentos",
+      "areaOfEffect": "Radio de 5' + especial",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "288"
+        }
+      ],
+      "summary": "Un haz de luz de luna ilumina donde señale el druida, que puede moverlo o atenuarlo. Lo que toca se ve bien y a 10 yardas alrededor se distingue algo. No estorba a la infravisión y puede transformar a un licántropo.",
+      "pending": []
+    },
+    {
+      "slug": "sanar-heridas-graves",
+      "name": "Sanar heridas graves",
+      "searchName": "sanar heridas graves",
+      "class": "Druid",
+      "level": 5,
+      "schools": [
+        "Nigromancia"
+      ],
+      "reversible": false,
+      "range": "5' por nivel",
+      "components": "V, S",
+      "duration": "Permanente",
+      "castingTime": "5 segmentos",
+      "areaOfEffect": "1 criatura",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "288"
+        }
+      ],
+      "summary": "Igual que el conjuro de clérigo de 5.º nivel sanar heridas graves.",
+      "pending": []
+    },
+    {
+      "slug": "transmutar-piedra-en-barro",
+      "name": "Transmutar piedra en barro",
+      "searchName": "transmutar piedra en barro",
+      "class": "Druid",
+      "level": 5,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": true,
+      "reverse": "Transmutar barro en roca",
+      "range": "160 yardas",
+      "components": "V, S, M",
+      "duration": "Especial",
+      "castingTime": "8 segmentos",
+      "areaOfEffect": "Cubo de 20' de lado por nivel",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "288"
+        }
+      ],
+      "summary": "Igual que el conjuro de mago de 5.º nivel transmutar piedra en barro, salvo el alcance y el tiempo de lanzamiento.",
+      "pending": []
+    },
+    {
+      "slug": "trasmigracion-menor",
+      "name": "Trasmigración menor",
+      "searchName": "trasmigracion menor",
+      "class": "Druid",
+      "level": 5,
+      "schools": [
+        "Nigromancia"
+      ],
+      "reversible": false,
+      "range": "Toque",
+      "components": "V, S",
+      "duration": "Permanente",
+      "castingTime": "1 turno",
+      "areaOfEffect": "1 persona",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "289"
+        }
+      ],
+      "summary": "Devuelve a la vida, en otro cuerpo, a quien murió hace una semana o menos, sin tiradas de resurrección. Una tabla decide el animal en que vuelve; con 86-00 conserva su cuerpo, pero de noche se vuelve animal. Recuerda casi toda su vida anterior.",
+      "pending": []
+    },
+    {
+      "slug": "caparazon-antianimal",
+      "name": "Caparazón antianimal",
+      "searchName": "caparazon antianimal",
+      "class": "Druid",
+      "level": 6,
+      "schools": [
+        "Abjuración"
+      ],
+      "reversible": false,
+      "range": "0",
+      "components": "V, S, M",
+      "duration": "1 turno por nivel",
+      "castingTime": "1 asalto",
+      "areaOfEffect": "Radio de 10'",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "289"
+        }
+      ],
+      "summary": "Una semiesfera de fuerza no deja entrar a ninguna criatura viva que sea animal en todo o en parte, gigantes y sprites incluidos. No detiene a muertos vivientes, gólems, elementales ni seres conjurados. Se rompe si se empuja contra alguien.",
+      "pending": []
+    },
+    {
+      "slug": "conjurar-elemental-de-fuego",
+      "name": "Conjurar elemental de fuego",
+      "searchName": "conjurar elemental de fuego",
+      "class": "Druid",
+      "level": 6,
+      "schools": [
+        "Conjuración/Convocación"
+      ],
+      "reversible": true,
+      "reverse": "Expulsar elemental de fuego",
+      "range": "80 yardas",
+      "components": "V, S",
+      "duration": "1 turno por nivel",
+      "castingTime": "6 asaltos",
+      "areaOfEffect": "Especial",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "289"
+        }
+      ],
+      "summary": "Trae del Plano del Fuego un elemental de 12 DG (60 %) o de 16 (20 %), de 2 a 4 salamandras (9 %), un ifrit (4 %) o un elemental de 21 a 24 DG (2 %). Ayuda al druida sin que tenga que concentrarse y no se vuelve contra él.",
+      "pending": []
+    },
+    {
+      "slug": "convocar-animales-iii",
+      "name": "Convocar animales III",
+      "searchName": "convocar animales iii",
+      "class": "Druid",
+      "level": 6,
+      "schools": [
+        "Conjuración/Convocación"
+      ],
+      "reversible": false,
+      "range": "100 yardas por nivel",
+      "components": "V, S",
+      "duration": "Especial",
+      "castingTime": "9 segmentos",
+      "areaOfEffect": "Especial",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "289"
+        }
+      ],
+      "summary": "Como convocar animales I, pero acuden hasta cuatro animales de 16 DG o menos, ocho de 8 DG o menos, o dieciséis de hasta 4 DG.",
+      "pending": []
+    },
+    {
+      "slug": "convocar-el-clima",
+      "name": "Convocar el clima",
+      "searchName": "convocar el clima",
+      "class": "Druid",
+      "level": 6,
+      "schools": [
+        "Conjuración/Convocación"
+      ],
+      "reversible": false,
+      "range": "0",
+      "components": "V, S",
+      "duration": "Especial",
+      "castingTime": "1 turno",
+      "areaOfEffect": "Especial",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "289"
+        }
+      ],
+      "summary": "Provoca un tiempo propio del lugar y la estación, que llega d12+5 turnos después y afecta de 1 a 100 millas cuadradas. El druida no lo controla: puede durar desde un turno hasta días. Solo se disipa antes de que se complete.",
+      "pending": []
+    },
+    {
+      "slug": "curar-heridas-criticas",
+      "name": "Curar heridas críticas",
+      "searchName": "curar heridas criticas",
+      "class": "Druid",
+      "level": 6,
+      "schools": [
+        "Nigromancia"
+      ],
+      "reversible": true,
+      "reverse": "Causar heridas críticas",
+      "range": "Toque",
+      "components": "V, S",
+      "duration": "Permanente",
+      "castingTime": "7 segmentos",
+      "areaOfEffect": "Criatura tocada",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "290"
+        }
+      ],
+      "summary": "Igual que el conjuro de clérigo de 5.º nivel curar heridas críticas, salvo el tiempo de lanzamiento.",
+      "pending": []
+    },
+    {
+      "slug": "debilidad-mental",
+      "name": "Debilidad mental",
+      "searchName": "debilidad mental",
+      "class": "Druid",
+      "level": 6,
+      "schools": [
+        "Encantamiento/Hechizo"
+      ],
+      "reversible": false,
+      "range": "10 yardas por nivel",
+      "components": "V, S, M",
+      "duration": "Permanente",
+      "castingTime": "5 segmentos",
+      "areaOfEffect": "1 criatura",
+      "savingThrow": "Niega",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "290"
+        }
+      ],
+      "summary": "Igual que el conjuro de mago de 5.º nivel debilidad mental.",
+      "pending": []
+    },
+    {
+      "slug": "expulsar-madera",
+      "name": "Expulsar madera",
+      "searchName": "expulsar madera",
+      "class": "Druid",
+      "level": 6,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": false,
+      "range": "0",
+      "components": "V, S",
+      "duration": "1 asalto por nivel",
+      "castingTime": "9 segmentos",
+      "areaOfEffect": "20' por nivel × 120'",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "290"
+        }
+      ],
+      "summary": "Unas ondas de fuerza empujan a 40' por asalto todo lo que sea de madera, también lo mágico, y arrastran a quien lo lleve. Lo sujeto de menos de 3 pulgadas se astilla; lo sujeto más grueso aguanta. El druida puede irse o hacer otra cosa.",
+      "pending": []
+    },
+    {
+      "slug": "muro-de-espinas",
+      "name": "Muro de espinas",
+      "searchName": "muro de espinas",
+      "class": "Druid",
+      "level": 6,
+      "schools": [
+        "Conjuración/Convocación"
+      ],
+      "reversible": false,
+      "range": "80 yardas",
+      "components": "V, S",
+      "duration": "1 turno por nivel",
+      "castingTime": "9 segmentos",
+      "areaOfEffect": "Un cubo de 10' de lado por nivel",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "290"
+        }
+      ],
+      "summary": "Una barrera de zarzas hace 8 puntos de daño más la CA de quien la cruza (sin Destreza) por cada 10' de grosor. Cortarla lleva cuatro turnos cada 10'; el fuego mágico la quema en dos. Con 5' de grosor hace la mitad. No estorba a los druidas.",
+      "pending": []
+    },
+    {
+      "slug": "roble-viviente",
+      "name": "Roble viviente",
+      "searchName": "roble viviente",
+      "class": "Druid",
+      "level": 6,
+      "schools": [
+        "Encantamiento"
+      ],
+      "reversible": false,
+      "range": "Toque",
+      "components": "V, S, M",
+      "duration": "1 día por nivel",
+      "castingTime": "1 turno",
+      "areaOfEffect": "1 roble",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "290"
+        }
+      ],
+      "summary": "Un árbol guarda un lugar y se anima cuando se cumple una frase de hasta una palabra por nivel: CA 0, dos ataques por asalto y movimiento 30'. Según su tamaño tiene 7-8, 9-10 u 11-12 DG y hace 2d8, 3d6 o 4d6 de daño. Solo uno a la vez.",
+      "pending": []
+    },
+    {
+      "slug": "semillas-de-fuego",
+      "name": "Semillas de fuego",
+      "searchName": "semillas de fuego",
+      "class": "Druid",
+      "level": 6,
+      "schools": [
+        "Conjuración"
+      ],
+      "reversible": false,
+      "range": "Toque",
+      "components": "V, S, M",
+      "duration": "Especial",
+      "castingTime": "1 asalto por semilla",
+      "areaOfEffect": "Especial",
+      "savingThrow": "1/2",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "291"
+        }
+      ],
+      "summary": "Convierte hasta cuatro bellotas en proyectiles (40 yardas, 2d8 de daño en 10' de diámetro; sin salvación para quien recibe el impacto) u ocho bayas de acebo en trampas que arden con una palabra (d8 en 5' de diámetro). Duran un turno por nivel.",
+      "pending": []
+    },
+    {
+      "slug": "transito-mediante-las-plantas",
+      "name": "Tránsito mediante las plantas",
+      "searchName": "transito mediante las plantas",
+      "class": "Druid",
+      "level": 6,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": false,
+      "range": "Toque",
+      "components": "V, S",
+      "duration": "Especial",
+      "castingTime": "4 segmentos",
+      "areaOfEffect": "Especial",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "291"
+        }
+      ],
+      "summary": "El druida entra en una planta viva de tamaño humano o mayor y sale en un asalto por otra de la misma especie, a cualquier distancia. Hay un 20 % de desviarse de 1 a 100 millas, un 1 % menos por nivel. Muere si destruyen la planta en la que está.",
+      "pending": []
+    },
+    {
+      "slug": "transmutar-agua-en-polvo",
+      "name": "Transmutar agua en polvo",
+      "searchName": "transmutar agua en polvo",
+      "class": "Druid",
+      "level": 6,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": true,
+      "reverse": "Transmutar polvo en agua",
+      "range": "60 yardas",
+      "components": "V, S, M",
+      "duration": "Permanente",
+      "castingTime": "8 segmentos",
+      "areaOfEffect": "1 yarda³ por nivel",
+      "savingThrow": "Especial",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "291"
+        }
+      ],
+      "summary": "Igual que el conjuro de mago de 6.º nivel transmutar agua en polvo, salvo los datos de la cabecera.",
+      "pending": []
+    },
+    {
+      "slug": "animar-la-roca",
+      "name": "Animar la roca",
+      "searchName": "animar la roca",
+      "class": "Druid",
+      "level": 7,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": false,
+      "range": "40 yardas",
+      "components": "V, S, M",
+      "duration": "1 asalto por nivel",
+      "castingTime": "1 asalto",
+      "areaOfEffect": "2 pies³ por nivel",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "291"
+        }
+      ],
+      "summary": "Un objeto de piedra suelto se mueve y obedece una orden breve cada vez. Tiene CA 5 o mejor, d3 puntos de golpe por pie cúbico, ataca como el druida y hace hasta d2 de daño por nivel.",
+      "pending": []
+    },
+    {
+      "slug": "carro-de-sustarre",
+      "name": "Carro de Sustarre",
+      "searchName": "carro de sustarre",
+      "class": "Druid",
+      "level": 7,
+      "schools": [
+        "Evocación"
+      ],
+      "reversible": false,
+      "range": "10 yardas",
+      "components": "V, S, M",
+      "duration": "12 horas",
+      "castingTime": "1 turno",
+      "areaOfEffect": "Especial",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "292"
+        }
+      ],
+      "summary": "Un carro de fuego con dos caballos lleva al druida y a siete pasajeros, a 24 por tierra y 48 por el aire. A 5' o menos quema (2d4 por asalto) a quien no esté protegido ni salve contra petrificación. Carro y caballos: CA 2, 30 puntos cada uno, solo dañados por armas mágicas o agua. Una vez por semana.",
+      "pending": []
+    },
+    {
+      "slug": "confusion",
+      "name": "Confusión",
+      "searchName": "confusion",
+      "class": "Druid",
+      "level": 7,
+      "schools": [
+        "Encantamiento/Hechizo"
+      ],
+      "reversible": false,
+      "range": "80 yardas",
+      "components": "V, S, M",
+      "duration": "1 asalto por nivel",
+      "castingTime": "1 asalto",
+      "areaOfEffect": "d4 criaturas en un cuadrado de 40' de lado",
+      "savingThrow": "Especial",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "292"
+        }
+      ],
+      "summary": "Igual que el conjuro de mago de 4.º nivel confusión, salvo los datos de la cabecera.",
+      "pending": []
+    },
+    {
+      "slug": "conjurar-elemental-de-tierra",
+      "name": "Conjurar elemental de tierra",
+      "searchName": "conjurar elemental de tierra",
+      "class": "Druid",
+      "level": 7,
+      "schools": [
+        "Conjuración/Convocación"
+      ],
+      "reversible": false,
+      "range": "40 yardas",
+      "components": "V, S",
+      "duration": "1 turno por nivel",
+      "castingTime": "1 turno",
+      "areaOfEffect": "Especial",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "292"
+        }
+      ],
+      "summary": "Acude un elemental de tierra de 12 DG (60 %), 16 DG (35 %) o de 21 a 24 DG (5 %), que trata al druida como a un amigo y cumple sus órdenes.",
+      "pending": []
+    },
+    {
+      "slug": "controlar-el-clima",
+      "name": "Controlar el clima",
+      "searchName": "controlar el clima",
+      "class": "Druid",
+      "level": 7,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": false,
+      "range": "0",
+      "components": "V, S, M",
+      "duration": "4d6 horas",
+      "castingTime": "1 turno",
+      "areaOfEffect": "Área de 4d4 millas de lado",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "292"
+        }
+      ],
+      "summary": "Igual que el conjuro de mago de 6.º nivel controlar el clima.",
+      "pending": []
+    },
+    {
+      "slug": "dedo-de-muerte",
+      "name": "Dedo de muerte",
+      "searchName": "dedo de muerte",
+      "class": "Druid",
+      "level": 7,
+      "schools": [
+        "Nigromancia"
+      ],
+      "reversible": false,
+      "range": "60 yardas",
+      "components": "V, S",
+      "duration": "Permanente",
+      "castingTime": "5 segmentos",
+      "areaOfEffect": "1 criatura",
+      "savingThrow": "Niega",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "292"
+        }
+      ],
+      "summary": "Igual que el conjuro de mago de 7.º nivel dedo de muerte.",
+      "pending": []
+    },
+    {
+      "slug": "mutar-cayado",
+      "name": "Mutar cayado",
+      "searchName": "mutar cayado",
+      "class": "Druid",
+      "level": 7,
+      "schools": [
+        "Evocación",
+        "Encantamiento"
+      ],
+      "reversible": false,
+      "range": "Toque",
+      "components": "V, S, M",
+      "duration": "Especial",
+      "castingTime": "4 segmentos",
+      "areaOfEffect": "El cayado del lanzador",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "292"
+        }
+      ],
+      "summary": "Un cayado preparado durante 56 días se convierte en un ser parecido a un ent, de 12 DG, 40 puntos de golpe y CA 0, con dos ataques de 4d6 por asalto. Obedece un turno por nivel y puede repetirse a las 24 horas, salvo que lo destruyan.",
+      "pending": []
+    },
+    {
+      "slug": "perdicion-reptante",
+      "name": "Perdición reptante",
+      "searchName": "perdicion reptante",
+      "class": "Druid",
+      "level": 7,
+      "schools": [
+        "Conjuración/Convocación"
+      ],
+      "reversible": false,
+      "range": "0",
+      "components": "V, S",
+      "duration": "4 asaltos por nivel",
+      "castingTime": "1 asalto",
+      "areaOfEffect": "Especial",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "292"
+        }
+      ],
+      "summary": "Una alfombra de 500 a 1000 bichos venenosos avanza 10' por asalto hacia donde mande el druida. Cada uno hace 1 punto de daño y muere. Más allá de 80 yardas del druida pierde 50 por cada 10 yardas.",
+      "pending": []
+    },
+    {
+      "slug": "provocar-tiempo-inclemente",
+      "name": "Provocar tiempo inclemente",
+      "searchName": "provocar tiempo inclemente",
+      "class": "Druid",
+      "level": 7,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": false,
+      "range": "0",
+      "components": "V, S, M",
+      "duration": "2d12 horas",
+      "castingTime": "1 turno",
+      "areaOfEffect": "Área de 4d4 millas de lado",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "293"
+        }
+      ],
+      "summary": "Como controlar el clima, pero solo para traer mal tiempo que pueda darse en ese lugar: tornados, ventiscas, granizo… Una vez creado, el druida no lo controla.",
+      "pending": []
+    },
+    {
+      "slug": "rayo-de-sol",
+      "name": "Rayo de sol",
+      "searchName": "rayo de sol",
+      "class": "Druid",
+      "level": 7,
+      "schools": [
+        "Evocación",
+        "Alteración"
+      ],
+      "reversible": false,
+      "range": "10 yardas por nivel",
+      "components": "V, S, M",
+      "duration": "1 + d4 asaltos",
+      "castingTime": "4 segmentos",
+      "areaOfEffect": "Radio de 5' + especial",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "293"
+        }
+      ],
+      "summary": "Luz solar en la que solo cabe moverse. Ciega a quien no salve: d3 asaltos, 2d4 si usaba infravisión, o para siempre si le daña el sol (2d6 si salva). Muertos vivientes: 8d6 dentro, la mitad si salvan; 3d6 a 20' o menos, nada si salvan; los sensibles al sol pueden quedar destruidos si fallan. Los hongos sufren igual, sin salvación.",
+      "pending": []
+    },
+    {
+      "slug": "repeler-criaturas-y-plantas-vivas",
+      "name": "Repeler criaturas y plantas vivas",
+      "searchName": "repeler criaturas y plantas vivas",
+      "class": "Druid",
+      "level": 7,
+      "schools": [
+        "Abjuración"
+      ],
+      "reversible": false,
+      "range": "Lanzador",
+      "components": "V, S, M",
+      "duration": "1 turno por nivel",
+      "castingTime": "1 asalto",
+      "areaOfEffect": "Radio de 10'",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "293"
+        }
+      ],
+      "summary": "Reúne en uno los efectos de caparazón antianimal y caparazón antivegetal.",
+      "pending": []
+    },
+    {
+      "slug": "sanar-heridas-criticas",
+      "name": "Sanar heridas críticas",
+      "searchName": "sanar heridas criticas",
+      "class": "Druid",
+      "level": 7,
+      "schools": [
+        "Nigromancia"
+      ],
+      "reversible": false,
+      "range": "5' por nivel",
+      "components": "V, S",
+      "duration": "Permanente",
+      "castingTime": "5 segmentos",
+      "areaOfEffect": "1 criatura",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "293"
+        }
+      ],
+      "summary": "Igual que el conjuro de clérigo de 6.º nivel sanar heridas críticas.",
+      "pending": []
+    },
+    {
+      "slug": "tormenta-de-fuego",
+      "name": "Tormenta de fuego",
+      "searchName": "tormenta de fuego",
+      "class": "Druid",
+      "level": 7,
+      "schools": [
+        "Evocación"
+      ],
+      "reversible": true,
+      "reverse": "Apagar fuego",
+      "range": "160 yardas",
+      "components": "V, S",
+      "duration": "1 asalto",
+      "castingTime": "1 asalto",
+      "areaOfEffect": "Dos cubos de 10' de lado por nivel",
+      "savingThrow": "1/2",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "293"
+        }
+      ],
+      "summary": "Llena la zona de llamas: 2d8 de daño +1 por nivel dentro o a 10' o menos, la mitad si se salva. Invertido (apagar fuego), sofoca fuegos normales en el doble de área y mágicos en la normal; un 5 % por nivel de apagar a seres de fuego.",
+      "pending": []
+    },
+    {
+      "slug": "transmutar-metal-en-madera",
+      "name": "Transmutar metal en madera",
+      "searchName": "transmutar metal en madera",
+      "class": "Druid",
+      "level": 7,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": false,
+      "range": "80 yardas",
+      "components": "V, S, M",
+      "duration": "Permanente",
+      "castingTime": "1 asalto",
+      "areaOfEffect": "1 objeto metálico",
+      "savingThrow": "Especial",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "294"
+        }
+      ],
+      "summary": "Vuelve de madera un objeto de metal de hasta 10 libras por nivel. Los mágicos resisten un 90 % de las veces, y los que alguien lleva encima usan además su salvación. Solo un deseo lo revierte. No afecta a artefactos ni reliquias.",
+      "pending": []
+    },
+    {
+      "slug": "transmutar-roca-en-lava",
+      "name": "Transmutar roca en lava",
+      "searchName": "transmutar roca en lava",
+      "class": "Druid",
+      "level": 7,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": false,
+      "range": "20' por nivel",
+      "components": "V, S, M",
+      "duration": "Especial",
+      "castingTime": "7 segmentos",
+      "areaOfEffect": "2 pies³",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "294"
+        }
+      ],
+      "summary": "Igual que el conjuro de mago de 7.º nivel transmutar roca en lava.",
+      "pending": []
+    },
+    {
+      "slug": "trasmigrar",
+      "name": "Trasmigrar",
+      "searchName": "trasmigrar",
+      "class": "Druid",
+      "level": 7,
+      "schools": [
+        "Nigromancia"
+      ],
+      "reversible": false,
+      "range": "Toque",
+      "components": "V, S",
+      "duration": "Permanente",
+      "castingTime": "1 turno",
+      "areaOfEffect": "1 persona",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "294"
+        }
+      ],
+      "summary": "Como trasmigración menor, con otra tabla: hay también humanos, elfos grunge, gnomos y otros seres, y con 86-00 decide el Máster. Quien pueda seguir en su clase conserva la mitad de niveles y puntos de golpe; con otra clase empieza a nivel 1; sin clase, tiene la mitad de puntos de golpe y de salvaciones.",
+      "pending": []
     }
   ],
   "rules": [
@@ -24726,6 +26190,184 @@
       "source": "MJ 280; PHB 278-279",
       "question": "No se ha podido cotejar la cabecera con el manual en inglés: a su PDF le falta la página 278.",
       "provisional": "Se sigue el MJ."
+    },
+    {
+      "id": "conjuro-57",
+      "subject": "Comulgar con la naturaleza",
+      "class": "Druid",
+      "slug": "comulgar-con-la-naturaleza",
+      "source": "MJ 287; PHB 287",
+      "question": "Al aire libre, el manual en inglés alcanza media milla por nivel; el MJ, una milla.",
+      "provisional": "Se sigue el MJ."
+    },
+    {
+      "id": "conjuro-58",
+      "subject": "Crecimiento animal",
+      "class": "Druid",
+      "slug": "crecimiento-animal",
+      "source": "MJ 287; PHB 286",
+      "question": "El manual en inglés dura 2 asaltos por nivel; el MJ, 1 asalto por nivel.",
+      "provisional": "Se sigue el MJ."
+    },
+    {
+      "id": "conjuro-59",
+      "subject": "Muro de fuego",
+      "class": "Druid",
+      "slug": "muro-de-fuego",
+      "source": "MJ 287; PHB 289",
+      "question": "El MJ lo iguala al de mago y es de Evocación. En el manual en inglés es de Conjuración/Convocación y tiene texto propio: cruzarlo hace 4d4 de daño +1 por nivel, y no 2d6 +1 por nivel como el de mago.",
+      "provisional": "Se sigue el MJ."
+    },
+    {
+      "id": "conjuro-60",
+      "subject": "Protección contra petrificación",
+      "class": "Druid",
+      "slug": "proteccion-contra-petrificacion",
+      "source": "MJ 288; PHB 288",
+      "question": "El MJ pone la duración «Especial» y no dice cuánto dura; el manual en inglés, 1 turno por nivel.",
+      "provisional": "Se sigue el MJ; conviene usar 1 turno por nivel."
+    },
+    {
+      "id": "conjuro-61",
+      "subject": "Trasmigración menor",
+      "class": "Druid",
+      "slug": "trasmigracion-menor",
+      "source": "MJ 289; PHB 287",
+      "question": "En la tabla, con 65-68 el MJ pone «pájaro carpintero» y el manual en inglés «Woodchuck», que es una marmota.",
+      "provisional": "No se cuenta en el resumen."
+    },
+    {
+      "id": "conjuro-62",
+      "subject": "Conjurar elemental de fuego",
+      "class": "Druid",
+      "slug": "conjurar-elemental-de-fuego",
+      "source": "MJ 289; PHB 289",
+      "question": "Las probabilidades del MJ suman 95 %: da un 60 % al elemental de 12 DG, y el manual en inglés, un 65 %.",
+      "provisional": "Se sigue el MJ; parece una errata."
+    },
+    {
+      "id": "conjuro-63",
+      "subject": "Debilidad mental",
+      "class": "Druid",
+      "slug": "debilidad-mental",
+      "source": "MJ 290, 220",
+      "question": "El Apéndice D remite al conjuro de mago de 6.º nivel, pero el MJ lo describe entre los de 5.º.",
+      "provisional": "El resumen remite al de 5.º nivel."
+    },
+    {
+      "id": "conjuro-64",
+      "subject": "Confusión",
+      "class": "Druid",
+      "slug": "confusion",
+      "source": "MJ 292; PHB 292",
+      "question": "En el MJ, la cabecera dura 1 asalto por nivel y el texto, 1 asalto más 1 por nivel. El manual en inglés da 1 asalto por nivel en los dos sitios.",
+      "provisional": "Se usa la cabecera."
+    },
+    {
+      "id": "conjuro-65",
+      "subject": "Conjurar elemental de tierra",
+      "class": "Druid",
+      "slug": "conjurar-elemental-de-tierra",
+      "source": "MJ 292; PHB 292",
+      "question": "El manual en inglés lo marca como reversible; el MJ, no.",
+      "provisional": "Se sigue el MJ."
+    },
+    {
+      "id": "conjuro-66",
+      "subject": "Controlar el clima",
+      "class": "Druid",
+      "slug": "controlar-el-clima",
+      "source": "MJ 292; PHB 292",
+      "question": "El manual en inglés dura 4d12 horas, como la versión de clérigo, y afecta a 4d4 millas cuadradas; el MJ dura 4d6 horas en un área de 4d4 millas de lado.",
+      "provisional": "Se sigue el MJ."
+    },
+    {
+      "id": "conjuro-67",
+      "subject": "Dedo de muerte",
+      "class": "Druid",
+      "slug": "dedo-de-muerte",
+      "source": "MJ 292; PHB 293",
+      "question": "En el manual en inglés es de Encantamiento/Hechizo, llega a 60 pies, pide componente material y no hace nada a quien salva. En el MJ es de Nigromancia, llega a 60 yardas, pide V, S y remite al de mago, que hace 2d8 + 1 de daño a quien salva.",
+      "provisional": "Se sigue el MJ."
+    },
+    {
+      "id": "conjuro-68",
+      "subject": "Provocar tiempo inclemente",
+      "class": "Druid",
+      "slug": "provocar-tiempo-inclemente",
+      "source": "MJ 293; PHB 291",
+      "question": "El manual en inglés afecta a 4d4 millas cuadradas; el MJ, a un área de 4d4 millas de lado.",
+      "provisional": "Se sigue el MJ."
+    },
+    {
+      "id": "conjuro-69",
+      "subject": "Rayo de sol",
+      "class": "Druid",
+      "slug": "rayo-de-sol",
+      "source": "MJ 293; PHB 294",
+      "question": "La cabecera del MJ dice que no hay salvación, pero su texto la pide; el manual en inglés pone «Especial».",
+      "provisional": "Se deja «No», como en el MJ, y el resumen cuenta cuándo se salva."
+    },
+    {
+      "id": "conjuro-70",
+      "subject": "Repeler criaturas y plantas vivas",
+      "class": "Druid",
+      "slug": "repeler-criaturas-y-plantas-vivas",
+      "source": "MJ 293; PHB 294",
+      "question": "El manual en inglés da un círculo de 10' de diámetro; el MJ, un radio de 10'.",
+      "provisional": "Se sigue el MJ."
+    },
+    {
+      "id": "conjuro-71",
+      "subject": "Transmutar roca en lava",
+      "class": "Druid",
+      "slug": "transmutar-roca-en-lava",
+      "source": "MJ 294; PHB 294",
+      "question": "El manual en inglés da 2 pies cúbicos por nivel, 1 asalto de lanzamiento y salvación especial; el MJ, 2 pies cúbicos en total, 7 segmentos y sin salvación.",
+      "provisional": "Se sigue el MJ."
+    },
+    {
+      "id": "conjuro-72",
+      "subject": "Trasmigrar",
+      "class": "Druid",
+      "slug": "trasmigrar",
+      "source": "MJ 294; PHB 293",
+      "question": "Quien vuelve con otra clase empieza a nivel 1; el manual en inglés añade que conserva la mitad de sus puntos de golpe, y el MJ no lo dice.",
+      "provisional": "Se sigue el MJ."
+    },
+    {
+      "id": "conjuro-73",
+      "subject": "General",
+      "source": "MJ 161",
+      "question": "El Apéndice A del MJ da otro nombre a varios conjuros de druida: «convocar animal I, II y III», «carro de Sustrae», «reincarnate» (trasmigrar) y «transmutar metal a madera».",
+      "provisional": "Se usan los nombres del Apéndice D."
+    },
+    {
+      "id": "conjuro-74",
+      "subject": "Rayo de sol",
+      "class": "Druid",
+      "slug": "rayo-de-sol",
+      "source": "MJ 293; PHB 294",
+      "question": "En el MJ, dentro del rayo no se puede hacer nada salvo moverse. En el manual en inglés es el druida quien puede crear un rayo en cada asalto en el que solo se mueva.",
+      "provisional": "Se sigue el MJ."
+    },
+    {
+      "id": "conjuro-75",
+      "subject": "Puerta vegetal",
+      "class": "Druid",
+      "slug": "puerta-vegetal",
+      "source": "MJ 286; PHB 285",
+      "question": "El manual en inglés tampoco funciona con plantas de Inteligencia mayor que 1; el MJ no lo dice.",
+      "provisional": "Se sigue el MJ."
+    },
+    {
+      "id": "conjuro-76",
+      "subject": "Muro de fuego",
+      "class": "Mage",
+      "slug": "muro-de-fuego",
+      "source": "MJ 214",
+      "question": "La descripción del documento dice 4d4 puntos de daño a 20'; el MJ dice d4.",
+      "provisional": "El resumen sigue el MJ; la descripción se deja como está en el documento."
     }
   ]
 }
