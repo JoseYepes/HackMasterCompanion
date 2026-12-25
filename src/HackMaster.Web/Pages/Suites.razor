@@ -1,11 +1,12 @@
 @page "/conjuntos"
+@page "/estilos"
 @inject GameData Data
 @inject PlayerSuites PlayerSuites
 @inject NavigationManager Navigation
 
-<PageTitle>Conjuntos · @AppInfo.Name</PageTitle>
+<PageTitle>Conjuntos de habilidades · @AppInfo.Name</PageTitle>
 
-<h1>Conjuntos</h1>
+<h1>Conjuntos de habilidades</h1>
 
 <p><a class="button-link" href="conjuntos/nuevo" data-testid="suite-create">Crear conjunto</a></p>
 
@@ -18,7 +19,7 @@
 </div>
 
 <section data-testid="custom-suites">
-    <h2>Conjuntos de habilidades (@_custom.Count)</h2>
+    <h2>Conjuntos personalizados (@_custom.Count)</h2>
     <SuiteList Suites="_custom" />
 </section>
 
@@ -27,13 +28,24 @@
     <SuiteList Suites="_official" />
 </section>
 
+<section data-testid="combat-styles">
+    <h2 @ref="_stylesTitle" tabindex="-1">Estilos de combate (@_styles.Count)</h2>
+    <StyleList Styles="_styles" />
+</section>
+
 @code {
     private const string Path = "conjuntos";
+
+    /// <summary>Dirección de los estilos antes de F019: abre esta página en su apartado.</summary>
+    private const string StylesPath = "estilos";
 
     private string _text = string.Empty;
     private string? _shownUri;
     private IReadOnlyList<SkillSuite> _custom = [];
     private IReadOnlyList<SkillSuite> _official = [];
+    private IReadOnlyList<CombatStyle> _styles = [];
+    private ElementReference _stylesTitle;
+    private bool _goToStyles;
 
     /// <summary>Los conjuntos del jugador se leen del dispositivo; al llegar se vuelve a filtrar.</summary>
     protected override Task OnInitializedAsync() => ReloadAsync();
@@ -54,6 +66,7 @@
 
         _shownUri = Navigation.Uri;
         var uri = new Uri(Navigation.Uri);
+        _goToStyles = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0] == StylesPath;
         var q = uri.Query.TrimStart('?')
             .Split('&', StringSplitOptions.RemoveEmptyEntries)
             .Select(part => part.Split('=', 2))
@@ -61,6 +74,23 @@
             .Select(pair => Uri.UnescapeDataString(pair[1].Replace('+', ' ')))
             .LastOrDefault();
         Show(q ?? string.Empty);
+    }
+
+    /// <summary>
+    /// Baja a los estilos si se entró por su dirección. Los parámetros llegan con los conjuntos del
+    /// dispositivo ya leídos, así que la lista no crece después y no mueve el apartado.
+    /// </summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_goToStyles)
+        {
+            return;
+        }
+
+        _goToStyles = false;
+        // Después del foco que FocusOnNavigate pone en el título de la página en este mismo dibujado.
+        await Task.Yield();
+        await _stylesTitle.FocusAsync();
     }
 
     private void OnSearchInput(ChangeEventArgs args)
@@ -84,5 +114,6 @@
         bool Matches(SkillSuite suite) => suite.SearchName.Contains(normalized, StringComparison.Ordinal);
         _custom = PlayerSuites.CustomSuites.Where(Matches).ToList();
         _official = Data.Suites.Where(suite => suite.Kind == SuiteKind.Official && Matches(suite)).ToList();
+        _styles = Data.Styles.Where(style => style.SearchName.Contains(normalized, StringComparison.Ordinal)).ToList();
     }
 }

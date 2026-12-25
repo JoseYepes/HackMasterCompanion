@@ -8,6 +8,12 @@
 
 **Input**: User description: "F019 — Conjuntos de habilidades con los estilos de combate dentro (cambia F002). Como jugador, quiero que la pestaña «Conjuntos» se llame «Conjuntos de habilidades» y que los estilos de combate estén dentro de ella, no en una pestaña aparte."
 
+## Clarifications
+
+### Session 2026-12-25
+
+- Q: ¿Los estilos van con un selector arriba o como tercer apartado al final? → A: al final.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - Encontrar los estilos dentro de los conjuntos (Priority: P1)
@@ -36,7 +42,7 @@ Como jugador, abro «Conjuntos de habilidades» y ahí tengo los conjuntos y los
 
 - **FR-001**: El menú, el título de la página, el de la pestaña del navegador y la pantalla de inicio DEBEN decir «Conjuntos de habilidades».
 - **FR-002**: El menú y la pantalla de inicio NO DEBEN tener una entrada aparte para los estilos.
-- **FR-003**: Los estilos DEBEN verse dentro de «Conjuntos de habilidades» [NEEDS CLARIFICATION: ¿como tercer apartado al final de la lista, o con un selector arriba?].
+- **FR-003**: Los estilos DEBEN verse dentro de «Conjuntos de habilidades» como tercer apartado, después de los conjuntos oficiales.
 - **FR-004**: El grupo que hoy se llama «Conjuntos de habilidades» dentro de la página DEBE tener otro nombre, para no repetir el del título: «Conjuntos personalizados».
 - **FR-005**: La búsqueda por nombre DEBE encontrar también los estilos.
 - **FR-006**: `/estilos` DEBE llevar a los estilos en su sitio nuevo; las fichas de estilo conservan su dirección y su contenido.
@@ -44,7 +50,7 @@ Como jugador, abro «Conjuntos de habilidades» y ahí tengo los conjuntos y los
 
 ## Success Criteria
 
-- **SC-001**: Los 5 estilos se alcanzan desde el menú con dos toques como mucho.
+- **SC-001**: Los 5 estilos se ven en «Conjuntos de habilidades» sin abrir ninguna otra página, y `/estilos` abre la página ya en su apartado.
 - **SC-002**: Ninguna dirección que hoy funciona deja de hacerlo.
 
 ## Assumptions

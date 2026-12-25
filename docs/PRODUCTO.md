@@ -97,6 +97,7 @@ Como jugador, quiero que el icono de la aplicación sea un yelmo parecido al del
 
 #### F019 — Conjuntos de habilidades con los estilos de combate dentro (cambia F002)
 Como jugador, quiero que la pestaña «Conjuntos» se llame «Conjuntos de habilidades» y que los estilos de combate estén dentro de ella, no en una pestaña aparte.
+**Hecha (2026-12-25)**: los estilos son el último apartado de la página (decisión del usuario); la búsqueda los encuentra y `/estilos` sigue funcionando.
 
 #### F020 — Ficha avanzada como la de papel (amplía F004 y F012)
 Como jugador, quiero un tipo de ficha avanzada que se parezca a la ficha original de papel pero editable, donde rellene cada campo, y que se pueda descargar en un archivo imprimible. Sin copiar la ficha oficial tal cual: el diseño se decide al especificarla.
