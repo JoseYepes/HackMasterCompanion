@@ -15,8 +15,9 @@ añade a esta lista, no solo al historial de «Dónde estamos».
 **Funcionalidades sin empezar**: F010, F011, F012, F015, F016 y F018 a F026, en el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**En curso**: F027 (quitar la nota de origen), hecha a falta de fusionarla. La siguiente es F019. F028 ya está en `main`; F017 está en
-`develop`, a falta de la primera entrega a los usuarios.
+**En curso**: F027 (quitar la nota de origen), hecha a falta de fusionarla. La siguiente es F019.
+
+**Última entrega a los usuarios**: 2026-12-25 (#57), con F017 y la nota para instalar en Android (F013, #59).
 
 **Del usuario:**
 - Volver a mirar el coste de Azure el 2026-12-25 o después: el entorno de pruebas se creó la tarde del 23 y
