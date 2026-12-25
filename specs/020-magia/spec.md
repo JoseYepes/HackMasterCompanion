@@ -15,7 +15,7 @@
 Decididas por el agente:
 
 - Hoy no hay conjuros de druida cargados: F009 los dejó fuera hasta que el usuario los pidiera, y el filtro los pide. Se leen del
-  Apéndice D del MJ (p. 276–293) por tandas, como los demás: el nivel 1 entra con la pantalla y los niveles 2 a 7, después.
+  Apéndice D del MJ (p. 276–294) por tandas, como los demás: el nivel 1 entra con la pantalla y los niveles 2 a 7, después.
 - Las direcciones pasan a `/magia`. Las de `/grimorio` siguen valiendo y llevan a la misma página con sus filtros.
 - «Grimorio» queda libre para el libro de conjuros propio (F024).
 

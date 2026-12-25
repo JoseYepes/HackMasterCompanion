@@ -348,7 +348,7 @@
 ### Muro de fuego (druida)
 
 - **Fuente**: MJ 287; PHB 289
-- **Duda**: El MJ lo iguala al de mago y es de Evocación. En el manual en inglés es de Conjuración/Convocación y tiene texto propio, que se declara distinto de la versión de mago.
+- **Duda**: El MJ lo iguala al de mago y es de Evocación. En el manual en inglés es de Conjuración/Convocación y tiene texto propio: cruzarlo hace 4d4 de daño +1 por nivel, y no 2d6 +1 por nivel como el de mago.
 - **Decisión provisional**: Se sigue el MJ.
 
 ### Protección contra petrificación (druida)
@@ -396,7 +396,7 @@
 ### Dedo de muerte (druida)
 
 - **Fuente**: MJ 292; PHB 293
-- **Duda**: En el manual en inglés es de Encantamiento/Hechizo, llega a 60 pies y pide componente material; en el MJ es de Nigromancia, llega a 60 yardas y pide V, S.
+- **Duda**: En el manual en inglés es de Encantamiento/Hechizo, llega a 60 pies, pide componente material y no hace nada a quien salva. En el MJ es de Nigromancia, llega a 60 yardas, pide V, S y remite al de mago, que hace 2d8 + 1 de daño a quien salva.
 - **Decisión provisional**: Se sigue el MJ.
 
 ### Provocar tiempo inclemente (druida)
@@ -434,3 +434,21 @@
 - **Fuente**: MJ 161
 - **Duda**: El Apéndice A del MJ da otro nombre a varios conjuros de druida: «convocar animal I, II y III», «carro de Sustrae», «reincarnate» (trasmigrar) y «transmutar metal a madera».
 - **Decisión provisional**: Se usan los nombres del Apéndice D.
+
+### Rayo de sol (druida)
+
+- **Fuente**: MJ 293; PHB 294
+- **Duda**: En el MJ, dentro del rayo no se puede hacer nada salvo moverse. En el manual en inglés es el druida quien puede crear un rayo en cada asalto en el que solo se mueva.
+- **Decisión provisional**: Se sigue el MJ.
+
+### Puerta vegetal (druida)
+
+- **Fuente**: MJ 286; PHB 285
+- **Duda**: El manual en inglés tampoco funciona con plantas de Inteligencia mayor que 1; el MJ no lo dice.
+- **Decisión provisional**: Se sigue el MJ.
+
+### Muro de fuego (mago)
+
+- **Fuente**: MJ 214
+- **Duda**: La descripción del documento dice 4d4 puntos de daño a 20'; el MJ dice d4.
+- **Decisión provisional**: El resumen sigue el MJ; la descripción se deja como está en el documento.

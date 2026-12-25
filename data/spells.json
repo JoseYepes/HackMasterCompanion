@@ -24700,7 +24700,7 @@
           "page": "288"
         }
       ],
-      "summary": "El druida entra en un árbol y sale, un asalto después, de otro vivo de la misma clase: a 600 yardas como mucho si es un roble, 540 si es un fresno y así hasta 180. Puede quedarse dentro un asalto por nivel, pero muere si talan o queman el árbol.",
+      "summary": "El druida entra en un árbol y sale, un asalto después, de otro vivo de la misma clase: a 600 yardas como mucho si es un roble, 540 si es un fresno y así hasta 180. Puede quedarse dentro un asalto por nivel; si talan o queman el árbol y no sale a tiempo, muere.",
       "pending": []
     },
     {
@@ -25256,7 +25256,7 @@
           "page": "292"
         }
       ],
-      "summary": "Un carro de fuego con dos caballos lleva al druida y a siete pasajeros, a 24 por tierra y 48 por el aire. Quema (2d4 por asalto) a quien se acerque a 5' sin estar protegido. Carro y caballos: CA 2, 30 puntos cada uno, solo dañados por armas mágicas o agua. Una vez por semana.",
+      "summary": "Un carro de fuego con dos caballos lleva al druida y a siete pasajeros, a 24 por tierra y 48 por el aire. A 5' o menos quema (2d4 por asalto) a quien no esté protegido ni salve contra petrificación. Carro y caballos: CA 2, 30 puntos cada uno, solo dañados por armas mágicas o agua. Una vez por semana.",
       "pending": []
     },
     {
@@ -25458,7 +25458,7 @@
           "page": "293"
         }
       ],
-      "summary": "Luz solar que ciega d3 asaltos a quien no salve (2d4 con infravisión) y para siempre a quien daña el sol. Los muertos vivientes sufren 8d6 dentro, la mitad si salvan, o 3d6 a 20' o menos, nada si salvan; el sol puede destruir a los más sensibles.",
+      "summary": "Luz solar en la que solo cabe moverse. Ciega a quien no salve: d3 asaltos, 2d4 si usaba infravisión, o para siempre si le daña el sol (2d6 si salva). Muertos vivientes: 8d6 dentro, la mitad si salvan; 3d6 a 20' o menos, nada si salvan; los sensibles al sol pueden quedar destruidos si fallan. Los hongos sufren igual, sin salvación.",
       "pending": []
     },
     {
@@ -25609,7 +25609,7 @@
           "page": "294"
         }
       ],
-      "summary": "Como trasmigración menor, pero la tabla incluye humanos, elfos grunge, gnomos y otros seres. Quien pueda seguir en su clase conserva la mitad de niveles y puntos de golpe; con otra clase empieza a nivel 1.",
+      "summary": "Como trasmigración menor, con otra tabla: hay también humanos, elfos grunge, gnomos y otros seres, y con 86-00 decide el Máster. Quien pueda seguir en su clase conserva la mitad de niveles y puntos de golpe; con otra clase empieza a nivel 1; sin clase, tiene la mitad de puntos de golpe y de salvaciones.",
       "pending": []
     }
   ],
@@ -26215,7 +26215,7 @@
       "class": "Druid",
       "slug": "muro-de-fuego",
       "source": "MJ 287; PHB 289",
-      "question": "El MJ lo iguala al de mago y es de Evocación. En el manual en inglés es de Conjuración/Convocación y tiene texto propio, que se declara distinto de la versión de mago.",
+      "question": "El MJ lo iguala al de mago y es de Evocación. En el manual en inglés es de Conjuración/Convocación y tiene texto propio: cruzarlo hace 4d4 de daño +1 por nivel, y no 2d6 +1 por nivel como el de mago.",
       "provisional": "Se sigue el MJ."
     },
     {
@@ -26287,7 +26287,7 @@
       "class": "Druid",
       "slug": "dedo-de-muerte",
       "source": "MJ 292; PHB 293",
-      "question": "En el manual en inglés es de Encantamiento/Hechizo, llega a 60 pies y pide componente material; en el MJ es de Nigromancia, llega a 60 yardas y pide V, S.",
+      "question": "En el manual en inglés es de Encantamiento/Hechizo, llega a 60 pies, pide componente material y no hace nada a quien salva. En el MJ es de Nigromancia, llega a 60 yardas, pide V, S y remite al de mago, que hace 2d8 + 1 de daño a quien salva.",
       "provisional": "Se sigue el MJ."
     },
     {
@@ -26341,6 +26341,33 @@
       "source": "MJ 161",
       "question": "El Apéndice A del MJ da otro nombre a varios conjuros de druida: «convocar animal I, II y III», «carro de Sustrae», «reincarnate» (trasmigrar) y «transmutar metal a madera».",
       "provisional": "Se usan los nombres del Apéndice D."
+    },
+    {
+      "id": "conjuro-74",
+      "subject": "Rayo de sol",
+      "class": "Druid",
+      "slug": "rayo-de-sol",
+      "source": "MJ 293; PHB 294",
+      "question": "En el MJ, dentro del rayo no se puede hacer nada salvo moverse. En el manual en inglés es el druida quien puede crear un rayo en cada asalto en el que solo se mueva.",
+      "provisional": "Se sigue el MJ."
+    },
+    {
+      "id": "conjuro-75",
+      "subject": "Puerta vegetal",
+      "class": "Druid",
+      "slug": "puerta-vegetal",
+      "source": "MJ 286; PHB 285",
+      "question": "El manual en inglés tampoco funciona con plantas de Inteligencia mayor que 1; el MJ no lo dice.",
+      "provisional": "Se sigue el MJ."
+    },
+    {
+      "id": "conjuro-76",
+      "subject": "Muro de fuego",
+      "class": "Mage",
+      "slug": "muro-de-fuego",
+      "source": "MJ 214",
+      "question": "La descripción del documento dice 4d4 puntos de daño a 20'; el MJ dice d4.",
+      "provisional": "El resumen sigue el MJ; la descripción se deja como está en el documento."
     }
   ]
 }
