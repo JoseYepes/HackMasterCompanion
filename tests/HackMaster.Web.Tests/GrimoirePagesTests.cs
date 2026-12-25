@@ -171,7 +171,7 @@ public class GrimoirePagesTests : BunitContext
         var section = cut.Find("[data-testid=spell-text]");
         Assert.Equal("Resumen del autor", section.QuerySelector("h2")!.TextContent.Trim());
         Assert.Contains("Resumen de prueba de Agrandar.", cut.Find("[data-testid=spell-summary]").TextContent, StringComparison.Ordinal);
-        Assert.Contains("Resumen del autor", cut.Find("[data-testid=spell-text-source]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("Resumen del autor, no el texto del manual", cut.Find("[data-testid=spell-text-source]").TextContent, StringComparison.Ordinal);
         Assert.Empty(cut.FindAll("[data-testid=spell-description]"));
     }
 
@@ -192,7 +192,9 @@ public class GrimoirePagesTests : BunitContext
         Assert.Equal(["Nivel", "Efecto"], text.QuerySelectorAll("th").Select(cell => cell.TextContent.Trim()));
         Assert.Equal(["1-3", "Pequeño"], text.QuerySelectorAll("td").Select(cell => cell.TextContent.Trim()));
         Assert.Equal(["Agua", "Aire"], text.QuerySelectorAll("li").Select(item => item.TextContent.Trim()));
-        Assert.Contains("documento del usuario", cut.Find("[data-testid=spell-text-source]").TextContent, StringComparison.Ordinal);
+        // F027: sin nota de origen (antes FR-010 la pedía).
+        Assert.Empty(cut.FindAll("[data-testid=spell-text-source]"));
+        Assert.DoesNotContain("documento del usuario", cut.Markup, StringComparison.Ordinal);
         Assert.DoesNotContain("Resumen de prueba de Agrandar.", cut.Markup, StringComparison.Ordinal);
         Assert.Empty(cut.FindAll("[data-testid=spell-summary]"));
     }
