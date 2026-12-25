@@ -12,10 +12,11 @@ Lista única de lo que queda, revisada con el usuario el 2026-12-23. Las funcion
 tienen todas sus tareas cerradas, salvo las pospuestas que se citan aquí. Lo que salga nuevo se
 añade a esta lista, no solo al historial de «Dónde estamos».
 
-**Funcionalidades sin empezar**: F010, F011, F012, F015, F016 y F018 a F026, en el orden de `docs/PRODUCTO.md`
+**Funcionalidades sin empezar**: F010, F011, F012, F015, F016, F018 y F020 a F026, en el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**En curso**: F027 (quitar la nota de origen), hecha a falta de fusionarla. La siguiente es F019.
+**En curso**: F019 (estilos de combate al final de «Conjuntos de habilidades»), hecha a falta de fusionarla. La siguiente es F022.
+**En `develop`, a falta de entrega a los usuarios**: F027 (quitar la nota de origen, #58), comprobada en la web de pruebas.
 
 **Última entrega a los usuarios**: 2026-12-25 (#57), con F017 y la nota para instalar en Android (F013, #59).
 
