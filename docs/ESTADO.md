@@ -17,7 +17,7 @@ añade a esta lista, no solo al historial de «Dónde estamos».
 
 **En curso**: F018 (icono de yelmo), en `019-icono-yelmo`; tres diseños propuestos al usuario, a falta de que elija.
 **En `develop`, a falta de entrega a los usuarios**: F027 (quitar la nota de origen, #58), F019 (estilos
-de combate al final de «Conjuntos de habilidades», #60) y F022 (índice en el inicio, #61). Comprobadas en la web de pruebas: F027 y F019.
+de combate al final de «Conjuntos de habilidades», #60) y F022 (índice en el inicio, #61). Las tres, comprobadas en la web de pruebas.
 
 **Última entrega a los usuarios**: 2026-12-25 (#57), con F017 y la nota para instalar en Android (F013, #59).
 
