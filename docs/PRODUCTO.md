@@ -121,6 +121,7 @@ Como jugador, quiero una pestaña con los documentos de la compañía que descri
 
 #### F027 — Quitar la nota de origen de las descripciones (cambia F009)
 Como jugador, no quiero ver la nota «Descripción del documento del usuario, con el texto del Manual del Jugador.» en los conjuros (ni en las habilidades futuras); solo queda la nota de los resúmenes del autor. Al especificarla se comprueba que no choca con la excepción 1.1.0 del principio I de la constitución.
+**Hecha (2026-12-24)**: la ficha del conjuro muestra solo la descripción; no hizo falta enmendar la constitución.
 
 ## A5. Dudas abiertas
 Desde F001 la lista viva está en la pestaña "Dudas" de la hoja y se publica en `docs/dudas.md` (generado por `DataImport`); estas son las dudas de partida, ya trasladadas a la hoja.
