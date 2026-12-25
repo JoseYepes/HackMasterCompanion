@@ -16,7 +16,7 @@ añade a esta lista, no solo al historial de «Dónde estamos».
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
 **En curso**: F023 («Grimorio» pasa a «Magia»), por tandas: pantalla y conjuros de druida de nivel 1 en `develop` (#63);
-niveles 2 y 3 en `021-druida-2-3`; faltan los niveles 4 a 7 (MJ p. 284–293). La hoja `Hackconjuros.xlsx` tiene copia de antes (`Hackconjuros.copia-2026-12-25.xlsx`).
+niveles 2 y 3 en #64 y niveles 4 a 7 en `022-druida-4-7`. Con eso están los 111 conjuros de druida del MJ. La hoja `Hackconjuros.xlsx` tiene copia de antes (`Hackconjuros.copia-2026-12-25.xlsx`).
 **En `develop`, a falta de entrega a los usuarios**: F027 (quitar la nota de origen, #58), F019 (estilos
 de combate al final de «Conjuntos de habilidades», #60), F022 (índice en el inicio, #61) y F018 (icono de yelmo, #62).
 

@@ -60,8 +60,8 @@ public sealed class GrimoireTests(BrowserFixture browser) : IClassFixture<Browse
         var first = await rows.First.InnerTextAsync();
         Assert.All(["Amistad animal", "Druida, nivel 1", "Alcance: 10 yardas", "Componentes: V, S, M", "MJ 276"], text => Assert.Contains(text, first, StringComparison.Ordinal));
 
-        // Cuántos conjuros describe el Apéndice D del MJ en cada nivel ya cargado.
-        foreach (var (level, count) in new[] { (2, 16), (3, 19) })
+        // Cuántos conjuros describe el Apéndice D del MJ en cada nivel.
+        foreach (var (level, count) in new[] { (2, 16), (3, 19), (4, 14), (5, 16), (6, 12), (7, 16) })
         {
             await BrowserFixture.GoToAsync(page, $"magia?clase=druida&nivel={level}");
             await rows.First.WaitForAsync();
