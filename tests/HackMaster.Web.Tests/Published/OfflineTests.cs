@@ -285,6 +285,40 @@ public sealed class OfflineTests(PublishedBrowserFixture fixture) : IClassFixtur
         await page.Context.CloseAsync();
     }
 
+    [PublishedFact]
+    public async Task Install_Button_Looks_Like_The_Other_Main_Buttons__FR010_FR012()
+    {
+        var browser = await fixture.BrowserAsync();
+        foreach (var (viewport, theme) in Viewports.All.SelectMany(v => new[] { (v, "light"), (v, "dark") }))
+        {
+            using var site = new PublishedSite();
+            var page = await PublishedSite.NewPageAsync(browser, viewport, AndroidUserAgent);
+            await page.AddInitScriptAsync($"localStorage.setItem('hackmaster.theme', JSON.stringify({{ schemaVersion: 1, mode: '{theme}' }}))");
+            await GoAsync(page, site, string.Empty);
+            await page.Locator("[data-testid=install-android]").WaitForAsync();
+            Assert.Equal(theme, await page.EvaluateAsync<string?>("() => document.documentElement.dataset.theme"));
+            await OfferInstallAsync(page);
+            await page.Locator("[data-testid=install]").WaitForAsync();
+
+            // Los colores de los botones principales de cada modo, tal como los calcula el navegador.
+            var colors = await page.EvaluateAsync<string[]>(
+                """
+                () => {
+                  const probe = document.createElement('span');
+                  probe.style.cssText = 'background: var(--button-bg); color: var(--button-ink)';
+                  document.body.append(probe);
+                  const expected = getComputedStyle(probe);
+                  const button = getComputedStyle(document.querySelector('[data-testid=install]'));
+                  const result = [expected.backgroundColor, expected.color, button.backgroundColor, button.color];
+                  probe.remove();
+                  return result;
+                }
+                """);
+            Assert.Equal(colors[..2], colors[2..]);
+            await page.Context.CloseAsync();
+        }
+    }
+
     /// <summary>Simula el aviso de instalar del navegador; la respuesta se da con <c>testChoose</c>.</summary>
     private static Task OfferInstallAsync(IPage page) => page.EvaluateAsync(
         """

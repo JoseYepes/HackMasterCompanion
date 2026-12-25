@@ -161,6 +161,8 @@ añade a esta lista, no solo al historial de «Dónde estamos».
   **Nota para Android (2026-12-20)**: el usuario no vio «Instalar» en su móvil. La web publicada es
   instalable (comprobado con Chromium), pero el navegador no siempre lanza el aviso del que depende el
   botón. Ahora, en Android y sin ese aviso, el inicio explica cómo instalar desde el menú (FR-010).
+  Además, «Instalar» tiene ya el color de los demás botones principales (salía gris). Límite conocido: con
+  la aplicación ya instalada, la nota puede salir al abrir la web en el navegador.
 
 - **F008 (Dados personalizables y sonido)**, pedida por el usuario el 2026-11-18. Rama
   `006-dados-personalizables`, `specs/006-dados-personalizables/`. Aclarado con el usuario sobre un
