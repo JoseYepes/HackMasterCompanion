@@ -12,12 +12,13 @@ Lista única de lo que queda, revisada con el usuario el 2026-12-23. Las funcion
 tienen todas sus tareas cerradas, salvo las pospuestas que se citan aquí. Lo que salga nuevo se
 añade a esta lista, no solo al historial de «Dónde estamos».
 
-**Funcionalidades sin empezar**: F010, F011, F012, F015, F016, F020, F021 y F023 a F026, en el orden de `docs/PRODUCTO.md`
+**Funcionalidades sin empezar**: F010, F011, F012, F015, F016, F020, F021 y F024 a F026, en el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**En curso**: F018 (icono de yelmo cerrado, elegido por el usuario entre tres), hecha a falta de fusionarla. La siguiente es F023.
+**En curso**: F023 («Grimorio» pasa a «Magia»), en `020-magia`: pantalla y conjuros de druida de nivel 1 hechos; faltan los niveles 2 a 7
+(MJ p. 279–293), por tandas. La hoja `Hackconjuros.xlsx` tiene copia de antes (`Hackconjuros.copia-2026-12-25.xlsx`).
 **En `develop`, a falta de entrega a los usuarios**: F027 (quitar la nota de origen, #58), F019 (estilos
-de combate al final de «Conjuntos de habilidades», #60) y F022 (índice en el inicio, #61). Las tres, comprobadas en la web de pruebas.
+de combate al final de «Conjuntos de habilidades», #60), F022 (índice en el inicio, #61) y F018 (icono de yelmo, #62).
 
 **Última entrega a los usuarios**: 2026-12-25 (#57), con F017 y la nota para instalar en Android (F013, #59).
 

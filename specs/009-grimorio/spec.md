@@ -6,6 +6,9 @@
 
 **Status**: Draft
 
+**Cambiada por F023 (2026-12-25)**: la pestaña se llama «Magia», las direcciones pasan a `/magia` y entran los conjuros de druida
+(`specs/020-magia/spec.md`).
+
 **Input**: User description: "F009 — Grimorio. Como jugador, quiero buscar y filtrar los conjuros de clérigo y de mago, ver su ficha y consultar las reglas de los grimorios y de la transcripción de conjuros, igual que consulto las habilidades. Fuentes: Manual del Jugador en castellano y en inglés (para cotejar erratas), los manuales de erratas y la guía de magos (SSG)."
 
 ## Clarifications

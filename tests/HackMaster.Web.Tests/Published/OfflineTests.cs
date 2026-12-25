@@ -108,13 +108,13 @@ public sealed class OfflineTests(PublishedBrowserFixture fixture) : IClassFixtur
 
             await GoAsync(page, site, "habilidades");
             var skill = await page.Locator("[data-testid=skill-row] a").First.GetAttributeAsync("href");
-            await GoAsync(page, site, "grimorio");
+            await GoAsync(page, site, "magia");
             var spell = await page.Locator("[data-testid=spell-row] a").First.GetAttributeAsync("href");
             Assert.False(string.IsNullOrEmpty(skill));
             Assert.False(string.IsNullOrEmpty(spell));
 
             // Cada dirección se abre escribiéndola (recarga completa), no navegando dentro de la aplicación.
-            foreach (var uri in new[] { string.Empty, "habilidades", "habilidades?q=" + Uri.EscapeDataString("espada"), skill!, "conjuntos", "conjuntos/nuevo", "estilos", "grimorio", spell!, "grimorio/reglas", "dudas", "dados", "fichas", "fichas/nueva" })
+            foreach (var uri in new[] { string.Empty, "habilidades", "habilidades?q=" + Uri.EscapeDataString("espada"), skill!, "conjuntos", "conjuntos/nuevo", "estilos", "magia", spell!, "magia/reglas", "grimorio", "dudas", "dados", "fichas", "fichas/nueva" })
             {
                 await GoAsync(page, site, uri);
                 await AssertNoOverflowAsync(page, $"/{uri} sin conexión a {viewport.Width} px");

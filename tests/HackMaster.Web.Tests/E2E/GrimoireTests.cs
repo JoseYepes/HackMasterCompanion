@@ -2,7 +2,7 @@ using Microsoft.Playwright;
 
 namespace HackMaster.Web.Tests.E2E;
 
-/// <summary>Grimorio con los datos reales (F009): buscar, abrir un conjuro, reglas y sin desbordamiento.</summary>
+/// <summary>«Magia» con los datos reales (F009): buscar, abrir un conjuro, reglas y sin desbordamiento.</summary>
 [Trait("Category", "E2E")]
 public sealed class GrimoireTests(BrowserFixture browser) : IClassFixture<BrowserFixture>
 {
@@ -10,7 +10,7 @@ public sealed class GrimoireTests(BrowserFixture browser) : IClassFixture<Browse
     public async Task A_Spell_Is_Found_By_Name_And_Shows_Its_Data__FR002_FR004()
     {
         var page = await browser.NewPageAsync(Viewports.Phone);
-        await BrowserFixture.GoToAsync(page, "grimorio");
+        await BrowserFixture.GoToAsync(page, "magia");
 
         await page.Locator("[data-testid=spell-search]").FillAsync("PROYECTIL MAGICO");
         // Nombre exacto: desde la tanda 2 también existe «Proyectil mágico perforante».
@@ -28,7 +28,7 @@ public sealed class GrimoireTests(BrowserFixture browser) : IClassFixture<Browse
     public async Task A_Spell_Outside_The_Document_Shows_The_Author_Summary__FR010()
     {
         var page = await browser.NewPageAsync(Viewports.Phone);
-        await BrowserFixture.GoToAsync(page, "grimorio/clerigo/bendecir");
+        await BrowserFixture.GoToAsync(page, "magia/clerigo/bendecir");
         await page.Locator("[data-testid=spell-summary]").WaitForAsync();
 
         Assert.Equal("Resumen del autor", (await page.Locator("[data-testid=spell-text] h2").InnerTextAsync()).Trim(), ignoreCase: true);
@@ -39,7 +39,7 @@ public sealed class GrimoireTests(BrowserFixture browser) : IClassFixture<Browse
     public async Task Filtering_By_Cleric_Level_1_Lists_Only_Those__FR003()
     {
         var page = await browser.NewPageAsync(Viewports.Phone);
-        await BrowserFixture.GoToAsync(page, "grimorio?clase=clerigo&nivel=1");
+        await BrowserFixture.GoToAsync(page, "magia?clase=clerigo&nivel=1");
         await page.Locator("[data-testid=spell-row]").First.WaitForAsync();
 
         var metas = await page.Locator("[data-testid=spell-row] .spell-meta").AllInnerTextsAsync();
@@ -49,13 +49,37 @@ public sealed class GrimoireTests(BrowserFixture browser) : IClassFixture<Browse
     }
 
     [E2EFact]
+    public async Task The_18_Druid_Spells_Of_Level_1_Are_Listed_With_Their_Data__F023_SC001_SC002()
+    {
+        var page = await browser.NewPageAsync(Viewports.Phone);
+        await BrowserFixture.GoToAsync(page, "magia?clase=druida&nivel=1");
+        var rows = page.Locator("[data-testid=spell-row]");
+        await rows.First.WaitForAsync();
+
+        Assert.Equal(18, await rows.CountAsync());
+        var first = await rows.First.InnerTextAsync();
+        Assert.All(["Amistad animal", "Druida, nivel 1", "Alcance: 10 yardas", "Componentes: V, S, M", "MJ 276"], text => Assert.Contains(text, first, StringComparison.Ordinal));
+    }
+
+    [E2EFact]
+    public async Task An_Old_Address_Opens_The_New_Page_With_The_Tab_Marked__F023_FR004()
+    {
+        var page = await browser.NewPageAsync(Viewports.Phone);
+        await BrowserFixture.GoToAsync(page, "grimorio?clase=clerigo&nivel=1");
+        await page.Locator("[data-testid=spell-row]").First.WaitForAsync();
+
+        Assert.EndsWith("/magia?clase=clerigo&nivel=1", page.Url, StringComparison.Ordinal);
+        Assert.Equal("Magia", (await page.Locator(".site-nav a.active").InnerTextAsync()).Trim(), ignoreCase: true);
+    }
+
+    [E2EFact]
     public async Task The_Grimoire_Pages_Do_Not_Overflow_At_390_Or_820_In_Either_Mode__FR008()
     {
         foreach (var (viewport, mode) in Viewports.All.SelectMany(viewport => new[] { (viewport, "light"), (viewport, "dark") }))
         {
             var page = await browser.NewPageAsync(viewport);
             await page.AddInitScriptAsync("localStorage.setItem('hackmaster.theme', '{\"schemaVersion\":1,\"mode\":\"" + mode + "\"}')");
-            foreach (var uri in new[] { "grimorio", "grimorio/mago/silbido-de-la-puerta-del-infierno-de-yudder", "grimorio/mago/orbe-cromatico", "grimorio/reglas" })
+            foreach (var uri in new[] { "magia", "magia/mago/silbido-de-la-puerta-del-infierno-de-yudder", "magia/mago/orbe-cromatico", "magia/reglas" })
             {
                 await BrowserFixture.GoToAsync(page, uri);
                 var widths = await page.EvaluateAsync<int[]>("() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]");

@@ -1552,7 +1552,7 @@ html[data-theme="dark"] .dice-board {
   color: var(--ink);
 }
 
-/* Grimorio (F009) */
+/* Magia (F009, F023) */
 
 .grimoire-filters {
   display: grid;
@@ -1575,7 +1575,13 @@ html[data-theme="dark"] .dice-board {
   color: var(--ink);
 }
 
+.spell-list .item-row {
+  display: flex;
+  gap: 0.125rem 1rem;
+}
+
 .spell-meta {
+  flex-basis: 100%;
   color: var(--muted);
 }
 
