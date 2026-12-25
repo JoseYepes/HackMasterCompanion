@@ -115,7 +115,7 @@ public class StylesPageTests : BunitContext
     {
         var cut = Render<Home>();
 
-        var entry = Assert.Single(cut.FindAll("[data-testid=home-section]"), link => link.GetAttribute("href") is "conjuntos" or "estilos");
+        var entry = Assert.Single(cut.FindAll(".sections a"), link => link.GetAttribute("href") is "conjuntos" or "estilos");
         Assert.Equal("Conjuntos de habilidades", entry.QuerySelector(".section-name")?.TextContent.Trim());
         Assert.Contains("estilos de combate", entry.TextContent, StringComparison.Ordinal);
     }

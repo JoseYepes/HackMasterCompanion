@@ -25,7 +25,7 @@ Como jugador, abro la aplicación y veo todas las pestañas con una frase que di
 
 ### Edge Cases
 
-- Si una pestaña cambia de nombre o desaparece del menú (F016, F023), el índice cambia igual.
+- Si una pestaña cambia de nombre o desaparece del menú (F016, F023), el índice DEBE cambiar a la vez; una prueba falla si no coinciden.
 - El botón o la nota para instalar siguen encima del índice.
 
 ## Requirements

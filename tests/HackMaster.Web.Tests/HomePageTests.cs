@@ -20,7 +20,7 @@ public class HomePageTests : BunitContext
     }
 
     [Fact]
-    public void Home_Lists_Every_Menu_Section_With_A_Description__F022_FR001_FR002()
+    public void Home_Lists_Every_Menu_Section_With_A_Description__F022_FR001_FR002_FR003()
     {
         Services.AddSingleton(TestData.Create());
         Services.AddSingleton<BrowserStore>();
@@ -30,10 +30,12 @@ public class HomePageTests : BunitContext
             (link.GetAttribute("href"), (selector.Length == 0 ? link : link.QuerySelector(selector)!).TextContent.Trim());
 
         var menu = Render<MainLayout>().FindAll(".site-nav a").Select(link => Entry(link, string.Empty)).ToList();
-        var cards = Render<Home>().FindAll("[data-testid=home-section]");
+        var home = Render<Home>();
+        var cards = home.FindAll(".sections a");
 
         Assert.NotEmpty(menu);
         Assert.Equal(menu, cards.Select(card => Entry(card, ".section-name")));
         Assert.All(cards, card => Assert.False(string.IsNullOrWhiteSpace(card.QuerySelector(".section-description")?.TextContent)));
+        Assert.All(new[] { "Habilidades", "conjuros", "dados", "fichas" }, word => Assert.Contains(word, home.Find("h1 + p").TextContent, StringComparison.Ordinal));
     }
 }

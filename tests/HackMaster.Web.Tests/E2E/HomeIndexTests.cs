@@ -14,6 +14,7 @@ public sealed class HomeIndexTests(BrowserFixture browser) : IClassFixture<Brows
             var page = await browser.NewPageAsync(viewport);
             await page.AddInitScriptAsync("localStorage.setItem('hackmaster.theme', '{\"schemaVersion\":1,\"mode\":\"" + mode + "\"}')");
             await BrowserFixture.GoToAsync(page, string.Empty);
+            Assert.Equal(mode, await page.EvaluateAsync<string?>("() => document.documentElement.dataset.theme"));
             var cards = page.Locator("[data-testid=home-section]");
             var count = await cards.CountAsync();
             Assert.True(count > 0, "El inicio no tiene índice.");
@@ -24,8 +25,16 @@ public sealed class HomeIndexTests(BrowserFixture browser) : IClassFixture<Brows
             {
                 var name = (await cards.Nth(i).Locator(".section-name").InnerTextAsync()).Trim();
 
-                // Se toca la frase, no el nombre: toda la tarjeta es el enlace.
-                await cards.Nth(i).Locator(".section-description").ClickAsync();
+                // La primera, con el teclado. En las demás se toca la frase, no el nombre: toda la tarjeta es el enlace.
+                if (i == 0)
+                {
+                    await cards.Nth(i).PressAsync("Enter");
+                }
+                else
+                {
+                    await cards.Nth(i).Locator(".section-description").ClickAsync();
+                }
+
                 await Assertions.Expect(page.Locator("h1")).ToContainTextAsync(name);
                 await page.Locator(".site-name").ClickAsync();
                 await cards.First.WaitForAsync();

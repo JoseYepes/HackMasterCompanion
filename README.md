@@ -1,8 +1,8 @@
 # HackMaster Companion
 
 Aplicación web para un grupo privado de HackMaster 4.ª edición, en castellano: consulta de
-habilidades, conjuntos, dados y fichas de personaje. Por ahora solo existe la base del proyecto
-(F000): una página vacía que se construye, se prueba y se publica.
+habilidades, conjuntos, conjuros, dados y fichas de personaje. Qué hay hecho y qué falta está en
+`docs/ESTADO.md` y `docs/PRODUCTO.md`.
 
 ## Requisitos
 
