@@ -147,7 +147,7 @@ public sealed class OfflineTests(PublishedBrowserFixture fixture) : IClassFixtur
         Assert.All(urls, url => Assert.StartsWith(app, url, StringComparison.Ordinal));
         Assert.DoesNotContain(urls, url => url.Contains("/authentication/", StringComparison.Ordinal));
         Assert.DoesNotContain(urls, url => url.EndsWith(".br", StringComparison.Ordinal) || url.EndsWith(".gz", StringComparison.Ordinal));
-        foreach (var file in new[] { "index.html", "manifest.webmanifest", "icon-512.png", "js/dice3d.js", "lib/three.module.js", "lib/cannon-es.js", "fonts/cinzel-latin-600-normal.woff2" })
+        foreach (var file in new[] { "index.html", "manifest.webmanifest", "icon-yelmo-512.png", "js/dice3d.js", "lib/three.module.js", "lib/cannon-es.js", "fonts/cinzel-latin-600-normal.woff2" })
         {
             Assert.Contains(app + file, urls);
         }

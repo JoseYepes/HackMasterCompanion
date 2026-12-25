@@ -121,7 +121,7 @@ Grimorio (F009):
 Aplicación instalable y sin conexión (F013):
 
 - `PwaFilesTests` (sin navegador): la descripción de la aplicación (`manifest.webmanifest`), sus iconos
-  de 192 y 512 px, los enlaces de `index.html` y que el trabajador de servicio de desarrollo no guarda
+  de 192 y 512 px y el de la pestaña (el yelmo de F018, entero dentro de lo que Android no recorta), los enlaces de `index.html` y que el trabajador de servicio de desarrollo no guarda
   nada.
 - `PwaComponentsTests` (bUnit): botón «Instalar», notas de iPhone y Android, aviso «Hay una versión nueva» e
   «Iniciar sesión» sin conexión, con `js/pwa.js` simulado.

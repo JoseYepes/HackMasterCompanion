@@ -94,6 +94,7 @@ Como desarrollador, quiero automatizar las pruebas de extremo a extremo con Play
 
 #### F018 — Icono de yelmo (cambia F013 y F007)
 Como jugador, quiero que el icono de la aplicación sea un yelmo parecido al del logotipo de HackMaster, o algo similar, en lugar de un dado. Sin copiar el logotipo oficial (marca registrada): un diseño propio inspirado en él.
+**Hecha (2026-12-25)**: yelmo cerrado con visera y cruz, en la aplicación instalada y en la pestaña del navegador.
 
 #### F019 — Conjuntos de habilidades con los estilos de combate dentro (cambia F002)
 Como jugador, quiero que la pestaña «Conjuntos» se llame «Conjuntos de habilidades» y que los estilos de combate estén dentro de ella, no en una pestaña aparte.
