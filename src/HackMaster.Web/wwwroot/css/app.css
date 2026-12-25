@@ -991,7 +991,8 @@ button {
 .suite-actions button,
 .suite-results button,
 .suite-components button,
-.doubt-notice button {
+.doubt-notice button,
+.install-prompt button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1012,7 +1013,8 @@ button {
   gap: 0.5rem;
 }
 
-.suite-actions .primary {
+.suite-actions .primary,
+.install-prompt .primary {
   border-color: var(--button-bg);
   background: var(--button-bg);
   color: var(--button-ink);
