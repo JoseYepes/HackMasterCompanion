@@ -32,7 +32,8 @@ Como jugador, veo un yelmo en el icono de la aplicación instalada y en la pesta
 
 ### Edge Cases
 
-- Quien ya la tiene instalada puede tardar en ver el icono nuevo o tener que reinstalarla: lo decide el sistema.
+- Quien ya la tiene instalada: el icono DEBE poder actualizarse solo donde el sistema lo permita; en iPhone y en algunos móviles
+  hay que reinstalarla.
 
 ## Requirements
 

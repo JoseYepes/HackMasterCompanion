@@ -22,10 +22,11 @@ internal sealed class PngPixels
     /// <summary>Color <c>#rrggbb</c> de un punto, en tanto por uno del ancho y del alto.</summary>
     public string Color(double x, double y) => Pixel((int)(x * Width), (int)(y * Height));
 
-    /// <summary>Color <c>#rrggbb</c> de un píxel.</summary>
+    /// <summary>Color <c>#rrggbb</c> de un píxel, que tiene que ser opaco.</summary>
     public string Pixel(int x, int y)
     {
         var start = ((y * Width) + x) * BytesPerPixel;
+        Assert.True(_pixels[start + 3] == 255, $"El píxel ({x}, {y}) es transparente.");
         return "#" + Convert.ToHexStringLower(_pixels.AsSpan(start, 3));
     }
 

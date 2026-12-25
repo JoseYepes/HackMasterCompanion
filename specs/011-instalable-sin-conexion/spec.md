@@ -200,7 +200,7 @@ siguen ahí.
 - Los datos del juego ya viajan dentro de la aplicación (F001), así que la copia los incluye sin
   tocar `data/`.
 - El icono es un dibujo propio del agente, hecho con código: un dado de 20 caras dorado sobre
-  granate, sin descargas; el usuario puede cambiarlo más adelante.
+  granate, sin descargas; el usuario puede cambiarlo más adelante (lo cambió en F018: un yelmo).
 - La copia completa ocupa unos 15 MB en el dispositivo y se descarga comprimida (unos 5 MB).
 - iPhone y iPad no ofrecen un aviso para instalar: se instala con «Compartir → Añadir a pantalla de
   inicio».

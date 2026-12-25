@@ -70,7 +70,7 @@ function New-Icon([int]$size, [string]$name, [double]$scale) {
     Write-Output "Escrito $name"
 }
 
-New-Icon 192 'icon-192.png' 1.15
-New-Icon 512 'icon-512.png' 1.15
+New-Icon 192 'icon-yelmo-192.png' 1.15
+New-Icon 512 'icon-yelmo-512.png' 1.15
 # La pestaña del navegador no recorta el icono: el yelmo la llena.
 New-Icon 64 'favicon.png' 1.42
