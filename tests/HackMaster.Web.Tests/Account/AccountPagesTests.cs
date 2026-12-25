@@ -1,4 +1,5 @@
 using Bunit;
+using HackMaster.Domain;
 using HackMaster.Web.Account;
 using HackMaster.Web.Pages;
 using Microsoft.Extensions.DependencyInjection;
@@ -296,7 +297,23 @@ public sealed class FakeAccountSync : IAccountSync
 
     public string? AccountId { get; set; }
 
-    public bool IsAdmin { get; set; }
+    public AccountRole Role { get; set; }
+
+    public bool RoleKnown { get; set; } = true;
+
+    public bool IsAdmin
+    {
+        get => Role == AccountRole.Admin;
+        set => Role = value ? AccountRole.Admin : AccountRole.Player;
+    }
+
+    /// <summary>Fichas que le comparten; nulo, como si no hubiera conexión.</summary>
+    public IReadOnlyList<SharedCharacter>? Shared { get; set; } = [];
+
+    /// <summary>Respuesta retenida, para ver la página mientras espera.</summary>
+    public Queue<TaskCompletionSource<IReadOnlyList<SharedCharacter>?>> HeldShared { get; } = new();
+
+    public int SharedLists { get; private set; }
 
     public bool NeedsDeviceChoice { get; set; }
 
@@ -325,6 +342,9 @@ public sealed class FakeAccountSync : IAccountSync
     public event Action? Changed;
 
     public event Action<string>? Warning;
+
+    /// <summary>Con la sesión del administrador, que es quien ve las dudas (F016).</summary>
+    public static FakeAccountSync Admin() => new() { State = AccountState.SignedIn, Name = "Admin", Role = AccountRole.Admin };
 
     public void SignIn(string name)
     {
@@ -401,14 +421,21 @@ public sealed class FakeAccountSync : IAccountSync
         return Task.FromResult<IReadOnlyList<InvitationInfo>?>([.. InvitationList]);
     }
 
-    public Task<string?> InviteAsync(string email)
+    public Task<IReadOnlyList<SharedCharacter>?> ListSharedCharactersAsync()
+    {
+        SharedLists++;
+        return HeldShared.TryDequeue(out var held) ? held.Task : Task.FromResult(Shared);
+    }
+
+    public Task<string?> InviteAsync(string email, AccountRole role)
     {
         if (!email.Contains('@', StringComparison.Ordinal))
         {
             return Task.FromResult<string?>("Ese correo no es válido.");
         }
 
-        InvitationList.Add(new InvitationInfo(email, DateTimeOffset.UnixEpoch));
+        InvitationList.RemoveAll(i => i.Email == email);
+        InvitationList.Add(new InvitationInfo(email, DateTimeOffset.UnixEpoch, AccountRoles.Id(role)));
         return Task.FromResult<string?>(null);
     }
 

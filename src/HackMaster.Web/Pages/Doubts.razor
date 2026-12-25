@@ -6,6 +6,11 @@
 
 <h1>Dudas abiertas</h1>
 
+<RoleOnly Role="AccountRole.Admin">
+<Denied>
+    <p data-testid="doubts-denied">Solo quien administra la aplicación puede ver las dudas.</p>
+</Denied>
+<ChildContent>
 <p>Datos que no son firmes en las fuentes: qué se duda, de dónde sale y qué se ha hecho mientras tanto.</p>
 
 @if (Data.Doubts.Count == 0 && Grimoire.Doubts.Count == 0)
@@ -57,6 +62,9 @@ else if (Data.Doubts.Count > 0)
         </ul>
     </section>
 }
+
+</ChildContent>
+</RoleOnly>
 
 @code {
     private IReadOnlyList<Doubt> _sheet = [];

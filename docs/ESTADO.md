@@ -12,15 +12,14 @@ Lista única de lo que queda, revisada con el usuario el 2026-12-23. Las funcion
 tienen todas sus tareas cerradas, salvo las pospuestas que se citan aquí. Lo que salga nuevo se
 añade a esta lista, no solo al historial de «Dónde estamos».
 
-**Funcionalidades sin empezar**: F010, F011, F012, F015, F016, F020, F021 y F024 a F026, en el orden de `docs/PRODUCTO.md`
+**Funcionalidades sin empezar**: F010, F011, F012, F020, F021 y F024 a F026, en el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**En curso**: F023 («Grimorio» pasa a «Magia»), por tandas: pantalla y conjuros de druida de nivel 1 en `develop` (#63);
-niveles 2 y 3 en #64 y niveles 4 a 7 en `022-druida-4-7`. Con eso están los 111 conjuros de druida del MJ. La hoja `Hackconjuros.xlsx` tiene copia de antes (`Hackconjuros.copia-2026-12-25.xlsx`).
-**En `develop`, a falta de entrega a los usuarios**: F027 (quitar la nota de origen, #58), F019 (estilos
-de combate al final de «Conjuntos de habilidades», #60), F022 (índice en el inicio, #61) y F018 (icono de yelmo, #62).
-
-**Última entrega a los usuarios**: 2026-12-25 (#57), con F017 y la nota para instalar en Android (F013, #59).
+**En curso**: F015 y F016 (roles, y dudas solo para el administrador), en `021-roles`: el máster ve las fichas que
+los jugadores compartan con él (decisión del usuario). Los avisos de duda de las fichas los ve solo el administrador por
+recomendación del agente; el usuario aún no lo ha confirmado.
+**Última entrega a los usuarios**: 2026-12-25 (#66), con F027, F019, F022, F018 y F023 («Magia» y los 111 conjuros de druida
+del MJ). La hoja `Hackconjuros.xlsx` tiene copia de antes (`Hackconjuros.copia-2026-12-25.xlsx`).
 
 **Del usuario:**
 - Volver a mirar el coste de Azure el 2026-12-25 o después: el entorno de pruebas se creó la tarde del 23 y
@@ -40,6 +39,8 @@ de combate al final de «Conjuntos de habilidades», #60), F022 (índice en el i
 - F000, T021: no se comprobó en GitHub que una prueba rota deja el CI en rojo (se vio en local).
 
 **Mejoras menores de código o de Azure:**
+- Lo que se guarda mientras la cabecera dice «Conectando…» se queda en el dispositivo y no se sube hasta que se vuelve a
+  cambiar esa ficha o ese conjunto (hallazgo de la revisión de F015; ya pasaba desde F006).
 - «Borrar mi cuenta» no deja marcas de borrado: otro dispositivo con la sesión abierta puede volver
   a crear los datos, y el reintento de 30 s puede subir pendientes antes de cerrar la sesión
   (hallazgo de F014; la política de privacidad lo avisa).

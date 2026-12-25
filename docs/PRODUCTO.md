@@ -112,6 +112,7 @@ Como jugador, quiero que la pantalla principal muestre un índice con el resto d
 
 #### F023 — «Grimorio» pasa a «Magia» (cambia F009)
 Como jugador, quiero que la pestaña «Grimorio» se llame «Magia»; que el filtro de clase separe mago, clérigo y druida; y que la lista de conjuros muestre más datos sin desplegar (alcance, componentes V, S y M, libro y página), pero no la descripción.
+**Hecha (2026-12-25)**: la lista muestra alcance, componentes, libro y página; están los 111 conjuros de druida del MJ; `/grimorio` sigue funcionando.
 
 #### F024 — Mi grimorio: libro de conjuros propio
 Como jugador, quiero armar mi propio libro de conjuros siguiendo las reglas de la guía de magos (*Spellslinger's Guide to Wurld Domination*, SSG), con enlace a las reglas de libros de conjuros y de transcripción, guardarlo y asignarlo a mi PJ. Va como subsección de «Magia» (F023).

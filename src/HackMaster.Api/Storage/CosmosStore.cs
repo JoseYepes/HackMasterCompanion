@@ -1,4 +1,5 @@
 using System.Net;
+using HackMaster.Domain;
 using Microsoft.Azure.Cosmos;
 
 namespace HackMaster.Api.Storage;
@@ -20,6 +21,12 @@ public sealed class CloudDoc
 
     public string? Payload { get; set; }
 
+    /// <summary>La ficha se comparte con el máster (F015); lo decide la API al guardarla, a partir de su contenido.</summary>
+    public bool? Shared { get; set; }
+
+    /// <summary>Nombre de la cuenta de quien la comparte, para que el máster sepa de quién es.</summary>
+    public string? OwnerName { get; set; }
+
     /// <summary>Hora de la nube del último cambio (segundos Unix), la pone Cosmos.</summary>
     [Newtonsoft.Json.JsonProperty("_ts")]
     public long? Timestamp { get; set; }
@@ -38,6 +45,9 @@ public sealed class Invitation
     public DateTimeOffset InvitedAt { get; set; }
 
     public string InvitedBy { get; set; } = "";
+
+    /// <summary>Rol de la cuenta (<see cref="AccountRoles"/>); las invitaciones de antes de F015 no lo tienen.</summary>
+    public string? Role { get; set; }
 }
 
 /// <summary>Resultado de guardar un documento.</summary>
@@ -136,23 +146,48 @@ public sealed class CosmosStore(Container userData, Container invitations)
         }
     }
 
-    public async Task<bool> IsInvitedAsync(string email, CancellationToken ct = default)
+    /// <summary>
+    /// Fichas que otras cuentas comparten (F015). Es la única consulta que mira más de una cuenta: el
+    /// filtro va en la base de datos, así que nunca sale de ella una ficha sin compartir.
+    /// </summary>
+    public async Task<IReadOnlyList<CloudDoc>> ListSharedCharactersAsync(string exceptUserId, CancellationToken ct = default)
+    {
+        var query = new QueryDefinition("SELECT * FROM c WHERE c.kind = @kind AND c.shared = true AND c.deleted = false AND c.userId != @me")
+            .WithParameter("@kind", HackMaster.Domain.Sync.SyncKinds.Character)
+            .WithParameter("@me", exceptUserId);
+        var items = new List<CloudDoc>();
+        using var iterator = userData.GetItemQueryIterator<CloudDoc>(query);
+        while (iterator.HasMoreResults)
+        {
+            items.AddRange(await iterator.ReadNextAsync(ct));
+        }
+
+        return items;
+    }
+
+    /// <summary>La invitación de un correo, o nulo si no está invitado.</summary>
+    public async Task<Invitation?> FindInvitationAsync(string email, CancellationToken ct = default)
     {
         try
         {
-            await invitations.ReadItemAsync<Invitation>(email, new PartitionKey(email), cancellationToken: ct);
-            return true;
+            return (await invitations.ReadItemAsync<Invitation>(email, new PartitionKey(email), cancellationToken: ct)).Resource;
         }
         catch (CosmosException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
         {
-            return false;
+            return null;
         }
     }
 
-    public async Task InviteAsync(string email, string invitedBy, CancellationToken ct = default)
+    /// <summary>
+    /// Invita un correo o, si ya lo estaba, cambia su rol y conserva lo demás. Sin
+    /// <paramref name="role"/>, el que tuviera; si es nuevo, jugador (F015).
+    /// </summary>
+    public async Task InviteAsync(string email, string invitedBy, AccountRole? role = null, CancellationToken ct = default)
     {
         email = Auth.TokenValidator.NormalizeEmail(email);
-        var invitation = new Invitation { Id = email, Email = email, InvitedAt = DateTimeOffset.UtcNow, InvitedBy = invitedBy };
+        var invitation = await FindInvitationAsync(email, ct)
+            ?? new Invitation { Id = email, Email = email, InvitedAt = DateTimeOffset.UtcNow, InvitedBy = invitedBy };
+        invitation.Role = AccountRoles.Id(role ?? AccountRoles.Parse(invitation.Role));
         await invitations.UpsertItemAsync(invitation, new PartitionKey(email), cancellationToken: ct);
     }
 

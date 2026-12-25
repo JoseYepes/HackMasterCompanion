@@ -277,6 +277,7 @@ public class GrimoirePagesTests : BunitContext
     [Fact]
     public void A_Spell_With_Doubts_Warns_And_Links_To_The_Doubts_Page__FR009()
     {
+        Services.AddSingleton<HackMaster.Web.Account.IAccountSync>(Account.FakeAccountSync.Admin());
         Services.AddSingleton(new GrimoireData(
             [Spell("Agrandar", SpellClass.Mage, 1, "Alteración")],
             [],

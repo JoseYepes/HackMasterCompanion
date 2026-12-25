@@ -13,6 +13,8 @@
 | `updatedAt` | fecha (ISO 8601, UTC) | hora del cambio en el dispositivo; decide quién gana un conflicto |
 | `deleted` | booleano | marca de borrado; `payload` vacío |
 | `payload` | texto (JSON) | la ficha, el conjunto, el `RollHistoryFile` o `{ "schemaVersion": 1, "mode": "light" \| "dark" }` |
+| `shared` | booleano | solo en las fichas que se comparten con el máster (F015); lo calcula la API a partir de `payload` |
+| `ownerName` | texto | nombre de la cuenta, solo si `shared`; sin él si la cuenta solo tiene correo |
 | `_etag` | texto | versión de Cosmos; se usa en `If-Match` |
 
 Límite: 2 MB por documento (el del historial ya está acotado en el dispositivo).
@@ -24,6 +26,7 @@ Límite: 2 MB por documento (el del historial ya está acotado en el dispositivo
 | `id`, `email` | texto | correo en minúsculas y sin espacios |
 | `invitedAt` | fecha | |
 | `invitedBy` | texto | `oid` del administrador |
+| `role` | texto | `player` o `master` (F015); si falta, jugador |
 
 Los administradores son las cuentas (`oid`) del ajuste `ADMIN_ACCOUNT_IDS` de la API, que no se
 guarda en el repositorio. Se usa el identificador y no el correo, porque el correo de un token no
@@ -42,6 +45,8 @@ siempre está verificado. `invitedBy` guarda el `oid` de quien invita.
 - `Known`: `id` → `etag` de la última versión recibida de la nube.
 - `Pending`: lista de `PendingChange(id, kind, updatedAt, deleted, payload)`. Si se cambia dos veces
   el mismo `id`, queda solo el último cambio.
+
+- `SharingRead`: falso hasta la primera lectura completa con una versión que conoce `sharedWithMaster` (F015).
 
 ### Reglas de fusión (`SyncMerge`, puras, con test)
 

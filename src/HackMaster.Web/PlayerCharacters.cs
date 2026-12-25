@@ -136,11 +136,11 @@ public sealed class PlayerCharacters(IndexedStore store, AccountSession? session
     /// Importa la ficha como copia nueva, sustituyendo la del mismo identificador
     /// (<paramref name="replace"/>) o solo si no existe; en ese caso, si otra pestaña la añadió
     /// entretanto, devuelve <see cref="AlreadyExists"/> para que se pregunte. Devuelve el motivo si
-    /// no se guarda.
+    /// no se guarda. Lo importado no se comparte con el máster hasta que se elija (F015).
     /// </summary>
     public Task<string?> ImportAsync(Character character, bool asCopy, string newId, DateTimeOffset now, bool replace) =>
         asCopy ? SaveAsync(character.Duplicate(newId, now), SaveMode.Create)
-        : SaveAsync(character, replace ? SaveMode.Upsert : SaveMode.Create);
+        : SaveAsync(character with { SharedWithMaster = false }, replace ? SaveMode.Upsert : SaveMode.Create);
 
     private async Task<string?> ChangeAsync(Func<IReadOnlyList<Character>, (IReadOnlyList<Character>? Changed, string? Problem)> change)
     {

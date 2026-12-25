@@ -105,6 +105,7 @@ public class SkillDetailTests : BunitContext
     [Fact]
     public void Doubt_Notice_Shows_Question_Source_And_Provisional_Decision__FR019()
     {
+        Services.AddSingleton<HackMaster.Web.Account.IAccountSync>(Account.FakeAccountSync.Admin());
         var cut = RenderSkill("cerrajeria");
 
         var notice = cut.Find("[data-testid=doubt-notice]");

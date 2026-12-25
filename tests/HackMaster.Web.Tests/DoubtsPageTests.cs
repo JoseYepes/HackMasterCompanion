@@ -12,6 +12,8 @@ public class DoubtsPageTests : BunitContext
     {
         Services.AddSingleton(TestData.Create());
         Services.AddSingleton(new GrimoireData([], []));
+        // F016: la lista solo la ve el administrador.
+        Services.AddSingleton<HackMaster.Web.Account.IAccountSync>(Account.FakeAccountSync.Admin());
     }
 
     private static IElement Row(IRenderedComponent<Doubts> cut, string question) =>

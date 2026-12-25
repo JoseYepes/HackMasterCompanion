@@ -108,7 +108,7 @@ else
                         var index = i;
                         var skill = _character.Skills[index];
                         var data = Data.FindSkill(skill.Slug);
-                        var mastery = Evaluate(skill, data);
+                        var mastery = SkillMastery.Of(_character.Abilities, skill, data);
                         var masterySides = MasteryDieSides(data);
                         <li data-testid="character-skill">
                             <span class="component-name">
@@ -221,6 +221,15 @@ else
                 <label for="character-notes">Notas</label>
                 <textarea id="character-notes" rows="4" data-testid="character-notes" value="@_character.Notes" @oninput="args => Change(_character with { Notes = Text(args) })"></textarea>
             </div>
+
+            <RoleOnly Role="AccountRole.Player">
+                <label class="character-share">
+                    <input type="checkbox" data-testid="character-share" aria-describedby="character-share-help" checked="@_character.SharedWithMaster"
+                           @onchange="args => Change(_character with { SharedWithMaster = args.Value is true })" />
+                    Compartir con el máster
+                </label>
+                <p id="character-share-help" class="section-note">Al guardar, quien tenga el rol de máster verá toda la ficha, con las notas y el nombre de tu cuenta, sin poder cambiarla.</p>
+            </RoleOnly>
         </div>
 
         @if (_problem is not null)
@@ -436,45 +445,11 @@ else
     /// <summary>Lo que se escribe en «Apuntar mejora» antes de pulsar el botón.</summary>
     private readonly record struct NewImprovement(string? Mastery, string? Honor);
 
-    /// <summary>Maestría que se muestra: el valor (nulo si no se puede calcular), el texto y el desglose.</summary>
-    private sealed record MasteryView(int? Value, string Text, string Breakdown);
-
     private readonly Dictionary<int, string> _modifierTexts = [];
     private readonly Dictionary<int, SkillCheck> _checks = [];
     private readonly Dictionary<int, string> _checkErrors = [];
     private readonly Dictionary<int, string> _rolled = [];
     private readonly Dictionary<int, NewImprovement> _newImprovements = [];
-
-    /// <summary>
-    /// Maestría de una habilidad (F005, MJ p. 100–101 y 307): la escrita a mano si la hay; si no, la
-    /// característica relevante más las mejoras, con tope de 125 %.
-    /// </summary>
-    private MasteryView Evaluate(CharacterSkill skill, Skill? data)
-    {
-        var improvements = skill.Improvements.Sum(improvement => improvement.Total);
-        if (skill.Mastery is { } written)
-        {
-            return new MasteryView(written, WithLevel(written), "escrita a mano (bórrala en «Mejoras y datos» para calcularla)");
-        }
-
-        if (data is null)
-        {
-            return new MasteryView(null, "pendiente: la habilidad ya no está en los datos", "escribe la maestría a mano");
-        }
-
-        var abilities = string.Join(", ", data.Abilities);
-        if (SkillRules.BaseMastery(data.Abilities, _character!.Abilities) is not { } baseMastery)
-        {
-            return new MasteryView(null, data.Abilities.Count == 0 ? "pendiente: la habilidad no tiene característica" : $"pendiente: falta {abilities}", "rellena las características");
-        }
-
-        var mastery = SkillRules.Mastery(data.Abilities, _character.Abilities, skill.Improvements)!.Value;
-        var source = data.Abilities.Count == 1 ? $"{abilities} {baseMastery}" : $"media de {abilities}: {baseMastery}";
-        var capped = baseMastery + improvements > SkillRules.MaxMastery ? $" (tope de {SkillRules.MaxMastery} %)" : string.Empty;
-        return new MasteryView(mastery, WithLevel(mastery), $"{source} + mejoras {improvements}{capped}");
-    }
-
-    private static string WithLevel(int mastery) => $"{mastery} % · {SkillRules.LevelName(SkillRules.Level(mastery))}";
 
     /// <summary>Caras del dado de maestría de la habilidad («d8» → 8), o nulo si no es un dado.</summary>
     private static int? MasteryDieSides(Skill? data) =>
@@ -549,7 +524,7 @@ else
     private async Task CheckAsync(int index) => await BusyAsync(async () =>
     {
         var skill = _character!.Skills[index];
-        if (Evaluate(skill, Data.FindSkill(skill.Slug)).Value is not { } mastery || ModifierOf(index) is not { } modifier)
+        if (SkillMastery.Of(_character.Abilities, skill, Data.FindSkill(skill.Slug)).Value is not { } mastery || ModifierOf(index) is not { } modifier)
         {
             return;
         }

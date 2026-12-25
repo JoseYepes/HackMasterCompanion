@@ -119,7 +119,7 @@ public static class LocalDocs
                     var items = file.Characters.ToList();
                     foreach (var doc in mine)
                     {
-                        var item = doc.Deleted ? null : StoredData.ReadCharacters(Wrap(doc, "characters")).Value?.Characters.SingleOrDefault();
+                        var item = ReadCharacter(doc);
                         Merge(items, doc, item, c => c.Id);
                     }
 
@@ -179,6 +179,52 @@ public static class LocalDocs
                 items.Add(item);
             }
         }
+    }
+
+    /// <summary>La ficha de un documento, migrada si es antigua; nulo si no es una ficha o no se puede leer.</summary>
+    public static Character? ReadCharacter(SyncDoc doc) =>
+        doc.Kind == SyncKinds.Character && !doc.Deleted
+            ? StoredData.ReadCharacters(Wrap(doc, "characters")).Value?.Characters.SingleOrDefault()
+            : null;
+
+    /// <summary>
+    /// Si el documento es una ficha que su dueño comparte con el máster (F015). Ante la duda, no: solo
+    /// vale la marca escrita como verdadera.
+    /// </summary>
+    public static bool IsSharedCharacter(SyncDoc doc)
+    {
+        if (doc.Kind != SyncKinds.Character || doc.Deleted || doc.Payload is null)
+        {
+            return false;
+        }
+
+        try
+        {
+            using var payload = JsonDocument.Parse(doc.Payload);
+            return payload.RootElement.ValueKind == JsonValueKind.Object
+                && payload.RootElement.TryGetProperty("sharedWithMaster", out var shared)
+                && shared.ValueKind == JsonValueKind.True;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// La ficha del dispositivo con la marca de compartir que tiene en la nube y sin tocar nada más (F015);
+    /// nulo si no hay nada que recuperar.
+    /// </summary>
+    public static SyncDoc? RestoreSharing(SyncDoc cloud, string? charactersJson)
+    {
+        if (!IsSharedCharacter(cloud) || StoredData.ReadCharacters(charactersJson).Value is not { } file
+            || file.Characters.FirstOrDefault(c => c.Id == cloud.ItemId) is not { SharedWithMaster: false } local)
+        {
+            return null;
+        }
+
+        var shared = StoredData.Write(CharactersFile.Empty with { Characters = [local with { SharedWithMaster = true }] });
+        return Split(CharactersKey, shared, cloud.UpdatedAt)?.SingleOrDefault() is { } doc ? doc with { ETag = cloud.ETag } : null;
     }
 
     /// <summary>Un elemento suelto dentro de un archivo de su versión, para leerlo y migrarlo como siempre.</summary>

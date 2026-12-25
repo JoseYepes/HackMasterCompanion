@@ -219,7 +219,8 @@ public sealed class TestDevice
             ("GET", "export", 1) => await api.ExportAsync(token),
             ("DELETE", "account", 1) => await api.DeleteAccountAsync(token),
             ("GET", "invitations", 1) => await api.ListInvitationsAsync(token),
-            ("PUT", "invitations", 2) => await api.InviteAsync(token, id),
+            ("PUT", "invitations", 2) => await api.InviteAsync(token, id, HttpUtility.ParseQueryString(url.Query)["role"]),
+            ("GET", "shared-characters", 1) => await api.SharedCharactersAsync(token),
             ("DELETE", "invitations", 2) => await api.UninviteAsync(token, id),
             _ => new ApiResult(404),
         };

@@ -518,7 +518,155 @@ public class AccountSyncTests
 
         Assert.True(sync.IsAdmin);
         Assert.Equal(["bo@pruebas.example"], list!.Select(i => i.Email));
-        Assert.Null(await sync.InviteAsync("cid@pruebas.example"));
+        Assert.Equal(AccountRole.Admin, sync.Role);
+        Assert.Equal(AccountRole.Player, list!.Single().AccountRole);
+        Assert.Null(await sync.InviteAsync("cid@pruebas.example", AccountRole.Master));
+        Assert.EndsWith("/api/invitations/cid%40pruebas.example?role=master", _api.Requests[^1].RequestUri!.AbsoluteUri, StringComparison.Ordinal);
         Assert.Null(await sync.UninviteAsync("bo@pruebas.example"));
+    }
+
+    [Theory]
+    [InlineData("player", AccountRole.Player)]
+    [InlineData("master", AccountRole.Master)]
+    [InlineData("admin", AccountRole.Admin)]
+    [InlineData("otro", AccountRole.Player)]
+    [InlineData(null, AccountRole.Player)]
+    public async Task The_Role_Comes_From_The_Service__F015_FR001_FR004(string? role, AccountRole expected)
+    {
+        _api.Role = role;
+        var sync = NewSync();
+
+        await sync.InitializeAsync();
+
+        Assert.Equal(expected, sync.Role);
+        await sync.SignOutAsync();
+        Assert.Equal(AccountRole.Player, sync.Role);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task The_Role_Arrives_When_The_Connection_Returns__F015_FR005(bool offline)
+    {
+        _api.Role = "admin";
+        _api.Offline = offline;
+        _api.Down = !offline;
+        var sync = NewSync();
+        Assert.False(sync.RoleKnown);
+        await sync.InitializeAsync();
+        Assert.False(sync.RoleKnown);
+        var changes = 0;
+        sync.Changed += () => changes++;
+
+        _api.Offline = _api.Down = false;
+        await sync.SyncNowAsync();
+
+        Assert.True(sync.RoleKnown);
+        Assert.Equal(AccountRole.Admin, sync.Role);
+        Assert.True(changes > 0);
+        // Con el rol sabido no se vuelve a preguntar en cada sincronización.
+        var asked = _api.Requests.Count(r => r.RequestUri!.AbsolutePath == "/api/me");
+        await sync.SyncNowAsync();
+        Assert.Equal(asked, _api.Requests.Count(r => r.RequestUri!.AbsolutePath == "/api/me"));
+    }
+
+    [Fact]
+    public async Task Not_Invited_On_Return_Leaves_The_Account__F015_FR003()
+    {
+        _api.Offline = true;
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        _api.Offline = false;
+        _api.Invited = false;
+
+        await sync.SyncNowAsync();
+
+        Assert.Equal(AccountState.NotInvited, sync.State);
+        Assert.Null(_session.AccountId);
+    }
+
+    [Fact]
+    public async Task Recovering_The_Mark_Keeps_What_Is_Only_On_The_Device__F015_FR013()
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        foreach (var (id, shared) in new[] { ("c1", true), ("c2", false) })
+        {
+            var file = StoredData.Write(CharactersFile.Empty with { Characters = [Pj(id, "En la nube") with { SharedWithMaster = shared }] });
+            var doc = LocalDocs.Split(LocalDocs.CharactersKey, file, At)!.Single();
+            _api.Seed(doc.Id, doc.Kind, doc.SchemaVersion, At, doc.Payload);
+        }
+
+        await sync.SyncNowAsync();
+        sync.Dispose();
+        // Cambios guardados aquí que nunca llegaron a la cola de subida.
+        await _browser.SetAsync("hackmaster.sync", SyncState.Write(await StateAsync() with { SharingRead = false }));
+        await _indexed.SetAsync(LocalDocs.CharactersKey, StoredData.Write(CharactersFile.Empty with { Characters = [Pj("c1", "Solo aquí 1"), Pj("c2", "Solo aquí 2")] }));
+        // Lo que ha cambiado en la nube sí se trae.
+        var other = StoredData.Write(CharactersFile.Empty with { Characters = [Pj("c3", "Nueva")] });
+        var added = LocalDocs.Split(LocalDocs.CharactersKey, other, At)!.Single();
+        _api.Seed(added.Id, added.Kind, added.SchemaVersion, At, added.Payload);
+
+        await NewSync().InitializeAsync();
+
+        await _characters.LoadAsync();
+        Assert.Equal(("Solo aquí 1", true), (_characters.Find("c1")!.Name, _characters.Find("c1")!.SharedWithMaster));
+        Assert.Equal(("Solo aquí 2", false), (_characters.Find("c2")!.Name, _characters.Find("c2")!.SharedWithMaster));
+        Assert.Equal("Nueva", _characters.Find("c3")!.Name);
+    }
+
+    [Fact]
+    public async Task After_Updating_The_App_The_Sharing_Mark_Is_Recovered__F015_FR013()
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        var shared = StoredData.Write(CharactersFile.Empty with { Characters = [Pj("c1", "Brunilda") with { SharedWithMaster = true }] });
+        var doc = LocalDocs.Split(LocalDocs.CharactersKey, shared, At)!.Single();
+        _api.Seed(doc.Id, doc.Kind, doc.SchemaVersion, At, doc.Payload);
+        await sync.SyncNowAsync();
+        sync.Dispose();
+        // Lo que deja una versión anterior: la ficha sin la marca, y el estado al día y sin el dato nuevo.
+        var state = await StateAsync() with { SharingRead = false, LastSync = DateTimeOffset.FromUnixTimeSeconds(_api.ServerTime + 1) };
+        await _browser.SetAsync("hackmaster.sync", SyncState.Write(state));
+        await _indexed.SetAsync(LocalDocs.CharactersKey, StoredData.Write(CharactersFile.Empty with { Characters = [Pj("c1", "Brunilda")] }));
+
+        await NewSync().InitializeAsync();
+
+        await _characters.LoadAsync();
+        Assert.True(_characters.Find("c1")!.SharedWithMaster);
+        Assert.True((await StateAsync()).SharingRead);
+    }
+
+    [Fact]
+    public async Task Another_Account_Does_Not_Inherit_The_Role__F015_FR003()
+    {
+        _api.Role = "admin";
+        var sync = NewSync();
+        await sync.InitializeAsync();
+
+        _user = new("cuenta-b", "Bo");
+        _api.Offline = true;
+        await sync.InitializeAsync();
+
+        Assert.Equal(AccountRole.Player, sync.Role);
+    }
+
+    [Fact]
+    public async Task A_Master_Reads_The_Shared_Sheets_Even_If_One_Is_Broken__F015_US4()
+    {
+        _api.Role = "master";
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        var file = StoredData.Write(CharactersFile.Empty with { Characters = [Pj("c1", "Brunilda")] });
+        var doc = LocalDocs.Split(LocalDocs.CharactersKey, file, At)!.Single();
+        _api.Seed(doc.Id, doc.Kind, doc.SchemaVersion, At, doc.Payload);
+        _api.Seed("character:c2", SyncKinds.Character, doc.SchemaVersion, At, "no es json");
+
+        var shared = await sync.ListSharedCharactersAsync();
+
+        Assert.Equal(["Brunilda", null], shared!.Select(s => s.Character?.Name));
+        Assert.All(shared!, s => Assert.Equal("Bo", s.Owner));
+        _api.Offline = true;
+        Assert.Null(await sync.ListSharedCharactersAsync());
     }
 }
