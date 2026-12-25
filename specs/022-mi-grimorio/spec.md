@@ -110,4 +110,3 @@ Como jugador, tengo mis libros guardados en el dispositivo y, con la sesión ini
 ## Assumptions
 
 - La tirada de aprender, copiar un conjuro ya sabido y las licencias de conjuros quedan fuera de esta versión.
-- F011 (calculadoras para lanzadores de conjuros) no se adelanta aquí.

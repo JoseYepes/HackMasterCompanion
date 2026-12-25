@@ -7,4 +7,4 @@
 - [X] T005 Web, estilos y política de privacidad (FR-010).
 - [X] T006 Recorridos con cuenta: compartir y dejar de compartir, y «Dudas» del administrador, a 390 y 820 px (FR-012, SC-001).
 - [X] T007 Contrato de la API y `docs/`.
-- [ ] T008 Revisión independiente, pull request a `develop`, CI en verde y comprobación en la web de pruebas.
+- [X] T008 Revisión independiente, pull request a `develop`, CI en verde y comprobación en la web de pruebas.

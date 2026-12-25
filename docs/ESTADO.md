@@ -15,9 +15,11 @@ añade a esta lista, no solo al historial de «Dónde estamos».
 **Funcionalidades sin empezar**: F010, F011, F012, F020, F021 y F024 a F026, en el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**En curso**: F015 y F016 (roles, y dudas solo para el administrador), en `021-roles`: el máster ve las fichas que
-los jugadores compartan con él (decisión del usuario). Los avisos de duda de las fichas los ve solo el administrador por
-recomendación del agente; el usuario aún no lo ha confirmado.
+**En curso**: F024 (Mi grimorio), en `022-mi-grimorio`: especificada; falta que el usuario decida si incluye fabricar el libro.
+**En `develop`, a falta de entrega a los usuarios**: F015 y F016 (roles, fichas compartidas y dudas solo para el
+administrador, #67), comprobadas sin sesión en la web de pruebas. Falta que el usuario las pruebe con su cuenta y que
+confirme que los avisos de duda de las fichas los ve solo el administrador (recomendación del agente).
+
 **Última entrega a los usuarios**: 2026-12-25 (#66), con F027, F019, F022, F018 y F023 («Magia» y los 111 conjuros de druida
 del MJ). La hoja `Hackconjuros.xlsx` tiene copia de antes (`Hackconjuros.copia-2026-12-25.xlsx`).
 
