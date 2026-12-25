@@ -1,0 +1,14 @@
+# Tasks: «Magia» (F023)
+
+## Pantalla
+
+- [X] T001 Pruebas de dominio, importador, páginas y navegador, y verlas fallar (FR-001 a FR-004, FR-006).
+- [X] T002 `SpellClass.Druid` e importador (FR-002, FR-005).
+- [X] T003 Páginas en `/magia`, redirección de `/grimorio`, lista con más datos, menú e inicio (FR-001 a FR-004).
+
+## Conjuros de druida (MJ p. 276–293)
+
+- [X] T004 Nivel 1, cotejado con las imágenes de las páginas y con las erratas (SC-002): 18 conjuros (MJ p. 276–279) y 10 dudas.
+- [ ] T005 Revisión independiente, pull request a `develop`, CI en verde y comprobación en la web de pruebas.
+- [ ] T006 Niveles 2 y 3.
+- [ ] T007 Niveles 4 a 7.

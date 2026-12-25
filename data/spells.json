@@ -22808,6 +22808,458 @@
       ],
       "summary": "Un temblor fuerte de un asalto en un círculo de 5' de diámetro por nivel: derrumba cuevas y túneles, desmorona riscos, drena pantanos, arranca uno de cada tres árboles, abre grietas donde caen y mueren parte de las criaturas (1 de cada 4 pequeñas, 6 medianas, 8 grandes) y hace 5d12 de daño a las estructuras.",
       "pending": []
+    },
+    {
+      "slug": "amistad-animal",
+      "name": "Amistad animal",
+      "searchName": "amistad animal",
+      "class": "Druid",
+      "level": 1,
+      "schools": [
+        "Encantamiento/Hechizo"
+      ],
+      "reversible": false,
+      "range": "10 yardas",
+      "components": "V, S, M",
+      "duration": "Permanente",
+      "castingTime": "1 hora",
+      "areaOfEffect": "1 animal",
+      "savingThrow": "Niega",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "276"
+        }
+      ],
+      "summary": "Un animal de Inteligencia 1 a 4 se hace amigo del druida y lo sigue, si este lo desea de verdad. Se le pueden enseñar tres trucos por punto de Inteligencia en tres meses. Admite hasta 2 DG de animales por nivel en total, solo de alineamiento neutral (errata).",
+      "pending": []
+    },
+    {
+      "slug": "as-de-bastos",
+      "name": "As de bastos",
+      "searchName": "as de bastos",
+      "class": "Druid",
+      "level": 1,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": false,
+      "range": "Toque",
+      "components": "V, S",
+      "duration": "4 asaltos + 1 asalto por nivel",
+      "castingTime": "1",
+      "areaOfEffect": "1 garrota de roble",
+      "savingThrow": "Especial",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "276"
+        }
+      ],
+      "summary": "El bastón de roble del druida pasa a ser un arma mágica con +1 al ataque, que hace 2d4 de daño a criaturas pequeñas o medianas y d4+1 a las mayores. Tiene que empuñarlo él.",
+      "pending": []
+    },
+    {
+      "slug": "ceremonia",
+      "name": "Ceremonia",
+      "searchName": "ceremonia",
+      "class": "Druid",
+      "level": 1,
+      "schools": [
+        "Invocación"
+      ],
+      "reversible": false,
+      "range": "Toque",
+      "components": "V, S, M",
+      "duration": "Permanente",
+      "castingTime": "1 hora",
+      "areaOfEffect": "1 criatura, objeto o área",
+      "savingThrow": "Especial",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "277"
+        }
+      ],
+      "summary": "Ritos druídicos según el nivel del druida: mayoría de edad, reposo eterno y matrimonio (1); dedicación e investidura (3); iniciación y votos especiales (5); terreno sagrado (7) y descastar (9). Pide muérdago y una arboleda o bosque natural.",
+      "pending": []
+    },
+    {
+      "slug": "curar-dano-menor",
+      "name": "Curar daño menor",
+      "searchName": "curar dano menor",
+      "class": "Druid",
+      "level": 1,
+      "schools": [
+        "Nigromancia"
+      ],
+      "reversible": true,
+      "reverse": "Causar daño menor",
+      "range": "Toque",
+      "components": "V, S",
+      "duration": "Permanente",
+      "castingTime": "5 segmentos",
+      "areaOfEffect": "Criatura tocada",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "277"
+        }
+      ],
+      "summary": "Como curar heridas ligeras, pero cura d4-2 puntos por nivel del druida. Invertido (causar daño menor), hace ese daño, con un mínimo de 1 punto por nivel.",
+      "pending": []
+    },
+    {
+      "slug": "detectar-equilibrio",
+      "name": "Detectar equilibrio",
+      "searchName": "detectar equilibrio",
+      "class": "Druid",
+      "level": 1,
+      "schools": [
+        "Adivinación"
+      ],
+      "reversible": false,
+      "range": "60'",
+      "components": "V, S, M",
+      "duration": "1 asalto por nivel",
+      "castingTime": "1 segmento",
+      "areaOfEffect": "1 objeto o criatura por asalto",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "277"
+        }
+      ],
+      "summary": "Dice si un objeto o criatura es algo distinto de neutral auténtico, sin precisar su alineamiento: aura moderada si es neutral en parte, potente si no lo es en nada y suave si es neutral auténtico.",
+      "pending": []
+    },
+    {
+      "slug": "detectar-magia",
+      "name": "Detectar magia",
+      "searchName": "detectar magia",
+      "class": "Druid",
+      "level": 1,
+      "schools": [
+        "Adivinación"
+      ],
+      "reversible": false,
+      "range": "0",
+      "components": "V, S, M",
+      "duration": "1 turno",
+      "castingTime": "1 asalto",
+      "areaOfEffect": "10' × 30 yardas",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "277"
+        }
+      ],
+      "summary": "Igual que el conjuro de mago de 1.er nivel detectar magia, salvo los datos de la cabecera.",
+      "pending": []
+    },
+    {
+      "slug": "detectar-trampas-y-fosas",
+      "name": "Detectar trampas y fosas",
+      "searchName": "detectar trampas y fosas",
+      "class": "Druid",
+      "level": 1,
+      "schools": [
+        "Adivinación"
+      ],
+      "reversible": false,
+      "range": "0",
+      "components": "V, S, M",
+      "duration": "4 asaltos por nivel",
+      "castingTime": "4 segmentos",
+      "areaOfEffect": "10' × 40'",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "278"
+        }
+      ],
+      "summary": "Avisa de fosos, lazos, caídas de pesos y trampas sencillas en la dirección que mira el druida, también naturales como arenas movedizas. Sabe el tipo de peligro, no cómo desarmarlo. No detecta trampas mecánicas complejas ni casi ninguna mágica.",
+      "pending": []
+    },
+    {
+      "slug": "detectar-venenos",
+      "name": "Detectar venenos",
+      "searchName": "detectar venenos",
+      "class": "Druid",
+      "level": 1,
+      "schools": [
+        "Adivinación"
+      ],
+      "reversible": false,
+      "range": "0",
+      "components": "V, S, M",
+      "duration": "1 turno + 1 asalto por nivel",
+      "castingTime": "4 segmentos",
+      "areaOfEffect": "Especial",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "278"
+        }
+      ],
+      "summary": "Dice si un objeto está envenenado o es venenoso; examina uno, o una masa de 5 pies cúbicos, por asalto. Hay un 5 % por nivel de reconocer el veneno exacto.",
+      "pending": []
+    },
+    {
+      "slug": "enmaranar",
+      "name": "Enmarañar",
+      "searchName": "enmaranar",
+      "class": "Druid",
+      "level": 1,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": false,
+      "range": "80 yardas",
+      "components": "V, S, M",
+      "duration": "1 turno",
+      "castingTime": "4 segmentos",
+      "areaOfEffect": "Cubo de 40' de lado",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "278"
+        }
+      ],
+      "summary": "Las plantas de la zona sujetan a quien esté o entre en ella. Quien supera una tirada de salvación contra conjuro puede salir, a 10' por asalto. A las criaturas enormes o muy fuertes puede afectarles poco, según el Máster.",
+      "pending": []
+    },
+    {
+      "slug": "fuego-feerico",
+      "name": "Fuego feérico",
+      "searchName": "fuego feerico",
+      "class": "Druid",
+      "level": 1,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": false,
+      "range": "80 yardas",
+      "components": "V, M",
+      "duration": "4 asaltos por nivel",
+      "castingTime": "4 segmentos",
+      "areaOfEffect": "10' de lado por nivel, dentro de un radio de 40'",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "278"
+        }
+      ],
+      "summary": "Rodea criaturas u objetos con una luz pálida azul, verde o violeta que no daña y los hace visibles a 80 yardas en la oscuridad. Atacarlos tiene +2 a oscuras y +1 con luz cenital o mejor. Descubre a los invisibles, pero no a los etéreos, gaseosos o incorpóreos.",
+      "pending": []
+    },
+    {
+      "slug": "hablar-con-los-animales",
+      "name": "Hablar con los animales",
+      "searchName": "hablar con los animales",
+      "class": "Druid",
+      "level": 1,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": false,
+      "range": "0",
+      "components": "V, S",
+      "duration": "2 asaltos por nivel",
+      "castingTime": "5 segmentos",
+      "areaOfEffect": "1 animal hasta a 30'",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "278"
+        }
+      ],
+      "summary": "Igual que el conjuro de clérigo de 2.º nivel hablar con los animales, salvo los datos de la cabecera.",
+      "pending": []
+    },
+    {
+      "slug": "invisibilidad-ante-los-animales",
+      "name": "Invisibilidad ante los animales",
+      "searchName": "invisibilidad ante los animales",
+      "class": "Druid",
+      "level": 1,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": false,
+      "range": "Toque",
+      "components": "S, M",
+      "duration": "1 turno + 1 asalto por nivel",
+      "castingTime": "4 segmentos",
+      "areaOfEffect": "1 criatura por nivel",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "278"
+        }
+      ],
+      "summary": "Los animales normales de Inteligencia menor que 6, incluso gigantes, no perciben a las criaturas tocadas; los que tienen poderes mágicos, sí. Termina para quien ataque.",
+      "pending": []
+    },
+    {
+      "slug": "localizar-animales-o-plantas",
+      "name": "Localizar animales o plantas",
+      "searchName": "localizar animales o plantas",
+      "class": "Druid",
+      "level": 1,
+      "schools": [
+        "Adivinación"
+      ],
+      "reversible": false,
+      "range": "100 yardas + 20 yardas por nivel",
+      "components": "V, S, M",
+      "duration": "1 asalto por nivel",
+      "castingTime": "1 asalto",
+      "areaOfEffect": "20 yardas por nivel × 20'",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "278"
+        }
+      ],
+      "summary": "Dice si hay un tipo de animal o planta en la dirección que mira el druida, a qué distancia y cuántos, más o menos. Como guía: 50 % si es frecuente, 30 % infrecuente, 15 % raro y 5 % muy raro. Una dirección por asalto.",
+      "pending": []
+    },
+    {
+      "slug": "pasar-sin-dejar-rastro",
+      "name": "Pasar sin dejar rastro",
+      "searchName": "pasar sin dejar rastro",
+      "class": "Druid",
+      "level": 1,
+      "schools": [
+        "Encantamiento/Hechizo"
+      ],
+      "reversible": false,
+      "range": "Toque",
+      "components": "V, S, M",
+      "duration": "1 turno por nivel",
+      "castingTime": "1 asalto",
+      "areaOfEffect": "1 criatura",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "279"
+        }
+      ],
+      "summary": "La criatura tocada no deja huellas ni olor en ningún terreno, así que no se la puede rastrear por medios normales. Por donde pasa queda magia detectable durante d6 turnos.",
+      "pending": []
+    },
+    {
+      "slug": "precipitacion",
+      "name": "Precipitación",
+      "searchName": "precipitacion",
+      "class": "Druid",
+      "level": 1,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": false,
+      "range": "10' por nivel",
+      "components": "V, S, M",
+      "duration": "1 segmento por nivel",
+      "castingTime": "3 segmentos",
+      "areaOfEffect": "Cilindro de 3' de diámetro y hasta 12' de alto",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "279"
+        }
+      ],
+      "summary": "Igual que el conjuro de mago de 1.er nivel precipitación.",
+      "pending": []
+    },
+    {
+      "slug": "predecir-el-clima",
+      "name": "Predecir el clima",
+      "searchName": "predecir el clima",
+      "class": "Druid",
+      "level": 1,
+      "schools": [
+        "Adivinación"
+      ],
+      "reversible": false,
+      "range": "0",
+      "components": "V, S, M",
+      "duration": "2 horas por nivel",
+      "castingTime": "1 asalto",
+      "areaOfEffect": "Área de 9 millas de lado",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "279"
+        }
+      ],
+      "summary": "El druida sabe con total precisión el tiempo que hará a su alrededor durante las próximas dos horas por nivel.",
+      "pending": []
+    },
+    {
+      "slug": "purificar-el-agua",
+      "name": "Purificar el agua",
+      "searchName": "purificar el agua",
+      "class": "Druid",
+      "level": 1,
+      "schools": [
+        "Alteración"
+      ],
+      "reversible": true,
+      "reverse": "Contaminar el agua",
+      "range": "40 yardas",
+      "components": "V, S",
+      "duration": "Permanente",
+      "castingTime": "1 asalto",
+      "areaOfEffect": "1 pie³ por nivel",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "279"
+        }
+      ],
+      "summary": "Deja limpia y potable el agua sucia o contaminada, hasta 1 pie cúbico por nivel. Invertido (contaminar el agua), la estropea, incluso la sagrada o impía.",
+      "pending": []
+    },
+    {
+      "slug": "ver-en-la-bruma",
+      "name": "Ver en la bruma",
+      "searchName": "ver en la bruma",
+      "class": "Druid",
+      "level": 1,
+      "schools": [
+        "Adivinación"
+      ],
+      "reversible": false,
+      "range": "Toque",
+      "components": "V, S, M",
+      "duration": "1 turno por nivel",
+      "castingTime": "1 segmento",
+      "areaOfEffect": "1 persona",
+      "savingThrow": "No",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "279"
+        }
+      ],
+      "summary": "Igual que el conjuro de mago de 1.er nivel ver en la bruma.",
+      "pending": []
     }
   ],
   "rules": [
@@ -23211,6 +23663,94 @@
       "source": "MJ 251; documento del usuario",
       "question": "El documento del usuario lo llama «muerte aferrante de Fawilgar».",
       "provisional": "Se le pone la descripción del documento (mismo nivel y página) y se deja el nombre del MJ."
+    },
+    {
+      "id": "conjuro-37",
+      "subject": "Amistad animal",
+      "class": "Druid",
+      "slug": "amistad-animal",
+      "source": "MJ 276; Erratas PHB 275",
+      "question": "El MJ dice que solo sirve con animales no alineados; las erratas en inglés lo cambian a animales de alineamiento neutral, porque todos los animales tienen alineamiento.",
+      "provisional": "Se aplica la errata."
+    },
+    {
+      "id": "conjuro-38",
+      "subject": "As de bastos",
+      "class": "Druid",
+      "slug": "as-de-bastos",
+      "source": "MJ 276",
+      "question": "El MJ da el tiempo de lanzamiento «1», sin unidad. No se ha podido cotejar: al PDF del manual en inglés le falta la página 278.",
+      "provisional": "Se deja «1», como en el MJ; se lee como 1 segmento, igual que los demás tiempos sin unidad (ver la duda general)."
+    },
+    {
+      "id": "conjuro-39",
+      "subject": "Ceremonia",
+      "class": "Druid",
+      "slug": "ceremonia",
+      "source": "MJ 277; PHB 275",
+      "question": "El manual en inglés pide más nivel para algunos ritos: iniciación y votos especiales, 7; terreno sagrado, 9; descastar, 12. El MJ dice 5, 7 y 9.",
+      "provisional": "Se ponen los niveles del MJ."
+    },
+    {
+      "id": "conjuro-40",
+      "subject": "Curar daño menor",
+      "class": "Druid",
+      "slug": "curar-dano-menor",
+      "source": "MJ 277; PHB 276",
+      "question": "El manual en inglés cura como mínimo 1 punto por nivel; el MJ solo da ese mínimo para la versión invertida.",
+      "provisional": "Se sigue el MJ."
+    },
+    {
+      "id": "conjuro-41",
+      "subject": "Detectar magia",
+      "class": "Druid",
+      "slug": "detectar-magia",
+      "source": "MJ 278; PHB 276",
+      "question": "El MJ da un área de «10 × 30 yardas»; el manual en inglés, 10' × 30 yardas, como en la versión de clérigo.",
+      "provisional": "Se pone 10' × 30 yardas."
+    },
+    {
+      "id": "conjuro-42",
+      "subject": "Fuego feérico",
+      "class": "Druid",
+      "slug": "fuego-feerico",
+      "source": "MJ 278; PHB 277",
+      "question": "El MJ da un área de 10' de lado por nivel dentro de un radio de 40'; el manual en inglés, 10 pies cuadrados por nivel. El +1 al ataque es con luz cenital o mejor en el MJ y desde el crepúsculo en el inglés.",
+      "provisional": "Se sigue el MJ en las dos cosas."
+    },
+    {
+      "id": "conjuro-43",
+      "subject": "Localizar animales o plantas",
+      "class": "Druid",
+      "slug": "localizar-animales-o-plantas",
+      "source": "MJ 278, 161; PHB 277",
+      "question": "El Apéndice A del MJ lo cuenta como dos conjuros, localizar animales y localizar plantas; el Apéndice D lo describe como uno.",
+      "provisional": "Se carga uno, con el nombre del Apéndice D."
+    },
+    {
+      "id": "conjuro-44",
+      "subject": "Ver en la bruma",
+      "class": "Druid",
+      "slug": "ver-en-la-bruma",
+      "source": "MJ 279, 161",
+      "question": "El Apéndice A del MJ lo llama «visión en la bruma».",
+      "provisional": "Se usa el nombre del Apéndice D, igual que en la versión de mago."
+    },
+    {
+      "id": "conjuro-45",
+      "subject": "Detectar venenos",
+      "class": "Druid",
+      "slug": "detectar-venenos",
+      "source": "MJ 278; PHB 276",
+      "question": "El MJ examina por asalto una masa de 5 pies cúbicos; el manual en inglés, un cubo de 5 pies de lado, que son 125 pies cúbicos.",
+      "provisional": "Se sigue el MJ."
+    },
+    {
+      "id": "conjuro-46",
+      "subject": "General",
+      "source": "MJ 278-279; PHB 278",
+      "question": "Al PDF del manual en inglés le falta la página 278, así que hay conjuros de druida de nivel 1 sin cotejar con él: as de bastos, hablar con los animales, precipitación, predecir el clima y purificar el agua.",
+      "provisional": "Se usan los datos del MJ."
     }
   ]
 }

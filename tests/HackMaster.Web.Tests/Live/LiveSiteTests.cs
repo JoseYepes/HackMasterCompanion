@@ -57,9 +57,9 @@ public sealed class LiveSiteTests(BrowserFixture browser) : IClassFixture<Browse
     [LiveFact]
     public async Task An_Inner_Address_Opens_Directly__F017_US2_1()
     {
-        var page = await OpenAsync("grimorio", "direccion-interna");
+        var page = await OpenAsync("magia", "direccion-interna");
 
-        await Assertions.Expect(page.Locator("h1")).ToContainTextAsync("Grimorio");
+        await Assertions.Expect(page.Locator("h1")).ToContainTextAsync("Magia");
     }
 
     [LiveFact]
