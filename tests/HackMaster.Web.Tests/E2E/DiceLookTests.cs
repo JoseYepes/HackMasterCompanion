@@ -7,7 +7,8 @@ namespace HackMaster.Web.Tests.E2E;
 /// Dados personalizables en un navegador real (F008): aspecto, efectos al penetrar, sonido y calidad
 /// (specs/006-dados-personalizables/contracts/dice3d-look.md).
 /// </summary>
-[Trait("Category", "E2E")]
+[Collection(TimedTests.Name)]
+[Trait("Category", "Timed")]
 public sealed class DiceLookTests(BrowserFixture browser) : IClassFixture<BrowserFixture>
 {
     /// <summary>Historial versión 3 con los dados 3D activados y el aspecto indicado.</summary>

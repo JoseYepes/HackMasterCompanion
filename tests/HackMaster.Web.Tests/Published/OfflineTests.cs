@@ -35,6 +35,7 @@ public sealed class PublishedBrowserFixture : IAsyncLifetime
     {
         if (_browser is not null)
         {
+            await BrowserTraces.SaveAsync(_browser);
             await _browser.DisposeAsync();
         }
 
@@ -51,6 +52,13 @@ public sealed class PublishedBrowserFixture : IAsyncLifetime
 [Trait("Category", "Published")]
 public sealed class OfflineTests(PublishedBrowserFixture fixture) : IClassFixture<PublishedBrowserFixture>
 {
+    private const string AndroidUserAgent =
+        "Mozilla/5.0 (Linux; Android 14; SM-S911B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36";
+
+    // «Sitio de escritorio» de Chrome en Android, y muchas tabletas: no dice «Android».
+    private const string AndroidDesktopModeUserAgent =
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
+
     private const string IphoneUserAgent =
         "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 
@@ -200,6 +208,131 @@ public sealed class OfflineTests(PublishedBrowserFixture fixture) : IClassFixtur
             await page.Context.CloseAsync();
         }
     }
+
+    [PublishedFact]
+    public async Task Android_Note_Gives_Way_To_The_Button_And_Goes_Once_Installed__FR010_FR012()
+    {
+        var browser = await fixture.BrowserAsync();
+        foreach (var viewport in Viewports.All)
+        {
+            using var site = new PublishedSite();
+            var page = await PublishedSite.NewPageAsync(browser, viewport, AndroidUserAgent);
+            await GoAsync(page, site, string.Empty);
+
+            var note = page.Locator("[data-testid=install-android]");
+            var button = page.Locator("[data-testid=install]");
+            await note.WaitForAsync();
+            await AssertNoOverflowAsync(page, $"nota de Android a {viewport.Width} px");
+
+            // Chromium sin ventana no ofrece instalar: se simulan sus dos avisos.
+            await page.EvaluateAsync("() => { window.dispatchEvent(new Event('beforeinstallprompt', { cancelable: true })); }");
+            await button.WaitForAsync();
+            Assert.Equal(0, await note.CountAsync());
+            await AssertNoOverflowAsync(page, $"botón «Instalar» a {viewport.Width} px");
+
+            await page.EvaluateAsync("() => { window.dispatchEvent(new Event('appinstalled')); }");
+            await button.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Detached });
+            Assert.Equal(0, await note.CountAsync());
+            await page.Context.CloseAsync();
+        }
+    }
+
+    [PublishedFact]
+    public async Task Pressing_Install_On_Android_Shows_The_Note_Only_If_Rejected__FR010()
+    {
+        var browser = await fixture.BrowserAsync();
+        using var site = new PublishedSite();
+        var page = await PublishedSite.NewPageAsync(browser, Viewports.All[0], AndroidUserAgent);
+        await GoAsync(page, site, string.Empty);
+        var note = page.Locator("[data-testid=install-android]");
+        var button = page.Locator("[data-testid=install]");
+        await note.WaitForAsync();
+
+        // Con el diálogo del navegador abierto, la nota no asoma detrás.
+        await OfferInstallAsync(page);
+        await button.ClickAsync();
+        await page.WaitForFunctionAsync("() => window.testPrompted === true");
+        await page.WaitForTimeoutAsync(300);
+        Assert.Equal(0, await note.CountAsync());
+
+        await page.EvaluateAsync("() => window.testChoose('dismissed')");
+        await note.WaitForAsync();
+
+        // Si después se acepta, no queda ni el botón ni la nota, aunque «appinstalled» tarde.
+        await OfferInstallAsync(page);
+        await button.ClickAsync();
+        await page.WaitForFunctionAsync("() => window.testPrompted === true");
+        await page.EvaluateAsync("() => window.testChoose('accepted')");
+        await button.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Detached });
+        Assert.Equal(0, await note.CountAsync());
+
+        // Si se desinstala y el navegador vuelve a ofrecerla, vuelve el botón.
+        await OfferInstallAsync(page);
+        await button.WaitForAsync();
+        await page.Context.CloseAsync();
+    }
+
+    [PublishedFact]
+    public async Task Android_In_Desktop_Mode_Also_Shows_The_Note__FR010()
+    {
+        var browser = await fixture.BrowserAsync();
+        using var site = new PublishedSite();
+        var page = await PublishedSite.NewPageAsync(browser, Viewports.All[1], AndroidDesktopModeUserAgent);
+        await page.AddInitScriptAsync("Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 });");
+        await GoAsync(page, site, string.Empty);
+
+        await page.Locator("[data-testid=install-android]").WaitForAsync();
+        await page.Context.CloseAsync();
+    }
+
+    [PublishedFact]
+    public async Task Install_Button_Looks_Like_The_Other_Main_Buttons__FR010_FR012()
+    {
+        var browser = await fixture.BrowserAsync();
+        foreach (var (viewport, theme) in Viewports.All.SelectMany(v => new[] { (v, "light"), (v, "dark") }))
+        {
+            using var site = new PublishedSite();
+            var page = await PublishedSite.NewPageAsync(browser, viewport, AndroidUserAgent);
+            await page.AddInitScriptAsync($"localStorage.setItem('hackmaster.theme', JSON.stringify({{ schemaVersion: 1, mode: '{theme}' }}))");
+            await GoAsync(page, site, string.Empty);
+            await page.Locator("[data-testid=install-android]").WaitForAsync();
+            Assert.Equal(theme, await page.EvaluateAsync<string?>("() => document.documentElement.dataset.theme"));
+            await OfferInstallAsync(page);
+            await page.Locator("[data-testid=install]").WaitForAsync();
+
+            // Se compara con un botón principal de los demás («Guardar», «Invitar»…) en la misma página.
+            var styles = await page.EvaluateAsync<string[]>(
+                """
+                () => {
+                  const box = document.createElement('div');
+                  box.className = 'suite-actions';
+                  box.innerHTML = '<button type="button" class="primary">Guardar</button>';
+                  document.body.append(box);
+                  const look = element => {
+                    const style = getComputedStyle(element);
+                    return [style.backgroundColor, style.color, style.border, style.borderRadius, style.padding, style.fontWeight].join(' | ');
+                  };
+                  const result = [look(box.firstElementChild), look(document.querySelector('[data-testid=install]'))];
+                  box.remove();
+                  return result;
+                }
+                """);
+            Assert.Equal(styles[0], styles[1]);
+            await page.Context.CloseAsync();
+        }
+    }
+
+    /// <summary>Simula el aviso de instalar del navegador; la respuesta se da con <c>testChoose</c>.</summary>
+    private static Task OfferInstallAsync(IPage page) => page.EvaluateAsync(
+        """
+        () => {
+          const event = new Event('beforeinstallprompt', { cancelable: true });
+          window.testPrompted = false;
+          event.userChoice = new Promise(resolve => { window.testChoose = outcome => { resolve({ outcome: outcome }); }; });
+          event.prompt = () => { window.testPrompted = true; return Promise.resolve(); };
+          window.dispatchEvent(event);
+        }
+        """);
 
     [PublishedFact]
     public async Task New_Version_Shows_The_Notice_And_Keeps_Saved_Data__SC005_FR007_FR008_FR009()

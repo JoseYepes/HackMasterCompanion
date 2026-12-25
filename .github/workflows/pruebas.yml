@@ -28,6 +28,9 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    outputs:
+      url: ${{ steps.publicada.outputs.url }}
+      version: ${{ steps.publicada.outputs.version }}
     env:
       RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
     steps:
@@ -98,9 +101,12 @@ jobs:
           skip_api_build: true
 
       - name: Comprobar que responde
+        id: publicada
         run: |
           # Tiene que ser la versión recién publicada, no la anterior.
           version=$(sed -nE 's/.*"version": "([^"]+)".*/\1/p' publish/wwwroot/service-worker-assets.js)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "url=$SITE_URL" >> "$GITHUB_OUTPUT"
           for i in $(seq 1 30); do
             online=$(curl -sS "${SITE_URL}service-worker-assets.js" | sed -nE 's/.*"version": "([^"]+)".*/\1/p' || true)
             [ "$online" = "$version" ] && break
@@ -114,3 +120,11 @@ jobs:
           code=$(curl -s -o /dev/null -w '%{http_code}' --retry 5 --retry-delay 10 "${SITE_URL}api/me")
           echo "api/me sin sesión: $code"
           [ "$code" = 401 ]
+
+  live:
+    name: Comprobar la web de pruebas
+    needs: deploy
+    uses: ./.github/workflows/live.yml
+    with:
+      url: ${{ needs.deploy.outputs.url }}
+      version: ${{ needs.deploy.outputs.version }}

@@ -1,0 +1,293 @@
+using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
+using HackMaster.Api.Tests;
+using HackMaster.Web.Tests.E2E;
+using Microsoft.Playwright;
+
+namespace HackMaster.Web.Tests.Accounts;
+
+/// <summary>Recorrido con cuenta: necesita la aplicación en marcha y el emulador de Cosmos DB (tests/README.md).</summary>
+public sealed class AccountsFactAttribute : FactAttribute
+{
+    public AccountsFactAttribute()
+    {
+        if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(E2EFactAttribute.UrlVariable)) || string.IsNullOrEmpty(EmulatorFixture.Endpoint))
+        {
+            Skip = $"Recorrido con cuenta: define {E2EFactAttribute.UrlVariable} y COSMOS_EMULATOR_ENDPOINT (ver tests/README.md).";
+        }
+    }
+}
+
+/// <summary>
+/// Los siete recorridos con cuenta que antes se comprobaban a mano (F017, historia 1;
+/// specs/010-cuentas-sincronizacion/quickstart.md), a 390 px.
+/// </summary>
+[Trait("Category", "Accounts")]
+public sealed class AccountJourneyTests(BrowserFixture browser, EmulatorFixture cloud)
+    : IClassFixture<BrowserFixture>, IClassFixture<EmulatorFixture>, IAsyncLifetime
+{
+    private readonly List<TestDevice> _devices = [];
+
+    public Task InitializeAsync() => Task.CompletedTask;
+
+    /// <summary>Ninguna prueba puede haber intentado salir a un sitio real.</summary>
+    public Task DisposeAsync()
+    {
+        Assert.Empty(_devices.SelectMany(device => device.Blocked));
+        return Task.CompletedTask;
+    }
+
+    private async Task<TestDevice> DeviceAsync([CallerMemberName] string test = "")
+    {
+        var device = await TestDevice.OpenAsync(browser, cloud.Tokens, cloud.Api(), test);
+        _devices.Add(device);
+        await BrowserFixture.GoToAsync(device.Page, "");
+        return device;
+    }
+
+    private async Task<TestAccount> InvitedAsync(string name)
+    {
+        var account = TestAccount.New(name);
+        await cloud.Store.InviteAsync(account.Email, EmulatorFixture.AdminOid);
+        return account;
+    }
+
+    private static async Task SignedInAsync(TestDevice device, TestAccount account)
+    {
+        await device.SignInAsync(account);
+        await Assertions.Expect(device.Page.Locator("[data-testid=account-name]")).ToContainTextAsync(account.Name);
+    }
+
+    private static async Task CreateCharacterAsync(IPage page, string name)
+    {
+        await page.Locator(".site-nav a[href=fichas]").ClickAsync();
+        await page.Locator("[data-testid=character-new]").ClickAsync();
+        await page.Locator("[data-testid=character-name]").FillAsync(name);
+        await page.Locator("[data-testid=character-save]").ClickAsync();
+        await Assertions.Expect(Character(page, name)).ToBeVisibleAsync();
+    }
+
+    private static ILocator Character(IPage page, string name) =>
+        page.Locator("[data-testid=character-row]", new PageLocatorOptions { HasText = name });
+
+    private static async Task OpenCharactersAsync(IPage page) => await BrowserFixture.GoToAsync(page, "fichas");
+
+    /// <summary>Espera a que la cuenta tenga la ficha: el guardado en la nube va después del local.</summary>
+    private async Task InCloudAsync(TestAccount account, string text)
+    {
+        for (var i = 0; i < 80; i++)
+        {
+            if ((await cloud.Store.ListAsync(account.Oid, null)).Any(doc => doc.Payload?.Contains(text, StringComparison.Ordinal) == true))
+            {
+                return;
+            }
+
+            await Task.Delay(250);
+        }
+
+        Assert.Fail($"«{text}» no llegó a la cuenta en 20 s.");
+    }
+
+    [AccountsFact]
+    public async Task A_Character_Reaches_The_Other_Device__F017_US1_1_F006_SC001()
+    {
+        var ana = await InvitedAsync("Ana");
+        var phone = await DeviceAsync();
+        await SignedInAsync(phone, ana);
+        await CreateCharacterAsync(phone.Page, "Brunilda");
+        await InCloudAsync(ana, "Brunilda");
+
+        var computer = await DeviceAsync();
+        await SignedInAsync(computer, ana);
+        await OpenCharactersAsync(computer.Page);
+
+        await Assertions.Expect(Character(computer.Page, "Brunilda")).ToBeVisibleAsync();
+    }
+
+    [AccountsFact]
+    public async Task An_Offline_Change_Goes_Up_When_The_Connection_Returns__F017_US1_2_F006_FR005()
+    {
+        var ana = await InvitedAsync("Ana");
+        var phone = await DeviceAsync();
+        await SignedInAsync(phone, ana);
+        await CreateCharacterAsync(phone.Page, "Antes");
+        await InCloudAsync(ana, "Antes");
+
+        await Character(phone.Page, "Antes").Locator("a").First.ClickAsync();
+        await phone.SetOfflineAsync(true);
+        await phone.Page.Locator("[data-testid=character-name]").FillAsync("Despues");
+        await phone.Page.Locator("[data-testid=character-save]").ClickAsync();
+        await Assertions.Expect(phone.Page.Locator("[data-testid=sync-pending]")).ToBeVisibleAsync();
+        Assert.DoesNotContain(await cloud.Store.ListAsync(ana.Oid, null), doc => doc.Payload?.Contains("Despues", StringComparison.Ordinal) == true);
+
+        await phone.SetOfflineAsync(false);
+        // Vuelve a intentarlo al recuperar la conexión o, como mucho, cada 30 s.
+        await Assertions.Expect(phone.Page.Locator("[data-testid=sync-pending]")).ToBeHiddenAsync(new() { Timeout = 45_000 });
+        await InCloudAsync(ana, "Despues");
+
+        var computer = await DeviceAsync();
+        await SignedInAsync(computer, ana);
+        await OpenCharactersAsync(computer.Page);
+        await Assertions.Expect(Character(computer.Page, "Despues")).ToBeVisibleAsync();
+        await Assertions.Expect(Character(computer.Page, "Antes")).ToHaveCountAsync(0);
+    }
+
+    [AccountsFact]
+    public async Task Two_Accounts_On_One_Device_Never_See_Each_Other__F017_US1_3_F006_US3()
+    {
+        var ana = await InvitedAsync("Ana");
+        var luis = await InvitedAsync("Luis");
+        var device = await DeviceAsync();
+        await SignedInAsync(device, ana);
+        await CreateCharacterAsync(device.Page, "Ficha de Ana");
+        await InCloudAsync(ana, "Ficha de Ana");
+        await device.SignOutAsync();
+
+        await SignedInAsync(device, luis);
+        await CreateCharacterAsync(device.Page, "Ficha de Luis");
+        await InCloudAsync(luis, "Ficha de Luis");
+        await Assertions.Expect(Character(device.Page, "Ficha de Ana")).ToHaveCountAsync(0);
+        await device.SignOutAsync();
+
+        await SignedInAsync(device, ana);
+        await OpenCharactersAsync(device.Page);
+        await Assertions.Expect(Character(device.Page, "Ficha de Ana")).ToBeVisibleAsync();
+        await Assertions.Expect(Character(device.Page, "Ficha de Luis")).ToHaveCountAsync(0);
+        Assert.DoesNotContain(await cloud.Store.ListAsync(ana.Oid, null), doc => doc.Payload?.Contains("Ficha de Luis", StringComparison.Ordinal) == true);
+    }
+
+    [AccountsFact]
+    public async Task An_Account_Without_Invitation_Is_Told_And_Keeps_Working__F017_US1_4_F006_FR003()
+    {
+        var eva = TestAccount.New("Eva");
+        var device = await DeviceAsync();
+        await CreateCharacterAsync(device.Page, "De antes");
+
+        await device.SignInAsync(eva);
+
+        await Assertions.Expect(device.Page.Locator("[data-testid=not-invited]")).ToContainTextAsync(eva.Oid);
+        await CreateCharacterAsync(device.Page, "Solo aqui");
+        await Assertions.Expect(Character(device.Page, "De antes")).ToBeVisibleAsync();
+        Assert.Empty(await cloud.Store.ListAsync(eva.Oid, null));
+    }
+
+    [AccountsFact]
+    public async Task Device_Data_Is_Uploaded_If_Accepted__F017_US1_5_F006_US4()
+    {
+        var ana = await InvitedAsync("Ana");
+        var phone = await DeviceAsync();
+        await CreateCharacterAsync(phone.Page, "De antes");
+        await SignedInAsync(phone, ana);
+        await phone.Page.Locator("[data-testid=device-upload]").ClickAsync();
+        await InCloudAsync(ana, "De antes");
+
+        var computer = await DeviceAsync();
+        await SignedInAsync(computer, ana);
+        await OpenCharactersAsync(computer.Page);
+        await Assertions.Expect(Character(computer.Page, "De antes")).ToBeVisibleAsync();
+
+        // La copia del dispositivo sigue donde estaba.
+        await phone.SignOutAsync();
+        await OpenCharactersAsync(phone.Page);
+        await Assertions.Expect(Character(phone.Page, "De antes")).ToBeVisibleAsync();
+    }
+
+    [AccountsFact]
+    public async Task Device_Data_Is_Kept_Apart_If_Chosen__F017_US1_5_F006_FR010()
+    {
+        var ana = await InvitedAsync("Ana");
+        var device = await DeviceAsync();
+        await CreateCharacterAsync(device.Page, "De antes");
+        await SignedInAsync(device, ana);
+        await device.Page.Locator("[data-testid=device-keep]").ClickAsync();
+        await Assertions.Expect(device.Page.Locator("[data-testid=device-choice]")).ToHaveCountAsync(0);
+
+        await OpenCharactersAsync(device.Page);
+        await Assertions.Expect(device.Page.Locator("[data-testid=characters-empty]")).ToBeVisibleAsync();
+        // Que un cambio llegue a la nube indica que la sincronización ha arrancado: no vuelve a preguntar.
+        await CreateCharacterAsync(device.Page, "Nueva");
+        await InCloudAsync(ana, "Nueva");
+        await Assertions.Expect(device.Page.Locator("[data-testid=device-choice]")).ToHaveCountAsync(0);
+        Assert.DoesNotContain(await cloud.Store.ListAsync(ana.Oid, null), doc => doc.Payload?.Contains("De antes", StringComparison.Ordinal) == true);
+
+        await device.SignOutAsync();
+        await OpenCharactersAsync(device.Page);
+        await Assertions.Expect(Character(device.Page, "De antes")).ToBeVisibleAsync();
+    }
+
+    [AccountsFact]
+    public async Task An_Invitation_Gives_And_Removes_Access__F017_US1_6_F006_FR003()
+    {
+        var eva = TestAccount.New("Eva");
+        var admin = await DeviceAsync();
+        await SignedInAsync(admin, new TestAccount(EmulatorFixture.AdminOid, EmulatorFixture.AdminEmail, "Admin"));
+        await BrowserFixture.GoToAsync(admin.Page, "invitaciones");
+        await admin.Page.Locator("[data-testid=invite-email]").FillAsync(eva.Email);
+        await admin.Page.Locator("[data-testid=invite]").ClickAsync();
+        var row = admin.Page.Locator("[data-testid=invitation-list] li", new PageLocatorOptions { HasText = eva.Email });
+        await Assertions.Expect(row).ToBeVisibleAsync();
+
+        var guest = await DeviceAsync();
+        await SignedInAsync(guest, eva);
+        await CreateCharacterAsync(guest.Page, "Ficha de Eva");
+        await InCloudAsync(eva, "Ficha de Eva");
+
+        await row.Locator("[data-testid=uninvite]").ClickAsync();
+        await Assertions.Expect(row).ToHaveCountAsync(0);
+        await guest.Page.ReloadAsync();
+        await Assertions.Expect(guest.Page.Locator("[data-testid=not-invited]")).ToBeVisibleAsync();
+    }
+
+    [AccountsFact]
+    public async Task Data_Is_Downloaded_And_The_Account_Is_Emptied__F017_US1_7_F006_US5()
+    {
+        var ana = await InvitedAsync("Ana");
+        var device = await DeviceAsync();
+        await SignedInAsync(device, ana);
+        await CreateCharacterAsync(device.Page, "Brunilda");
+        await InCloudAsync(ana, "Brunilda");
+
+        await device.Page.Locator("[data-testid=account-name]").ClickAsync();
+        var download = await device.Page.RunAndWaitForDownloadAsync(() => device.Page.Locator("[data-testid=account-download]").ClickAsync());
+        Assert.Contains("Brunilda", await File.ReadAllTextAsync(await download.PathAsync()));
+
+        await device.Page.Locator("[data-testid=account-delete-confirm]").FillAsync("BORRAR");
+        await device.Page.Locator("[data-testid=account-delete]").ClickAsync();
+        // Al borrar la cuenta se cierra la sesión; la copia del dispositivo se queda.
+        await device.SignedOutAsync();
+        Assert.Empty(await cloud.Store.ListAsync(ana.Oid, null));
+    }
+}
+
+/// <summary>El propio simulador: lo que no está simulado no sale del navegador (F017, contrato).</summary>
+[Trait("Category", "E2E")]
+public sealed class TestDeviceTests(BrowserFixture browser) : IClassFixture<BrowserFixture>
+{
+    [E2EFact]
+    public async Task Requests_To_Real_Sites_Are_Cut_And_Reported__F017_FR002()
+    {
+        var device = await TestDevice.OpenAsync(browser, new TestTokens(), api: null, "corte");
+        var answered = new ConcurrentQueue<string>();
+        var failed = new ConcurrentQueue<string>();
+        device.Page.Response += (_, response) => answered.Enqueue(response.Url);
+        device.Page.RequestFailed += (_, request) => failed.Enqueue(request.Url);
+        await BrowserFixture.GoToAsync(device.Page, "");
+        Assert.Empty(device.Blocked);
+
+        // Sin DataApi, la API de los usuarios tampoco está simulada: se corta al iniciar sesión.
+        await device.SignInAsync(TestAccount.New("Ana"));
+
+        await Assertions.Expect(device.Page.Locator("[data-testid=sign-in], [data-testid=account-name], [data-testid=sync-failed]").First).ToBeVisibleAsync();
+        await device.Page.WaitForURLAsync(url => !url.Contains("authentication/", StringComparison.Ordinal));
+        for (var i = 0; i < 80 && !failed.Any(IsApi); i++)
+        {
+            await Task.Delay(250);
+        }
+
+        Assert.Contains(device.Blocked, IsApi);
+        Assert.Contains(failed, IsApi);
+        Assert.DoesNotContain(answered, IsApi);
+
+        static bool IsApi(string request) => request.Contains("/api/me", StringComparison.Ordinal);
+    }
+}

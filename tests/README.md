@@ -6,6 +6,7 @@
 | `HackMaster.DataImport.Tests` | Importador de la hoja de cálculo (con libros creados en memoria) | xUnit |
 | `HackMaster.Web.Tests` | Componentes y páginas, con datos de prueba (`TestData.cs`) | bUnit |
 | `HackMaster.Web.Tests/E2E` | Flujos críticos en un navegador real, a 390 px y 820 px | Playwright |
+| `HackMaster.Web.Tests/{Accounts,WebKit,Live,Published}` | Con cuenta, motor de Safari, dirección real y sitio publicado | Playwright |
 
 Los valores de `TestData.cs` son inventados: solo sirven para las pruebas y no son datos del juego.
 
@@ -43,12 +44,22 @@ Necesitan los datos reales en `data/` (por ejemplo, esperan 343 habilidades).
 
    ```
    $env:HACKMASTER_E2E_URL = "http://localhost:5238/"
-   dotnet test tests/HackMaster.Web.Tests --no-build --filter "Category=E2E"
+   dotnet test tests/HackMaster.Web.Tests --no-build --filter "Category=E2E|Category=Timed"
    ```
 
-   En bash: `HACKMASTER_E2E_URL=http://localhost:5238/ dotnet test tests/HackMaster.Web.Tests --no-build --filter "Category=E2E"`.
+   En bash: `HACKMASTER_E2E_URL=http://localhost:5238/ dotnet test tests/HackMaster.Web.Tests --no-build --filter "Category=E2E|Category=Timed"`.
 
-En GitHub, el trabajo `e2e` de `.github/workflows/ci.yml` hace estos mismos pasos en cada pull request.
+En GitHub, el trabajo `e2e` de `.github/workflows/ci.yml` hace estos mismos pasos en cada pull request, a
+la vez para cuatro grupos (`E2E`, `Timed`, `Accounts` y `WebKit`). Allí `tools/tests/run-category.sh` falla
+también si alguna prueba se omite.
+
+xUnit ejecuta varias clases a la vez. Las que miden tiempo llevan `[Collection(TimedTests.Name)]` y la categoría
+`Timed`: van solas, para que otros navegadores no les quiten potencia.
+
+Si una prueba falla en GitHub, su ejecución guarda durante 7 días un archivo `registro-…` con los pasos y
+capturas de cada página: se descomprime y se abre en <https://trace.playwright.dev>. En local se graba
+definiendo `HACKMASTER_TRACES` con una carpeta. Las comprobaciones esperan hasta 20 s
+(`BrowserFixture.ExpectTimeout`); no añadas esperas sueltas más cortas.
 
 Las pruebas comprueban, entre otras cosas, que ninguna pantalla se desborda en horizontal a 390 px
 ni a 820 px (FR-026) y que la búsqueda, los filtros y el botón de volver atrás funcionan con los
@@ -112,7 +123,7 @@ Aplicación instalable y sin conexión (F013):
 - `PwaFilesTests` (sin navegador): la descripción de la aplicación (`manifest.webmanifest`), sus iconos
   de 192 y 512 px, los enlaces de `index.html` y que el trabajador de servicio de desarrollo no guarda
   nada.
-- `PwaComponentsTests` (bUnit): botón «Instalar», nota de iPhone, aviso «Hay una versión nueva» e
+- `PwaComponentsTests` (bUnit): botón «Instalar», notas de iPhone y Android, aviso «Hay una versión nueva» e
   «Iniciar sesión» sin conexión, con `js/pwa.js` simulado.
 - `Published/OfflineTests` (`Category=Published`): el **sitio publicado** con su ruta base, servido por
   un servidor de prueba incluido en las pruebas (como GitHub Pages, con `404.html`). Comprueba, sin
@@ -147,6 +158,26 @@ Entorno de pruebas (F028):
   ```
 
   En GitHub lo hace el trabajo `published-pruebas`.
+
+Pruebas de interfaz automáticas (F017):
+
+- `Accounts/AccountJourneyTests` (`Category=Accounts`): los recorridos con cuenta a 390 px. `TestDevice`
+  simula Entra dentro del navegador, con cuentas inventadas, y pasa las peticiones de la API a `DataApi`, el
+  código real, contra el emulador de Cosmos DB. Todo lo que no esté simulado se corta y hace fallar la prueba,
+  así que nunca llegan a Entra ni a los datos de los usuarios. Necesitan la aplicación en marcha,
+  `HACKMASTER_E2E_URL` y `COSMOS_EMULATOR_ENDPOINT` (más abajo, en F006).
+- `WebKit/EssentialJourneysTests` (`Category=WebKit`): lo esencial con el motor de Safari. Necesita instalar
+  ese navegador (`playwright.ps1 install webkit`) y `HACKMASTER_BROWSER=webkit`.
+- `Live/LiveSiteTests` (`Category=Live`): lo esencial de una dirección ya publicada. Solo lee: no inicia sesión
+  ni guarda nada. `live.yml` las ejecuta después de cada publicación; a mano:
+
+  ```
+  $env:HACKMASTER_LIVE_URL = "https://joseyepes.github.io/HackMasterCompanion/"
+  dotnet test tests/HackMaster.Web.Tests --no-build --filter "Category=Live"
+  ```
+
+**Qué se sigue mirando a mano:** entrar de verdad con Google y con Microsoft, solo cuando cambie el inicio de
+sesión, y la instalación, el sonido y los dados 3D en un teléfono real.
 
 Cuentas y sincronización (F006):
 

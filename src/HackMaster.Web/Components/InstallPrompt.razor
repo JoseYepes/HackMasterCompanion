@@ -1,9 +1,10 @@
 @using Microsoft.JSInterop
 @inherits PwaComponent
 
-@* Botón «Instalar» y nota de iPhone en la página de inicio (F013 FR-010). Abierta como aplicación
-   instalada no se ve nada. *@
-@if (!Pwa.IsStandalone)
+@* Botón «Instalar» y notas de iPhone y Android en la página de inicio (F013 FR-010). En Android la
+   nota sale mientras el navegador no ofrezca instalar. Abierta como aplicación instalada, o justo
+   después de instalarla, no se ve nada. *@
+@if (!Pwa.IsStandalone && !Pwa.IsInstalled)
 {
     @if (Pwa.CanInstall)
     {
@@ -15,8 +16,16 @@
     else if (Pwa.IsIos)
     {
         <p class="install-prompt" data-testid="install-ios">
-            Para instalar la aplicación y usarla sin conexión, pulsa <strong>Compartir</strong> y después
-            <strong>Añadir a pantalla de inicio</strong>.
+            <span>Para instalar la aplicación y usarla sin conexión, pulsa <strong>Compartir</strong> y después
+            <strong>Añadir a pantalla de inicio</strong>.</span>
+        </p>
+    }
+    else if (Pwa.IsAndroid)
+    {
+        <p class="install-prompt" data-testid="install-android">
+            <span>Para instalar la aplicación y usarla sin conexión, abre esta página en Chrome, toca el
+            menú del navegador (⋮) y elige <strong>Instalar aplicación</strong> o
+            <strong>Añadir a pantalla de inicio</strong>.</span>
         </p>
     }
 }
