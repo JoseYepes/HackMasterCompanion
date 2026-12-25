@@ -299,6 +299,8 @@ public sealed class FakeAccountSync : IAccountSync
 
     public AccountRole Role { get; set; }
 
+    public bool RoleKnown { get; set; } = true;
+
     public bool IsAdmin
     {
         get => Role == AccountRole.Admin;
@@ -307,6 +309,9 @@ public sealed class FakeAccountSync : IAccountSync
 
     /// <summary>Fichas que le comparten; nulo, como si no hubiera conexión.</summary>
     public IReadOnlyList<SharedCharacter>? Shared { get; set; } = [];
+
+    /// <summary>Respuesta retenida, para ver la página mientras espera.</summary>
+    public Queue<TaskCompletionSource<IReadOnlyList<SharedCharacter>?>> HeldShared { get; } = new();
 
     public int SharedLists { get; private set; }
 
@@ -419,7 +424,7 @@ public sealed class FakeAccountSync : IAccountSync
     public Task<IReadOnlyList<SharedCharacter>?> ListSharedCharactersAsync()
     {
         SharedLists++;
-        return Task.FromResult(Shared);
+        return HeldShared.TryDequeue(out var held) ? held.Task : Task.FromResult(Shared);
     }
 
     public Task<string?> InviteAsync(string email, AccountRole role)

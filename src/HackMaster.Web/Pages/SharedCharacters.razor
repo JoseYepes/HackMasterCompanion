@@ -85,6 +85,9 @@
     private IAccountSync? _sync;
     private IReadOnlyList<SharedCharacter>? _shared;
     private string? _account;
+
+    /// <summary>La última petición; la respuesta de una anterior se descarta.</summary>
+    private object? _request;
     private bool _loaded;
 
     protected override async Task OnInitializedAsync()
@@ -106,17 +109,27 @@
         {
             _shared = null;
             _loaded = false;
+            _request = null;
             return;
         }
 
-        if (_loaded && _account == _sync.AccountId)
+        if (_request is not null && _account == _sync.AccountId)
         {
             return;
         }
 
+        var request = _request = new object();
         _account = _sync.AccountId;
-        _loaded = true;
+        _shared = null;
+        _loaded = false;
         var shared = await _sync.ListSharedCharactersAsync();
+        if (_request != request)
+        {
+            // Entretanto se ha cambiado de cuenta: estas fichas no son para ella.
+            return;
+        }
+
+        _loaded = true;
         _shared = shared is null ? null : [.. shared
             .OrderBy(s => TextNormalizer.Normalize(s.Owner ?? string.Empty), StringComparer.Ordinal)
             .ThenBy(s => TextNormalizer.Normalize(s.Character?.Name ?? string.Empty), StringComparer.Ordinal)];

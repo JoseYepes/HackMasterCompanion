@@ -78,6 +78,12 @@ public interface IAccountSync
     /// <summary>Rol que ha dicho el servicio; mientras no lo diga, jugador (F015).</summary>
     AccountRole Role { get; }
 
+    /// <summary>
+    /// Si el rol es firme: lo ha dicho el servicio, o no hay sesión. Es falso al arrancar y mientras el
+    /// servicio no responda; entonces no se puede decir a nadie que no tiene permiso (F015).
+    /// </summary>
+    bool RoleKnown { get; }
+
     bool IsAdmin { get; }
 
     /// <summary>Primera sesión en este dispositivo con datos sin sesión: hay que preguntar qué hacer (US4).</summary>
@@ -176,6 +182,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
         _js = js;
         _now = now ?? (() => DateTimeOffset.UtcNow);
         State = auth.IsConfigured ? AccountState.SignedOut : AccountState.NotConfigured;
+        RoleKnown = !auth.IsConfigured;
         _browser.Written += OnWrittenAsync;
         _indexed.Written += OnWrittenAsync;
         auth.OnUserChanged?.Invoke(() => _ = InitializeAsync());
@@ -190,6 +197,8 @@ public sealed class AccountSync : IAccountSync, IDisposable
     public string? AccountId { get; private set; }
 
     public AccountRole Role { get; private set; }
+
+    public bool RoleKnown { get; private set; }
 
     public bool IsAdmin => Role == AccountRole.Admin;
 
@@ -218,6 +227,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
             Name = null;
             AccountId = null;
             Role = AccountRole.Player;
+            RoleKnown = true;
             _session.SetAccount(null);
             RaiseChanged();
             return;
@@ -229,37 +239,25 @@ public sealed class AccountSync : IAccountSync, IDisposable
         if (AccountId != user.AccountId)
         {
             Role = AccountRole.Player;
+            RoleKnown = false;
         }
 
         AccountId = user.AccountId;
         _session.SetAccount(user.AccountId);
         RaiseChanged();
 
-        var me = await SendAsync(HttpMethod.Get, "api/me");
-        if (me.Status == HttpStatusCode.Forbidden)
+        var status = await AskAccountAsync();
+        if (status == HttpStatusCode.Forbidden)
         {
-            State = AccountState.NotInvited;
-            Role = AccountRole.Player;
-            _session.SetAccount(null);
-            RaiseChanged();
             return;
-        }
-
-        if (me.Status == HttpStatusCode.OK && me.Json is { } info)
-        {
-            Name = info.TryGetProperty("name", out var name) ? name.GetString() ?? user.Name : user.Name;
-            // Una API anterior a los roles solo dice si es el administrador.
-            Role = info.TryGetProperty("role", out var role) && role.ValueKind == JsonValueKind.String
-                ? AccountRoles.Parse(role.GetString())
-                : info.TryGetProperty("isAdmin", out var admin) && admin.ValueKind == JsonValueKind.True ? AccountRole.Admin : AccountRole.Player;
         }
 
         State = AccountState.SignedIn;
         await Enqueue(LoadLocalAsync);
-        _online = me.Status == HttpStatusCode.OK;
+        _online = status == HttpStatusCode.OK;
         if (!_online)
         {
-            SetStatus(me.Status is null ? SyncStatus.Pending : SyncStatus.Failed);
+            SetStatus(status is null ? SyncStatus.Pending : SyncStatus.Failed);
             RaiseChanged();
             return;
         }
@@ -269,6 +267,41 @@ public sealed class AccountSync : IAccountSync, IDisposable
         AccountHasData = _state.Known.Count > 0;
         await Enqueue(PushAsync);
         RaiseChanged();
+    }
+
+    /// <summary>
+    /// Pregunta al servicio por la cuenta: nombre y rol. Si ya no está invitada, cierra el paso a sus
+    /// datos. Si no responde, todo se queda como estaba.
+    /// </summary>
+    private async Task<HttpStatusCode?> AskAccountAsync()
+    {
+        var asked = AccountId;
+        var me = await SendAsync(HttpMethod.Get, "api/me");
+        if (AccountId != asked)
+        {
+            // Entretanto se ha cambiado de cuenta: la respuesta no es de esta.
+            return me.Status;
+        }
+
+        if (me.Status == HttpStatusCode.Forbidden)
+        {
+            State = AccountState.NotInvited;
+            Role = AccountRole.Player;
+            RoleKnown = true;
+            _session.SetAccount(null);
+            RaiseChanged();
+        }
+        else if (me.Status == HttpStatusCode.OK && me.Json is { } info)
+        {
+            Name = info.TryGetProperty("name", out var name) ? name.GetString() ?? Name : Name;
+            // Una API anterior a los roles solo dice si es el administrador.
+            Role = info.TryGetProperty("role", out var role) && role.ValueKind == JsonValueKind.String
+                ? AccountRoles.Parse(role.GetString())
+                : info.TryGetProperty("isAdmin", out var admin) && admin.ValueKind == JsonValueKind.True ? AccountRole.Admin : AccountRole.Player;
+            RoleKnown = true;
+        }
+
+        return me.Status;
     }
 
     public void StartRetries()
@@ -287,7 +320,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(30));
         while (await timer.WaitForNextTickAsync(token))
         {
-            if (State == AccountState.SignedIn && Status != SyncStatus.Synced)
+            if (State == AccountState.SignedIn && (Status != SyncStatus.Synced || !RoleKnown))
             {
                 await SyncNowAsync();
             }
@@ -308,6 +341,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
         Name = null;
         AccountId = null;
         Role = AccountRole.Player;
+        RoleKnown = true;
         NeedsDeviceChoice = false;
         _snapshot.Clear();
         RaiseChanged();
@@ -338,6 +372,21 @@ public sealed class AccountSync : IAccountSync, IDisposable
         if (State != AccountState.SignedIn)
         {
             return;
+        }
+
+        if (!RoleKnown)
+        {
+            // Al abrir no había conexión o el servicio fallaba: el rol se pide al recuperarla.
+            await AskAccountAsync();
+            if (State != AccountState.SignedIn)
+            {
+                return;
+            }
+
+            if (RoleKnown)
+            {
+                RaiseChanged();
+            }
         }
 
         await Enqueue(PullAsync);
@@ -541,7 +590,8 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
     private async Task PullAsync()
     {
-        var since = _state.LastSync?.ToUnixTimeSeconds();
+        // Una versión anterior a F015 pudo guardar aquí fichas compartidas sin su marca: se leen todas una vez.
+        var since = _state.SharingRead ? _state.LastSync?.ToUnixTimeSeconds() : null;
         var result = await SendAsync(HttpMethod.Get, since is null ? "api/data" : $"api/data?since={since}");
         if (result.Status != HttpStatusCode.OK || result.Json is not { } body)
         {
@@ -552,7 +602,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
         _pullsOk++;
         var incoming = body.GetProperty("items").Deserialize<List<DocWire>>(JsonOptions)!.Select(d => d.ToDoc()).ToList();
         var merge = SyncMerge.ApplyIncoming(incoming, _state);
-        _state = merge.State with { LastSync = DateTimeOffset.FromUnixTimeSeconds(body.GetProperty("serverTime").GetInt64()) };
+        _state = merge.State with { LastSync = DateTimeOffset.FromUnixTimeSeconds(body.GetProperty("serverTime").GetInt64()), SharingRead = true };
         await ApplyLocalAsync(merge.Apply);
         await SaveStateAsync();
         foreach (var warning in merge.Warnings)

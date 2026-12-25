@@ -7,7 +7,11 @@
 {
     @ChildContent
 }
-else if (_sync is not { State: AccountState.Connecting })
+else if (Denied is not null && _sync is { State: AccountState.SignedIn, RoleKnown: false })
+{
+    <p role="status" data-testid="role-unknown">Todavía no se ha podido comprobar tu rol. Se volverá a intentar al recuperar la conexión.</p>
+}
+else if (_sync is null or { State: not AccountState.Connecting, RoleKnown: true })
 {
     @Denied
 }

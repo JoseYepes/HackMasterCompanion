@@ -90,7 +90,11 @@ y comprobar que desaparece.
 - Compartir sin conexión: se guarda en el dispositivo y el máster la ve cuando se sincroniza.
 - Quitar la invitación a un jugador: sus fichas compartidas siguen en la nube, como el resto de sus datos, y el máster las sigue viendo.
 - Una ficha compartida que no se puede leer: se dice cuál es de quién y las demás se ven igual.
-- Sin conexión: no se puede confirmar el rol, así que «Dudas» no se muestra hasta que el servicio responda.
+- Sin conexión: no se puede confirmar el rol, así que «Dudas» no se muestra hasta que el servicio responda. Al recuperar la conexión se
+  comprueba sin recargar, y mientras tanto la aplicación dice que el rol está sin comprobar.
+- Si dejo de compartir sin conexión y después cambio la ficha en otro dispositivo, gana el cambio más reciente (regla de
+  F006): la ficha puede seguir compartida.
+- Si cambio una ficha compartida en una aplicación sin actualizar, deja de compartirse.
 - El correo del administrador también está invitado: manda la configuración y sigue siendo administrador.
 - Rol desconocido en los datos guardados: se trata como jugador, el que menos permite.
 - Volver a invitar un correo que ya estaba: cambia su rol y no duplica la invitación.

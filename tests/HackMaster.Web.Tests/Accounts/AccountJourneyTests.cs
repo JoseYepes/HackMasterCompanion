@@ -1,7 +1,9 @@
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
+using System.Text.Json;
 using HackMaster.Api.Tests;
 using HackMaster.Domain;
+using HackMaster.Domain.Sync;
 using HackMaster.Web.Tests.E2E;
 using Microsoft.Playwright;
 
@@ -353,14 +355,35 @@ public sealed class RoleJourneyTests(BrowserFixture browser, EmulatorFixture clo
         await BrowserFixture.GoToAsync(guest.Page, "cuenta");
         await Assertions.Expect(guest.Page.Locator("[data-testid=account-role]")).ToHaveTextAsync("Máster");
 
+        // Una ficha compartida con textos largos, para medir también esa página.
+        var sheet = new Character
+        {
+            Id = "larga",
+            Name = "Brunilda " + new string('a', 80),
+            Equipment = new string('e', 120),
+            Notes = new string('n', 120),
+            CreatedAt = DateTimeOffset.UtcNow,
+            UpdatedAt = DateTimeOffset.UtcNow,
+            SharedWithMaster = true,
+        };
+        var doc = LocalDocs.Split(LocalDocs.CharactersKey, StoredData.Write(CharactersFile.Empty with { Characters = [sheet] }), sheet.UpdatedAt)!.Single();
+        var body = JsonSerializer.Serialize(new { id = doc.Id, kind = doc.Kind, schemaVersion = doc.SchemaVersion, updatedAt = doc.UpdatedAt, deleted = false, payload = doc.Payload });
+        Assert.Equal(200, (await cloud.Api().PutAsync(cloud.Tokens.Bearer(bo.Oid, bo.Email), doc.Id, null, "*", body)).Status);
+
         foreach (var (viewport, mode) in Viewports.All.SelectMany(viewport => new[] { (viewport, "light"), (viewport, "dark") }))
         {
             await admin.Page.SetViewportSizeAsync(viewport.Width, viewport.Height);
             await admin.Page.EvaluateAsync("mode => localStorage.setItem('hackmaster.theme', JSON.stringify({ schemaVersion: 1, mode }))", mode);
-            foreach (var (path, ready) in new[] { ("", ".sections a[href=dudas]"), ("dudas", "[data-testid=sheet-doubts]"), ("invitaciones", "[data-testid=invitation-list] li"), ("cuenta", "[data-testid=account-role]"), ("fichas/nueva", "[data-testid=character-share]") })
+            foreach (var (path, ready) in new[] { ("fichas/compartidas", "[data-testid=shared-character]:has-text('Brunilda aaa')"), ("", ".sections a[href=dudas]"), ("dudas", "[data-testid=sheet-doubts]"), ("invitaciones", "[data-testid=invitation-list] li"), ("cuenta", "[data-testid=account-role]"), ("fichas/nueva", "[data-testid=character-share]") })
             {
                 await BrowserFixture.GoToAsync(admin.Page, path);
                 await admin.Page.Locator(ready).First.WaitForAsync();
+                if (path == "fichas/compartidas")
+                {
+                    await admin.Page.Locator(ready).First.Locator("summary").ClickAsync();
+                    await admin.Page.Locator(ready).First.Locator(".shared-text").First.WaitForAsync();
+                }
+
                 var widths = await admin.Page.EvaluateAsync<int[]>("() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]");
                 Assert.True(widths[0] <= widths[1], $"/{path} a {viewport.Width} px ({mode}): el contenido mide {widths[0]} px y la pantalla {widths[1]} px.");
             }

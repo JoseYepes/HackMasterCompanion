@@ -136,6 +136,20 @@ public class RoleTests(EmulatorFixture fixture)
     }
 
     [EmulatorFact]
+    public async Task The_Email_Of_An_Account_Without_Name_Is_Not_Shown__F015_US4()
+    {
+        var mark = Guid.NewGuid().ToString("N");
+        // Sin nombre en el token, la cuenta se llama como su correo (TokenValidator).
+        var ana = await AccountAsync(AccountRole.Player, mark + "@pruebas.example");
+        await fixture.Api().PutAsync(ana, "character:c1", null, "*", Doc("character:c1", "Sin nombre", shared: true).Replace("Sin nombre", mark, StringComparison.Ordinal));
+
+        var item = Body(await fixture.Api().SharedCharactersAsync(await AccountAsync(AccountRole.Master))).EnumerateArray()
+            .Single(i => i.GetProperty("payload").GetString()!.Contains(mark, StringComparison.Ordinal));
+
+        Assert.True(!item.TryGetProperty("owner", out var owner) || owner.ValueKind == JsonValueKind.Null);
+    }
+
+    [EmulatorFact]
     public async Task Unsharing_Deleting_Or_Closing_The_Account_Hides_The_Sheet__F015_US4_4()
     {
         var api = fixture.Api();

@@ -92,7 +92,8 @@ public sealed class DataApi(TokenValidator tokens, CosmosStore store, ApiSetting
             if (LocalDocs.IsSharedCharacter(new SyncDoc(doc.Id, doc.Kind, doc.SchemaVersion, doc.UpdatedAt, doc.Deleted, doc.Payload)))
             {
                 cloud.Shared = true;
-                cloud.OwnerName = account.Name;
+                // Sin nombre, la cuenta se llama como su correo, y el correo no se enseña al máster.
+                cloud.OwnerName = account.Name.Contains('@', StringComparison.Ordinal) ? null : account.Name;
             }
 
             if (System.Text.Encoding.UTF8.GetByteCount(JsonSerializer.Serialize(cloud, JsonOptions)) > MaxPayloadChars)

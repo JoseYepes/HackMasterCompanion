@@ -543,6 +543,70 @@ public class AccountSyncTests
         Assert.Equal(AccountRole.Player, sync.Role);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task The_Role_Arrives_When_The_Connection_Returns__F015_FR005(bool offline)
+    {
+        _api.Role = "admin";
+        _api.Offline = offline;
+        _api.Down = !offline;
+        var sync = NewSync();
+        Assert.False(sync.RoleKnown);
+        await sync.InitializeAsync();
+        Assert.False(sync.RoleKnown);
+        var changes = 0;
+        sync.Changed += () => changes++;
+
+        _api.Offline = _api.Down = false;
+        await sync.SyncNowAsync();
+
+        Assert.True(sync.RoleKnown);
+        Assert.Equal(AccountRole.Admin, sync.Role);
+        Assert.True(changes > 0);
+        // Con el rol sabido no se vuelve a preguntar en cada sincronización.
+        var asked = _api.Requests.Count(r => r.RequestUri!.AbsolutePath == "/api/me");
+        await sync.SyncNowAsync();
+        Assert.Equal(asked, _api.Requests.Count(r => r.RequestUri!.AbsolutePath == "/api/me"));
+    }
+
+    [Fact]
+    public async Task Not_Invited_On_Return_Leaves_The_Account__F015_FR003()
+    {
+        _api.Offline = true;
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        _api.Offline = false;
+        _api.Invited = false;
+
+        await sync.SyncNowAsync();
+
+        Assert.Equal(AccountState.NotInvited, sync.State);
+        Assert.Null(_session.AccountId);
+    }
+
+    [Fact]
+    public async Task After_Updating_The_App_The_Sharing_Mark_Is_Recovered__F015_FR013()
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        var shared = StoredData.Write(CharactersFile.Empty with { Characters = [Pj("c1", "Brunilda") with { SharedWithMaster = true }] });
+        var doc = LocalDocs.Split(LocalDocs.CharactersKey, shared, At)!.Single();
+        _api.Seed(doc.Id, doc.Kind, doc.SchemaVersion, At, doc.Payload);
+        await sync.SyncNowAsync();
+        sync.Dispose();
+        // Lo que deja una versión anterior: la ficha sin la marca, y el estado al día y sin el dato nuevo.
+        var state = await StateAsync() with { SharingRead = false, LastSync = DateTimeOffset.FromUnixTimeSeconds(_api.ServerTime + 1) };
+        await _browser.SetAsync("hackmaster.sync", SyncState.Write(state));
+        await _indexed.SetAsync(LocalDocs.CharactersKey, StoredData.Write(CharactersFile.Empty with { Characters = [Pj("c1", "Brunilda")] }));
+
+        await NewSync().InitializeAsync();
+
+        await _characters.LoadAsync();
+        Assert.True(_characters.Find("c1")!.SharedWithMaster);
+        Assert.True((await StateAsync()).SharingRead);
+    }
+
     [Fact]
     public async Task Another_Account_Does_Not_Inherit_The_Role__F015_FR003()
     {

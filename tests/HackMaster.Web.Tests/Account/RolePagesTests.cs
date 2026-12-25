@@ -241,6 +241,66 @@ public class RolePagesTests : BunitContext
     }
 
     [Fact]
+    public void While_The_Sheets_Arrive_It_Says_Loading_And_No_Error__F015_US4()
+    {
+        SignIn(AccountRole.Master);
+        var held = new TaskCompletionSource<IReadOnlyList<SharedCharacter>?>();
+        _sync.HeldShared.Enqueue(held);
+
+        var cut = Render<SharedCharacters>();
+
+        Assert.Empty(cut.FindAll("[data-testid=shared-error], [role=alert]"));
+        Assert.Contains("Cargando", cut.Markup, StringComparison.Ordinal);
+        held.SetResult([new SharedCharacter("Bo", At, Pj("Grimbold"))]);
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll("[data-testid=shared-character]")));
+        Assert.DoesNotContain("Cargando", cut.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_Late_Answer_For_Another_Account_Is_Dropped__F015_FR006()
+    {
+        SignIn(AccountRole.Master);
+        _sync.AccountId = "a";
+        var late = new TaskCompletionSource<IReadOnlyList<SharedCharacter>?>();
+        _sync.HeldShared.Enqueue(late);
+        var cut = Render<SharedCharacters>();
+
+        _sync.AccountId = "b";
+        _sync.Shared = [new SharedCharacter("Bo", At, Pj("De la cuenta B"))];
+        _sync.RaiseChanged();
+        cut.WaitForAssertion(() => Assert.Contains("De la cuenta B", cut.Markup, StringComparison.Ordinal));
+        late.SetResult([new SharedCharacter("Bo", At, Pj("De la cuenta A"))]);
+        cut.Render();
+
+        Assert.DoesNotContain("De la cuenta A", cut.Markup, StringComparison.Ordinal);
+        Assert.Contains("De la cuenta B", cut.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void With_The_Role_Unknown_Nobody_Is_Told_Off_Or_Called_Player__F015_FR005()
+    {
+        SignIn(AccountRole.Player);
+        _sync.RoleKnown = false;
+
+        Assert.Contains("sin comprobar", Render<AccountPage>().Find("[data-testid=account-role]").TextContent, StringComparison.Ordinal);
+        foreach (var cut in new IRenderedComponent<IComponent>[] { Render<Doubts>(), Render<SharedCharacters>() })
+        {
+            Assert.Single(cut.FindAll("[data-testid=role-unknown]"));
+            Assert.Empty(cut.FindAll("[data-testid=doubts-denied], [data-testid=shared-denied]"));
+        }
+
+        Assert.Empty(Doubts());
+    }
+
+    [Fact]
+    public void Before_Checking_The_Session_Nobody_Is_Told_Off__F016_US1()
+    {
+        _sync.RoleKnown = false;
+
+        Assert.Empty(Render<Doubts>().FindAll("[data-testid=doubts-denied], [data-testid=role-unknown]"));
+    }
+
+    [Fact]
     public void Without_Shared_Sheets_Or_Connection_It_Says_So__F015_US4()
     {
         SignIn(AccountRole.Master);

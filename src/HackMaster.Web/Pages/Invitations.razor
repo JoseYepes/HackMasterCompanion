@@ -42,7 +42,7 @@ else
         <ul class="invitation-list" data-testid="invitation-list">
             @foreach (var invitation in _invitations)
             {
-                <li>
+                <li @key="(invitation.Email, _failures)">
                     <span class="invitation-email">@invitation.Email</span>
                     <select aria-label="Rol de @invitation.Email" data-testid="invitation-role" disabled="@_busy"
                             value="@AccountRoles.Id(invitation.AccountRole)" @onchange="args => ChangeRoleAsync(invitation.Email, args)">
@@ -67,6 +67,9 @@ else
     private string _role = AccountRoles.Id(AccountRole.Player);
     private string? _message;
     private bool _busy;
+
+    /// <summary>Al fallar un cambio, las filas se crean de nuevo: si no, el desplegable se quedaría con lo elegido.</summary>
+    private int _failures;
 
     protected override async Task OnInitializedAsync()
     {
@@ -121,7 +124,9 @@ else
     {
         _busy = true;
         var role = AccountRoles.Parse(args.Value?.ToString());
-        _message = await _sync!.InviteAsync(email, role) ?? $"{email} es ahora {AccountRoles.Name(role).ToLowerInvariant()}.";
+        var error = await _sync!.InviteAsync(email, role);
+        _message = error ?? $"{email} es ahora {AccountRoles.Name(role).ToLowerInvariant()}.";
+        _failures += error is null ? 0 : 1;
         await LoadAsync();
         _busy = false;
     }

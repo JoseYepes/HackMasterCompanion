@@ -181,7 +181,6 @@ public static class LocalDocs
         }
     }
 
-    /// <summary>Un elemento suelto dentro de un archivo de su versión, para leerlo y migrarlo como siempre.</summary>
     /// <summary>La ficha de un documento, migrada si es antigua; nulo si no es una ficha o no se puede leer.</summary>
     public static Character? ReadCharacter(SyncDoc doc) =>
         doc.Kind == SyncKinds.Character && !doc.Deleted
@@ -212,6 +211,7 @@ public static class LocalDocs
         }
     }
 
+    /// <summary>Un elemento suelto dentro de un archivo de su versión, para leerlo y migrarlo como siempre.</summary>
     private static string Wrap(SyncDoc doc, string listName)
     {
         try
