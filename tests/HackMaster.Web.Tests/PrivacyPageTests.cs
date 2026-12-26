@@ -58,6 +58,9 @@ public partial class PrivacyPageTests : BunitContext
     [InlineData("solo si marcas «Compartir con el máster»")]
     [InlineData("el nombre de tu cuenta")]
     [InlineData("Puedes dejar de compartirla cuando quieras")]
+    // F025: la crónica la ve todo el grupo.
+    [InlineData("todas las cuentas invitadas ven tus entradas")]
+    [InlineData("tus entradas de la crónica con sus adjuntos")]
     public void Page_Explains_What_The_App_Really_Does__FR003(string expected) =>
         Assert.Contains(expected, PageText(), StringComparison.Ordinal);
 

@@ -74,7 +74,16 @@ export async function set(key, value) {
 
 /** Descarga el texto como un archivo JSON con ese nombre. */
 export function download(fileName, text) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  save(fileName, new Blob([text], { type: 'application/json' }));
+}
+
+/** Descarga los bytes, tal cual, con ese nombre. El tipo genérico evita que el navegador los abra. */
+export function downloadBytes(fileName, bytes) {
+  save(fileName, new Blob([bytes], { type: 'application/octet-stream' }));
+}
+
+function save(fileName, blob) {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
   link.download = fileName;

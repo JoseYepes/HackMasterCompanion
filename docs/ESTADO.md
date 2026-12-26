@@ -15,10 +15,15 @@ añade a esta lista, no solo al historial de «Dónde estamos».
 **Cómo se sigue**: abrir la sesión en la carpeta `HackMasterApp`; si se abre en la de arriba, los comandos `/speckit-…` no
 aparecen. El plan, las tareas y el análisis van antes del código (en F021 se escribieron después).
 
-**Funcionalidades sin empezar**: F025 y F026, en el orden de `docs/PRODUCTO.md`
+**Funcionalidades sin empezar**: F026, según el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**F012 (hoja básica para imprimir), terminada en la rama `027-hoja-basica`, sin entregar a los usuarios**: en «Imprimir» se elige entre los apartados
+**F025 (crónica de las aventuras), terminada en la rama `028-cronica`, sin entregar a los usuarios**: `/cronica`, una sola para todas las cuentas
+invitadas (decisión del usuario); cada una cambia y borra lo suyo y el administrador puede borrar cualquiera. Lleva imágenes reducidas y Excel de
+hasta 1 MB, que se descargan tal cual. Por fecha de juego. Se guarda en la base de datos que ya había, en una partición propia (`_chronicle`); nada nuevo
+en Azure. Los textos se leen sin conexión. La política de privacidad tiene un apartado nuevo: pendiente de que el usuario lo lea.
+
+**F012 (hoja básica para imprimir), fusionada (#74), pendiente de comprobar en la web de pruebas y sin entregar a los usuarios**: en «Imprimir» se elige entre los apartados
 de la ficha avanzada y una hoja básica de dos caras A4, con los apartados de la «Hoja de pejota» y diseño propio (decisión del usuario; sin
 bibliotecas nuevas). Lo que la aplicación no guarda sale con hueco; si hay más armas, equipo o habilidades de los que caben, sigue en otra página.
 

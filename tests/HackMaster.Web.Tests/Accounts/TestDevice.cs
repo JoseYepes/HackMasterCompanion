@@ -222,6 +222,11 @@ public sealed class TestDevice
             ("PUT", "invitations", 2) => await api.InviteAsync(token, id, HttpUtility.ParseQueryString(url.Query)["role"]),
             ("GET", "shared-characters", 1) => await api.SharedCharactersAsync(token),
             ("POST", "suggestions", 1) => await api.SuggestAsync(token, request.PostData),
+            ("GET", "chronicle", 1) => await api.ListChronicleAsync(token),
+            ("PUT", "chronicle", 2) => await api.PutChronicleAsync(token, id, await request.HeaderValueAsync("If-Match"), await request.HeaderValueAsync("If-None-Match"), request.PostData),
+            ("DELETE", "chronicle", 2) => await api.DeleteChronicleAsync(token, id),
+            ("PUT", "chronicle-files", 2) => await api.PutChronicleFileAsync(token, id, request.PostData),
+            ("GET", "chronicle-files", 2) => await api.GetChronicleFileAsync(token, id),
             ("DELETE", "invitations", 2) => await api.UninviteAsync(token, id),
             _ => new ApiResult(404),
         };

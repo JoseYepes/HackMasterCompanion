@@ -87,12 +87,6 @@ else
 }
 
 @code {
-    /// <summary>Lado mayor de la captura al enviarla: se lee bien y ocupa poco.</summary>
-    private const int MaxSide = 1600;
-
-    /// <summary>El navegador no avisa si no puede abrir una imagen: pasado este tiempo, se da por ilegible.</summary>
-    private static readonly TimeSpan ReadTimeout = TimeSpan.FromSeconds(15);
-
     private IAccountSync? _sync;
     /// <summary>Lo último que se intentó enviar: si no cambia, el reintento lleva el mismo identificador.</summary>
     private Suggestion? _last;
@@ -112,7 +106,7 @@ else
 
     /// <summary>Reduce la imagen elegida y la pasa a JPEG, lo que quita sus datos ocultos; las pruebas ponen otra.</summary>
     [Parameter]
-    public Func<IBrowserFile, Task<byte[]>> ReadImageAsync { get; set; } = ReadReducedAsync;
+    public Func<IBrowserFile, Task<byte[]>> ReadImageAsync { get; set; } = file => ReducedImage.ReadAsync(file, ReducedImage.MaxSide, Suggestion.MaxImageBytes);
 
     /// <summary>Una cuenta sin nombre se llama como su correo, y el correo no se envía.</summary>
     private bool HasName => _sync?.Name is { Length: > 0 } name && !name.Contains('@', StringComparison.Ordinal);
@@ -141,15 +135,6 @@ else
             _accountId = _sync.AccountId;
             _sync.Changed += OnSyncChanged;
         }
-    }
-
-    private static async Task<byte[]> ReadReducedAsync(IBrowserFile file)
-    {
-        var reduced = await file.RequestImageFileAsync("image/jpeg", MaxSide, MaxSide).AsTask().WaitAsync(ReadTimeout);
-        using var content = new MemoryStream();
-        await using var stream = reduced.OpenReadStream(Suggestion.MaxImageBytes);
-        await stream.CopyToAsync(content);
-        return content.ToArray();
     }
 
     private async Task ChooseImageAsync(InputFileChangeEventArgs args)

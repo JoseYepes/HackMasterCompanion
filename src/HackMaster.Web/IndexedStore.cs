@@ -94,6 +94,13 @@ public sealed class IndexedStore(IJSRuntime js, AccountSession? session = null)
         await module.InvokeVoidAsync("download", fileName, text);
     }
 
+    /// <summary>Descarga el contenido, tal cual, como un archivo con ese nombre.</summary>
+    public async Task DownloadAsync(string fileName, byte[] content)
+    {
+        var module = await ModuleAsync();
+        await module.InvokeVoidAsync("downloadBytes", fileName, content);
+    }
+
     private async Task<IJSObjectReference> ModuleAsync() =>
         _module ??= await js.InvokeAsync<IJSObjectReference>("import", ModulePath);
 

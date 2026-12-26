@@ -1,0 +1,329 @@
+@page "/cronica/nueva"
+@page "/cronica/{Id}/editar"
+@using System.Globalization
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.JSInterop
+@implements IDisposable
+@inject IServiceProvider Services
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<NavigationLock OnBeforeInternalNavigation="ConfirmLeaveAsync" ConfirmExternalNavigation="@IsDirty" />
+
+<PageTitle>@Heading · @AppInfo.Name</PageTitle>
+
+<p class="back-link"><a href="cronica">← Crónica</a></p>
+
+<h1>@Heading</h1>
+
+<ChronicleGate>
+    @if (_unavailable is not null)
+    {
+        <p role="alert" data-testid="chronicle-unavailable">@_unavailable</p>
+    }
+    else if (!_ready)
+    {
+        <p role="status">Cargando…</p>
+    }
+    else
+    {
+        <div class="suggestion-form chronicle-form">
+            <label for="chronicle-date">Fecha en que jugasteis</label>
+            <input id="chronicle-date" type="date" data-testid="chronicle-date" disabled="@_busy" value="@_playedOn" @onchange="args => _playedOn = Text(args)" />
+
+            <label for="chronicle-title">Título</label>
+            <input id="chronicle-title" type="text" maxlength="@ChronicleEntry.MaxTitleLength" data-testid="chronicle-title" disabled="@_busy" value="@_title" @oninput="args => _title = Text(args)" />
+
+            <label for="chronicle-world">Fecha en el mundo (opcional)</label>
+            <input id="chronicle-world" type="text" maxlength="@ChronicleEntry.MaxWorldDateLength" data-testid="chronicle-world" disabled="@_busy" value="@_worldDate" @oninput="args => _worldDate = Text(args)" />
+
+            <label for="chronicle-text">Qué pasó</label>
+            <textarea id="chronicle-text" rows="12" maxlength="@ChronicleEntry.MaxTextLength" data-testid="chronicle-text" disabled="@_busy" value="@_text" @oninput="args => _text = Text(args)"></textarea>
+
+            <label for="chronicle-files">Imágenes y Excel (hasta @ChronicleEntry.MaxFiles, de 1 MB como mucho)</label>
+            <InputFile id="chronicle-files" multiple accept="image/*,.xlsx,.xls" data-testid="chronicle-files" disabled="@(_busy || _reading)" OnChange="ChooseAsync" @key="_inputKey" />
+            @if (_reading)
+            {
+                <p role="status">Preparando los archivos…</p>
+            }
+            @if (_files.Count > 0)
+            {
+                <ul class="chronicle-files">
+                    @foreach (var file in _files)
+                    {
+                        <li data-testid="chronicle-file" @key="file.Id">
+                            <span>@file.Name</span>
+                            <button type="button" aria-label="Quitar @file.Name" data-testid="chronicle-file-remove" disabled="@_busy" @onclick="() => _files.Remove(file)">Quitar</button>
+                        </li>
+                    }
+                </ul>
+            }
+
+            <p class="section-note">La verán todas las cuentas invitadas, con el nombre de tu cuenta. <a href="privacidad">Privacidad</a></p>
+
+            @if (_problem is not null)
+            {
+                <p class="dice-error" role="alert" data-testid="chronicle-problem">@_problem</p>
+            }
+
+            <p class="suite-actions">
+                <button type="button" class="primary" data-testid="chronicle-save" disabled="@(_busy || _reading)" @onclick="SaveAsync">@(_busy ? "Guardando…" : "Guardar")</button>
+            </p>
+        </div>
+    }
+</ChronicleGate>
+
+@code {
+    /// <summary>Lado mayor de una imagen que a <see cref="ReducedImage.MaxSide"/> sigue pasando del máximo.</summary>
+    private const int SmallerSide = 1000;
+
+    /// <summary>Un adjunto de la entrada; con contenido, está elegido aquí y falta por subir.</summary>
+    private sealed class Attachment(string id, string name, byte[]? content)
+    {
+        public string Id { get; } = id;
+
+        public string Name { get; } = name;
+
+        public byte[]? Content { get; set; } = content;
+    }
+
+    private readonly List<Attachment> _files = [];
+    private IAccountSync? _sync;
+
+    /// <summary>La entrada al abrir la página, para saber si se ha cambiado algo.</summary>
+    private ChronicleEntry? _original;
+    private string _entryId = ChronicleEntry.NewId();
+    private string? _etag;
+    private string _playedOn = string.Empty;
+    private string _title = string.Empty;
+    private string _worldDate = string.Empty;
+    private string _text = string.Empty;
+    private bool _started;
+    private bool _ready;
+    private bool _reading;
+    private bool _busy;
+    private bool _saved;
+    private int _inputKey;
+    private string? _problem;
+    private string? _unavailable;
+
+    [Parameter]
+    public string? Id { get; set; }
+
+    /// <summary>Reduce la imagen elegida; las pruebas ponen otra, porque hace falta un navegador.</summary>
+    [Parameter]
+    public Func<IBrowserFile, Task<byte[]>> ReadImageAsync { get; set; } = ReadSmallAsync;
+
+    private string Heading => Id is null ? "Nueva entrada" : "Cambiar la entrada";
+
+    private bool IsDirty => _ready && !_saved && Current() is var now && (now with { Files = [] } != _original! with { Files = [] } || !now.Files.SequenceEqual(_original!.Files));
+
+    private static string Text(ChangeEventArgs args) => args.Value?.ToString() ?? string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _sync = Services.GetService(typeof(IAccountSync)) as IAccountSync;
+        if (_sync is not null)
+        {
+            _sync.Changed += OnChanged;
+            await StartAsync();
+        }
+    }
+
+    /// <summary>Prepara el formulario una vez, cuando ya se ha entrado en la cuenta; después no se toca lo escrito.</summary>
+    private async Task StartAsync()
+    {
+        if (_started || _sync is not { State: AccountState.SignedIn })
+        {
+            return;
+        }
+
+        _started = true;
+        if (Id is null)
+        {
+            _playedOn = Date(DateOnly.FromDateTime(DateTime.Today));
+        }
+        else if (await _sync.ListChronicleAsync() is not { FromDevice: false } list)
+        {
+            _unavailable = "No se ha podido traer la entrada. Hace falta conexión para cambiarla.";
+            return;
+        }
+        else if (list.Items.FirstOrDefault(item => item.Id == Id) is not { Mine: true, Entry: { } entry } mine)
+        {
+            _unavailable = "Esta entrada ya no está o la escribió otra persona.";
+            return;
+        }
+        else
+        {
+            _entryId = entry.Id;
+            _etag = mine.ETag;
+            _playedOn = Date(entry.PlayedOn);
+            _title = entry.Title;
+            _worldDate = entry.WorldDate ?? string.Empty;
+            _text = entry.Text;
+            _files.AddRange(entry.Files.Select(file => new Attachment(file.Id, file.Name, null)));
+        }
+
+        _original = Current();
+        _ready = true;
+    }
+
+    private static string Date(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    private ChronicleEntry Current() => new(
+        _entryId,
+        _title.Trim(),
+        DateOnly.TryParseExact(_playedOn, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : default,
+        string.IsNullOrWhiteSpace(_worldDate) ? null : _worldDate.Trim(),
+        _text.Trim(),
+        [.. _files.Select(file => new ChronicleFile(file.Id, file.Name))]);
+
+    private static async Task<byte[]> ReadSmallAsync(IBrowserFile file)
+    {
+        try
+        {
+            return await ReducedImage.ReadAsync(file, ReducedImage.MaxSide, ChronicleUpload.MaxBytes);
+        }
+        catch (IOException)
+        {
+            return await ReducedImage.ReadAsync(file, SmallerSide, ChronicleUpload.MaxBytes);
+        }
+    }
+
+    private async Task ChooseAsync(InputFileChangeEventArgs args)
+    {
+        _problem = null;
+        if (_files.Count + args.FileCount > ChronicleEntry.MaxFiles)
+        {
+            _problem = $"Una entrada no puede llevar más de {ChronicleEntry.MaxFiles} adjuntos.";
+            _inputKey++;
+            return;
+        }
+
+        _reading = true;
+        var problems = new List<string>();
+        try
+        {
+            foreach (var file in args.GetMultipleFiles(ChronicleEntry.MaxFiles))
+            {
+                if (await ReadAsync(file) is { } problem)
+                {
+                    problems.Add($"«{file.Name}»: {problem}");
+                }
+            }
+        }
+        finally
+        {
+            _reading = false;
+            _inputKey++;
+            _problem = problems.Count > 0 ? string.Join(" ", problems) : null;
+        }
+    }
+
+    /// <summary>Añade el archivo a la entrada, o dice por qué no se puede.</summary>
+    private async Task<string?> ReadAsync(IBrowserFile file)
+    {
+        var isImage = file.ContentType.StartsWith("image/", StringComparison.Ordinal);
+        if (!isImage && file.Size > ChronicleUpload.MaxBytes)
+        {
+            return "El archivo pasa de 1 MB.";
+        }
+
+        var name = FileName(file.Name, isImage);
+        if (!ChronicleUpload.IsValidName(name))
+        {
+            return "Solo se pueden adjuntar imágenes y archivos de Excel (.xlsx o .xls).";
+        }
+
+        try
+        {
+            var content = isImage ? await ReadImageAsync(file) : await ReducedImage.ReadBytesAsync(file, ChronicleUpload.MaxBytes);
+            if (new ChronicleUpload(_entryId, name, content).Problem() is { } problem)
+            {
+                return problem;
+            }
+
+            _files.Add(new Attachment(ChronicleEntry.NewId(), name, content));
+            return null;
+        }
+        catch (Exception ex) when (ex is IOException or JSException or TimeoutException or InvalidOperationException)
+        {
+            return isImage ? "No se ha podido leer esa imagen. Prueba con una en PNG o JPEG." : "No se ha podido leer el archivo.";
+        }
+    }
+
+    /// <summary>El nombre sin lo que no vale en un archivo, acortado y, si es una imagen, con la extensión de lo que se sube.</summary>
+    private static string FileName(string name, bool isImage)
+    {
+        var extension = isImage ? ".jpg" : Path.GetExtension(name);
+        var stem = string.Concat(Path.GetFileNameWithoutExtension(name).Select(c => char.IsControl(c) || "/\\:*?\"<>|".Contains(c, StringComparison.Ordinal) ? '-' : c)).Trim();
+        var room = Math.Max(0, ChronicleUpload.MaxNameLength - extension.Length);
+        return (stem.Length == 0 ? "archivo" : stem.Length > room ? stem[..room] : stem) + extension;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        var entry = Current();
+        _problem = entry.Problem();
+        if (_problem is not null)
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            // Primero los adjuntos: el servicio no acepta una entrada que cite uno que no tiene.
+            foreach (var file in _files.Where(file => file.Content is not null))
+            {
+                _problem = await _sync!.UploadChronicleFileAsync(file.Id, new ChronicleUpload(entry.Id, file.Name, file.Content!));
+                if (_problem is not null)
+                {
+                    return;
+                }
+
+                // Subido: si falla lo que sigue, el reintento no lo repite.
+                file.Content = null;
+            }
+
+            _problem = await _sync!.SaveChronicleAsync(entry, _etag);
+            _saved = _problem is null;
+        }
+        finally
+        {
+            _busy = false;
+        }
+
+        if (_saved)
+        {
+            Navigation.NavigateTo("cronica");
+        }
+    }
+
+    private async Task ConfirmLeaveAsync(LocationChangingContext context)
+    {
+        if (IsDirty && !await JS.InvokeAsync<bool>("confirm", "La entrada no se ha guardado. ¿Salir y perder los cambios?"))
+        {
+            context.PreventNavigation();
+        }
+    }
+
+    private void OnChanged() => InvokeAsync(async () =>
+    {
+        await StartAsync();
+        StateHasChanged();
+    });
+
+    public void Dispose()
+    {
+        if (_sync is not null)
+        {
+            _sync.Changed -= OnChanged;
+        }
+    }
+}

@@ -1,0 +1,259 @@
+@page "/cronica"
+@using Microsoft.JSInterop
+@implements IDisposable
+@inject IServiceProvider Services
+@inject IndexedStore Store
+@inject IJSRuntime JS
+
+<PageTitle>Crónica · @AppInfo.Name</PageTitle>
+
+<h1>Crónica</h1>
+
+<p>Lo que ha pasado en cada sesión. La leéis y la escribís todos los que tenéis una cuenta invitada.</p>
+
+<ChronicleGate>
+    @if (!_loaded)
+    {
+        <p role="status">Cargando…</p>
+    }
+    else if (_list is null)
+    {
+        <p role="alert" data-testid="chronicle-error">No se ha podido traer la crónica. Comprueba la conexión y prueba otra vez.</p>
+        <p class="suite-actions"><button type="button" data-testid="chronicle-retry" @onclick="() => LoadAsync(again: true)">Reintentar</button></p>
+    }
+    else
+    {
+        @if (_list.FromDevice)
+        {
+            <p class="section-note" role="status" data-testid="chronicle-offline">Sin conexión con el servicio: esta es la última copia guardada en el dispositivo. Para escribir o abrir adjuntos hace falta conexión.</p>
+        }
+        <p class="suite-actions">
+            @if (!_list.FromDevice)
+            {
+                <a class="button-link primary" href="cronica/nueva" data-testid="chronicle-new">Añadir entrada</a>
+            }
+            @if (_list.Items.Count > 1)
+            {
+                <button type="button" data-testid="chronicle-order" @onclick="() => _oldestFirst = !_oldestFirst">@(_oldestFirst ? "Ver primero lo último" : "Ver desde el principio")</button>
+            }
+        </p>
+
+        @if (_problem is not null)
+        {
+            <p class="dice-error" role="alert" data-testid="chronicle-problem">@_problem</p>
+        }
+
+        @if (_list.Items.Count == 0)
+        {
+            <p class="section-note" data-testid="chronicle-empty">Todavía no hay ninguna entrada.</p>
+        }
+
+        @foreach (var item in Sorted)
+        {
+            <details class="shared-character" data-testid="chronicle-entry" @key="item.Id" @ontoggle="() => ShowImagesAsync(item)">
+                <summary>
+                    @if (item.Entry is { } title)
+                    {
+                        <span class="character-name">@title.Title</span>
+                        <span class="character-summary">@title.PlayedOn.ToString("dd/MM/yyyy")</span>
+                    }
+                    else
+                    {
+                        <span class="character-name">Entrada que no se puede leer</span>
+                    }
+                    <span class="character-summary">De @(item.Mine ? "ti" : string.IsNullOrWhiteSpace(item.Author) ? "un jugador" : item.Author)</span>
+                </summary>
+
+                @if (item.Entry is { } entry)
+                {
+                    @if (!string.IsNullOrWhiteSpace(entry.WorldDate))
+                    {
+                        <p class="section-note shared-text" data-testid="chronicle-world-date">En el mundo: @entry.WorldDate</p>
+                    }
+                    <p class="shared-text">@entry.Text</p>
+
+                    @foreach (var file in entry.Files)
+                    {
+                        @if (!file.IsImage)
+                        {
+                            <p class="suite-actions"><button type="button" data-testid="chronicle-download" disabled="@(_busy || _list.FromDevice)" @onclick="() => DownloadAsync(file)">Descargar @file.Name</button></p>
+                        }
+                        else if (_images.TryGetValue(file.Id, out var image))
+                        {
+                            <img class="chronicle-image" alt="@file.Name" data-testid="chronicle-image" src="data:image/jpeg;base64,@Convert.ToBase64String(image)" />
+                        }
+                        else
+                        {
+                            <p class="section-note" data-testid="chronicle-image-missing">@(_loading.Contains(file.Id) ? $"Cargando {file.Name}…" : $"Imagen {file.Name}: ciérrala y ábrela con conexión para verla.")</p>
+                        }
+                    }
+                }
+
+                @if (!_list.FromDevice && (item.Mine || _sync!.Role == AccountRole.Admin))
+                {
+                    <p class="suite-actions">
+                        @if (item is { Mine: true, Entry: not null })
+                        {
+                            <a class="button-link" href="cronica/@item.Id/editar" data-testid="chronicle-edit">Cambiar</a>
+                        }
+                        <button type="button" data-testid="chronicle-delete" disabled="@_busy" @onclick="() => DeleteAsync(item)">Borrar</button>
+                    </p>
+                }
+            </details>
+        }
+    }
+</ChronicleGate>
+
+@code {
+    private readonly Dictionary<string, byte[]> _images = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _loading = new(StringComparer.Ordinal);
+    private IAccountSync? _sync;
+    private ChronicleList? _list;
+    private string? _account;
+
+    /// <summary>La última petición; la respuesta de una anterior se descarta.</summary>
+    private object? _request;
+    private bool _loaded;
+    private bool _oldestFirst;
+    private bool _busy;
+    private string? _problem;
+
+    /// <summary>Por fecha de juego y, las del mismo día, por orden de creación; las que no se leen, por la de creación.</summary>
+    private IEnumerable<ChronicleItem> Sorted
+    {
+        get
+        {
+            var sorted = _list!.Items
+                .OrderBy(item => item.Entry?.PlayedOn ?? DateOnly.FromDateTime(item.CreatedAt.LocalDateTime))
+                .ThenBy(item => item.CreatedAt)
+                .ThenBy(item => item.Id, StringComparer.Ordinal);
+            return _oldestFirst ? sorted : sorted.Reverse();
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _sync = Services.GetService(typeof(IAccountSync)) as IAccountSync;
+        if (_sync is not null)
+        {
+            _sync.Changed += OnChanged;
+            await LoadAsync();
+        }
+    }
+
+    private async Task LoadAsync(bool again = false)
+    {
+        if (_sync is not { State: AccountState.SignedIn })
+        {
+            _list = null;
+            _loaded = false;
+            _request = null;
+            _images.Clear();
+            return;
+        }
+
+        if (!again && _request is not null && _account == _sync.AccountId)
+        {
+            return;
+        }
+
+        var request = _request = new object();
+        if (_account != _sync.AccountId)
+        {
+            _images.Clear();
+        }
+
+        _account = _sync.AccountId;
+        _list = null;
+        _loaded = false;
+        var list = await _sync.ListChronicleAsync();
+        if (_request == request)
+        {
+            _list = list;
+            _loaded = true;
+        }
+    }
+
+    /// <summary>Las imágenes se traen al abrir la entrada, no antes: pesan mucho más que el texto.</summary>
+    private async Task ShowImagesAsync(ChronicleItem item)
+    {
+        var account = _account;
+        foreach (var file in (item.Entry?.Files ?? []).Where(file => file.IsImage && !_images.ContainsKey(file.Id)))
+        {
+            if (!_loading.Add(file.Id))
+            {
+                continue;
+            }
+
+            StateHasChanged();
+            var content = await _sync!.ReadChronicleFileAsync(file.Id);
+            _loading.Remove(file.Id);
+            if (content is not null && account == _account)
+            {
+                _images[file.Id] = content;
+            }
+        }
+    }
+
+    private async Task DownloadAsync(ChronicleFile file)
+    {
+        _problem = null;
+        _busy = true;
+        try
+        {
+            if (await _sync!.ReadChronicleFileAsync(file.Id) is { } content)
+            {
+                await Store.DownloadAsync(file.Name, content);
+            }
+            else
+            {
+                _problem = $"No se ha podido descargar «{file.Name}». Comprueba la conexión y prueba otra vez.";
+            }
+        }
+        catch (JSException)
+        {
+            _problem = $"El navegador no ha dejado guardar «{file.Name}».";
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task DeleteAsync(ChronicleItem item)
+    {
+        var name = item.Entry is { } entry ? $"«{entry.Title}»" : "esta entrada";
+        if (_busy || !await JS.InvokeAsync<bool>("confirm", $"¿Borrar {name} para todos, con sus adjuntos? No se puede deshacer."))
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            _problem = await _sync!.DeleteChronicleAsync(item.Id);
+            if (_problem is null)
+            {
+                await LoadAsync(again: true);
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void OnChanged() => InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    public void Dispose()
+    {
+        if (_sync is not null)
+        {
+            _sync.Changed -= OnChanged;
+        }
+    }
+}

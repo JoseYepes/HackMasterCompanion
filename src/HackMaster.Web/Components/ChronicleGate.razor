@@ -1,0 +1,52 @@
+@implements IDisposable
+@inject IServiceProvider Services
+
+@* La crónica es solo para las cuentas invitadas (F025, FR-001): lo comprueba el servicio y aquí se explica. *@
+@if (_sync is null or { State: AccountState.NotConfigured })
+{
+    <p class="section-note" data-testid="chronicle-closed">Aquí no se puede iniciar sesión, y hace falta para la crónica.</p>
+}
+else if (_sync.State == AccountState.SignedOut)
+{
+    <p data-testid="chronicle-sign-in">Para leer y escribir la crónica tienes que iniciar sesión con una cuenta invitada.</p>
+    <p class="suite-actions"><button type="button" class="primary" @onclick="_sync.SignInAsync">Iniciar sesión</button></p>
+}
+else if (_sync.State == AccountState.NotInvited)
+{
+    <p data-testid="chronicle-not-invited">Tu cuenta no está invitada, y la crónica es solo para las cuentas invitadas.</p>
+}
+else if (_sync.State != AccountState.SignedIn)
+{
+    <p role="status">Conectando con tu cuenta…</p>
+}
+else
+{
+    @ChildContent
+}
+
+@code {
+    private IAccountSync? _sync;
+
+    [Parameter]
+    [EditorRequired]
+    public RenderFragment ChildContent { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        _sync = Services.GetService(typeof(IAccountSync)) as IAccountSync;
+        if (_sync is not null)
+        {
+            _sync.Changed += OnChanged;
+        }
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        if (_sync is not null)
+        {
+            _sync.Changed -= OnChanged;
+        }
+    }
+}
