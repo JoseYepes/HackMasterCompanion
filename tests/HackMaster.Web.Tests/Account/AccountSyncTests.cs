@@ -447,6 +447,181 @@ public class AccountSyncTests
     }
 
     [Fact]
+    public async Task What_Is_Saved_While_Connecting_Goes_To_The_Account__F006_FR004()
+    {
+        var first = NewSync();
+        await first.InitializeAsync();
+        await _characters.SaveAsync(Pj("c1", "Se cambia"));
+        await _characters.SaveAsync(Pj("c2", "Se borra"));
+        await first.WhenIdleAsync();
+        first.Dispose();
+
+        var sync = NewSync();
+        _api.DuringMe = async () =>
+        {
+            Assert.Equal(AccountState.Connecting, sync.State);
+            await _characters.SaveAsync(Pj("c1", "Cambiada al conectar", At.AddMinutes(1)));
+            await _characters.DeleteAsync("c2");
+            await _browser.SetAsync(LocalDocs.RollsKey, StoredData.Write(RollHistoryFile.Empty));
+        };
+        await sync.InitializeAsync();
+        await sync.WhenIdleAsync();
+
+        Assert.Contains("Cambiada al conectar", _api.Docs["character:c1"]["payload"]!.GetValue<string>(), StringComparison.Ordinal);
+        Assert.True(_api.Docs["character:c2"]["deleted"]!.GetValue<bool>());
+        Assert.Contains(_api.Docs.Values, d => d["kind"]!.GetValue<string>() == SyncKinds.Rolls);
+        Assert.Empty((await StateAsync()).Pending);
+        Assert.Equal(SyncStatus.Synced, sync.Status);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task What_Is_Saved_While_Connecting_Waits_If_The_Connection_Fails__F006_FR005(bool offline)
+    {
+        var sync = NewSync();
+        _api.DuringMe = async () =>
+        {
+            await _characters.SaveAsync(Pj("c1", "Al conectar"));
+            _api.Offline = offline;
+            _api.Invited = offline;
+        };
+        await sync.InitializeAsync();
+        await sync.WhenIdleAsync();
+        sync.Dispose();
+        Assert.Empty(_api.Docs);
+
+        // Al volver a abrir la aplicación, con conexión y con la cuenta invitada, sube.
+        (_api.Offline, _api.Invited) = (false, true);
+        var again = NewSync();
+        await again.InitializeAsync();
+        await again.WhenIdleAsync();
+
+        Assert.True(_api.Docs.ContainsKey("character:c1"));
+    }
+
+    [Fact]
+    public async Task Connecting_Again_With_The_Same_Account_Keeps_What_Was_Waiting__F006_FR005()
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        _api.Offline = true;
+        await _characters.SaveAsync(Pj("c1", "Sin conexión"));
+        await sync.WhenIdleAsync();
+        _api.Offline = false;
+        _api.DuringMe = () => _characters.SaveAsync(Pj("c2", "Al conectar"));
+
+        await sync.InitializeAsync();
+        await sync.WhenIdleAsync();
+
+        Assert.True(_api.Docs.ContainsKey("character:c1") && _api.Docs.ContainsKey("character:c2"));
+    }
+
+    [Fact]
+    public async Task What_Is_Saved_As_The_Session_Starts_Also_Goes_To_The_Account__F006_FR004()
+    {
+        // Nada más fijarse la cuenta, antes de haber leído lo que hay en el dispositivo.
+        var sync = NewSync();
+        Task? save = null;
+        _session.Changed += () => save ??= Task.WhenAll(
+            _characters.SaveAsync(Pj("c1", "Al empezar")),
+            _browser.SetAsync(LocalDocs.RollsKey, StoredData.Write(RollHistoryFile.Empty)));
+
+        await sync.InitializeAsync();
+        await save!;
+        await sync.WhenIdleAsync();
+
+        Assert.True(_api.Docs.ContainsKey("character:c1"));
+        Assert.Contains(_api.Docs.Values, d => d["kind"]!.GetValue<string>() == SyncKinds.Rolls);
+    }
+
+    /// <summary>Dos fichas ya sincronizadas con la cuenta, y la sesión sin iniciar.</summary>
+    private async Task SeedTwoSyncedSheetsAsync()
+    {
+        var first = NewSync();
+        await first.InitializeAsync();
+        await _characters.SaveAsync(Pj("c1", "Antes"));
+        await _characters.SaveAsync(Pj("c2", "Otra"));
+        await first.WhenIdleAsync();
+        await first.SyncNowAsync();
+        first.Dispose();
+        _session.SetAccount(null);
+        _clock = At.AddMinutes(5);
+    }
+
+    [Fact]
+    public async Task Changing_And_Deleting_Synced_Sheets_As_The_Session_Starts_Reaches_The_Account__F006_FR004()
+    {
+        await SeedTwoSyncedSheetsAsync();
+        var sync = NewSync();
+        var warnings = new List<string>();
+        sync.Warning += warnings.Add;
+        Task? save = null;
+        _session.Changed += () => save ??= Task.WhenAll(
+            _characters.SaveAsync(Pj("c1", "Editada pronto", At.AddMinutes(5))),
+            _characters.DeleteAsync("c2"));
+
+        await sync.InitializeAsync();
+        await save!;
+        await sync.WhenIdleAsync();
+
+        Assert.Empty(warnings);
+        Assert.Contains("Editada pronto", _api.Docs["character:c1"]["payload"]!.GetValue<string>(), StringComparison.Ordinal);
+        Assert.True(_api.Docs["character:c2"]["deleted"]!.GetValue<bool>());
+    }
+
+    [Fact]
+    public async Task A_Save_Halfway_When_The_Session_Starts_Stays_On_The_Device__F006_FR009()
+    {
+        await SeedTwoSyncedSheetsAsync();
+        await _characters.SaveAsync(Pj("d1", "Del dispositivo"));
+        var sync = NewSync();
+        Task? init = null;
+
+        await _characters.SaveAsync(Pj("d1", "Del dispositivo, cambiada"), SaveMode.Upsert, (changed, _) =>
+        {
+            init = sync.InitializeAsync();
+            return changed;
+        });
+        await init!;
+        await sync.WhenIdleAsync();
+        await _characters.LoadAsync();
+
+        Assert.False(_api.Docs.ContainsKey("character:d1"));
+        Assert.Equal(["c1", "c2"], _characters.Characters.Select(c => c.Id).Order());
+        Assert.Contains("cambiada", (await _indexed.GetDeviceAsync(LocalDocs.CharactersKey)).Value, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Going_To_Another_Account_And_Back_Does_Not_Mix_Them__F006_FR009()
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        await _characters.SaveAsync(Pj("c1", "De Ana"));
+        await sync.WhenIdleAsync();
+        var known = (await StateAsync()).Known.Count;
+        Task? back = null;
+        _js.OnGet = key =>
+        {
+            if (back is null && key.Contains("cuenta-b", StringComparison.Ordinal))
+            {
+                _user = new("cuenta-a", "Ana");
+                back = sync.InitializeAsync();
+            }
+        };
+        _user = new("cuenta-b", "Bo");
+
+        await sync.InitializeAsync();
+        await back!;
+        await _characters.SaveAsync(Pj("c1", "De Ana, cambiada", At.AddMinutes(1)));
+        await sync.WhenIdleAsync();
+
+        Assert.Equal("cuenta-a", _session.AccountId);
+        Assert.Equal(known, (await StateAsync()).Known.Count);
+        Assert.Contains("cambiada", _api.Docs["character:c1"]["payload"]!.GetValue<string>(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Unreadable_Sync_State_Keeps_Local_Edits_And_Backs_Up_The_Old_One__F006_Edge_Unreadable()
     {
         var sync = NewSync();

@@ -183,7 +183,16 @@ public sealed class AccountSync : IAccountSync, IDisposable
     private readonly Func<DateTimeOffset> _now;
     private readonly Dictionary<string, string?> _snapshot = new(StringComparer.Ordinal);
 
+    /// <summary>
+    /// Tiradas o modo de pantalla guardados con la cuenta ya fijada pero antes de haber leído lo que había en el
+    /// dispositivo. Las fichas, los conjuntos y los libros no llegan aquí: esperan su turno.
+    /// </summary>
+    private readonly Dictionary<string, string> _early = new(StringComparer.Ordinal);
+
     private SyncState _state = SyncState.Empty;
+
+    /// <summary>Cuenta cuyo estado y archivos ya están leídos; mientras no sea la actual, los cambios esperan en <see cref="_early"/>.</summary>
+    private string? _loadedFor;
     private Task _tail = Task.CompletedTask;
     private bool _online;
     private DateTimeOffset _lastReturnSync = DateTimeOffset.MinValue;
@@ -244,6 +253,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
         if (!_auth.IsConfigured)
         {
             State = AccountState.NotConfigured;
+            _loadedFor = null;
             _session.SetAccount(null);
             RaiseChanged();
             return;
@@ -257,6 +267,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
             AccountId = null;
             Role = AccountRole.Player;
             RoleKnown = true;
+            _loadedFor = null;
             _session.SetAccount(null);
             RaiseChanged();
             return;
@@ -272,8 +283,13 @@ public sealed class AccountSync : IAccountSync, IDisposable
         }
 
         AccountId = user.AccountId;
-        _session.SetAccount(user.AccountId);
-        RaiseChanged();
+
+        // Antes de preguntar: así lo que se guarde mientras tanto queda pendiente y sube al conectar.
+        await Enqueue(() => EnterAccountAsync(user.AccountId));
+        if (AccountId != user.AccountId)
+        {
+            return;
+        }
 
         var status = await AskAccountAsync();
         if (status == HttpStatusCode.Forbidden || AccountId != user.AccountId)
@@ -282,7 +298,6 @@ public sealed class AccountSync : IAccountSync, IDisposable
         }
 
         State = AccountState.SignedIn;
-        await Enqueue(LoadLocalAsync);
         _online = status == HttpStatusCode.OK;
         if (!_online)
         {
@@ -317,6 +332,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
             State = AccountState.NotInvited;
             Role = AccountRole.Player;
             RoleKnown = true;
+            _loadedFor = null;
             _session.SetAccount(null);
             RaiseChanged();
         }
@@ -366,6 +382,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
     public async Task SignOutAsync()
     {
         await WhenIdleAsync();
+        _loadedFor = null;
         _session.SetAccount(null);
         State = AccountState.SignedOut;
         Name = null;
@@ -680,11 +697,26 @@ public sealed class AccountSync : IAccountSync, IDisposable
     /// </remarks>
     private Task OnWrittenAsync(string key, string json)
     {
-        if (State != AccountState.SignedIn)
+        if (State is not (AccountState.SignedIn or AccountState.Connecting))
         {
             return Task.CompletedTask;
         }
 
+        if (_loadedFor != _session.AccountId)
+        {
+            _early[key] = json;
+            return Task.CompletedTask;
+        }
+
+        AddPending(key, json);
+        _ = Enqueue(SaveStateAsync);
+        _ = Enqueue(PushAsync);
+        return Task.CompletedTask;
+    }
+
+    /// <summary>Apunta como pendiente lo que cambia en un archivo respecto a lo último que se conoce de él.</summary>
+    private void AddPending(string key, string json)
+    {
         foreach (var change in LocalDocs.Changes(key, _snapshot.GetValueOrDefault(key), json, _now()))
         {
             // Hasta releer la nube no se sabe si la ficha tiene allí apartados avanzados (F020) o conjuntos (F011).
@@ -692,12 +724,81 @@ public sealed class AccountSync : IAccountSync, IDisposable
         }
 
         _snapshot[key] = json;
-        _ = Enqueue(SaveStateAsync);
-        _ = Enqueue(PushAsync);
-        return Task.CompletedTask;
     }
 
-    private async Task LoadLocalAsync()
+    /// <summary>Pasa a los datos de la cuenta y lee lo que ya había de ella en el dispositivo.</summary>
+    /// <remarks>
+    /// Todo con el turno tomado: ninguna ficha, conjunto o libro se lee con las claves de antes y se
+    /// guarda con las de la cuenta, ni se guarda a mitad de la lectura.
+    /// </remarks>
+    private async Task EnterAccountAsync(string account)
+    {
+        await _session.DataGate.WaitAsync();
+        try
+        {
+            if (AccountId != account)
+            {
+                // Entretanto se ha cambiado de cuenta o cerrado la sesión.
+                return;
+            }
+
+            var loaded = _loadedFor == account;
+            if (!loaded)
+            {
+                _loadedFor = null;
+                _early.Clear();
+            }
+
+            _session.SetAccount(account);
+            RaiseChanged();
+            if (loaded)
+            {
+                // Se vuelve a conectar con la misma cuenta: lo que hay en memoria es lo último.
+                return;
+            }
+
+            await ReadDeviceStateAsync();
+            if (AccountId != account)
+            {
+                return;
+            }
+
+            _loadedFor = account;
+            await AddEarlyAsync();
+        }
+        finally
+        {
+            _session.DataGate.Release();
+        }
+    }
+
+    private async Task AddEarlyAsync()
+    {
+        if (_early.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var (key, json) in _early)
+        {
+            if (_snapshot.GetValueOrDefault(key) != json)
+            {
+                AddPending(key, json);
+                continue;
+            }
+
+            // Se guardó antes de leerlo y no se sabe qué había: sube entero.
+            foreach (var doc in LocalDocs.Split(key, json, _now()) ?? [])
+            {
+                _state = _state.WithPending(doc);
+            }
+        }
+
+        _early.Clear();
+        await SaveStateAsync();
+    }
+
+    private async Task ReadDeviceStateAsync()
     {
         var raw = await _browser.GetAsync(SyncKey);
         var read = SyncState.Read(raw);

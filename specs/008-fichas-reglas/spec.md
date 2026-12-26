@@ -61,6 +61,7 @@ mejoras que he ido tirando, para no hacer cuentas.
    media redondeada a la baja.
 3. **Given** una habilidad, **When** pulso «Tirar mejora», **Then** la aplicación tira el dado de
    maestría y mi Dado de Honor, me enseña las dos tiradas y suma el total a la maestría.
+   Los dos dados penetran (guía del combatiente, pp. 99-100; decidido por el usuario el 2026-12-26).
 4. **Given** una mejora que tiré con dados físicos, **When** la apunto a mano, **Then** se suma igual.
 5. **Given** una maestría que pasaría de 125 %, **When** se suma, **Then** se queda en 125 %.
 6. **Given** que cambio una característica, **When** vuelvo a la ficha, **Then** la maestría de las
