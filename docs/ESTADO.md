@@ -17,10 +17,11 @@ aparecen. El plan, las tareas y el análisis van antes del código (en F021 se e
 
 **Funcionalidades sin empezar**: ninguna de la lista de `docs/PRODUCTO.md` («Ideas del usuario del 2026-12-23»).
 
-**F026 (documentos de la compañía), hecha, sin entregar**: `/compania`, con la carta del grupo, el contrato del botín, el manual de procedimiento y
+**F026 (documentos de la compañía), entregada (#79 y #80)**: `/compania`, con la carta del grupo, el contrato del botín, el manual de procedimiento y
 el tesoro común (decisiones del usuario: los cuatro documentos básicos de los once del MJ 142-143; los cambia todo el grupo; por apartados; el tesoro, en una
 tabla). El testamento es un apartado más de la ficha avanzada y se ve como ella. Si dos cambian lo mismo a la vez, el segundo recibe un aviso y no se
-pisa nada. Partición propia (`_company`) en la base de datos que ya había; nada nuevo en Azure. No hay historial de versiones. Falta que el usuario la
+pisa nada. Partición propia (`_company`) en la base de datos que ya había; nada nuevo en Azure. No hay historial de versiones. Contrastada con su especificación (`/speckit-converge`): salió un caso, el aviso de
+que «alguien» lo ha cambiado cuando se perdió la respuesta de un guardado propio; arreglado en `develop`, sin entregar. Falta que el usuario la
 pruebe con su cuenta y lea el apartado nuevo de la política de privacidad.
 
 **F025 (crónica de las aventuras), entregada (#75 y #76)**: `/cronica`, una sola para todas las cuentas
@@ -58,14 +59,15 @@ anterior al que ya tiene (`older-version`), para que una aplicación sin actuali
 
 **F021 (buzón de sugerencias), entregada (#69 y #71) y configurada el 2026-12-26**: las sugerencias van al repositorio privado
 `hackmaster-sugerencias`. **La clave caduca el 2027-12-26**: antes, el usuario crea otra (pasos en infra/README.md; no se escribe en el chat), cambia
-el secreto `SUGGESTIONS_TOKEN` y se vuelven a publicar las dos webs, porque la clave solo llega al publicar. Falta que él envíe una sugerencia
-con captura y comprobar en GitHub que llega completa y sin su correo.
+el secreto `SUGGESTIONS_TOKEN` y se vuelven a publicar las dos webs, porque la clave solo llega al publicar. Comprobado por el usuario el
+2026-12-26 desde la web de los usuarios, sin captura y con ella: llegan completas y sin su correo.
 
 **Falta probar con cuenta**: el usuario aún no ha dicho que haya probado con la suya F015 y F016 (roles, fichas compartidas y dudas solo para
 el administrador, #67), F024 (Mi grimorio, #68) y F020. Tampoco ha confirmado que los avisos de duda de las fichas los vea solo el
 administrador (recomendación del agente).
 
-**Última entrega a los usuarios**: 2026-12-26 (#76), con F010, F011, F012 y F025; comprobada sin sesión en la web de los usuarios. Las anteriores: el mismo día (#71), con F015, F016, F024,
+**Última entrega a los usuarios**: 2026-12-26 (#80), con F026, lo guardado mientras se conecta y los dados de mejora que penetran (#78); comprobada sin
+sesión en la web de los usuarios. Las anteriores: el mismo día, #76, con F010, F011, F012 y F025, y #71, con F015, F016, F024,
 F021 y F020, y el 2026-12-25 (#66), con F027, F019, F022, F018 y F023 («Magia» y los 111 conjuros de druida
 del MJ). La hoja `Hackconjuros.xlsx` tiene copia de antes (`Hackconjuros.copia-2026-12-25.xlsx`).
 
