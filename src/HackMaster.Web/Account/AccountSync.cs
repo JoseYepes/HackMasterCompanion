@@ -63,6 +63,12 @@ public sealed record InvitationInfo(string Email, DateTimeOffset InvitedAt, stri
 /// <summary>Ficha que otra persona comparte con el máster (F015); sin ficha si no se puede leer.</summary>
 public sealed record SharedCharacter(string? Owner, DateTimeOffset UpdatedAt, Character? Character);
 
+/// <summary>Una entrada de la crónica del grupo (F025); sin entrada si no se puede leer.</summary>
+public sealed record ChronicleItem(string Id, string? Author, bool Mine, DateTimeOffset CreatedAt, string? ETag, ChronicleEntry? Entry);
+
+/// <summary>La crónica traída del servicio o, si no responde, la última que se vio en este dispositivo.</summary>
+public sealed record ChronicleList(IReadOnlyList<ChronicleItem> Items, bool FromDevice);
+
 /// <summary>Sesión y sincronización con la cuenta (F006; ADR 0001). La usa la interfaz; los tests usan un falso.</summary>
 public interface IAccountSync
 {
@@ -135,6 +141,20 @@ public interface IAccountSync
 
     /// <summary>Manda una sugerencia (F021); devuelve qué ha fallado, o nulo si ha llegado.</summary>
     Task<string?> SuggestAsync(Suggestion suggestion);
+
+    /// <summary>La crónica del grupo (F025), o nulo si no se ha podido traer y tampoco está en el dispositivo.</summary>
+    Task<ChronicleList?> ListChronicleAsync();
+
+    /// <summary>Crea la entrada, o la cambia si se da su versión; devuelve qué ha fallado, o nulo.</summary>
+    Task<string?> SaveChronicleAsync(ChronicleEntry entry, string? etag);
+
+    Task<string?> DeleteChronicleAsync(string id);
+
+    /// <summary>Sube un adjunto; hay que hacerlo antes de guardar la entrada que lo cita.</summary>
+    Task<string?> UploadChronicleFileAsync(string id, ChronicleUpload upload);
+
+    /// <summary>El contenido de un adjunto, o nulo si no se ha podido traer.</summary>
+    Task<byte[]?> ReadChronicleFileAsync(string id);
 }
 
 /// <summary>
@@ -145,6 +165,7 @@ public interface IAccountSync
 public sealed class AccountSync : IAccountSync, IDisposable
 {
     private const string SyncKey = "hackmaster.sync";
+    private const string ChronicleKey = "hackmaster.chronicle";
     private const string Unreachable = "No se ha podido conectar con la cuenta. Inténtalo más tarde.";
 
     /// <summary>Al volver a la aplicación, como mucho una petición cada 10 s (FR-006).</summary>
@@ -536,7 +557,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
     public async Task<string?> SuggestAsync(Suggestion suggestion)
     {
-        var result = await SendAsync(HttpMethod.Post, "api/suggestions", suggestion: suggestion);
+        var result = await SendAsync(HttpMethod.Post, "api/suggestions", content: suggestion);
         var error = result.Json is { } json && json.TryGetProperty("error", out var code) ? code.GetString() : null;
         return (result.Status, error) switch
         {
@@ -551,6 +572,95 @@ public sealed class AccountSync : IAccountSync, IDisposable
             _ => "No se ha podido enviar. Comprueba la conexión y prueba otra vez.",
         };
     }
+
+    public async Task<ChronicleList?> ListChronicleAsync()
+    {
+        var asked = AccountId;
+        var result = await SendAsync(HttpMethod.Get, "api/chronicle");
+        if (asked is null || AccountId != asked)
+        {
+            return null;
+        }
+
+        if (result.Status == HttpStatusCode.Forbidden)
+        {
+            // Sin invitación, la crónica del grupo ya no es para esta cuenta: tampoco la copia.
+            await _indexed.SetLocalAsync(ChronicleKey, string.Empty);
+            await AskAccountAsync();
+            return null;
+        }
+
+        if (result.Status == HttpStatusCode.OK && result.Body is not null)
+        {
+            var items = JsonSerializer.Deserialize<List<ChronicleWire>>(result.Body, JsonOptions)!;
+            // Para leerla sin conexión. No pasa por la sincronización: es de todo el grupo.
+            await _indexed.SetLocalAsync(ChronicleKey, JsonSerializer.Serialize(new ChronicleCopy(1, items), JsonOptions));
+            return new([.. items.Select(item => item.ToItem())], FromDevice: false);
+        }
+
+        try
+        {
+            return (await _indexed.GetAsync(ChronicleKey)).Value is { } saved && AccountId == asked
+                && JsonSerializer.Deserialize<ChronicleCopy>(saved, JsonOptions) is { SchemaVersion: 1, Items: { } copy }
+                ? new([.. copy.Select(item => item.ToItem())], FromDevice: true)
+                : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    public async Task<string?> SaveChronicleAsync(ChronicleEntry entry, string? etag)
+    {
+        var result = await SendAsync(HttpMethod.Put, "api/chronicle/" + entry.Id, etag: etag, content: new { schemaVersion = ChronicleEntry.CurrentSchemaVersion, entry }, versioned: true);
+        return result.Status switch
+        {
+            HttpStatusCode.OK => null,
+            HttpStatusCode.Conflict => "Esta entrada se ha cambiado o borrado desde otro sitio. Copia lo que has escrito y vuelve a abrirla desde la crónica.",
+            HttpStatusCode.BadRequest => "El servicio no ha aceptado la entrada. Revisa los datos y los adjuntos.",
+            _ => ChronicleProblem(result.Status),
+        };
+    }
+
+    public async Task<string?> DeleteChronicleAsync(string id)
+    {
+        var result = await SendAsync(HttpMethod.Delete, "api/chronicle/" + id);
+        return result.Status == HttpStatusCode.NoContent ? null : ChronicleProblem(result.Status);
+    }
+
+    public async Task<string?> UploadChronicleFileAsync(string id, ChronicleUpload upload)
+    {
+        var result = await SendAsync(HttpMethod.Put, "api/chronicle-files/" + id, content: upload);
+        return result.Status switch
+        {
+            HttpStatusCode.NoContent => null,
+            HttpStatusCode.BadRequest or HttpStatusCode.RequestEntityTooLarge => $"El servicio no ha aceptado «{upload.Name}».",
+            _ => ChronicleProblem(result.Status),
+        };
+    }
+
+    public async Task<byte[]?> ReadChronicleFileAsync(string id)
+    {
+        var result = await SendAsync(HttpMethod.Get, "api/chronicle-files/" + id);
+        return result.Status == HttpStatusCode.OK && result.Json is { } json && json.TryGetProperty("content", out var content) && content.TryGetBytesFromBase64(out var bytes) ? bytes : null;
+    }
+
+    private static string ChronicleProblem(HttpStatusCode? status) => status switch
+    {
+        HttpStatusCode.Unauthorized => "Tu sesión ha caducado. Copia lo que has escrito y vuelve a iniciar sesión.",
+        HttpStatusCode.Forbidden => "Solo puede cambiarla quien la escribió, con una cuenta invitada.",
+        _ => "No se ha podido hacer. Comprueba la conexión y prueba otra vez.",
+    };
+
+    /// <summary>Una entrada tal como la manda la API.</summary>
+    private sealed record ChronicleWire(string Id, string? Author, bool Mine, DateTimeOffset CreatedAt, [property: JsonPropertyName("etag")] string? ETag, int SchemaVersion, string? Payload)
+    {
+        public ChronicleItem ToItem() => new(Id, Author, Mine, CreatedAt, ETag, ChronicleEntry.Read(SchemaVersion, Payload));
+    }
+
+    /// <summary>La última crónica que se vio, para leerla sin conexión.</summary>
+    private sealed record ChronicleCopy(int SchemaVersion, List<ChronicleWire> Items);
 
     /// <summary>Una ficha compartida tal como la manda la API.</summary>
     private sealed record SharedWire(string Id, string? Owner, int SchemaVersion, DateTimeOffset UpdatedAt, string? Payload);
@@ -926,7 +1036,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
     private void RaiseWarning(string text) => Warning?.Invoke(text);
 
-    private async Task<ApiResponse> SendAsync(HttpMethod method, string path, DocWire? body = null, string? etag = null, Suggestion? suggestion = null)
+    private async Task<ApiResponse> SendAsync(HttpMethod method, string path, DocWire? body = null, string? etag = null, object? content = null, bool versioned = false)
     {
         try
         {
@@ -942,12 +1052,16 @@ public sealed class AccountSync : IAccountSync, IDisposable
             if (body is not null)
             {
                 request.Content = new StringContent(JsonSerializer.Serialize(body, JsonOptions), Encoding.UTF8, "application/json");
-                request.Headers.TryAddWithoutValidation(etag is null ? "If-None-Match" : "If-Match", etag ?? "*");
             }
 
-            if (suggestion is not null)
+            if (content is not null)
             {
-                request.Content = new StringContent(JsonSerializer.Serialize(suggestion, JsonOptions), Encoding.UTF8, "application/json");
+                request.Content = new StringContent(JsonSerializer.Serialize(content, JsonOptions), Encoding.UTF8, "application/json");
+            }
+
+            if (body is not null || versioned)
+            {
+                request.Headers.TryAddWithoutValidation(etag is null ? "If-None-Match" : "If-Match", etag ?? "*");
             }
 
             using var response = await _http.SendAsync(request);

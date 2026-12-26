@@ -126,6 +126,8 @@ Como jugador, quiero armar mi propio libro de conjuros siguiendo las reglas de l
 #### F025 — Crónica de las aventuras
 Como jugador, quiero una pestaña donde anotar la cronología de nuestras aventuras, con imágenes y hojas de Excel del tesoro.
 
+**Hecha (2026-12-26)**: una sola crónica para las cuentas invitadas, ordenada por la fecha de cada sesión; el Excel se adjunta y se descarga tal cual (decisiones del usuario).
+
 #### F026 — Documentos de la compañía
 Como jugador, quiero una pestaña con los documentos de la compañía que describe el Manual del Jugador (contrato de la compañía, procedimientos, testamento…). Qué documentos y con qué campos se toma del MJ al especificarla (constitución I).
 

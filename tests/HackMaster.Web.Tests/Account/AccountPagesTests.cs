@@ -452,6 +452,53 @@ public sealed class FakeAccountSync : IAccountSync
         return Task.FromResult(SuggestionError);
     }
 
+    /// <summary>La crónica que se trae; nula, como si no hubiera conexión ni copia.</summary>
+    public ChronicleList? Chronicle { get; set; } = new([], FromDevice: false);
+
+    public Queue<TaskCompletionSource<ChronicleList?>> HeldChronicle { get; } = new();
+
+    /// <summary>Lo que se pide a la crónica, en orden: adjuntos, entradas y borrados.</summary>
+    public List<string> ChronicleCalls { get; } = [];
+
+    public List<(ChronicleEntry Entry, string? ETag)> SavedEntries { get; } = [];
+
+    public Dictionary<string, byte[]> ChronicleFiles { get; } = [];
+
+    public string? ChronicleError { get; set; }
+
+    public Task<ChronicleList?> ListChronicleAsync() => HeldChronicle.TryDequeue(out var held) ? held.Task : Task.FromResult(Chronicle);
+
+    public Task<string?> SaveChronicleAsync(ChronicleEntry entry, string? etag)
+    {
+        ChronicleCalls.Add("guardar");
+        SavedEntries.Add((entry, etag));
+        return Task.FromResult(ChronicleError);
+    }
+
+    public Task<string?> DeleteChronicleAsync(string id)
+    {
+        ChronicleCalls.Add("borrar " + id);
+        if (ChronicleError is null)
+        {
+            Chronicle = Chronicle! with { Items = [.. Chronicle.Items.Where(item => item.Id != id)] };
+        }
+
+        return Task.FromResult(ChronicleError);
+    }
+
+    public Task<string?> UploadChronicleFileAsync(string id, ChronicleUpload upload)
+    {
+        ChronicleCalls.Add("subir " + upload.Name);
+        ChronicleFiles[id] = upload.Content;
+        return Task.FromResult<string?>(null);
+    }
+
+    public Task<byte[]?> ReadChronicleFileAsync(string id)
+    {
+        ChronicleCalls.Add("leer " + id);
+        return Task.FromResult(ChronicleFiles.GetValueOrDefault(id));
+    }
+
     public Task<string?> UninviteAsync(string email)
     {
         InvitationList.RemoveAll(i => i.Email == email);

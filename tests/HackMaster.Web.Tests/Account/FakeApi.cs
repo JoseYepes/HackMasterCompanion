@@ -69,6 +69,12 @@ public sealed class FakeApi : HttpMessageHandler
         };
     }
 
+    /// <summary>La crónica del grupo (F025).</summary>
+    public JsonArray Chronicle { get; } = [];
+
+    /// <summary>Lo que se responde al guardar, borrar o subir algo a la crónica.</summary>
+    public HttpStatusCode ChronicleAnswer { get; set; } = HttpStatusCode.OK;
+
     public IEnumerable<HttpRequestMessage> Puts => Requests.Where(r => r.Method == HttpMethod.Put && r.RequestUri!.AbsolutePath.StartsWith("/api/data/", StringComparison.Ordinal));
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
@@ -113,6 +119,8 @@ public sealed class FakeApi : HttpMessageHandler
                 // Como la API real (DataApi.GetDataAsync): el _ts más reciente, o el `since` si no hay nada.
                 var serverTime = found.Select(d => (long)d["ts"]!).DefaultIfEmpty(since).Max();
                 return Json(HttpStatusCode.OK, new JsonObject { ["items"] = new JsonArray([.. found.Select(Public)]), ["serverTime"] = serverTime });
+            case ("GET", "/api/chronicle"):
+                return ChronicleAnswer != HttpStatusCode.OK ? new HttpResponseMessage(ChronicleAnswer) : Json(HttpStatusCode.OK, Chronicle.DeepClone());
             case ("GET", "/api/export"):
                 return Json(HttpStatusCode.OK, new JsonObject { ["schemaVersion"] = 1, ["items"] = new JsonArray([.. Docs.Values.Select(Public)]) });
             case ("DELETE", "/api/account"):
@@ -149,6 +157,13 @@ public sealed class FakeApi : HttpMessageHandler
             doc["ts"] = ++ServerTime;
             Docs[id] = doc;
             return Json(HttpStatusCode.OK, Public(doc));
+        }
+
+        if (path.StartsWith("/api/chronicle", StringComparison.Ordinal))
+        {
+            return request.Method == HttpMethod.Get
+                ? Json(HttpStatusCode.OK, new JsonObject { ["name"] = "tesoro.xlsx", ["content"] = "UEsDBA==" })
+                : new HttpResponseMessage(ChronicleAnswer);
         }
 
         if (path.StartsWith("/api/invitations/", StringComparison.Ordinal))

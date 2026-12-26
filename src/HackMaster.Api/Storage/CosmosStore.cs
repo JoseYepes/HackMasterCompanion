@@ -27,6 +27,15 @@ public sealed class CloudDoc
     /// <summary>Nombre de la cuenta de quien la comparte, para que el máster sepa de quién es.</summary>
     public string? OwnerName { get; set; }
 
+    /// <summary>Cuenta que escribió la entrada de la crónica o subió el adjunto (F025).</summary>
+    public string? AuthorId { get; set; }
+
+    /// <summary>Entrada de la crónica a la que pertenece el adjunto.</summary>
+    public string? EntryId { get; set; }
+
+    /// <summary>Cuándo se creó la entrada de la crónica.</summary>
+    public DateTimeOffset? CreatedAt { get; set; }
+
     /// <summary>Hora de la nube del último cambio (segundos Unix), la pone Cosmos.</summary>
     [Newtonsoft.Json.JsonProperty("_ts")]
     public long? Timestamp { get; set; }
@@ -62,6 +71,12 @@ public sealed class CosmosStore(Container userData, Container invitations)
 {
     public const string UserDataContainer = "userdata";
     public const string InvitationsContainer = "invitations";
+
+    /// <summary>Partición de la crónica del grupo (F025). El guion bajo no vale en un identificador de cuenta.</summary>
+    public const string ChroniclePartition = "_chronicle";
+
+    public const string ChronicleEntryKind = "chronicle-entry";
+    public const string ChronicleFileKind = "chronicle-file";
 
     public static CosmosClient CreateClient(string endpoint, string key, bool emulator = false) =>
         new(endpoint, key, new CosmosClientOptions
@@ -157,6 +172,48 @@ public sealed class CosmosStore(Container userData, Container invitations)
             .WithParameter("@me", exceptUserId);
         var items = new List<CloudDoc>();
         using var iterator = userData.GetItemQueryIterator<CloudDoc>(query);
+        while (iterator.HasMoreResults)
+        {
+            items.AddRange(await iterator.ReadNextAsync(ct));
+        }
+
+        return items;
+    }
+
+    public Task<IReadOnlyList<CloudDoc>> ListChronicleAsync(CancellationToken ct = default) =>
+        ChronicleAsync(new QueryDefinition("SELECT * FROM c WHERE c.kind = @kind").WithParameter("@kind", ChronicleEntryKind), ct);
+
+    /// <summary>Los adjuntos de una entrada, sin su contenido.</summary>
+    public Task<IReadOnlyList<CloudDoc>> ListChronicleFilesAsync(string entryId, CancellationToken ct = default) =>
+        ChronicleAsync(
+            new QueryDefinition("SELECT c.id, c.authorId, c.entryId FROM c WHERE c.kind = @kind AND c.entryId = @entry").WithParameter("@kind", ChronicleFileKind).WithParameter("@entry", entryId),
+            ct);
+
+    public async Task DeleteChronicleDocAsync(string id, CancellationToken ct = default)
+    {
+        try
+        {
+            await userData.DeleteItemAsync<CloudDoc>(id, new PartitionKey(ChroniclePartition), cancellationToken: ct);
+        }
+        catch (CosmosException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+        {
+            // Ya no estaba.
+        }
+    }
+
+    /// <summary>Borra las entradas y los adjuntos de una cuenta.</summary>
+    public async Task DeleteChronicleOfAsync(string accountId, CancellationToken ct = default)
+    {
+        foreach (var doc in await ChronicleAsync(new QueryDefinition("SELECT c.id FROM c WHERE c.authorId = @me").WithParameter("@me", accountId), ct))
+        {
+            await DeleteChronicleDocAsync(doc.Id, ct);
+        }
+    }
+
+    private async Task<IReadOnlyList<CloudDoc>> ChronicleAsync(QueryDefinition query, CancellationToken ct)
+    {
+        var items = new List<CloudDoc>();
+        using var iterator = userData.GetItemQueryIterator<CloudDoc>(query, requestOptions: new QueryRequestOptions { PartitionKey = new PartitionKey(ChroniclePartition) });
         while (iterator.HasMoreResults)
         {
             items.AddRange(await iterator.ReadNextAsync(ct));

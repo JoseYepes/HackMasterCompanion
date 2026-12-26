@@ -24,10 +24,11 @@ public sealed record DocDto(
 /// <summary>
 /// Lo que hace cada ruta de la API (contracts/api.md). Comprueba el token y la invitación en cada
 /// petición y solo toca la partición de la cuenta del token (FR-003, FR-008), salvo las fichas que otras
-/// cuentas comparten con el máster, que solo se leen (F015).
+/// cuentas comparten con el máster, que solo se leen (F015), y la crónica, que es de todas (F025).
 /// </summary>
-public sealed class DataApi(TokenValidator tokens, CosmosStore store, ApiSettings settings, SuggestionBox? suggestions = null, TimeProvider? time = null)
+public sealed partial class DataApi(TokenValidator tokens, CosmosStore store, ApiSettings settings, SuggestionBox? suggestions = null, TimeProvider? time = null)
 {
+    private readonly TimeProvider _time = time ?? TimeProvider.System;
     private readonly SuggestionLimiter _limiter = new(time ?? TimeProvider.System);
 
     /// <summary>Tamaño máximo del documento: Cosmos admite 2 MB y deja margen para los demás campos.</summary>
@@ -122,13 +123,15 @@ public sealed class DataApi(TokenValidator tokens, CosmosStore store, ApiSetting
         WithAccountAsync(authorization, ct, async (account, _) =>
         {
             var items = await store.ListAsync(account.AccountId, null, ct);
-            var export = new { schemaVersion = 1, exportedAt = DateTimeOffset.UtcNow, items = items.Where(i => !i.Deleted).Select(ToDto) };
+            var chronicle = (await store.ListChronicleAsync(ct)).Where(entry => entry.AuthorId == account.AccountId).Select(entry => entry.Payload);
+            var export = new { schemaVersion = 1, exportedAt = DateTimeOffset.UtcNow, items = items.Where(i => !i.Deleted).Select(ToDto), chronicle };
             return new ApiResult(200, Serialize(export), "hackmaster-cuenta.json");
         });
 
     public Task<ApiResult> DeleteAccountAsync(string? authorization, CancellationToken ct = default) =>
         WithAccountAsync(authorization, ct, async (account, _) =>
         {
+            await store.DeleteChronicleOfAsync(account.AccountId, ct);
             await store.DeleteAllAsync(account.AccountId, ct);
             return new ApiResult(204);
         });

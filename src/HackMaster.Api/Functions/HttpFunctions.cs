@@ -47,17 +47,30 @@ public sealed class HttpFunctions(DataApi api, Cors cors)
 
     [Function("Suggestions")]
     public Task<HttpResponseData> Suggestions([HttpTrigger(AuthorizationLevel.Anonymous, "post", "options", Route = "suggestions")] HttpRequestData req) =>
+        HandleAsync(req, () => WithBodyAsync(req, Suggestion.MaxBodyChars, body => api.SuggestAsync(Auth(req), body, req.FunctionContext.CancellationToken)));
+
+    [Function("Chronicle")]
+    public Task<HttpResponseData> Chronicle([HttpTrigger(AuthorizationLevel.Anonymous, "get", "options", Route = "chronicle")] HttpRequestData req) =>
+        HandleAsync(req, () => api.ListChronicleAsync(Auth(req), req.FunctionContext.CancellationToken));
+
+    [Function("ChronicleEntry")]
+    public Task<HttpResponseData> ChronicleEntry([HttpTrigger(AuthorizationLevel.Anonymous, "put", "delete", "options", Route = "chronicle/{id}")] HttpRequestData req, string id) =>
         HandleAsync(req, async () =>
         {
-            // Sin token o si es demasiado grande, ni se lee.
-            var auth = Auth(req);
-            if (auth is not null && long.TryParse(Header(req, "Content-Length"), out var length) && length > Suggestion.MaxBodyChars)
-            {
-                return new ApiResult(413, """{"error":"too-large"}""");
-            }
+            var ct = req.FunctionContext.CancellationToken;
+            return req.Method.Equals("PUT", StringComparison.OrdinalIgnoreCase)
+                ? await WithBodyAsync(req, DataApi.MaxEntryChars, body => api.PutChronicleAsync(Auth(req), id, Header(req, "If-Match"), Header(req, "If-None-Match"), body, ct))
+                : await api.DeleteChronicleAsync(Auth(req), id, ct);
+        });
 
-            var body = auth is null ? null : await req.ReadAsStringAsync();
-            return await api.SuggestAsync(auth, body, req.FunctionContext.CancellationToken);
+    [Function("ChronicleFile")]
+    public Task<HttpResponseData> ChronicleFile([HttpTrigger(AuthorizationLevel.Anonymous, "get", "put", "options", Route = "chronicle-files/{id}")] HttpRequestData req, string id) =>
+        HandleAsync(req, async () =>
+        {
+            var ct = req.FunctionContext.CancellationToken;
+            return req.Method.Equals("PUT", StringComparison.OrdinalIgnoreCase)
+                ? await WithBodyAsync(req, ChronicleUpload.MaxBodyChars, body => api.PutChronicleFileAsync(Auth(req), id, body, ct))
+                : await api.GetChronicleFileAsync(Auth(req), id, ct);
         });
 
     [Function("Invitations")]
@@ -74,6 +87,18 @@ public sealed class HttpFunctions(DataApi api, Cors cors)
                 ? api.InviteAsync(Auth(req), address, Query(req, "role"), ct)
                 : api.UninviteAsync(Auth(req), address, ct);
         });
+
+    /// <summary>Lee el cuerpo y sigue; sin token o si es demasiado grande, ni se lee.</summary>
+    private static async Task<ApiResult> WithBodyAsync(HttpRequestData req, int maxLength, Func<string?, Task<ApiResult>> action)
+    {
+        var signedIn = Auth(req) is not null;
+        if (signedIn && long.TryParse(Header(req, "Content-Length"), out var length) && length > maxLength)
+        {
+            return new ApiResult(413, """{"error":"too-large"}""");
+        }
+
+        return await action(signedIn ? await req.ReadAsStringAsync() : null);
+    }
 
     private async Task<HttpResponseData> HandleAsync(HttpRequestData req, Func<Task<ApiResult>> action)
     {

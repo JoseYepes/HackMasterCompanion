@@ -17,7 +17,7 @@ else
 
     <section aria-labelledby="account-data">
         <h2 id="account-data">Tus datos</h2>
-        <p>Descarga un archivo con todo lo que hay guardado en tu cuenta.</p>
+        <p>Descarga un archivo con todo lo que hay guardado en tu cuenta, menos los adjuntos de la crónica, que se descargan desde <a href="cronica">ella</a>.</p>
         <div class="suite-actions">
             <button type="button" data-testid="account-download" disabled="@_busy" @onclick="DownloadAsync">Descargar mis datos</button>
             @if (_sync.IsAdmin)
@@ -30,7 +30,7 @@ else
     <section aria-labelledby="account-delete">
         <h2 id="account-delete">Borrar la cuenta</h2>
         <p>
-            Borra de la nube todo lo guardado en tu cuenta. La copia de este dispositivo se queda. Para
+            Borra de la nube todo lo guardado en tu cuenta, también tus entradas de la crónica y sus adjuntos, que dejará de ver todo el grupo. La copia de este dispositivo se queda. Para
             confirmarlo, escribe BORRAR.
         </p>
         <label for="delete-confirm">Confirmación</label>
