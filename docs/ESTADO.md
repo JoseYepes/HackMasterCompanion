@@ -61,7 +61,7 @@ anterior al que ya tiene (`older-version`), para que una aplicación sin actuali
 el administrador, #67), F024 (Mi grimorio, #68) y F020. Tampoco ha confirmado que los avisos de duda de las fichas los vea solo el
 administrador (recomendación del agente).
 
-**Última entrega a los usuarios**: 2026-12-26 (#76), con F010, F011, F012 y F025. Las anteriores: el mismo día (#71), con F015, F016, F024,
+**Última entrega a los usuarios**: 2026-12-26 (#76), con F010, F011, F012 y F025; comprobada sin sesión en la web de los usuarios. Las anteriores: el mismo día (#71), con F015, F016, F024,
 F021 y F020, y el 2026-12-25 (#66), con F027, F019, F022, F018 y F023 («Magia» y los 111 conjuros de druida
 del MJ). La hoja `Hackconjuros.xlsx` tiene copia de antes (`Hackconjuros.copia-2026-12-25.xlsx`).
 
