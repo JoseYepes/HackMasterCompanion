@@ -30,6 +30,7 @@ public sealed class AccountJourneyTests(BrowserFixture browser, EmulatorFixture 
     : IClassFixture<BrowserFixture>, IClassFixture<EmulatorFixture>, IAsyncLifetime
 {
     private readonly List<TestDevice> _devices = [];
+    private readonly FakeGitHub _gitHub = new();
 
     public Task InitializeAsync() => Task.CompletedTask;
 
@@ -42,7 +43,7 @@ public sealed class AccountJourneyTests(BrowserFixture browser, EmulatorFixture 
 
     private async Task<TestDevice> DeviceAsync([CallerMemberName] string test = "")
     {
-        var device = await TestDevice.OpenAsync(browser, cloud.Tokens, cloud.Api(), test);
+        var device = await TestDevice.OpenAsync(browser, cloud.Tokens, cloud.Api(_gitHub.Box()), test);
         _devices.Add(device);
         await BrowserFixture.GoToAsync(device.Page, "");
         return device;
@@ -105,6 +106,30 @@ public sealed class AccountJourneyTests(BrowserFixture browser, EmulatorFixture 
         await OpenCharactersAsync(computer.Page);
 
         await Assertions.Expect(Character(computer.Page, "Brunilda")).ToBeVisibleAsync();
+    }
+
+    [AccountsFact]
+    public async Task A_Suggestion_Arrives_With_Its_Reduced_Image__F021_US1_1()
+    {
+        var ana = await InvitedAsync("Ana");
+        var device = await DeviceAsync();
+        await SignedInAsync(device, ana);
+        var page = device.Page;
+        var screenshot = await page.ScreenshotAsync();
+        await page.Locator(".site-nav a[href=dados]").ClickAsync();
+        await page.Locator("[data-testid=suggestion-link]").ClickAsync();
+        await page.Locator("[data-testid=suggestion-text]").FillAsync("Falta un dado");
+        await page.Locator("[data-testid=suggestion-image]").SetInputFilesAsync(new FilePayload { Name = "captura.png", MimeType = "image/png", Buffer = screenshot });
+        await Assertions.Expect(page.Locator("[data-testid=suggestion-preview]")).ToBeVisibleAsync();
+
+        await page.Locator("[data-testid=suggestion-send]").ClickAsync();
+        await Assertions.Expect(page.Locator("[data-testid=suggestion-sent]")).ToBeVisibleAsync();
+
+        Assert.Equal(2, _gitHub.Requests.Count);
+        var issue = _gitHub.Requests[1].Body.GetProperty("body").GetString()!;
+        Assert.Contains("Falta un dado", issue, StringComparison.Ordinal);
+        Assert.Contains("`/dados`", issue, StringComparison.Ordinal);
+        Assert.DoesNotContain(ana.Email, issue, StringComparison.OrdinalIgnoreCase);
     }
 
     [AccountsFact]

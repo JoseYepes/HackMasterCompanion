@@ -86,6 +86,9 @@ public interface IAccountSync
 
     bool IsAdmin { get; }
 
+    /// <summary>El servicio tiene abierto el buzón de sugerencias (F021).</summary>
+    bool CanSuggest { get; }
+
     /// <summary>Primera sesión en este dispositivo con datos sin sesión: hay que preguntar qué hacer (US4).</summary>
     bool NeedsDeviceChoice { get; }
 
@@ -129,6 +132,9 @@ public interface IAccountSync
     Task<string?> InviteAsync(string email, AccountRole role);
 
     Task<string?> UninviteAsync(string email);
+
+    /// <summary>Manda una sugerencia (F021); devuelve qué ha fallado, o nulo si ha llegado.</summary>
+    Task<string?> SuggestAsync(Suggestion suggestion);
 }
 
 /// <summary>
@@ -201,6 +207,8 @@ public sealed class AccountSync : IAccountSync, IDisposable
     public bool RoleKnown { get; private set; }
 
     public bool IsAdmin => Role == AccountRole.Admin;
+
+    public bool CanSuggest { get; private set; }
 
     public bool NeedsDeviceChoice { get; private set; }
 
@@ -294,6 +302,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
         else if (me.Status == HttpStatusCode.OK && me.Json is { } info)
         {
             Name = info.TryGetProperty("name", out var name) ? name.GetString() ?? Name : Name;
+            CanSuggest = info.TryGetProperty("suggestions", out var suggestions) && suggestions.ValueKind == JsonValueKind.True;
             // Una API anterior a los roles solo dice si es el administrador.
             Role = info.TryGetProperty("role", out var role) && role.ValueKind == JsonValueKind.String
                 ? AccountRoles.Parse(role.GetString())
@@ -523,6 +532,21 @@ public sealed class AccountSync : IAccountSync, IDisposable
     {
         var result = await SendAsync(HttpMethod.Delete, "api/invitations/" + Uri.EscapeDataString(email));
         return result.Status == HttpStatusCode.NoContent ? null : Unreachable;
+    }
+
+    public async Task<string?> SuggestAsync(Suggestion suggestion)
+    {
+        var result = await SendAsync(HttpMethod.Post, "api/suggestions", suggestion: suggestion);
+        var error = result.Json is { } json && json.TryGetProperty("error", out var code) ? code.GetString() : null;
+        return (result.Status, error) switch
+        {
+            (HttpStatusCode.NoContent, _) => null,
+            (HttpStatusCode.TooManyRequests, _) => $"Has enviado {Suggestion.MaxPerHour} sugerencias en la última hora. Prueba más tarde.",
+            (HttpStatusCode.RequestEntityTooLarge, _) => "La captura es demasiado grande.",
+            (HttpStatusCode.BadRequest, _) => "El servicio no ha aceptado la sugerencia. Revisa el texto y la captura.",
+            (_, "suggestions-closed") => "El buzón no funciona ahora mismo. Avisa a quien te invitó.",
+            _ => "No se ha podido enviar. Comprueba la conexión y prueba otra vez.",
+        };
     }
 
     /// <summary>Una ficha compartida tal como la manda la API.</summary>
@@ -844,7 +868,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
     private void RaiseWarning(string text) => Warning?.Invoke(text);
 
-    private async Task<ApiResponse> SendAsync(HttpMethod method, string path, DocWire? body = null, string? etag = null)
+    private async Task<ApiResponse> SendAsync(HttpMethod method, string path, DocWire? body = null, string? etag = null, Suggestion? suggestion = null)
     {
         try
         {
@@ -861,6 +885,11 @@ public sealed class AccountSync : IAccountSync, IDisposable
             {
                 request.Content = new StringContent(JsonSerializer.Serialize(body, JsonOptions), Encoding.UTF8, "application/json");
                 request.Headers.TryAddWithoutValidation(etag is null ? "If-None-Match" : "If-Match", etag ?? "*");
+            }
+
+            if (suggestion is not null)
+            {
+                request.Content = new StringContent(JsonSerializer.Serialize(suggestion, JsonOptions), Encoding.UTF8, "application/json");
             }
 
             using var response = await _http.SendAsync(request);

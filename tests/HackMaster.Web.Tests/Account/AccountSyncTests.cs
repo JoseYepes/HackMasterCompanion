@@ -746,6 +746,45 @@ public class AccountSyncTests
         Assert.True(_api.Docs.ContainsKey("book:b1"));
     }
 
+    [Theory]
+    [InlineData(204, null, null)]
+    [InlineData(429, "too-many", "última hora")]
+    [InlineData(413, "too-large", "demasiado grande")]
+    [InlineData(503, "suggestions-closed", "buzón no funciona")]
+    [InlineData(503, "unavailable", "No se ha podido enviar")]
+    public async Task A_Suggestion_Is_Posted_And_Its_Failure_Explained__F021_FR006(int status, string? error, string? expected)
+    {
+        _api.Suggestions = true;
+        _api.SuggestionAnswer = (status, error);
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        Assert.True(sync.CanSuggest);
+
+        var message = await sync.SuggestAsync(new Suggestion(new string('a', 32), "Idea", "dados", "a1b2c3d", false, [0xFF, 0xD8, 0xFF]));
+
+        if (expected is null)
+        {
+            Assert.Null(message);
+        }
+        else
+        {
+            Assert.Contains(expected, message, StringComparison.Ordinal);
+        }
+
+        Assert.Equal((HttpMethod.Post, "/api/suggestions"), (_api.Requests[^1].Method, _api.Requests[^1].RequestUri!.AbsolutePath));
+        Assert.Contains("\"image\":\"/9j/\"", _api.Bodies[^1], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task An_Api_Without_Suggestions_Keeps_The_Box_Closed__F021_FR006()
+    {
+        var sync = NewSync();
+
+        await sync.InitializeAsync();
+
+        Assert.False(sync.CanSuggest);
+    }
+
     [Fact]
     public async Task Another_Account_Does_Not_Inherit_The_Role__F015_FR003()
     {

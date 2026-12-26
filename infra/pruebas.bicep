@@ -18,6 +18,13 @@ param authAudience string
 @secure()
 param adminAccountIds string
 
+@description('Repositorio privado de GitHub al que llegan las sugerencias (dueño/nombre); vacío, sin buzón (F021).')
+param suggestionsRepository string = ''
+
+@description('Clave de GitHub limitada a ese repositorio. Se pasa al desplegar.')
+@secure()
+param suggestionsToken string = ''
+
 var tags = {
   proyecto: 'hackmaster'
 }
@@ -97,7 +104,11 @@ resource siteSettings 'Microsoft.Web/staticSites/config@2024-04-01' = {
     COSMOS_ENDPOINT: cosmos.properties.documentEndpoint
     COSMOS_KEY: cosmos.listKeys().primaryMasterKey
     COSMOS_DATABASE: database.name
-  }, empty(adminAccountIds) ? {} : { ADMIN_ACCOUNT_IDS: adminAccountIds })
+  }, empty(adminAccountIds) ? {} : { ADMIN_ACCOUNT_IDS: adminAccountIds }, empty(suggestionsRepository) || empty(suggestionsToken) ? {} : {
+    SUGGESTIONS_REPOSITORY: suggestionsRepository
+    SUGGESTIONS_TOKEN: suggestionsToken
+    SUGGESTIONS_ORIGIN: 'pruebas'
+  })
 }
 
 output siteName string = site.name

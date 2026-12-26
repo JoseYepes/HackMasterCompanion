@@ -1880,3 +1880,32 @@ html[data-theme="dark"] .dice-board {
   margin: 0 0 1.25rem;
   padding-left: 1.25rem;
 }
+
+/* Buzón de sugerencias (F021) */
+
+.suggestion-form {
+  max-width: 48rem;
+}
+
+.suggestion-form textarea {
+  display: block;
+  width: 100%;
+  margin: 0.25rem 0 1rem;
+  padding: 0.5rem 0.75rem;
+  color: var(--ink);
+}
+
+.suggestion-form input[type="file"] {
+  display: block;
+  max-width: 100%;
+  min-height: 2.75rem;
+  margin: 0.25rem 0 1rem;
+}
+
+.suggestion-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 20rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.5rem;
+}

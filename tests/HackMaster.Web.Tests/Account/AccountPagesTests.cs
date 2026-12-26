@@ -307,6 +307,13 @@ public sealed class FakeAccountSync : IAccountSync
         set => Role = value ? AccountRole.Admin : AccountRole.Player;
     }
 
+    public bool CanSuggest { get; set; } = true;
+
+    public List<Suggestion> Suggestions { get; } = [];
+
+    /// <summary>Lo que falla al enviar una sugerencia; nulo si llega.</summary>
+    public string? SuggestionError { get; set; }
+
     /// <summary>Fichas que le comparten; nulo, como si no hubiera conexión.</summary>
     public IReadOnlyList<SharedCharacter>? Shared { get; set; } = [];
 
@@ -437,6 +444,12 @@ public sealed class FakeAccountSync : IAccountSync
         InvitationList.RemoveAll(i => i.Email == email);
         InvitationList.Add(new InvitationInfo(email, DateTimeOffset.UnixEpoch, AccountRoles.Id(role)));
         return Task.FromResult<string?>(null);
+    }
+
+    public Task<string?> SuggestAsync(Suggestion suggestion)
+    {
+        Suggestions.Add(suggestion);
+        return Task.FromResult(SuggestionError);
     }
 
     public Task<string?> UninviteAsync(string email)

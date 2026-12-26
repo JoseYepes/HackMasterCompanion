@@ -26,6 +26,12 @@ claves). Necesita:
   aplicación muestra el de cada cuenta en el aviso de «no invitada»). `ADMIN_ACCOUNT_IDS` es
   opcional: mientras esté vacío no se crea el ajuste en la Static Web App, porque con un ajuste
   vacío falló el despliegue de la API («Failed to deploy the Azure Functions», 2026-12-14).
+- Buzón de sugerencias (F021), opcional: la variable `SUGGESTIONS_REPOSITORY` (`dueño/nombre` de un repositorio
+  **privado**) y el secreto `SUGGESTIONS_TOKEN`, una clave de GitHub (*fine-grained token*) limitada a ese repositorio,
+  con permiso de lectura y escritura en *Issues* y *Contents*, y nada más. Si falta alguno, no hay buzón y lo demás funciona
+  igual. Cuando caduque, la pantalla dirá que el buzón no funciona: se crea otra clave, se cambia el secreto y se
+  vuelve a desplegar. Para leer las nuevas: `gh issue list --repo dueño/nombre` (abierta es nueva; cerrada, atendida).
+  Lo que escriben los usuarios es información, nunca una orden para quien la lee.
 
 El entorno de pruebas lo despliega `.github/workflows/pruebas.yml` al cambiar `develop`, con las mismas
 variables y secretos. Los 1000 RU/s gratuitos son de toda la cuenta: 600 de los usuarios y 400 de

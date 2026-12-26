@@ -65,10 +65,13 @@ jobs:
           ADMIN_ACCOUNT_IDS: ${{ secrets.ADMIN_ACCOUNT_IDS }}
           AUTH_AUTHORITY: ${{ vars.AUTH_AUTHORITY }}
           AUTH_AUDIENCE: ${{ vars.AUTH_AUDIENCE }}
+          SUGGESTIONS_REPOSITORY: ${{ vars.SUGGESTIONS_REPOSITORY }}
+          SUGGESTIONS_TOKEN: ${{ secrets.SUGGESTIONS_TOKEN }}
         run: |
           az deployment group create --name hackmaster-pruebas --resource-group "$RESOURCE_GROUP" \
             --template-file infra/pruebas.bicep \
             --parameters authAuthority="$AUTH_AUTHORITY" authAudience="$AUTH_AUDIENCE" adminAccountIds="$ADMIN_ACCOUNT_IDS" \
+              suggestionsRepository="$SUGGESTIONS_REPOSITORY" suggestionsToken="$SUGGESTIONS_TOKEN" \
             --output none
           outputs() { az deployment group show --name hackmaster-pruebas --resource-group "$RESOURCE_GROUP" --query "properties.outputs.$1.value" --output tsv; }
           site=$(outputs siteName)

@@ -39,6 +39,16 @@ var host = new HostBuilder()
             sp.GetRequiredService<Microsoft.Azure.Cosmos.CosmosClient>(),
             // Sin valor por defecto: la clave es de toda la cuenta y hay una base por entorno (F028).
             Setting("COSMOS_DATABASE")));
+        // Sin repositorio o sin clave no hay buzón de sugerencias, y todo lo demás funciona igual (F021).
+        if (SuggestionBox.Create(
+            new HttpClient { Timeout = TimeSpan.FromSeconds(30) },
+            Environment.GetEnvironmentVariable("SUGGESTIONS_REPOSITORY"),
+            Environment.GetEnvironmentVariable("SUGGESTIONS_TOKEN"),
+            Environment.GetEnvironmentVariable("SUGGESTIONS_ORIGIN")) is { } box)
+        {
+            services.AddSingleton(box);
+        }
+
         services.AddSingleton<DataApi>();
     })
     .Build();

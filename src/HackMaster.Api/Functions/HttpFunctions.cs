@@ -44,6 +44,10 @@ public sealed class HttpFunctions(DataApi api, Cors cors)
     public Task<HttpResponseData> SharedCharacters([HttpTrigger(AuthorizationLevel.Anonymous, "get", "options", Route = "shared-characters")] HttpRequestData req) =>
         HandleAsync(req, () => api.SharedCharactersAsync(Auth(req), req.FunctionContext.CancellationToken));
 
+    [Function("Suggestions")]
+    public Task<HttpResponseData> Suggestions([HttpTrigger(AuthorizationLevel.Anonymous, "post", "options", Route = "suggestions")] HttpRequestData req) =>
+        HandleAsync(req, async () => await api.SuggestAsync(Auth(req), await req.ReadAsStringAsync(), req.FunctionContext.CancellationToken));
+
     [Function("Invitations")]
     public Task<HttpResponseData> Invitations([HttpTrigger(AuthorizationLevel.Anonymous, "get", "options", Route = "invitations")] HttpRequestData req) =>
         HandleAsync(req, () => api.ListInvitationsAsync(Auth(req), req.FunctionContext.CancellationToken));
