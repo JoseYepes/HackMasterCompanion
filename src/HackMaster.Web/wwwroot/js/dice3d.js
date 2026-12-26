@@ -1096,21 +1096,40 @@ const SENSOR_WAIT = 1000; // ms que se espera al primer dato del sensor
 /**
  * Avisa a la página cuando se agita el teléfono, mientras exista la mesa. Responde "on" si el sensor manda
  * datos, "ask" si no los manda y se puede pedir permiso (iPhone) o "none". Se mira si llegan datos y no el
- * navegador: Chrome también tiene requestPermission, pero no lo necesita.
+ * navegador: Chrome también tiene requestPermission, pero no lo necesita. Si el primer dato llega después de
+ * responder, avisa con OnShakeReady. Un ordenador nunca se agita, aunque tenga sensor.
  */
 export function watchShake(element, page) {
   const board = boards.get(element);
-  if (!board || !('DeviceMotionEvent' in window)) return 'none';
+  if (!board || !('DeviceMotionEvent' in window) || !window.matchMedia('(pointer: coarse)').matches) return 'none';
   board.stopShake?.();
   const read = withoutGravity();
-  const shaken = shakeDetector();
+  let shaken = shakeDetector();
+  let quietUntil = 0;
+  let ready = false;
+  let late = false;
   return new Promise(resolve => {
-    const touch = window.matchMedia('(pointer: coarse)').matches;
-    const timer = setTimeout(() => resolve(touch && DeviceMotionEvent.requestPermission ? 'ask' : 'none'), SENSOR_WAIT);
+    const timer = setTimeout(() => {
+      late = true;
+      resolve(DeviceMotionEvent.requestPermission ? 'ask' : 'none');
+    }, SENSOR_WAIT);
     const onMotion = event => {
       const acceleration = read(event);
-      if (acceleration) resolve('on');
-      if (shaken(acceleration, performance.now())) page.invokeMethodAsync('OnShaken');
+      if (!acceleration) return;
+      if (!ready) {
+        ready = true;
+        clearTimeout(timer);
+        resolve('on');
+        if (late) page.invokeMethodAsync('OnShakeReady');
+      }
+      const now = performance.now();
+      if (board.playing || board.meshes.length === 0) {
+        // Agitar mientras ruedan no cuenta, ni justo al pararse: si no, se irían sin haberlos visto.
+        shaken = shakeDetector();
+        quietUntil = now + SHAKE_WINDOW;
+      } else if (now >= quietUntil && shaken(acceleration, now)) {
+        page.invokeMethodAsync('OnShaken');
+      }
     };
     window.addEventListener('devicemotion', onMotion);
     board.stopShake = () => {

@@ -4,13 +4,13 @@
 @implements IAsyncDisposable
 @inject IJSRuntime JS
 
-<div class="dice-board" data-testid="dice-board" title="Toca para terminar la tirada" @ref="_element" @onclick="FinishAsync"></div>
-@if (HasDice || _shake == "ask" || _shakeDenied)
+<div class="dice-board" data-testid="dice-board" title="Toca para terminar la tirada" tabindex="-1" @ref="_element" @onclick="FinishAsync"></div>
+@if (HasDice || _shake == "ask")
 {
     <div class="dice-table-actions">
         @if (HasDice)
         {
-            <button type="button" class="dice-repeat" data-testid="dice-retire" @onclick="OnRetire">Retirar dados</button>
+            <button type="button" class="dice-repeat" data-testid="dice-retire" @onclick="RetireByButtonAsync">Retirar dados</button>
         }
         @if (_shake == "ask")
         {
@@ -96,6 +96,21 @@
         }
     }
 
+    /// <summary>El botón desaparece al pulsarlo: el foco pasa a la mesa.</summary>
+    private async Task RetireByButtonAsync()
+    {
+        await OnRetire.InvokeAsync();
+        await _element.FocusAsync(preventScroll: true);
+    }
+
+    /// <summary>El sensor ha tardado en mandar datos, pero funciona.</summary>
+    [JSInvokable]
+    public Task OnShakeReady() => InvokeAsync(() =>
+    {
+        (_shake, _shakeDenied) = ("on", false);
+        StateHasChanged();
+    });
+
     [JSInvokable]
     public Task OnShaken() => InvokeAsync(() => HasDice && !_disposed ? OnRetire.InvokeAsync() : Task.CompletedTask);
 
@@ -104,13 +119,12 @@
     {
         _shake = null;
         _shakeDenied = !allowed;
+        StateHasChanged();
+        await _element.FocusAsync(preventScroll: true);
         if (allowed)
         {
-            StateHasChanged();
             await WatchShakeAsync(answered: true);
         }
-
-        StateHasChanged();
     });
 
     /// <summary>Vacía la mesa (F030).</summary>
