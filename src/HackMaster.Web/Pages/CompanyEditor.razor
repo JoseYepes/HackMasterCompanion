@@ -54,6 +54,9 @@
     /// <summary>Lo que había al abrir la página, para saber si se ha cambiado algo; nulo hasta que se trae.</summary>
     private AdvancedSheet? _original;
     private string? _etag;
+
+    /// <summary>Lo que se ha intentado guardar sin que conste que llegó: si es lo que hay guardado, es lo propio y no un cambio de otro.</summary>
+    private readonly List<AdvancedSheet> _tried = [];
     private string? _account;
     private string? _problem;
     private string? _unavailable;
@@ -93,6 +96,7 @@
             _sheet = AdvancedSheet.Empty;
             _original = null;
             _etag = null;
+            _tried.Clear();
             _problem = null;
             _unavailable = null;
             _saved = false;
@@ -152,6 +156,15 @@
         _busy = true;
         try
         {
+            var request = _request;
+            await FindOwnSaveAsync();
+            if (_disposed || _original is null || _request != request)
+            {
+                // Mientras se miraba se ha salido o se ha cambiado de documento o de cuenta.
+                return;
+            }
+
+            _tried.Add(document.Content);
             _problem = await _sync!.SaveCompanyAsync(document, _etag);
             _saved = _problem is null;
         }
@@ -163,6 +176,16 @@
         if (_saved && !_disposed)
         {
             Navigation.NavigateTo("compania");
+        }
+    }
+
+    /// <summary>Tras un guardado fallido, mira si llegó aunque se perdiera la respuesta, para seguir desde él.</summary>
+    private async Task FindOwnSaveAsync()
+    {
+        if (_tried.Count > 0 && await _sync!.ListCompanyAsync() is { FromDevice: false } list
+            && list.Items.FirstOrDefault(item => item.Id == Id) is { Document: { } stored } item && _tried.Contains(stored.Content))
+        {
+            _etag = item.ETag;
         }
     }
 

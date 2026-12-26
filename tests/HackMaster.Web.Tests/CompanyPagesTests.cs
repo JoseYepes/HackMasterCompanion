@@ -224,6 +224,47 @@ public class CompanyPagesTests : BunitContext
         Assert.False(cut.Find("[data-testid=company-save]").HasAttribute("disabled"));
     }
 
+    [Theory]
+    [InlineData("De Ana", "etag-nueva")]
+    [InlineData("De Bo", "etag-charter")]
+    public void A_Save_Whose_Answer_Was_Lost_Is_Not_Someone_Else__F026_EdgeCases(string stored, string expected)
+    {
+        Has(Charter());
+        _sync.CompanyError = "No se ha podido hacer.";
+        var cut = Editor();
+        cut.Find("[data-testid='sheet-charter.name']").Input("De Ana");
+        cut.Find("[data-testid=company-save]").Click();
+
+        // Lo de Ana llegó aunque no lo sepa, o entretanto ha guardado Bo.
+        Has(Charter(stored) with { ETag = "etag-nueva" });
+        cut.Find("[data-testid='sheet-charter.name']").Input("De Ana y más");
+        cut.Find("[data-testid=company-save]").Click();
+
+        // Solo se parte de lo guardado si era suyo; si es de otro, el servicio lo rechaza.
+        Assert.Equal(["etag-charter", expected], _sync.SavedDocuments.Select(saved => saved.ETag));
+        Assert.Equal("De Ana y más", _sync.SavedDocuments[^1].Document.Content.Get("charter.name"));
+    }
+
+    [Fact]
+    public void A_Lost_Save_Is_Remembered_While_There_Is_No_Connection__F026_EdgeCases()
+    {
+        Has(Charter());
+        _sync.CompanyError = "No se ha podido hacer.";
+        var cut = Editor();
+        foreach (var (text, connected) in new[] { ("Uno", true), ("Dos", false), ("Tres", true) })
+        {
+            if (text != "Uno")
+            {
+                _sync.Company = new([Charter("Uno") with { ETag = "etag-nueva" }], FromDevice: !connected);
+            }
+
+            cut.Find("[data-testid='sheet-charter.name']").Input(text);
+            cut.Find("[data-testid=company-save]").Click();
+        }
+
+        Assert.Equal(["etag-charter", "etag-charter", "etag-nueva"], _sync.SavedDocuments.Select(saved => saved.ETag));
+    }
+
     [Fact]
     public void A_Draft_Is_Not_Saved_With_Another_Account__F026_FR003()
     {
