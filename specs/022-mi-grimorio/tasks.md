@@ -8,4 +8,4 @@
 - [X] T006 Páginas, estilos y política de privacidad (FR-010).
 - [X] T007 Recorridos de navegador: crear, recargar, asignar y anchura a 390 y 820 px en los dos modos; con cuenta, verlo en otro dispositivo.
 - [X] T008 Dudas en la hoja de conjuros, reimportar y `docs/`.
-- [ ] T009 Revisión independiente, pull request a `develop`, CI en verde y comprobación en la web de pruebas.
+- [X] T009 Revisión independiente, pull request a `develop`, CI en verde y comprobación en la web de pruebas.

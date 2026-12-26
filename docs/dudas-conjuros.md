@@ -473,7 +473,7 @@
 
 ### General
 
-- **Fuente**: SSG 86; SSG 87
+- **Fuente**: SSG 86
 - **Duda**: La guía da un +4 a las salvaciones a las páginas de piel humana o semihumana, pero no dice si se suma al +2 de la vitela.
 - **Decisión provisional**: No se suman: la piel sustituye a la vitela como tipo de página.
 

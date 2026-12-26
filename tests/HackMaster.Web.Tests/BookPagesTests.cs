@@ -1,7 +1,9 @@
 using Bunit;
 using HackMaster.Domain;
+using HackMaster.Web.Account;
 using HackMaster.Web.Components;
 using HackMaster.Web.Pages;
+using HackMaster.Web.Tests.Account;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -255,6 +257,20 @@ public class BookPagesTests : BunitContext
         Assert.Empty(cut.FindAll("[data-testid=book-warning]"));
         cut.Find("[data-testid=book-save]").Click();
         Assert.Equal((0, 0), (_books.Find("b1")!.Making!.PageWidth, _books.Find("b1")!.Making!.CoverWidth));
+    }
+
+    [Fact]
+    public void A_Reloaded_Book_Appears_When_The_Account_Is_Known__F024_FR009()
+    {
+        var sync = new FakeAccountSync();
+        Services.AddSingleton<IAccountSync>(sync);
+        var cut = Edit("b1");
+        Assert.Empty(cut.FindAll("[data-testid=book-name]"));
+
+        Save(Tome());
+        cut.InvokeAsync(sync.RaiseChanged);
+
+        cut.WaitForAssertion(() => Assert.Equal("Tomo", cut.Find("[data-testid=book-name]").GetAttribute("value")));
     }
 
     [Fact]
