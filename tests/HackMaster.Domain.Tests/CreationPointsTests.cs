@@ -128,4 +128,17 @@ public sealed class CreationPointsTests
         Assert.False(Rules.Evaluate(creation).HasIssue("race:"));
         Assert.True(Rules.Evaluate(changed).HasIssue("race:enano"));
     }
+
+    [Fact]
+    public void Fractions_Cannot_Use_The_Points_That_Honor_Gives_Later__MJ80()
+    {
+        // Humano guerrero: 20 PC. Con todo 15, el Honor da más, pero después de este paso.
+        var creation = Creation(15, 15, 15, 15, 15, 15, 15);
+        CreationResult With(int points) => Rules.Evaluate(creation with { Fractions = new Dictionary<Ability, int> { [Ability.ASP] = points } });
+        var earned = CreationRules.PointsFromBefore(With(0), CharacterCreation.FractionsStep);
+
+        Assert.True(With(0).PointsLeft > earned);
+        Assert.False(With(earned).HasIssue("fractions:points"));
+        Assert.True(With(earned + 1).HasIssue("fractions:points"));
+    }
 }

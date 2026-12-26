@@ -97,6 +97,21 @@ public sealed class CharacterCreatorTests : BunitContext
     }
 
     [Fact]
+    public void The_Points_Of_The_Honor_Are_Only_Expected_Until_Its_Step__US2_5()
+    {
+        var high = Human(CharacterCreation.FractionsStep) with
+        {
+            Rolls = Enum.GetValues<Ability>().Aggregate(CharacterAbilities.Empty, (all, ability) => all.With(ability, new AbilityScore(15, 50))),
+        };
+        var page = Open(high);
+        Assert.Contains("previstos por el Honor", Text(page, "points-ledger"), StringComparison.Ordinal);
+
+        Click(page, "creation-next");
+
+        Assert.DoesNotContain("previstos", Text(page, "points-ledger"), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Races_Out_Of_Reach_Say_What_Is_Missing__US1_3()
     {
         var page = Open(Human(CharacterCreation.RaceStep));

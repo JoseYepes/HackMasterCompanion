@@ -473,10 +473,10 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
         race is null ? [] : [.. data.Talents.Where(talent => talent.Races.Contains(race.Slug) || talent.FreeFor.Contains(race.Slug)).OrderBy(talent => TextNormalizer.Normalize(talent.Name), StringComparer.Ordinal)];
 
     /// <summary>
-    /// PC con los que se puede repetir una tirada de un paso: los ganados en los anteriores (errata general),
-    /// menos lo ya gastado en él.
+    /// PC que se pueden gastar en un paso: los ganados en los anteriores (errata general), menos lo ya gastado
+    /// en él. Así no se gastan antes los que el Honor dará después.
     /// </summary>
-    public static int PointsForReroll(CreationResult result, int step) =>
+    public static int PointsFromBefore(CreationResult result, int step) =>
         result.Movements.Where(movement => movement.Step < step || (movement.Step == step && movement.Points < 0)).Sum(movement => movement.Points);
 
     // ---- Avisos ----
@@ -537,10 +537,15 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
 
         foreach (var step in creation.Entries.Where(entry => entry.Reroll).Select(entry => entry.Step).Distinct().Order())
         {
-            if (PointsForReroll(result, step) < 0)
+            if (PointsFromBefore(result, step) < 0)
             {
                 yield return new(step, $"reroll:{step}", "No hay PC de pasos anteriores para tantas repeticiones.", CanAllow: false);
             }
+        }
+
+        if (creation.Fractions.Values.Any(points => points > 0) && PointsFromBefore(result, CharacterCreation.FractionsStep) < 0)
+        {
+            yield return new(CharacterCreation.FractionsStep, "fractions:points", "No hay PC de pasos anteriores para tantos puntos fraccionales: los del Honor llegan después.", CanAllow: false);
         }
 
         if (result.Classes.Count == 0)

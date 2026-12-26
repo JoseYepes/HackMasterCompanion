@@ -12,7 +12,7 @@
         <button type="button" data-testid="entry-add" @onclick="AddAsync">Apuntar</button>
         @if (AllowReroll)
         {
-            <button type="button" data-testid="entry-reroll" disabled="@(CreationRules.PointsForReroll(Result, StepNumber) < 1)" @onclick="RerollAsync">Repetir una tirada (1 PC)</button>
+            <button type="button" data-testid="entry-reroll" disabled="@(CreationRules.PointsFromBefore(Result, StepNumber) < 1)" @onclick="RerollAsync">Repetir una tirada (1 PC)</button>
         }
     </div>
 </fieldset>

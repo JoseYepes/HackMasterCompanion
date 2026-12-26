@@ -111,7 +111,7 @@ else
         {
             <p class="dice-error" role="alert" data-testid="creation-problem">@_problem</p>
         }
-        <PointsLedger Result="result" />
+        <PointsLedger Result="result" Step="_creation.Step" />
         <div class="suite-actions">
             <button type="button" data-testid="creation-previous" disabled="@(_creation.Step == 1)" @onclick="() => StepAsync(_creation.Step - 1)">Anterior</button>
             @if (last)

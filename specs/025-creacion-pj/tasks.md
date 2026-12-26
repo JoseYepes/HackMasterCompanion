@@ -15,22 +15,22 @@
 - [X] T006 [P] [US1] Pruebas por regla en `tests/HackMaster.Domain.Tests/CreationAbilityTests.cs`: tiradas, 2 por 1, sacrificio, mínimos, límites antes de ajustes, Aspecto por Carisma
 - [X] T007 [P] [US1] Pruebas de raza, clase y multiclase en `tests/HackMaster.Domain.Tests/CreationChoiceTests.cs`
 - [X] T008 [US1] `src/HackMaster.Domain/CharacterCreation.cs` y `src/HackMaster.Domain/CreationRules.cs`
-- [ ] T009 [US1] Pruebas bUnit y página `src/HackMaster.Web/Pages/CharacterCreation.razor` con los pasos 1, 2, 3 y 5
+- [X] T009 [US1] Pruebas bUnit y página `src/HackMaster.Web/Pages/CharacterCreation.razor` con los pasos 1, 2, 3 y 5
 
 ## Phase 3: Cuenta de PC (US2)
 
 - [X] T010 [P] [US2] Pruebas de la cuenta, tabla 1H, peculiaridades, repeticiones y Honor inicial en `tests/HackMaster.Domain.Tests/CreationPointsTests.cs`
 - [X] T011 [US2] Cálculo de la cuenta y del Honor en `src/HackMaster.Domain/CreationRules.cs`
-- [ ] T012 [US2] Cuenta siempre visible en `src/HackMaster.Web/Components/PointsLedger.razor` y pasos 4, 6, 7 y 8, con pruebas bUnit
+- [X] T012 [US2] Cuenta siempre visible en `src/HackMaster.Web/Components/PointsLedger.razor` y pasos 4, 6, 7 y 8, con pruebas bUnit
 
 ## Phase 4: Habilidades y terminar (US3)
 
 - [X] T013 [P] [US3] Pruebas de costes, prerrequisitos, pagos repetidos, tope de 125 %, oro y ficha final en `tests/HackMaster.Domain.Tests/CreationFinishTests.cs`
-- [ ] T014 [US3] Compras y `Finish` en `src/HackMaster.Domain/CreationRules.cs`; pasos 9 y 10 con pruebas bUnit
+- [X] T014 [US3] Compras y `Finish` en `src/HackMaster.Domain/CreationRules.cs`; pasos 9 y 10 con pruebas bUnit
 
 ## Phase 5: Dejarlo a medias (US4)
 
-- [ ] T015 [US4] Pruebas y guardado con versión en `src/HackMaster.Domain/StoredData.cs` y `src/HackMaster.Web/PendingCreation.cs`; separado por cuenta; descartar pregunta antes
+- [X] T015 [US4] Pruebas y guardado con versión en `src/HackMaster.Domain/StoredData.cs` y `src/HackMaster.Web/PendingCreation.cs`; separado por cuenta; descartar pregunta antes
 
 ## Phase 6: Libros de clase
 
@@ -38,7 +38,7 @@
 
 ## Phase 7: Cierre
 
-- [ ] T017 Pruebas de navegador a 390 y 820 px, teclado, modos día y noche y sin conexión en `tests/HackMaster.Web.Tests/E2E/CharacterCreationTests.cs`
+- [X] T017 Pruebas de navegador a 390 y 820 px, teclado, modos día y noche y sin conexión en `tests/HackMaster.Web.Tests/E2E/CharacterCreationTests.cs`
 - [ ] T018 Comprobar SC-001 con un personaje del usuario hecho en papel
 - [ ] T019 Actualizar `docs/ESTADO.md`, `docs/PRODUCTO.md`, `CLAUDE.md` (orden de importar) y `tests/README.md`; revisión independiente; pull request a `develop`
 

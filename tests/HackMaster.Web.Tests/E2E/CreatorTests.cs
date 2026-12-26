@@ -45,7 +45,8 @@ public sealed class CreatorTests(BrowserFixture browser) : IClassFixture<Browser
             await CheckAsync(page, 1, size);
             await NextAsync(page, "Ajustar las características");
             await By(page, "sacrifice-ASP-plus").ClickAsync();
-            await Assertions.Expect(By(page, "points-left")).ToHaveTextAsync("2");
+            await Assertions.Expect(By(page, "adjusted-ASP")).ToHaveTextAsync("12/50");
+            await Assertions.Expect(By(page, "points-ledger")).ToContainTextAsync("previstos por el Honor");
             await CheckAsync(page, 2, size);
 
             await NextAsync(page, "Raza y sexo");
