@@ -1,0 +1,20 @@
+@* Enlaces de una ficha a sus libros de conjuros (F024, FR-007); sin libros no muestra nada. *@
+@inject PlayerBooks PlayerBooks
+
+@if (PlayerBooks.Of(CharacterId) is { Count: > 0 } books)
+{
+    <h2>Libros de conjuros</h2>
+    <ul class="character-books" data-testid="character-books">
+        @foreach (var book in books)
+        {
+            <li><a href="magia/mi-grimorio/@Uri.EscapeDataString(book.Id)">@book.Name</a> <span class="character-summary">@BookText.Spells(book.Spells.Count) · @BookText.Pages(book)</span></li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public string CharacterId { get; set; } = string.Empty;
+
+    protected override Task OnInitializedAsync() => PlayerBooks.LoadAsync();
+}

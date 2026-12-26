@@ -215,6 +215,11 @@ else
                 </ul>
             }
 
+            @if (Id is not null)
+            {
+                <CharacterBooks CharacterId="@Id" @key="Id" />
+            }
+
             <div class="character-text">
                 <label for="character-equipment">Equipo</label>
                 <textarea id="character-equipment" rows="4" data-testid="character-equipment" value="@_character.Equipment" @oninput="args => Change(_character with { Equipment = Text(args) })"></textarea>

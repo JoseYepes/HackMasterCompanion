@@ -1,0 +1,170 @@
+@* Fabricación de un libro de conjuros: materiales, tamaño, mejoras y lo que resulta (F024 US4; SSG 85-87). *@
+
+<div class="character-fields">
+    <label>Páginas de
+        <select data-testid="making-pages" value="@Making.Pages.ToString()" @onchange="args => Set(Making with { Pages = Parse<PageMaterial>(args) })">
+            <option value="@nameof(PageMaterial.Vellum)">Vitela</option>
+            <option value="@nameof(PageMaterial.Parchment)">Pergamino</option>
+        </select>
+    </label>
+    <label>Tinta
+        <select data-testid="making-ink" value="@Making.Ink.ToString()" @onchange="args => Set(Making with { Ink = Parse<InkType>(args) })">
+            <option value="@nameof(InkType.Standard)">Normal</option>
+            <option value="@nameof(InkType.Economy)">Económica (niveles 1 a 3)</option>
+            <option value="@nameof(InkType.Scroll)">De pergaminos mágicos</option>
+        </select>
+    </label>
+    <label>Encuadernación
+        <select data-testid="making-binding" value="@Making.Binding.ToString()" @onchange="args => Set(Making with { Binding = Parse<BindingType>(args) })">
+            <option value="@nameof(BindingType.Standard)">Normal</option>
+            <option value="@nameof(BindingType.Travel)">De viaje</option>
+            <option value="@nameof(BindingType.Heavy)">Pesada</option>
+        </select>
+    </label>
+    <label>Cubierta
+        <select data-testid="making-cover" value="@Making.Cover.ToString()" @onchange="args => Set(Making with { Cover = Parse<CoverType>(args) })">
+            <option value="@nameof(CoverType.Leather)">Cuero</option>
+            <option value="@nameof(CoverType.AnimalHide)">Piel de animal</option>
+            <option value="@nameof(CoverType.MonsterHide)">Piel de monstruo</option>
+            <option value="@nameof(CoverType.Special)">Especial (dragón y otros)</option>
+        </select>
+    </label>
+    @if (Making.Cover != CoverType.Leather)
+    {
+        <label>Precio de la piel (po) <input type="number" inputmode="numeric" min="0" data-testid="making-hide-cost" value="@Making.HideCost" @oninput='args => Set(Making with { HideCost = Number(args, "hide-cost", "Precio de la piel", 0) })' /></label>
+        <label>CA de la criatura <input type="number" inputmode="numeric" data-testid="making-hide-ac" value="@Making.HideArmorClass" @oninput='args => Set(Making with { HideArmorClass = Number(args, "hide-ac", "CA de la criatura", -100) })' /></label>
+    }
+</div>
+
+<div class="character-fields">
+    <label>Páginas más altas @Inches("making-page-height", Making.PageHeight, IsTravel ? 3 : 6, value => Making with { PageHeight = value })</label>
+    @if (IsTravel)
+    {
+        <label>Páginas más anchas @Inches("making-page-width", Making.PageWidth, 3, value => Making with { PageWidth = value })</label>
+    }
+    <label>Cubierta aún más alta @Inches("making-cover-height", Making.CoverHeight, IsTravel ? 3 : 6, value => Making with { CoverHeight = value })</label>
+    @if (IsTravel)
+    {
+        <label>Cubierta aún más ancha @Inches("making-cover-width", Making.CoverWidth, 3, value => Making with { CoverWidth = value })</label>
+    }
+</div>
+
+@foreach (var category in BookFeatures.All.GroupBy(feature => feature.Category))
+{
+    var chosen = category.Count(feature => Making.Has(feature.Id));
+    <details class="skill-more" @key="category.Key">
+        <summary>@CategoryName(category.Key)@(chosen > 0 ? $" ({chosen})" : null)</summary>
+        <ul class="book-features">
+            @foreach (var feature in category)
+            {
+                <li @key="feature.Id">
+                    <label>
+                        <input type="checkbox" data-testid="making-feature-@feature.Id" checked="@Making.Has(feature.Id)" @onchange="args => Toggle(feature.Id, args.Value is true)" />
+                        @feature.Name
+                    </label>
+                    <span class="skill-breakdown">@feature.Effect @Price(feature)</span>
+                </li>
+            }
+        </ul>
+        @if (category.Key == BookFeatureCategory.Security && Making.Has(BookFeatures.Lock))
+        {
+            <label class="book-lock">Precio de la cerradura (po) <input type="number" inputmode="numeric" min="0" data-testid="making-lock-cost" value="@Making.LockCost" @oninput='args => Set(Making with { LockCost = Number(args, "lock-cost", "Precio de la cerradura", 0) })' /></label>
+        }
+    </details>
+}
+
+@if (Pages is { } pages)
+{
+    var result = Making.Calculate(Kind, pages);
+    <dl class="book-result" role="status" data-testid="making-result">
+        <div><dt>Coste</dt><dd>@result.Cost po@(result.CostIsPartial ? " (falta el precio de la piel o de la cerradura)" : null)</dd></div>
+        <div><dt>Trabajo</dt><dd>@BookText.Decimal(result.Hours) horas</dd></div>
+        <div><dt>Peso</dt><dd>@BookText.Decimal(result.Weight) @(result.Weight == 1 ? "libra" : "libras")</dd></div>
+        <div><dt>Medidas</dt><dd>@result.Height × @result.Width × @result.Thickness pulgadas</dd></div>
+        <div><dt>Modificador de carga</dt><dd>×@result.EncumbranceModifier (cuenta como @BookText.Decimal(result.Weight * result.EncumbranceModifier) libras)</dd></div>
+        @if (result.HideArea is { } area)
+        {
+            <div><dt>Piel necesaria</dt><dd>@area pulgadas cuadradas</dd></div>
+        }
+        <div><dt>Salvaciones del libro</dt><dd>@BookText.Saves(result.Saves)</dd></div>
+    </dl>
+}
+else
+{
+    <p class="section-note">Escribe las páginas del libro para calcularlo.</p>
+}
+
+<p class="section-note" data-testid="making-skill">
+    @if (MageLevel is { } level)
+    {
+        <text>Un mago de nivel @level encuaderna con un @BookRules.BookbindingPercent(level) %. </text>
+    }
+    else
+    {
+        <text>Un mago encuaderna con un 25 % más 5 % por nivel. </text>
+    }
+    Si falla por 10 o menos, puede probar otra vez con 10 horas más y la mitad más de coste; si no, pierde los materiales (SSG 85).
+    Coste, tiempo y peso: tablas 7J y 7K (SSG 85).
+</p>
+
+@code {
+    [Parameter, EditorRequired]
+    public BookMaking Making { get; set; } = new();
+
+    [Parameter]
+    public BookKind Kind { get; set; }
+
+    /// <summary>Páginas del libro; sin ellas no se calcula nada.</summary>
+    [Parameter]
+    public int? Pages { get; set; }
+
+    /// <summary>Nivel del PJ asignado, si lo tiene.</summary>
+    [Parameter]
+    public int? MageLevel { get; set; }
+
+    [Parameter]
+    public EventCallback<BookMaking> MakingChanged { get; set; }
+
+    /// <summary>Lee un número del editor, que apunta los que no valen: argumentos, clave, nombre y mínimo.</summary>
+    [Parameter, EditorRequired]
+    public Func<ChangeEventArgs, string, string, int, int?> Number { get; set; } = (_, _, _, _) => null;
+
+    private bool IsTravel => Kind == BookKind.Travel;
+
+    private Task Set(BookMaking making) => MakingChanged.InvokeAsync(making);
+
+    private Task Toggle(string id, bool on) =>
+        Set(Making with { Features = on ? [.. Making.Features.Where(feature => feature != id), id] : [.. Making.Features.Where(feature => feature != id)] });
+
+    private static T Parse<T>(ChangeEventArgs args)
+        where T : struct, Enum =>
+        Enum.TryParse<T>(args.Value?.ToString(), out var value) ? value : default;
+
+    /// <summary>Lista de pulgadas de más; si lo guardado se sale del máximo, también se ofrece, para no cambiarlo sin querer.</summary>
+    private RenderFragment Inches(string testId, int current, int max, Func<int, BookMaking> change) =>
+        @<select data-testid="@testId" value="@current" @onchange="args => Set(change(int.TryParse(args.Value?.ToString(), out var value) ? value : 0))">
+            @foreach (var inches in Enumerable.Range(0, Math.Max(max, 0) + 1).Append(current).Distinct().Order())
+            {
+                <option value="@inches">@(inches == 0 ? "Medida básica" : inches == 1 ? "1 pulgada más" : $"{inches} pulgadas más")</option>
+            }
+        </select>;
+
+    private static string Price(BookFeature feature)
+    {
+        var each = feature.PerSheet ? " cada 4 páginas" : null;
+        var cost = feature.Cost > 0 ? $"{feature.Cost} po y " : null;
+        var hours = feature.Hours == 1 ? "1 hora" : $"{BookText.Decimal(feature.Hours)} horas";
+        var availability = feature.High > 0 ? $" Disponibilidad: {feature.High}, {feature.Medium} o {feature.Low} % (alta, media o baja)." : null;
+        return $"{cost}{hours}{each}.{availability}";
+    }
+
+    private static string CategoryName(BookFeatureCategory category) => category switch
+    {
+        BookFeatureCategory.Pages => "Mejoras de las páginas",
+        BookFeatureCategory.Ink => "Mejoras de la tinta",
+        BookFeatureCategory.Binding => "Mejoras de la encuadernación",
+        BookFeatureCategory.Cover => "Mejoras de la cubierta",
+        BookFeatureCategory.Security => "Cierre",
+        _ => "Funda o bolsa",
+    };
+}

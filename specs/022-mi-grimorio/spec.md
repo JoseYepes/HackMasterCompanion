@@ -148,5 +148,6 @@ Como jugador, elijo los materiales y las mejoras de un libro y veo cuánto cuest
 
 ## Assumptions
 
+- El libro solo de trucos (SSG 84) no se distingue de los demás tipos en esta versión.
 - La prueba de encuadernar se tira con el tirador; aquí se muestra el porcentaje y qué pasa al fallar.
 - La tirada de aprender, copiar un conjuro ya sabido y las licencias de conjuros quedan fuera de esta versión.

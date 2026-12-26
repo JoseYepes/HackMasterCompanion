@@ -1,0 +1,18 @@
+@* Avisos de los libros guardados: no se pudieron leer o el navegador no deja guardar (F024). *@
+@inject PlayerBooks PlayerBooks
+@inject IndexedStore Store
+
+@if (PlayerBooks.LoadError is not null)
+{
+    <p class="doubt-notice" role="alert" data-testid="books-error">
+        No se pudieron leer tus libros guardados en este dispositivo (@PlayerBooks.LoadError).
+        No se guardará ningún cambio, para no borrarlos.
+    </p>
+}
+
+@if (!Store.IsAvailable)
+{
+    <p class="doubt-notice" role="status" data-testid="books-unsaved">
+        El navegador no deja guardar datos: tus libros se perderán al cerrar la página.
+    </p>
+}

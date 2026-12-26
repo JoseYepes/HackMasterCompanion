@@ -7,7 +7,7 @@
 <article class="privacy">
     <h1>Política de privacidad</h1>
 
-    <p data-testid="privacy-updated">Última actualización: <time datetime="@LastUpdated.ToString("yyyy-MM-dd")">25 de diciembre de 2026</time>.</p>
+    <p data-testid="privacy-updated">Última actualización: <time datetime="@LastUpdated.ToString("yyyy-MM-dd")">26 de diciembre de 2026</time>.</p>
 
     <p>
         @AppInfo.Name es una aplicación gratuita para jugar a HackMaster: consultar habilidades y
@@ -19,7 +19,7 @@
 
     <h2>Sin iniciar sesión</h2>
     <p>
-        Puedes usar toda la aplicación sin cuenta. Tus fichas, tus conjuntos, el historial de tiradas,
+        Puedes usar toda la aplicación sin cuenta. Tus fichas, tus conjuntos, tus libros de conjuros, el historial de tiradas,
         el aspecto de los dados y el modo de pantalla se guardan solo en este dispositivo, en el
         almacenamiento del navegador (<code>localStorage</code> e IndexedDB). No se envían a ningún
         sitio. Para borrarlos, borra los datos de este sitio en los ajustes del navegador.
@@ -53,8 +53,8 @@
         </li>
         <li>
             <strong>Lo que se guarda en la nube.</strong> Junto al identificador de tu cuenta: tus fichas,
-            tus conjuntos, el historial de tiradas con el aspecto de los dados, el modo de pantalla y la
-            fecha de cada cambio. Cuando borras una ficha o un conjunto, queda una marca de borrado con su
+            tus conjuntos, tus libros de conjuros, el historial de tiradas con el aspecto de los dados, el modo de pantalla y la
+            fecha de cada cambio. Cuando borras una ficha, un conjunto o un libro, queda una marca de borrado con su
             identificador (en los conjuntos, sacado del nombre) y la fecha, sin el contenido, para que tus
             otros dispositivos también lo borren. Todo se guarda en Azure Cosmos DB, un servicio de
             Microsoft, en la región Centro de Suecia (Suecia). La parte de la aplicación que recibe y
@@ -94,7 +94,7 @@
     <p>Con la sesión iniciada, en la página <a href="cuenta">Mi cuenta</a>:</p>
     <ul>
         <li>
-            <strong>Descargar mis datos</strong> te da un archivo con tus fichas, conjuntos, historial y
+            <strong>Descargar mis datos</strong> te da un archivo con tus fichas, conjuntos, libros de conjuros, historial y
             modo de pantalla guardados en la cuenta (sin las marcas de borrado).
         </li>
         <li>
@@ -137,7 +137,7 @@
 
 @code {
     /// <summary>Fecha de la última versión del texto; cámbiala al cambiarlo (también el texto de la página).</summary>
-    public static readonly DateOnly LastUpdated = new(2026, 12, 25);
+    public static readonly DateOnly LastUpdated = new(2026, 12, 26);
 
     public const string RepositoryUrl = "https://github.com/JoseYepes/HackMasterCompanion";
 

@@ -25,6 +25,7 @@ public class CharacterPagesTests : BunitContext
         Services.AddSingleton(store);
         _characters = new PlayerCharacters(store);
         Services.AddSingleton(_characters);
+        Services.AddSingleton(new PlayerBooks(store));
         Services.AddSingleton(new BrowserStore(JSInterop.JSRuntime));
         Services.AddSingleton<IRandom>(_random);
     }
@@ -562,6 +563,7 @@ public class CharacterRulesReviewTests : BunitContext
         Services.AddSingleton(store);
         _characters = new PlayerCharacters(store);
         Services.AddSingleton(_characters);
+        Services.AddSingleton(new PlayerBooks(store));
         Services.AddSingleton(new BrowserStore(JSInterop.JSRuntime));
         Services.AddSingleton<IRandom>(_random);
     }

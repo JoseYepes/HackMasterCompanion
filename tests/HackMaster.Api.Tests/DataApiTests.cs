@@ -104,6 +104,18 @@ public class DataApiTests(EmulatorFixture fixture)
     }
 
     [EmulatorFact]
+    public async Task A_Spell_Book_Is_Stored_Like_The_Rest__F024_FR009()
+    {
+        var auth = await fixture.InvitedAccountAsync();
+        var api = fixture.Api();
+
+        Assert.Equal(200, (await api.PutAsync(auth, "book:b1", null, "*", Doc("book:b1", kind: "book", name: "Tomo", schemaVersion: 1))).Status);
+
+        var item = Assert.Single(Body(await api.GetDataAsync(auth, null)).GetProperty("items").EnumerateArray());
+        Assert.Equal("book:b1", item.GetProperty("id").GetString());
+    }
+
+    [EmulatorFact]
     public async Task Update_With_Current_Version_Succeeds__F006_FR004()
     {
         var auth = await fixture.InvitedAccountAsync();
