@@ -28,6 +28,14 @@ public sealed class FakeApi : HttpMessageHandler
 
     public bool Invited { get; set; } = true;
 
+    /// <summary>Cómo dice la API que va la solicitud (F029); nulo, como una API anterior.</summary>
+    public string? AccessRequest { get; set; }
+
+    /// <summary>Lo que se responde al pedir acceso, retirarlo, aceptar o rechazar.</summary>
+    public HttpStatusCode AccessAnswer { get; set; } = HttpStatusCode.NoContent;
+
+    public JsonArray AccessRequests { get; } = [];
+
     public bool IsAdmin { get; set; }
 
     /// <summary>Rol que dice la API; nulo, como una API anterior a los roles (F015).</summary>
@@ -108,12 +116,23 @@ public sealed class FakeApi : HttpMessageHandler
             return Json(HttpStatusCode.ServiceUnavailable, new JsonObject { ["error"] = "unavailable" });
         }
 
-        if (!Invited)
+        var path = request.RequestUri!.AbsolutePath;
+        if (path.StartsWith("/api/access-request", StringComparison.Ordinal) && request.Method != HttpMethod.Get)
         {
-            return Json(HttpStatusCode.Forbidden, new JsonObject { ["error"] = "not-invited" });
+            return new HttpResponseMessage(AccessAnswer);
         }
 
-        var path = request.RequestUri!.AbsolutePath;
+        if (!Invited)
+        {
+            var refusal = new JsonObject { ["error"] = "not-invited" };
+            if (AccessRequest is not null)
+            {
+                refusal["request"] = AccessRequest;
+            }
+
+            return Json(HttpStatusCode.Forbidden, refusal);
+        }
+
         var query = System.Web.HttpUtility.ParseQueryString(request.RequestUri.Query);
         switch (request.Method.Method, path)
         {
@@ -142,6 +161,8 @@ public sealed class FakeApi : HttpMessageHandler
             case ("DELETE", "/api/account"):
                 Docs.Clear();
                 return new HttpResponseMessage(HttpStatusCode.NoContent);
+            case ("GET", "/api/access-requests"):
+                return Json(HttpStatusCode.OK, AccessRequests.DeepClone());
             case ("GET", "/api/invitations"):
                 return Json(HttpStatusCode.OK, new JsonArray(new JsonObject { ["email"] = "bo@pruebas.example", ["invitedAt"] = "2026-11-24T10:00:00Z" }));
         }

@@ -65,6 +65,14 @@ public sealed partial class SuggestionBox
         return created == HttpStatusCode.Created ? SuggestionOutcome.Sent : problem;
     }
 
+    /// <summary>Avisa al administrador de que alguien ha pedido acceso (F029), sin decir quién.</summary>
+    public async Task<SuggestionOutcome> NotifyAccessRequestAsync(CancellationToken ct = default)
+    {
+        var body = $"Alguien ha pedido acceso a la aplicación. Ábrela y entra en «Invitaciones» para aceptarlo o rechazarlo.\n\n- Web: {_origin}\n";
+        var (created, problem) = await SendAsync(HttpMethod.Post, "issues", new { title = "Solicitud de acceso", body }, ct);
+        return created == HttpStatusCode.Created ? SuggestionOutcome.Sent : problem;
+    }
+
     /// <summary>La primera línea con algo visible, recortada; si no la hay, un título fijo.</summary>
     internal static string Title(string text)
     {

@@ -78,6 +78,10 @@ public sealed class CosmosStore(Container userData, Container invitations)
     /// <summary>Partición de los documentos de la compañía (F026); tampoco puede ser una cuenta.</summary>
     public const string CompanyPartition = "_company";
 
+    /// <summary>Partición de las solicitudes de acceso (F029); tampoco puede ser una cuenta.</summary>
+    public const string AccessPartition = "_requests";
+
+    public const string AccessKind = "access-request";
     public const string CompanyKind = "company-document";
     public const string ChronicleEntryKind = "chronicle-entry";
     public const string ChronicleFileKind = "chronicle-file";
@@ -193,15 +197,34 @@ public sealed class CosmosStore(Container userData, Container invitations)
             new QueryDefinition("SELECT c.id, c.authorId, c.entryId FROM c WHERE c.kind = @kind AND c.entryId = @entry").WithParameter("@kind", ChronicleFileKind).WithParameter("@entry", entryId),
             ct);
 
-    public async Task DeleteChronicleDocAsync(string id, CancellationToken ct = default)
+    /// <summary>Las solicitudes de acceso pendientes: las rechazadas se quedan en la base de datos.</summary>
+    public async Task<IReadOnlyList<CloudDoc>> ListAccessRequestsAsync(CancellationToken ct = default)
+    {
+        var items = new List<CloudDoc>();
+        using var iterator = userData.GetItemQueryIterator<CloudDoc>(
+            new QueryDefinition("SELECT * FROM c WHERE c.deleted = false"), requestOptions: new QueryRequestOptions { PartitionKey = new PartitionKey(AccessPartition) });
+        while (iterator.HasMoreResults)
+        {
+            items.AddRange(await iterator.ReadNextAsync(ct));
+        }
+
+        return items;
+    }
+
+    /// <summary>Borra una solicitud; con <paramref name="ifMatch"/>, solo si nadie la ha cambiado.</summary>
+    public Task DeleteAccessRequestAsync(string accountId, CancellationToken ct = default, string? ifMatch = null) => DeleteDocAsync(AccessPartition, accountId, ct, ifMatch);
+
+    public Task DeleteChronicleDocAsync(string id, CancellationToken ct = default) => DeleteDocAsync(ChroniclePartition, id, ct);
+
+    private async Task DeleteDocAsync(string partition, string id, CancellationToken ct, string? ifMatch = null)
     {
         try
         {
-            await userData.DeleteItemAsync<CloudDoc>(id, new PartitionKey(ChroniclePartition), cancellationToken: ct);
+            await userData.DeleteItemAsync<CloudDoc>(id, new PartitionKey(partition), new ItemRequestOptions { IfMatchEtag = ifMatch }, ct);
         }
-        catch (CosmosException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+        catch (CosmosException ex) when (ex.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.PreconditionFailed)
         {
-            // Ya no estaba.
+            // Ya no estaba, o ya no es la que se leyó.
         }
     }
 
