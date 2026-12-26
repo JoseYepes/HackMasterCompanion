@@ -438,19 +438,11 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
     public int? SkillCost(Skill skill, CreationResult result) => SkillCost(skill, result.Race, result.Classes);
 
     /// <summary>
-    /// Lo que cuesta un conjunto al personaje: su coste más lo que cambie el de cada habilidad por la clase o la raza
-    /// (duda provisional: HJ 4.05 p. 10 no lo dice). Nulo si no se conoce.
+    /// Lo que cuesta cada pago de una habilidad o de un conjunto comprado; nulo si no se conoce. Un conjunto cuesta lo
+    /// mismo a todos, sea cual sea la clase o la raza (decisión del usuario, 2026-12-26).
     /// </summary>
-    public int? SuiteCost(SheetSuite suite, Race? race, IReadOnlyList<CharacterClass> classes) =>
-        suite.Cost + suite.Components
-            .Where(part => part.Kind == ElementKind.Skill)
-            .Select(part => _skills.GetValueOrDefault(part.Slug))
-            .OfType<Skill>()
-            .Sum(skill => SkillCost(skill, race, classes) - skill.Cost ?? 0);
-
-    /// <summary>Lo que cuesta cada pago de una habilidad o de un conjunto comprado; nulo si no se conoce.</summary>
     public int? CostOf(CreationSkill bought, Race? race, IReadOnlyList<CharacterClass> classes) =>
-        bought.Suite is { } suite ? SuiteCost(suite, race, classes)
+        bought.Suite is { } suite ? suite.Cost
         : _skills.TryGetValue(bought.Slug, out var skill) ? SkillCost(skill, race, classes)
         : null;
 

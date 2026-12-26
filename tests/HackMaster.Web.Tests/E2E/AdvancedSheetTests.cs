@@ -96,6 +96,9 @@ public sealed partial class AdvancedSheetTests(BrowserFixture browser) : IClassF
             await BrowserFixture.GoToAsync(page, "fichas/completa/imprimir");
             await page.Locator("[data-testid=print-all]").ClickAsync();
             await AssertNoOverflowAsync(page, $"imprimir a {viewport.Width} px en modo {mode}");
+            await page.Locator("[data-testid=print-basic]").CheckAsync();
+            await page.Locator(".basic-side").First.WaitForAsync();
+            await AssertNoOverflowAsync(page, $"hoja básica a {viewport.Width} px en modo {mode}");
             await page.CloseAsync();
         }
     }
@@ -121,6 +124,30 @@ public sealed partial class AdvancedSheetTests(BrowserFixture browser) : IClassF
         await Assertions.Expect(page.Locator(".site-header")).ToBeHiddenAsync();
         await Assertions.Expect(page.Locator(".site-footer")).ToBeHiddenAsync();
         await Assertions.Expect(page.Locator("[data-testid=print-now]")).ToBeHiddenAsync();
+        await AssertLegibleAsync(page);
+
+        if (BrowserFixture.UsesWebKit)
+        {
+            return;
+        }
+
+        var sizes = await PagesAsync(page, Environment.GetEnvironmentVariable("HACKMASTER_PDF"));
+        // Una hoja por MediaBox: las filas de más siguen en otra página.
+        Assert.True(sizes.Count > 10, $"Solo hay {sizes.Count} páginas.");
+        Assert.All(sizes, size => Assert.Equal((595, 842), size));
+    }
+
+    /// <summary>Las medidas de cada página del PDF que saca el navegador.</summary>
+    private static async Task<List<(int Width, int Height)>> PagesAsync(IPage page, string? path = null)
+    {
+        var pdf = System.Text.Encoding.Latin1.GetString(await page.PdfAsync(new PagePdfOptions { PreferCSSPageSize = true, Path = path }));
+        int Points(Match size, string side) => (int)Math.Round(double.Parse(size.Groups[side].Value, System.Globalization.CultureInfo.InvariantCulture));
+        return [.. MediaBox().Matches(pdf).Select(size => (Points(size, "w"), Points(size, "h")))];
+    }
+
+    /// <summary>En papel: letra de 8 puntos o más, negro, sin salirse y con hueco para escribir.</summary>
+    private static async Task AssertLegibleAsync(IPage page)
+    {
         var problems = await page.EvaluateAsync<string[]>("""
             () => {
               const problems = new Set();
@@ -137,18 +164,74 @@ public sealed partial class AdvancedSheetTests(BrowserFixture browser) : IClassF
             }
             """);
         Assert.True(problems.Length == 0, string.Join("; ", problems));
+    }
 
-        if (BrowserFixture.UsesWebKit)
+    /// <summary>
+    /// Una ficha con lo que cabe en la hoja de papel: 5 armas, 16 habilidades, 30 objetos y 2 allegados, con una armadura de cinco
+    /// filas de PG y un escudo de tres (el papel solo tiene casillas).
+    /// </summary>
+    private static Character PaperSized()
+    {
+        string[] unused = ["supplies.names", "armor.hp.1", "armor.hp.2", "armor.hp.3", "armor.hp.4", "armor.hp.5", "shield.hp.4", "shield.hp.3"];
+        var sheet = SheetLayout.FieldKeys.Where(key => !unused.Any(prefix => key.StartsWith(prefix, StringComparison.Ordinal))).Aggregate(AdvancedSheet.Empty, (all, key) => all.With(key, "15"))
+            .With("family.background", "Hijo menor de un herrero, criado entre fuelles y deudas de juego.")
+            .With("talents.talents", "Ambidiestro\nInfravisión\nOído agudo");
+        foreach (var (list, count) in new[] { ("weapons", 4), ("ranged", 1), ("adjustedAc", 3), ("gear", 30), ("carriedCoins", 1), ("magicItems", 3), ("henchmen", 1), ("animals", 1) })
         {
-            return;
+            var columns = SheetLayout.Lists.Single(item => item.Key == list).Columns;
+            sheet = sheet.WithRows(list, [.. Enumerable.Range(1, count).Select(i => columns.ToDictionary(column => column.Key, column => column.Weight > 2 ? $"Cosa número {i}" : "15"))]);
         }
 
-        var pdf = System.Text.Encoding.Latin1.GetString(await page.PdfAsync(new PagePdfOptions { PreferCSSPageSize = true, Path = Environment.GetEnvironmentVariable("HACKMASTER_PDF") }));
-        var sizes = MediaBox().Matches(pdf);
-        // Una hoja por MediaBox: las filas de más siguen en otra página.
-        Assert.True(sizes.Count > 10, $"Solo hay {sizes.Count} páginas.");
-        Assert.All(sizes, size => Assert.Equal((595, 842), (
-            (int)Math.Round(double.Parse(size.Groups["w"].Value, System.Globalization.CultureInfo.InvariantCulture)),
-            (int)Math.Round(double.Parse(size.Groups["h"].Value, System.Globalization.CultureInfo.InvariantCulture)))));
+        return new Character
+        {
+            Id = "papel",
+            Name = "Grimbold Barbahierro",
+            Race = "Enano",
+            Class = "Guerrero",
+            Alignment = "Legal bueno",
+            Level = 3,
+            HitPoints = 41,
+            Honor = 17,
+            HonorDie = new HonorDie(6, 1),
+            Abilities = Enum.GetValues<Ability>().Aggregate(CharacterAbilities.Empty, (all, ability) => all.With(ability, new AbilityScore(15, 47))),
+            Equipment = "Cuerda de seda, tres antorchas y un saco vacío.",
+            Notes = "Odia a los orcos y no se fía de los elfos.",
+            Skills = [.. Enumerable.Range(1, 16).Select(i => new CharacterSkill($"habilidad-{i}", $"Habilidad número {i}", 20 + i))],
+            Advanced = sheet,
+            CreatedAt = At,
+            UpdatedAt = At,
+        };
+    }
+
+    [E2EFact]
+    public async Task The_Basic_Sheet_Is_Two_Legible_A4_Pages_And_Grows_Without_Cutting__F012_SC001_SC002()
+    {
+        foreach (var (character, fits) in new[]
+        {
+            (new Character { Id = "vacia", Name = "Vacía", CreatedAt = At, UpdatedAt = At }, true),
+            (PaperSized(), true),
+            (Full(), false),
+        })
+        {
+            var page = await browser.NewPageAsync(new ViewportSize { Width = 703, Height = 1000 });
+            await page.AddInitScriptAsync("localStorage.setItem('hackmaster.theme', '{\"schemaVersion\":1,\"mode\":\"dark\"}')");
+            await ImportAsync(page, character);
+            await BrowserFixture.GoToAsync(page, $"fichas/{character.Id}/imprimir");
+            await page.Locator("[data-testid=print-basic]").CheckAsync();
+            await page.Locator(".basic-side").First.WaitForAsync();
+
+            await page.EmulateMediaAsync(new PageEmulateMediaOptions { Media = Media.Print });
+            await AssertLegibleAsync(page);
+
+            if (!BrowserFixture.UsesWebKit)
+            {
+                var folder = Environment.GetEnvironmentVariable("HACKMASTER_E2E_SHOTS");
+                var sizes = await PagesAsync(page, string.IsNullOrEmpty(folder) ? null : Path.Combine(folder, $"basica-{character.Id}.pdf"));
+                Assert.True(fits ? sizes.Count == 2 : sizes.Count > 2, $"«{character.Name}» ocupa {sizes.Count} páginas.");
+                Assert.All(sizes, size => Assert.Equal((595, 842), size));
+            }
+
+            await page.CloseAsync();
+        }
     }
 }

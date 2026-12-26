@@ -117,6 +117,8 @@ Ficha avanzada (F020):
 - `AdvancedSheetPagesTests` (bUnit): escribir, filas, aviso al salir, qué apartados se imprimen y que en papel sale todo lo escrito.
 - `E2E/AdvancedSheetTests`: recargar y exportar, desbordamiento con todo abierto y el papel: A4, negro sobre blanco, letra de
   8 pt o más, huecos para escribir y nada cortado. Con `HACKMASTER_PDF` guarda el PDF en esa ruta para mirarlo.
+- Hoja básica (F012): `BasicSheetTests` (bUnit), cada dato en su hueco y las filas de más; en `E2E/AdvancedSheetTests`, dos páginas A4
+  con una ficha vacía y con una llena.
 
 Magia (F009 y F023, antes «Grimorio»):
 
