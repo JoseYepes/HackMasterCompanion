@@ -20,6 +20,13 @@ Resumen propio de las reglas que se aplican; el texto está en los libros.
   de aprender sale entre 01 y 10, el mínimo: tantas como su nivel (SSG 83).
 - **Coste y tiempo de copiar** (SSG 84): 15 po por página más la tinta, y un día por nivel del conjuro.
 - **Inteligencia** (MJ 18, Tabla 1D): nivel máximo de conjuro, probabilidad de aprender y máximo de conjuros conocidos por nivel.
+- **Fabricar el libro** (SSG 85–87, tablas 7J a 7L): se elige material de las páginas, tinta, encuadernación y cubierta, más mejoras
+  opcionales. El coste, las horas y el peso son la suma de lo elegido. Referencias del propio libro: el normal básico cuesta 700 po,
+  lleva 36 horas y pesa 5 libras; el de viaje básico cuesta 288 po.
+- **Tamaño** (SSG 85–86): páginas de 11×11 pulgadas y cubierta de 12×12 (de viaje, 8×5 y 9×6), con ampliaciones hasta 17×11 y 18×12
+  (de viaje, 11×8 y 12×9). El modificador de carga es la altura entre 5, redondeada hacia arriba.
+- **Encuadernar** (SSG 85): 25 % más 5 % por nivel del mago. Si falla por 10 o menos, otras 10 horas y la mitad más de materiales dan
+  una segunda prueba; si no, se pierden los materiales.
 - **Solo magos**: el clérigo y el druida no usan libro (MJ 125).
 
 ## Clarifications
@@ -36,10 +43,21 @@ Decididas por el agente:
 - Si el libro mezcla niveles, cada conjuro ocupa su parte del tope (1/24 uno de nivel 1 a 3, 1/8 uno de nivel 7 a 9…). La SSG no
   dice cómo se mezclan: va a la lista de dudas.
 
-Por decidir por el usuario:
+### Session 2026-12-26
 
-- [NEEDS CLARIFICATION: ¿se incluye también la fabricación del libro (material, encuadernación, mejoras, peso, coste y horas de las
-  tablas 7J a 7L), o solo su contenido y el espacio que queda?]
+Decidida por el usuario:
+
+- Se incluye también la fabricación del libro.
+
+Decididas por el agente:
+
+- La fabricación es opcional en cada libro: uno comprado o encontrado no la necesita. No vale para los libros no normales, que la SSG
+  no dice cómo se hacen.
+- Las mejoras incompatibles se avisan, como el resto de los límites.
+- El precio de una piel y el de una cerradura los escribe el jugador: la SSG los deja abiertos.
+- Se admiten desde 48 páginas (de viaje, 16), el mínimo de la Tabla 7J1, aunque los libros corrientes empiecen en 64 (24).
+- El pergamino resta media libra al total, como en las tablas 7G2 y 7I1. La nota de la 7J1 dice además que no puede dejar las páginas
+  sin peso, y con libros pequeños no cuadra con la 7I1: va a la lista de dudas.
 
 ## User Scenarios & Testing
 
@@ -81,6 +99,21 @@ Como jugador, tengo mis libros guardados en el dispositivo y, con la sesión ini
 2. **Given** la sesión iniciada, **When** entro en otro dispositivo, **Then** veo mis libros.
 3. **Given** que comparto la ficha con el máster, **Then** sus libros no se comparten todavía.
 
+### User Story 4 - Fabricarlo (Priority: P2)
+
+Como jugador, elijo los materiales y las mejoras de un libro y veo cuánto cuesta, cuánto tarda, cuánto pesa y qué ventajas tiene.
+
+**Independent Test**: calcular el libro normal básico de 64 páginas y ver 700 po, 36 horas y 5 libras.
+
+**Acceptance Scenarios**:
+
+1. **Given** un libro normal o de viaje, **When** activo la fabricación, **Then** parte del libro básico de su tipo.
+2. **Given** la fabricación, **When** cambio páginas, materiales, tamaño o mejoras, **Then** se actualizan coste, horas, peso, medidas,
+   modificador de carga y bonificadores a las salvaciones del libro.
+3. **Given** dos mejoras incompatibles o un tamaño no permitido, **Then** lo avisa y cita la página, pero deja guardar.
+4. **Given** un PJ asignado con nivel, **Then** se muestra su porcentaje para encuadernar.
+5. **Given** tinta extrafina, **When** tiro las páginas de un conjuro, **Then** ocupa una menos, sin bajar de su nivel (SSG 87).
+
 ### Edge Cases
 
 - Un conjuro que ya no está en los datos: se conserva con su nombre y se dice que no se encuentra.
@@ -101,12 +134,19 @@ Como jugador, tengo mis libros guardados en el dispositivo y, con la sesión ini
 - **FR-009**: Los libros DEBEN guardarse en el dispositivo y sincronizarse con la cuenta, y estar en la descarga y el borrado de datos.
 - **FR-010**: Las páginas nuevas DEBEN verse sin desbordamiento a 390 y 820 px, en los dos modos.
 
+- **FR-011**: Un libro normal o de viaje DEBE poder llevar su fabricación: material, tinta, encuadernación, cubierta, ampliaciones y las
+  mejoras de la Tabla 7K.
+- **FR-012**: Con ella se DEBEN calcular coste, horas, peso, medidas, modificador de carga y bonificadores a las salvaciones.
+- **FR-013**: Cada mejora DEBE llevar un resumen propio de lo que hace y su disponibilidad.
+
 ## Success Criteria
 
 - **SC-001**: Crear un libro y añadir tres conjuros lleva menos de dos minutos en un móvil.
 - **SC-002**: Los límites coinciden con la SSG y con las 26 filas de la Tabla 1D.
+- **SC-004**: Los libros básicos dan 700 po, 36 horas y 5 libras, y 288 po; los pesos coinciden con las tablas 7G1, 7G2 y 7I1.
 - **SC-003**: Las fichas, los conjuntos y los datos que ya existen no cambian.
 
 ## Assumptions
 
+- La prueba de encuadernar se tira con el tirador; aquí se muestra el porcentaje y qué pasa al fallar.
 - La tirada de aprender, copiar un conjuro ya sabido y las licencias de conjuros quedan fuera de esta versión.

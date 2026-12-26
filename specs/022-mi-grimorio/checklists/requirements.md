@@ -3,4 +3,4 @@
 - [X] Sin detalles de implementación
 - [X] Requisitos comprobables y con fuente
 - [X] Criterios de éxito medibles
-- [ ] Sin [NEEDS CLARIFICATION] (falta una decisión del usuario: la fabricación del libro)
+- [X] Sin [NEEDS CLARIFICATION] (2026-12-26: se incluye la fabricación)
