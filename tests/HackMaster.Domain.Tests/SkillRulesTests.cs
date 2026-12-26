@@ -97,6 +97,21 @@ public class SkillRulesTests
         Assert.Equal([(1, 4), (1, 12)], random.Requests);
     }
 
+    [Fact]
+    public void Improvement_Dice_Penetrate_When_They_Roll_Their_Maximum__CG100()
+    {
+        // d4: 4 y 4 (−1) y 2 (−1) = 8. d6+1: 6 y 1 (−1), más 1 = 7.
+        var improvement = SkillRules.RollImprovement(4, new HonorDie(6, 1), new SequenceRandom(4, 4, 2, 6, 1));
+
+        Assert.Equal(new SkillImprovement(8, 7), improvement);
+    }
+
+    [Fact]
+    public void One_And_Two_Sided_Dice_Do_Not_Penetrate__Errata()
+    {
+        Assert.Equal(new SkillImprovement(2, 1), SkillRules.RollImprovement(2, new HonorDie(1), new SequenceRandom(2)));
+    }
+
     [Theory]
     [InlineData(35, 0, 35, SkillCheckOutcome.Success)]
     [InlineData(36, 0, 35, SkillCheckOutcome.Failure)]

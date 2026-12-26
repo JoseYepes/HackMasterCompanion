@@ -43,7 +43,8 @@ tablas en un Excel nuevo, `Hackpersonajes.xlsx`, junto a `Hackconjuros.xlsx` (23
 1. que el usuario revise las 47 dudas de `docs/dudas-personajes.md` (se corrigen en la hoja). Las principales: las erratas oficiales mandan sobre
    el MJ y el Honor inicial se redondea al más cercano (su guía, hacia abajo);
 2. un personaje del grupo hecho en papel para comprobar las cuentas (SC-001, T018);
-3. decidir si al subir una habilidad en el editor de fichas (F005) los dados penetran, como dice la errata general. Hoy solo lo hacen al crear.
+3. en la hoja de personajes, pestaña «Dudas», dar por resuelta «Dados de maestría y de Honor»: penetran siempre, también al subir una
+   habilidad en la ficha (guía del combatiente, pp. 99-100; el usuario, 2026-12-26).
 
 **F020 (ficha avanzada), entregada (#70 y #71)**: decidido por el usuario: sigue el libro de registro 3.0; se imprime desde el
 navegador en A4; no se repite lo que ya está en otra parte (el libro de conjuros sale de «Mi grimorio»; compañía, tesoro del grupo y
@@ -83,8 +84,6 @@ del MJ). La hoja `Hackconjuros.xlsx` tiene copia de antes (`Hackconjuros.copia-2
 - F000, T021: no se comprobó en GitHub que una prueba rota deja el CI en rojo (se vio en local).
 
 **Mejoras menores de código o de Azure:**
-- Lo que se guarda mientras la cabecera dice «Conectando…» se queda en el dispositivo y no se sube hasta que se vuelve a
-  cambiar esa ficha o ese conjunto (hallazgo de la revisión de F015; ya pasaba desde F006).
 - «Borrar mi cuenta» no deja marcas de borrado: otro dispositivo con la sesión abierta puede volver
   a crear los datos, y el reintento de 30 s puede subir pendientes antes de cerrar la sesión
   (hallazgo de F014; la política de privacidad lo avisa).

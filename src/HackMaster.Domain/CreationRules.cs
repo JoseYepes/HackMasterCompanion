@@ -102,25 +102,7 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
     /// general: al sacar el máximo se vuelve a tirar y se suma con −1; los dados de menos de tres caras, no).
     /// </summary>
     public static SkillImprovement RollImprovement(int masterySides, HonorDie honorDie, IRandom random) =>
-        new(RollPenetrating(masterySides, random), RollPenetrating(honorDie.Sides, random) + honorDie.Bonus);
-
-    private static int RollPenetrating(int sides, IRandom random)
-    {
-        if (sides <= 1)
-        {
-            return 1;
-        }
-
-        var value = random.Next(1, sides);
-        var total = value;
-        while (sides > 2 && value == sides)
-        {
-            value = random.Next(1, sides);
-            total += value - 1;
-        }
-
-        return total;
-    }
+        SkillRules.RollImprovement(masterySides, honorDie, random);
 
     /// <summary>Caras del dado de maestría, o nulo si la habilidad no lleva un dado normal.</summary>
     public static int? MasteryDieSides(Skill skill) => MasteryDieSides(skill.MasteryDie);
