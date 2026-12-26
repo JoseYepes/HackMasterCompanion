@@ -85,7 +85,7 @@ public sealed class BasicSheetTests : BunitContext
     public static TheoryData<string> Places => new(
         "identity.player", "identity.sex", "identity.age", "identity.height", "identity.weight", "identity.hair", "identity.eyes", "identity.deity", "identity.handedness",
         "family.clan.name", "family.homeland", "family.socialClass", "family.birthDate", "family.birthOrder", "family.siblings", "family.background", "family.feuds", "family.enemies",
-        "abilities.*", "honor.temporary", "movement.*", "saves.*", "armor.ac", "armor.body", "armor.helmet", "armor.shield", "armor.other", "hp.current", "hp.dice", "hp.conAdjustment",
+        "abilities.*", "honor.temporary", "movement.*", "saves.*", "armor.*", "shield.*", "hp.current", "hp.dice", "hp.conAdjustment",
         "talents.*", "supplies.*", "experience.*", "treasure.*", "notes.*");
 
     [Theory]
@@ -106,6 +106,7 @@ public sealed class BasicSheetTests : BunitContext
     [InlineData("ranged", "name hit damageBonus speed type weight damage special range ammo")]
     [InlineData("adjustedAc", "when ac otherAc versus")]
     [InlineData("gear", "item place weight")]
+    [InlineData("storedItems", "item place")]
     [InlineData("carriedCoins", "PC PP PE PO PPD PPt place")]
     [InlineData("storedCoins", "PC PP PE PO PPD PPt place")]
     [InlineData("hiddenCoins", "PC PP PE PO PPD PPt place")]
@@ -113,8 +114,8 @@ public sealed class BasicSheetTests : BunitContext
     [InlineData("mageSpells", "level name memorized")]
     [InlineData("clericSpells", "level name memorized")]
     [InlineData("druidSpells", "level name memorized")]
-    [InlineData("henchmen", "name ac race class level attacks damage hp quirks notes")]
-    [InlineData("animals", "type name ac dice attacks damage hp skills description")]
+    [InlineData("henchmen", "name ac race class level attacks damage hp maxHp quirks ts notes")]
+    [InlineData("animals", "type name ac dice attacks damage hp maxHp skills description")]
     public void Every_Row_Is_Written_Even_If_The_Paper_Has_Fewer__F012_US1_4(string list, string columns)
     {
         var names = columns.Split(' ');
@@ -123,6 +124,98 @@ public sealed class BasicSheetTests : BunitContext
         var text = Text(Basic(Grimbold(AdvancedSheet.Empty.WithRows(list, rows))));
 
         Assert.All(rows.SelectMany(row => row.Values), value => Assert.Contains(value, text, StringComparison.Ordinal));
+    }
+
+    /// <summary>Cada hueco con la clave que le toca, para que dos campos no puedan cruzarse.</summary>
+    [Theory]
+    [InlineData("Jugador", "identity.player")]
+    [InlineData("Familia/clan", "family.clan.name")]
+    [InlineData("Tierra natal", "family.homeland")]
+    [InlineData("Dios protector", "identity.deity")]
+    [InlineData("Clase social", "family.socialClass")]
+    [InlineData("Fecha de nacimiento", "family.birthDate")]
+    [InlineData("Orden de nacimiento", "family.birthOrder")]
+    [InlineData("N.º de hermanos", "family.siblings")]
+    [InlineData("Sexo", "identity.sex")]
+    [InlineData("Edad", "identity.age")]
+    [InlineData("Altura", "identity.height")]
+    [InlineData("Peso", "identity.weight")]
+    [InlineData("Ojos", "identity.eyes")]
+    [InlineData("Pelo", "identity.hair")]
+    [InlineData("Mano hábil", "identity.handedness")]
+    [InlineData("Historia familiar", "family.background")]
+    [InlineData("Rasgos y defectos", "talents.quirks")]
+    [InlineData("Temporal", "honor.temporary")]
+    [InlineData("Fama", "abilities.com.fame")]
+    [InlineData("Tasa base", "movement.base")]
+    [InlineData("Sin estorbo", "movement.unencumbered")]
+    [InlineData("Trote (×2)", "movement.jog")]
+    [InlineData("CA", "armor.ac")]
+    [InlineData("Cuerpo", "armor.body")]
+    [InlineData("Yelmo", "armor.helmet")]
+    [InlineData("Escudo", "armor.shield")]
+    [InlineData("Otra pieza", "armor.other")]
+    [InlineData("PG actuales", "hp.current")]
+    [InlineData("Ajuste por CON", "hp.conAdjustment")]
+    [InlineData("DG", "hp.dice")]
+    [InlineData("Experiencia", "experience.points")]
+    [InlineData("Bonificación (%)", "experience.bonus")]
+    [InlineData("Siguiente nivel", "experience.next")]
+    [InlineData("Gemas", "treasure.gems")]
+    public void Each_Value_Is_In_Its_Own_Gap__F012_FR003(string label, string key)
+    {
+        var page = Basic(Grimbold(AdvancedSheet.Empty.With(key, "[dato]")));
+
+        var field = Assert.Single(page.FindAll(".print-field"), field => field.QuerySelector(".print-value")?.TextContent == "[dato]");
+        Assert.Equal(label, field.QuerySelector(".print-label")!.TextContent);
+    }
+
+    [Theory]
+    [InlineData("weapons", "basic-weapons", "name=Arma speed=Vel. type=Tipo weight=Peso damage=Daño_D/P/M/G/E")]
+    [InlineData("ranged", "basic-weapons", "name=Arma range=Alcances speed=Vel. type=Tipo weight=Peso damage=Daño_D/P/M/G/E")]
+    [InlineData("gear", "basic-gear", "item=Objeto place=Lugar weight=Peso")]
+    [InlineData("henchmen", "basic-henchmen", "name=Nombre ac=CA level=DG/nivel attacks=N.º_at. damage=Daño/efectos hp=PG quirks=Aptitudes")]
+    [InlineData("animals", "basic-henchmen", "name=Nombre ac=CA type=Raza/clase dice=DG/nivel attacks=N.º_at. damage=Daño/efectos hp=PG skills=Aptitudes")]
+    public void Each_Cell_Is_Under_Its_Heading__F012_FR003(string list, string table, string columns)
+    {
+        var pairs = columns.Split(' ').Select(pair => pair.Replace('_', ' ').Split('=')).ToList();
+        var row = pairs.ToDictionary(pair => pair[0], pair => $"[{pair[0]}]");
+
+        var page = Basic(Grimbold(AdvancedSheet.Empty.WithRows(list, [row])));
+
+        var headings = page.FindAll($"[data-list={table}] thead th").Select(heading => heading.TextContent).ToList();
+        var cells = page.FindAll($"[data-list={table}] tbody tr:first-child")[0].Children.Select(cell => cell.TextContent).ToList();
+        Assert.All(pairs, pair => Assert.Equal($"[{pair[0]}]", cells[headings.IndexOf(pair[1])]));
+    }
+
+    [Fact]
+    public void Armour_And_Allies_Show_Their_Hit_Points__F012_FR003()
+    {
+        var sheet = AdvancedSheet.Empty.With("armor.topAc", "4").With("armor.hp.top.state", "12").With("armor.hp.5.damage", "3").With("shield.hp.2.state", "6")
+            .WithRows("henchmen", [new Dictionary<string, string> { ["hp"] = "8", ["maxHp"] = "11" }])
+            .WithRows("animals", [new Dictionary<string, string> { ["maxHp"] = "20" }]);
+
+        var page = Basic(Grimbold(sheet));
+
+        string Value(string label) => page.FindAll(".print-field").Single(field => field.QuerySelector(".print-label")?.TextContent == label).QuerySelector(".print-value")!.TextContent;
+        Assert.Equal("CA 4: 12; CA 5: daño 3", Value("PG armadura"));
+        Assert.Equal("+2: 6", Value("PG escudo"));
+        var cells = page.FindAll("[data-list=basic-henchmen] tbody td").Select(cell => cell.TextContent).ToList();
+        Assert.Contains("8 / 11", cells);
+        Assert.Contains("— / 20", cells);
+    }
+
+    [Fact]
+    public void Writing_One_Adjusted_Ac_Keeps_The_Other_Gaps__F012_FR003()
+    {
+        var sheet = AdvancedSheet.Empty.WithRows("adjustedAc", [new Dictionary<string, string> { ["when"] = "sin escudo", ["ac"] = "5" }]);
+
+        var labels = Basic(Grimbold(sheet)).FindAll(".print-label").Select(label => label.TextContent).ToList();
+
+        Assert.Contains("CA sin escudo", labels);
+        Assert.Contains("Sorprendido", labels);
+        Assert.Contains("Por la espalda", labels);
+        Assert.DoesNotContain("Sin escudo", labels);
     }
 
     [Fact]

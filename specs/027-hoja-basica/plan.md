@@ -11,17 +11,17 @@
 
 | Hoja básica | Ficha |
 |---|---|
-| Datos y familia | comunes, `identity.*`, `family.*`; historia familiar = `family.background`; rasgos = `talents.quirks` |
+| Datos y familia | comunes; `identity.player`, `sex`, `age`, `height`, `weight`, `hair`, `eyes`, `deity`, `handedness`; `family.clan.name`, `homeland`, `socialClass`, `birthDate`, `birthOrder`, `siblings`; historia familiar = `family.background`; rasgos = `talents.quirks` |
 | Características, Honor, fama | comunes, `abilities.*`, `honor.temporary` |
 | Movimiento y salvaciones | `movement.*`, `saves.*`; correr ×3, ×4 y ×5, hueco |
-| Armadura y PG | `armor.*`, lista `adjustedAc`, `hp.*`; heridas, hueco |
+| Armadura y PG | `armor.*` y `shield.*` (con los PG de cada CA junto a las casillas), lista `adjustedAc`, `hp.current`, `hp.dice`, `hp.conAdjustment`; defensas y heridas, hueco |
 | Combate | listas `weapons` y `ranged`; ajuste por armadura del enemigo, hueco |
 | Talentos y habilidades | `talents.*`; habilidades y conjuntos con su maestría |
-| Equipo y suministros | equipo común, lista `gear`, `supplies.*`; pienso, hueco |
+| Equipo y suministros | equipo común, listas `gear` y `storedItems` (con su ubicación), `supplies.*`; pienso, hueco |
 | Experiencia y tesoro | `experience.*`, listas de monedas, `treasure.*` |
 | Miscelánea | notas, `notes.*`, listas `magicItems` y de conjuros |
 | Enemistades | `family.feuds`, `family.enemies` |
-| Allegados | listas `henchmen` y `animals` |
+| Allegados | listas `henchmen` y `animals`: PG actuales y máximos; rasgos o habilidades en «Aptitudes»; «TS» y notas en «Historia» |
 | Hueco siempre | señor/patrón, apariencia, melé, máster, filiación, revisión, testamento |
 
 ## Constitution Check

@@ -83,16 +83,15 @@
             <h3>Armadura y puntos de golpe</h3>
             <div class="print-fields">
                 @Of("CA", "armor.ac")
-                @if (Rows("adjustedAc").Count == 0)
-                {
-                    @Field("Sorprendido", null)
-                    @Field("Sin escudo", null)
-                    @Field("Por la espalda", null)
-                }
                 @foreach (var row in Rows("adjustedAc"))
                 {
                     @Field($"CA {Cell(row, "when")}", Join(", ", Pair(Cell(row, "ac"), Cell(row, "otherAc")), Prefixed("contra ", Cell(row, "versus"))))
                 }
+                @foreach (var gap in AcGaps)
+                {
+                    @Field(gap, null)
+                }
+                @Field("Defensas", null, 4)
                 @Of("Cuerpo", "armor.body", 2)
                 @Of("Yelmo", "armor.helmet", 2)
                 @Of("Escudo", "armor.shield", 2)
@@ -102,6 +101,7 @@
                 @Of("Ajuste por CON", "hp.conAdjustment")
                 @Of("DG", "hp.dice")
                 @Field("Heridas", null, 4)
+                <div class="print-field basic-supply basic-damage"><span class="print-label">PG escudo</span> @Boxes(16) @Damage("shield.hp", Get("shield.topBonus"))</div>
             </div>
         </div>
         <div>
@@ -120,8 +120,7 @@
                 </tbody>
             </table>
             <div class="print-fields basic-after">
-                <div class="print-field basic-supply"><span class="print-label">PG armadura</span> @Boxes(24)</div>
-                <div class="print-field basic-supply"><span class="print-label">PG escudo</span> @Boxes(16)</div>
+                <div class="print-field basic-supply basic-damage"><span class="print-label">PG armadura</span> @Boxes(24) @Damage("armor.hp", Prefixed("CA ", Get("armor.topAc")))</div>
             </div>
         </div>
     </div>
@@ -166,6 +165,12 @@
         <div>
             <h3>Talentos</h3>
             <div class="print-text">@Join("\n", Get("talents.talents"), Prefixed("Idiomas: ", Get("talents.languages")), Prefixed("Competencias: ", Get("talents.proficiencies")))</div>
+            <div class="print-fields basic-after">
+                @Wide("Máster", null)
+                @Field("N.º HMGMA", null)
+                @Field("Revisión", null)
+                <span class="print-field basic-wide">☐ Apto para torneos</span>
+            </div>
         </div>
         <div>
             <h3>Habilidades</h3>
@@ -180,12 +185,6 @@
                 }
             </ul>
         </div>
-    </div>
-    <div class="print-fields basic-after">
-        <span class="print-field">☐ Apto para torneos</span>
-        @Field("Máster", null, 3)
-        @Field("N.º de la HMGMA", null)
-        @Field("N.º de revisión", null)
     </div>
 </section>
 
@@ -209,7 +208,7 @@
         </thead>
         <tbody>
             @{
-                var gear = Rows("gear");
+                var gear = Gear;
                 var lines = Math.Max(10, (gear.Count + GearColumns - 1) / GearColumns);
             }
             @for (var line = 0; line < lines; line++)
@@ -341,6 +340,22 @@
 
     private IReadOnlyList<IReadOnlyDictionary<string, string>> Weapons => [.. Rows("weapons"), .. Rows("ranged")];
 
+    /// <summary>El equipo y lo que tiene guardado en otra parte, con su lugar.</summary>
+    private IReadOnlyList<IReadOnlyDictionary<string, string>> Gear =>
+    [
+        .. Rows("gear"),
+        .. Rows("storedItems").Select(row => new Dictionary<string, string>
+        {
+            ["item"] = Cell(row, "item") ?? "",
+            ["place"] = Written(Cell(row, "place")) ? Cell(row, "place")! : "guardado",
+        }),
+    ];
+
+    /// <summary>Las situaciones de la hoja de papel que faltan por escribir, hasta tres filas.</summary>
+    private IEnumerable<string> AcGaps => new[] { "Sorprendido", "Sin escudo", "Por la espalda" }
+        .Where(gap => !Rows("adjustedAc").Any(row => Cell(row, "when")?.Contains(gap, StringComparison.CurrentCultureIgnoreCase) == true))
+        .Take(Math.Max(0, 3 - Rows("adjustedAc").Count));
+
     private IEnumerable<Ally> Allies
     {
         get
@@ -348,10 +363,10 @@
             List<Ally> allies =
             [
                 .. Rows("henchmen").Select(row => new Ally(
-                    [Cell(row, "name"), Cell(row, "ac"), Pair(Cell(row, "race"), Cell(row, "class")), Cell(row, "level"), Cell(row, "attacks"), Cell(row, "damage"), Cell(row, "hp"), Cell(row, "quirks")],
-                    Cell(row, "notes"))),
+                    [Cell(row, "name"), Cell(row, "ac"), Pair(Cell(row, "race"), Cell(row, "class")), Cell(row, "level"), Cell(row, "attacks"), Cell(row, "damage"), HitPoints(row), Cell(row, "quirks")],
+                    Join(" ", Cell(row, "notes"), Prefixed("TS: ", Cell(row, "ts"))))),
                 .. Rows("animals").Select(row => new Ally(
-                    [Cell(row, "name"), Cell(row, "ac"), Cell(row, "type"), Cell(row, "dice"), Cell(row, "attacks"), Cell(row, "damage"), Cell(row, "hp"), Cell(row, "skills")],
+                    [Cell(row, "name"), Cell(row, "ac"), Cell(row, "type"), Cell(row, "dice"), Cell(row, "attacks"), Cell(row, "damage"), HitPoints(row), Cell(row, "skills")],
                     Cell(row, "description"))),
             ];
             return allies.Concat(Enumerable.Repeat(new Ally(new string?[8], null), Math.Max(0, 2 - allies.Count)));
@@ -379,6 +394,10 @@
     private static string? Pair(string? first, string? second) =>
         !Written(first) && !Written(second) ? null : $"{(Written(first) ? first : "—")} / {(Written(second) ? second : "—")}";
 
+    /// <summary>Los PG actuales y, si se han escrito, los máximos.</summary>
+    private static string? HitPoints(IReadOnlyDictionary<string, string> row) =>
+        Written(Cell(row, "maxHp")) ? Pair(Cell(row, "hp"), Cell(row, "maxHp")) : Cell(row, "hp");
+
     private static string? Prefixed(string prefix, string? text) => Written(text) ? prefix + text : null;
 
     private static string? Named(IReadOnlyDictionary<string, string> row, string column) =>
@@ -398,6 +417,17 @@
 
     private static RenderFragment Wide(string label, string? value) =>
         @<div class="print-field basic-wide"><span class="print-label">@label</span> <span class="print-value">@value</span></div>;
+
+    /// <summary>Lo escrito en la tabla de PG de la armadura o del escudo; sin nada escrito, solo quedan las casillas.</summary>
+    private RenderFragment? Damage(string key, string? top)
+    {
+        var written = Join("; ", [.. Grid(key).Rows.Select(row =>
+        {
+            var points = Join(", ", Get($"{key}.{row.Key}.state"), Prefixed("daño ", Get($"{key}.{row.Key}.damage")));
+            return row.Key == "top" ? Join(": ", top, points) : Prefixed($"{row.Label}: ", points);
+        })]);
+        return written is null ? null : @<span class="print-value">@written</span>;
+    }
 
     private RenderFragment Supply(string label, string key, string? name, int boxes) =>
         @<div class="print-field basic-supply">

@@ -166,10 +166,14 @@ public sealed partial class AdvancedSheetTests(BrowserFixture browser) : IClassF
         Assert.True(problems.Length == 0, string.Join("; ", problems));
     }
 
-    /// <summary>Una ficha con lo que cabe en la hoja de papel: 5 armas, 16 habilidades, 30 objetos y 2 allegados.</summary>
+    /// <summary>
+    /// Una ficha con lo que cabe en la hoja de papel: 5 armas, 16 habilidades, 30 objetos y 2 allegados, con una armadura de cinco
+    /// filas de PG y un escudo de tres (el papel solo tiene casillas).
+    /// </summary>
     private static Character PaperSized()
     {
-        var sheet = SheetLayout.FieldKeys.Where(key => !key.StartsWith("supplies.names", StringComparison.Ordinal)).Aggregate(AdvancedSheet.Empty, (all, key) => all.With(key, "15"))
+        string[] unused = ["supplies.names", "armor.hp.1", "armor.hp.2", "armor.hp.3", "armor.hp.4", "armor.hp.5", "shield.hp.4", "shield.hp.3"];
+        var sheet = SheetLayout.FieldKeys.Where(key => !unused.Any(prefix => key.StartsWith(prefix, StringComparison.Ordinal))).Aggregate(AdvancedSheet.Empty, (all, key) => all.With(key, "15"))
             .With("family.background", "Hijo menor de un herrero, criado entre fuelles y deudas de juego.")
             .With("talents.talents", "Ambidiestro\nInfravisión\nOído agudo");
         foreach (var (list, count) in new[] { ("weapons", 4), ("ranged", 1), ("adjustedAc", 3), ("gear", 30), ("carriedCoins", 1), ("magicItems", 3), ("henchmen", 1), ("animals", 1) })
@@ -188,6 +192,9 @@ public sealed partial class AdvancedSheetTests(BrowserFixture browser) : IClassF
             Level = 3,
             HitPoints = 41,
             Honor = 17,
+            HonorDie = new HonorDie(6, 1),
+            Abilities = Enum.GetValues<Ability>().Aggregate(CharacterAbilities.Empty, (all, ability) => all.With(ability, new AbilityScore(15, 47))),
+            Equipment = "Cuerda de seda, tres antorchas y un saco vacío.",
             Notes = "Odia a los orcos y no se fía de los elfos.",
             Skills = [.. Enumerable.Range(1, 16).Select(i => new CharacterSkill($"habilidad-{i}", $"Habilidad número {i}", 20 + i))],
             Advanced = sheet,

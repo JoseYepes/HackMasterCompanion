@@ -2469,6 +2469,15 @@ html[data-theme="dark"] .dice-board {
   width: 3rem;
 }
 
+.basic-damage {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.basic-damage .print-value {
+  flex-basis: 100%;
+}
+
 .basic-side .print-list {
   table-layout: fixed;
 }
