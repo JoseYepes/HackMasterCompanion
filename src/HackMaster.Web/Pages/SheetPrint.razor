@@ -25,23 +25,45 @@ else
 
         <h1>Imprimir la ficha de @_character.Name</h1>
 
-        <p>Elige los apartados. En la ventana de impresión puedes mandarla a la impresora o guardarla como PDF. Lo que esté vacío sale con hueco para escribir a mano.</p>
+        <p>En la ventana de impresión puedes mandarla a la impresora o guardarla como PDF. Lo que esté vacío sale con hueco para escribir a mano.</p>
 
         <fieldset class="print-choices">
-            <legend>Apartados</legend>
-            @foreach (var section in SheetLayout.Sections)
-            {
-                <label class="sheet-check">
-                    <input type="checkbox" data-testid="print-choose-@section.Id" checked="@_chosen.Contains(section.Id)" @onchange="args => Choose(section.Id, args.Value is true)" />
-                    @section.Title
-                </label>
-            }
+            <legend>Hoja</legend>
+            <label class="sheet-check">
+                <input type="radio" name="print-sheet" value="sections" data-testid="print-sections" checked="@(!_basic)" @onchange="() => _basic = false" />
+                Por apartados
+            </label>
+            <label class="sheet-check">
+                <input type="radio" name="print-sheet" value="basic" data-testid="print-basic" checked="@_basic" @onchange="() => _basic = true" />
+                Hoja básica (dos caras)
+            </label>
         </fieldset>
 
+        @if (_basic)
+        {
+            <p class="section-note" data-testid="print-basic-help">Si hay muchos datos, ocupa más de dos páginas. Lo que no tiene sitio en esta hoja no sale: está en la ficha avanzada, por apartados.</p>
+        }
+        else
+        {
+            <fieldset class="print-choices">
+                <legend>Apartados</legend>
+                @foreach (var section in SheetLayout.Sections)
+                {
+                    <label class="sheet-check">
+                        <input type="checkbox" data-testid="print-choose-@section.Id" checked="@_chosen.Contains(section.Id)" @onchange="args => Choose(section.Id, args.Value is true)" />
+                        @section.Title
+                    </label>
+                }
+            </fieldset>
+        }
+
         <p class="suite-actions">
-            <button type="button" class="primary" data-testid="print-now" disabled="@(_chosen.Count == 0)" @onclick="PrintAsync">Imprimir</button>
-            <button type="button" data-testid="print-all" @onclick="() => _chosen.UnionWith(SheetLayout.Sections.Select(section => section.Id))">Marcar todos</button>
-            <button type="button" data-testid="print-written" @onclick="ChooseWritten">Solo lo escrito</button>
+            <button type="button" class="primary" data-testid="print-now" disabled="@(!_basic && _chosen.Count == 0)" @onclick="PrintAsync">Imprimir</button>
+            @if (!_basic)
+            {
+                <button type="button" data-testid="print-all" @onclick="() => _chosen.UnionWith(SheetLayout.Sections.Select(section => section.Id))">Marcar todos</button>
+                <button type="button" data-testid="print-written" @onclick="ChooseWritten">Solo lo escrito</button>
+            }
         </p>
 
         @if (_problem is not null)
@@ -53,12 +75,19 @@ else
     </div>
 
     <div class="sheet-print" data-testid="sheet-print">
-        @foreach (var section in SheetLayout.Sections.Where(section => _chosen.Contains(section.Id)))
+        @if (_basic)
         {
-            <section class="print-section" data-section="@section.Id" @key="section.Id">
-                <h2>@section.Title</h2>
-                <SheetView Section="section" Character="_character" Blanks="true" Books="@PlayerBooks.Of(Id)" />
-            </section>
+            <BasicSheetView Character="_character" />
+        }
+        else
+        {
+            @foreach (var section in SheetLayout.Sections.Where(section => _chosen.Contains(section.Id)))
+            {
+                <section class="print-section" data-section="@section.Id" @key="section.Id">
+                    <h2>@section.Title</h2>
+                    <SheetView Section="section" Character="_character" Blanks="true" Books="@PlayerBooks.Of(Id)" />
+                </section>
+            }
         }
     </div>
 }
@@ -68,6 +97,7 @@ else
     private Character? _character;
     private string? _problem;
     private bool _notFound;
+    private bool _basic;
 
     [Parameter]
     public string Id { get; set; } = string.Empty;

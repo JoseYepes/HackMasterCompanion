@@ -2424,6 +2424,78 @@ html[data-theme="dark"] .dice-board {
   border: 1px solid var(--line);
 }
 
+/* Hoja básica de dos caras (F012) */
+
+.basic-side h3 {
+  margin: 0.5rem 0 0.25rem;
+}
+
+.basic-side .print-fields {
+  gap: 0.125rem 0.75rem;
+}
+
+.basic-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0 1rem;
+}
+
+.basic-columns > div {
+  min-width: 0;
+}
+
+.basic-wide,
+.basic-supply {
+  flex-basis: 100%;
+}
+
+.basic-side .print-table {
+  width: calc(100% - 1px);
+  border-collapse: collapse;
+}
+
+.basic-side .print-table th,
+.basic-side .print-table td {
+  height: 1.7em;
+  padding: 0 0.25rem;
+}
+
+.basic-side abbr {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.basic-abilities th {
+  width: 3rem;
+}
+
+.basic-side .print-list {
+  table-layout: fixed;
+}
+
+.basic-side .basic-score {
+  min-width: 3.5rem;
+  text-align: center;
+}
+
+.basic-side .print-skills {
+  columns: 2 12rem;
+}
+
+.basic-boxes {
+  overflow-wrap: anywhere;
+}
+
+.basic-after {
+  margin-top: 0.375rem;
+}
+
+.basic-paragraph {
+  margin: 0 0 0.375rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 @page {
   size: A4;
   margin: 12mm;
@@ -2491,6 +2563,41 @@ html[data-theme="dark"] .dice-board {
   .table-scroll {
     overflow: visible;
     margin: 0;
+  }
+
+  .basic-side + .basic-side {
+    break-before: page;
+  }
+
+  .sheet-print .basic-side h2 {
+    margin-top: 0;
+  }
+
+  .basic-columns {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .basic-talents {
+    grid-template-columns: 1fr 2fr;
+  }
+
+  .basic-notes {
+    min-height: 12em;
+  }
+
+  .basic-side .print-value,
+  .basic-side .print-table td,
+  .basic-side .print-text,
+  .basic-side .print-skills {
+    font-size: 8.5pt;
+  }
+
+  .basic-side .print-drawing {
+    height: 4.5cm;
+  }
+
+  .basic-side .print-table tbody {
+    break-inside: auto;
   }
 
   .print-card,

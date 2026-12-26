@@ -15,10 +15,14 @@ añade a esta lista, no solo al historial de «Dónde estamos».
 **Cómo se sigue**: abrir la sesión en la carpeta `HackMasterApp`; si se abre en la de arriba, los comandos `/speckit-…` no
 aparecen. El plan, las tareas y el análisis van antes del código (en F021 se escribieron después).
 
-**Funcionalidades sin empezar**: F012, F025 y F026, en el orden de `docs/PRODUCTO.md`
+**Funcionalidades sin empezar**: F025 y F026, en el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**F011 (conjuntos y muchas habilidades en la ficha), fusionada (#73), sin entregar a los usuarios**: un conjunto es una línea más de la ficha, con una sola
+**F012 (hoja básica para imprimir), terminada en la rama `027-hoja-basica`, sin entregar a los usuarios**: en «Imprimir» se elige entre los apartados
+de la ficha avanzada y una hoja básica de dos caras A4, con los apartados de la «Hoja de pejota» y diseño propio (decisión del usuario; sin
+bibliotecas nuevas). Lo que la aplicación no guarda sale con hueco; si hay más armas, equipo o habilidades de los que caben, sigue en otra página.
+
+**F011 (conjuntos y muchas habilidades en la ficha), fusionada (#73) y comprobada en la web de pruebas, sin entregar a los usuarios**: un conjunto es una línea más de la ficha, con una sola
 maestría; se despliega para tirar cada habilidad, siempre con la mejor que tenga el personaje (decisión del usuario). La ficha guarda una copia
 del conjunto: los propios no cambian en ella aunque se cambien o se borren. Con más de 8 habilidades salen un filtro y el orden. Al crear un PJ se
 compran conjuntos y, con permiso del máster, habilidades de otra clase o sin su requisito (decisión del usuario). Las fichas pasan al formato 5.

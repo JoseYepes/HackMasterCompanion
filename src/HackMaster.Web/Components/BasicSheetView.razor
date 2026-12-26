@@ -1,0 +1,412 @@
+@* La hoja básica de dos caras para imprimir (F012): lo que guarda la ficha, escrito, y lo demás con hueco. De dónde sale
+   cada campo, en specs/027-hoja-basica/plan.md. *@
+@inject GameData Data
+
+<section class="basic-side">
+    <h2>@Character.Name</h2>
+    <div class="print-fields">
+        @Field("Personaje", Character.Name, 4)
+        @Field("Alineamiento", Character.Alignment)
+        @Field("Raza", Character.Race, 2)
+        @Field("Clase", Character.Class, 2)
+        @Field("Nivel", Character.Level?.ToString())
+        @Of("Jugador", "identity.player", 2)
+        @Of("Familia/clan", "family.clan.name", 2)
+        @Of("Tierra natal", "family.homeland", 2)
+        @Of("Dios protector", "identity.deity", 2)
+        @Field("Señor/patrón", null, 2)
+        @Of("Clase social", "family.socialClass")
+        @Of("Fecha de nacimiento", "family.birthDate")
+        @Of("Orden de nacimiento", "family.birthOrder")
+        @Of("N.º de hermanos", "family.siblings")
+        @Of("Sexo", "identity.sex")
+        @Of("Edad", "identity.age")
+        @Of("Altura", "identity.height")
+        @Of("Peso", "identity.weight")
+        @Of("Ojos", "identity.eyes")
+        @Of("Pelo", "identity.hair")
+        @Of("Mano hábil", "identity.handedness")
+        @Field("Apariencia", null, 4)
+        @Wide("Historia familiar", Get("family.background"))
+        @Wide("Rasgos y defectos", Get("talents.quirks"))
+    </div>
+
+    <h3>Características</h3>
+    <table class="print-table basic-abilities">
+        <tbody>
+            @foreach (var (ability, block) in AbilityBlocks)
+            {
+                <tr>
+                    <th scope="row"><abbr title="@block.Title">@ability</abbr></th>
+                    <td class="basic-score">@Character.Abilities[ability].ToString()</td>
+                    <td>
+                        <div class="print-fields">
+                            @foreach (var field in block.Fields)
+                            {
+                                @Of(field.Label, field.Key)
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+            <tr>
+                <th scope="row"><abbr title="Honor">HON</abbr></th>
+                <td class="basic-score">@Character.Honor</td>
+                <td>
+                    <div class="print-fields">
+                        @Of("Temporal", "honor.temporary")
+                        @Field("Dado de Honor", Character.HonorDie?.ToString())
+                        @Of("Fama", "abilities.com.fame")
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="basic-columns">
+        <div>
+            <h3>Movimiento</h3>
+            <div class="print-fields">
+                @Of("Tasa base", "movement.base")
+                @Of("Sin estorbo", "movement.unencumbered")
+                @foreach (var row in Grid("movement").Rows)
+                {
+                    @Field(row.Label, Pair(Get($"movement.{row.Key}.weight"), Get($"movement.{row.Key}.rate")))
+                }
+                @Of("Trote (×2)", "movement.jog")
+                @Field("Correr (×3)", null)
+                @Field("Correr (×4)", null)
+                @Field("Correr (×5)", null)
+                @Field("Melé: a dar", null)
+                @Field("a daño", null)
+            </div>
+            <h3>Armadura y puntos de golpe</h3>
+            <div class="print-fields">
+                @Of("CA", "armor.ac")
+                @if (Rows("adjustedAc").Count == 0)
+                {
+                    @Field("Sorprendido", null)
+                    @Field("Sin escudo", null)
+                    @Field("Por la espalda", null)
+                }
+                @foreach (var row in Rows("adjustedAc"))
+                {
+                    @Field($"CA {Cell(row, "when")}", Join(", ", Pair(Cell(row, "ac"), Cell(row, "otherAc")), Prefixed("contra ", Cell(row, "versus"))))
+                }
+                @Of("Cuerpo", "armor.body", 2)
+                @Of("Yelmo", "armor.helmet", 2)
+                @Of("Escudo", "armor.shield", 2)
+                @Of("Otra pieza", "armor.other", 2)
+                @Field("PG", Character.HitPoints?.ToString())
+                @Of("PG actuales", "hp.current")
+                @Of("Ajuste por CON", "hp.conAdjustment")
+                @Of("DG", "hp.dice")
+                @Field("Heridas", null, 4)
+            </div>
+        </div>
+        <div>
+            <h3>Tiradas de salvación</h3>
+            <table class="print-table">
+                <thead><tr><td></td><th scope="col" class="basic-score">Modif.</th><th scope="col" class="basic-score">Salvar</th></tr></thead>
+                <tbody>
+                    @foreach (var row in Grid("saves").Rows)
+                    {
+                        <tr>
+                            <th scope="row">@row.Label</th>
+                            <td class="basic-score">@Get($"saves.{row.Key}.modifier")</td>
+                            <td class="basic-score">@Get($"saves.{row.Key}.target")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div class="print-fields basic-after">
+                <div class="print-field basic-supply"><span class="print-label">PG armadura</span> @Boxes(24)</div>
+                <div class="print-field basic-supply"><span class="print-label">PG escudo</span> @Boxes(16)</div>
+            </div>
+        </div>
+    </div>
+
+    <h3>Combate</h3>
+    <table class="print-table print-list" data-list="basic-weapons">
+        <thead>
+            <tr>
+                <th scope="col" style="width: 24%">Arma</th>
+                <th scope="col" style="width: 12%">Aj. dar/daño</th>
+                <th scope="col" style="width: 11%">Alcances</th>
+                <th scope="col" style="width: 7%">Vel.</th>
+                <th scope="col" style="width: 7%">Tipo</th>
+                <th scope="col" style="width: 7%">Peso</th>
+                <th scope="col" style="width: 18%">Daño D/P/M/G/E</th>
+                <th scope="col" style="width: 14%">Aj. por armadura del enemigo</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Filled(Weapons, 5))
+            {
+                <tr>
+                    <td>@Cell(row, "name")</td>
+                    <td>@Pair(Cell(row, "hit"), Cell(row, "damageBonus"))</td>
+                    <td>@Cell(row, "range")</td>
+                    <td>@Cell(row, "speed")</td>
+                    <td>@Cell(row, "type")</td>
+                    <td>@Cell(row, "weight")</td>
+                    <td>@Cell(row, "damage")</td>
+                    <td></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <div class="print-fields basic-after">
+        @Wide("Ataques especiales", Join("; ", [.. Weapons.Select(row => Named(row, "special"))]))
+        @Field("Munición", Join("; ", [.. Rows("ranged").Select(row => Named(row, "ammo"))]), 4)
+        <div class="print-field">@Boxes(20)</div>
+    </div>
+
+    <div class="basic-columns basic-talents">
+        <div>
+            <h3>Talentos</h3>
+            <div class="print-text">@Join("\n", Get("talents.talents"), Prefixed("Idiomas: ", Get("talents.languages")), Prefixed("Competencias: ", Get("talents.proficiencies")))</div>
+        </div>
+        <div>
+            <h3>Habilidades</h3>
+            <ul class="print-skills" data-list="basic-skills">
+                @foreach (var skill in SheetSkill.All(Character, Data))
+                {
+                    <li>@skill.Summary</li>
+                }
+                @for (var i = Character.Skills.Count; i < 16; i++)
+                {
+                    <li class="print-blank"></li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="print-fields basic-after">
+        <span class="print-field">☐ Apto para torneos</span>
+        @Field("Máster", null, 3)
+        @Field("N.º de la HMGMA", null)
+        @Field("N.º de revisión", null)
+    </div>
+</section>
+
+<section class="basic-side">
+    <h2>@Character.Name (reverso)</h2>
+    <h3>Equipo</h3>
+    @if (Written(Character.Equipment))
+    {
+        <p class="basic-paragraph">@Character.Equipment</p>
+    }
+    <table class="print-table print-list" data-list="basic-gear">
+        <thead>
+            <tr>
+                @for (var i = 0; i < GearColumns; i++)
+                {
+                    <th scope="col" style="width: 18%">Objeto</th>
+                    <th scope="col" style="width: 9%">Lugar</th>
+                    <th scope="col" style="width: 6%">Peso</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                var gear = Rows("gear");
+                var lines = Math.Max(10, (gear.Count + GearColumns - 1) / GearColumns);
+            }
+            @for (var line = 0; line < lines; line++)
+            {
+                <tr>
+                    @for (var column = 0; column < GearColumns; column++)
+                    {
+                        var item = gear.ElementAtOrDefault((column * lines) + line) ?? BlankRow;
+                        <td>@Cell(item, "item")</td>
+                        <td>@Cell(item, "place")</td>
+                        <td>@Cell(item, "weight")</td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="basic-columns">
+        <div>
+            <h3>Suministros</h3>
+            <div class="print-fields">
+                @Supply("Agua/vino", "water", null, 30)
+                @Supply("Raciones", "rations1", Get("supplies.names.rations1"), 30)
+                @if (new[] { "supplies.names.rations2", "supplies.rations2.weeks", "supplies.rations2.days" }.Any(key => Written(Get(key))))
+                {
+                    @Supply("Raciones (2)", "rations2", Get("supplies.names.rations2"), 0)
+                }
+                @if (new[] { "supplies.names.other", "supplies.other.weeks", "supplies.other.days" }.Any(key => Written(Get(key))))
+                {
+                    @Supply("Otro", "other", Get("supplies.names.other"), 0)
+                }
+                <div class="print-field basic-supply"><span class="print-label">Pienso</span> @Boxes(20)</div>
+            </div>
+            <h3>Experiencia</h3>
+            <div class="print-fields">
+                @Of("Experiencia", "experience.points", 2)
+                @Of("Bonificación (%)", "experience.bonus")
+                @Of("Siguiente nivel", "experience.next")
+            </div>
+        </div>
+        <div>
+            <h3>Tesoro</h3>
+            <div class="print-fields">
+                @Wide("Monedas", Join("\n", CoinLines("Lleva", "carriedCoins"), CoinLines("Guardado", "storedCoins"), CoinLines("Escondido", "hiddenCoins")))
+                @Wide("Gemas", Get("treasure.gems"))
+                @Wide("Otros objetos de valor", Join("\n", Get("treasure.jewelry"), Get("treasure.art"), Get("treasure.other")))
+            </div>
+        </div>
+    </div>
+
+    <h3>Información miscelánea</h3>
+    <div class="print-text basic-notes">@Join("\n",
+        Character.Notes,
+        Prefixed("Objetos mágicos: ", Join("; ", [.. Rows("magicItems").Select(row => Join(", ", Cell(row, "name"), Cell(row, "aura"), Cell(row, "effects")))])),
+        Spells("Conjuros de mago", "mageSpells"),
+        Spells("Conjuros de clérigo", "clericSpells"),
+        Spells("Conjuros de druida", "druidSpells"),
+        Prefixed("Enemigos: ", Get("notes.enemies")),
+        Prefixed("Pistas: ", Get("notes.clues")),
+        Prefixed("Objetivos: ", Get("notes.goals")),
+        Prefixed("La Lista: ", Get("notes.list")))</div>
+
+    <div class="basic-columns">
+        <div>
+            <h3>Retrato</h3>
+            <div class="print-drawing"></div>
+        </div>
+        <div>
+            <h3>Enemistades hereditarias</h3>
+            <div class="print-text">@Join("\n", Get("family.feuds"), Get("family.enemies"))</div>
+        </div>
+    </div>
+
+    <h3>Allegados, compadres y compañeros animales</h3>
+    <table class="print-table print-list" data-list="basic-henchmen">
+        <thead>
+            <tr>
+                <th scope="col" style="width: 20%">Nombre</th>
+                <th scope="col" style="width: 6%">CA</th>
+                <th scope="col" style="width: 17%">Raza/clase</th>
+                <th scope="col" style="width: 9%">DG/nivel</th>
+                <th scope="col" style="width: 8%">N.º at.</th>
+                <th scope="col" style="width: 15%">Daño/efectos</th>
+                <th scope="col" style="width: 7%">PG</th>
+                <th scope="col" style="width: 18%">Aptitudes</th>
+            </tr>
+        </thead>
+        @foreach (var ally in Allies)
+        {
+            <tbody>
+                <tr>
+                    @foreach (var cell in ally.Cells)
+                    {
+                        <td>@cell</td>
+                    }
+                </tr>
+                <tr>
+                    <td colspan="8"><span class="print-label">Historia:</span> @ally.Story</td>
+                </tr>
+            </tbody>
+        }
+    </table>
+
+    <div class="print-fields basic-after">
+        @Wide("Última voluntad y testamento", null)
+    </div>
+</section>
+
+@code {
+    private const int GearColumns = 3;
+
+    private static readonly IReadOnlyDictionary<string, string> BlankRow = new Dictionary<string, string>();
+
+    /// <summary>Cada característica con sus ajustes, que ya define la ficha avanzada; la fama va con el Honor, como en el papel.</summary>
+    private static readonly IReadOnlyList<(Ability Ability, SheetFields Block)> AbilityBlocks =
+    [
+        .. new[] { Ability.FUE, Ability.DES, Ability.CON, Ability.INT, Ability.SAB, Ability.CAR }
+            .Zip(SheetLayout.Sections.Single(section => section.Id == "abilities").Blocks.OfType<SheetFields>()),
+        (Ability.ASP, new SheetFields("Aspecto (ASP)", [new("abilities.com.effect", "Efecto en otros")])),
+    ];
+
+    /// <summary>Un allegado o un animal: una fila de casillas y su historia.</summary>
+    private sealed record Ally(IReadOnlyList<string?> Cells, string? Story);
+
+    [Parameter, EditorRequired]
+    public Character Character { get; set; } = null!;
+
+    private AdvancedSheet Sheet => Character.Advanced ?? AdvancedSheet.Empty;
+
+    private IReadOnlyList<IReadOnlyDictionary<string, string>> Weapons => [.. Rows("weapons"), .. Rows("ranged")];
+
+    private IEnumerable<Ally> Allies
+    {
+        get
+        {
+            List<Ally> allies =
+            [
+                .. Rows("henchmen").Select(row => new Ally(
+                    [Cell(row, "name"), Cell(row, "ac"), Pair(Cell(row, "race"), Cell(row, "class")), Cell(row, "level"), Cell(row, "attacks"), Cell(row, "damage"), Cell(row, "hp"), Cell(row, "quirks")],
+                    Cell(row, "notes"))),
+                .. Rows("animals").Select(row => new Ally(
+                    [Cell(row, "name"), Cell(row, "ac"), Cell(row, "type"), Cell(row, "dice"), Cell(row, "attacks"), Cell(row, "damage"), Cell(row, "hp"), Cell(row, "skills")],
+                    Cell(row, "description"))),
+            ];
+            return allies.Concat(Enumerable.Repeat(new Ally(new string?[8], null), Math.Max(0, 2 - allies.Count)));
+        }
+    }
+
+    private static bool Written(string? text) => !string.IsNullOrWhiteSpace(text);
+
+    private string? Get(string key) => Sheet.Get(key);
+
+    private IReadOnlyList<IReadOnlyDictionary<string, string>> Rows(string list) => Sheet.Rows(list);
+
+    private static string? Cell(IReadOnlyDictionary<string, string> row, string column) => row.GetValueOrDefault(column);
+
+    private static SheetGrid Grid(string key) => SheetLayout.Sections.SelectMany(section => section.Blocks).OfType<SheetGrid>().Single(grid => grid.Key == key);
+
+    private static IEnumerable<IReadOnlyDictionary<string, string>> Filled(IReadOnlyList<IReadOnlyDictionary<string, string>> rows, int paperRows) =>
+        rows.Concat(Enumerable.Repeat(BlankRow, Math.Max(0, paperRows - rows.Count)));
+
+    /// <summary>Los textos escritos, unidos; nulo si no hay ninguno.</summary>
+    private static string? Join(string separator, params string?[] texts) =>
+        string.Join(separator, texts.Where(Written)) is { Length: > 0 } joined ? joined : null;
+
+    /// <summary>Dos valores de un mismo hueco; si falta uno, se nota cuál: «— / 12».</summary>
+    private static string? Pair(string? first, string? second) =>
+        !Written(first) && !Written(second) ? null : $"{(Written(first) ? first : "—")} / {(Written(second) ? second : "—")}";
+
+    private static string? Prefixed(string prefix, string? text) => Written(text) ? prefix + text : null;
+
+    private static string? Named(IReadOnlyDictionary<string, string> row, string column) =>
+        Written(Cell(row, column)) ? Join(": ", Cell(row, "name"), Cell(row, column)) : null;
+
+    private string? CoinLines(string label, string list) => Join("\n",
+        [.. Rows(list).Select(row => Prefixed($"{label}: ", Join(", ",
+            [.. new[] { "PC", "PP", "PE", "PO", "PPD", "PPt" }.Select(coin => Written(Cell(row, coin)) ? $"{Cell(row, coin)} {coin}" : null), Written(Cell(row, "place")) ? $"en {Cell(row, "place")}" : null])))]);
+
+    private string? Spells(string label, string list) => Prefixed($"{label}: ", Join("; ",
+        [.. Rows(list).Select(row => Join(", ", Cell(row, "name"), Prefixed("nivel ", Cell(row, "level")), Prefixed("memorizados: ", Cell(row, "memorized"))))]));
+
+    private RenderFragment Of(string label, string key, int weight = 1) => Field(label, Get(key), weight);
+
+    private static RenderFragment Field(string label, string? value, int weight = 1) =>
+        @<div class="print-field" style="flex-grow: @weight"><span class="print-label">@label</span> <span class="print-value">@value</span></div>;
+
+    private static RenderFragment Wide(string label, string? value) =>
+        @<div class="print-field basic-wide"><span class="print-label">@label</span> <span class="print-value">@value</span></div>;
+
+    private RenderFragment Supply(string label, string key, string? name, int boxes) =>
+        @<div class="print-field basic-supply">
+            <span class="print-label">@label</span>
+            <span class="print-value">@Join(", ", name, Prefixed("semanas: ", Get($"supplies.{key}.weeks")), Prefixed("días: ", Get($"supplies.{key}.days")))</span>
+            @Boxes(boxes)
+        </div>;
+
+    /// <summary>Casillas para tachar a mano, en grupos de cinco.</summary>
+    private static RenderFragment Boxes(int count) =>
+        @<span class="basic-boxes" aria-hidden="true">@string.Join(' ', Enumerable.Repeat('☐', count).Chunk(5).Select(group => new string(group)))</span>;
+}
