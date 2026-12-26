@@ -9,13 +9,14 @@ JSON. CORS solo para el origen de GitHub Pages y `http://localhost:*`.
 |---|---|
 | 401 | sin token, token caducado o firma, emisor o audiencia incorrectos |
 | 403 | correo no invitado (`{ "error": "not-invited" }`), o ruta de administración sin ser administrador |
-| 400 | JSON no válido, `id` distinto del de la ruta, tipo desconocido, o sin `If-Match` ni `If-None-Match: *` |
+| 400 | JSON no válido, `id` distinto del de la ruta, tipo desconocido, o sin `If-Match` ni `If-None-Match: *`; o una ficha en un formato anterior al que ya hay en la nube (`{ "error": "older-version" }`, F020) |
 | 409 | `If-Match` no coincide, o ya existe con `If-None-Match: *`; el cuerpo es el documento de la nube |
 | 413 | documento mayor de 2 MB una vez guardado (se cuentan los bytes en UTF-8) |
 | 503 | Cosmos no responde o cuota agotada (`{ "error": "unavailable" }`) |
 
 ## `GET /api/me`
-200 `{ "name": "…", "email": "…", "isAdmin": false }`.
+200 `{ "name": "…", "email": "…", "isAdmin": false, "role": "player", "suggestions": true }`. `role` es `player`, `master` o `admin`
+(F015); `isAdmin` se queda para las aplicaciones sin actualizar. `suggestions` dice si hay buzón (F021).
 
 ## `GET /api/data?since={segundos Unix}`
 200 `{ "items": [Doc…], "serverTime": 1795000000 }`. `serverTime` es la hora de la base de datos
@@ -34,8 +35,20 @@ Cabecera `If-Match: {etag}` o `If-None-Match: *` si es nuevo. Cuerpo: `Doc` sin 
 ## `DELETE /api/account`
 Borra todos los documentos de `userdata` de la cuenta. 204. La exportación no incluye las marcas de borrado.
 
+## `GET /api/shared-characters` (F015)
+Solo máster y administrador; si no, 403 `{ "error": "not-master" }`. 200 `[{ id, owner, schemaVersion, updatedAt, payload }]`:
+las fichas de otras cuentas cuyo contenido tiene `"sharedWithMaster": true`. La API apunta esa marca y el nombre de la
+cuenta al guardar la ficha (`shared`, `ownerName`); lo que mande el cliente en esos campos se ignora.
+
+## `POST /api/suggestions` (F021)
+`{ id, text, screen, version, withName, image }`; `id`, 32 cifras hexadecimales; `image`, un JPEG en base 64 o nada. Los límites están en
+`Suggestion` (dominio). 204 si ha llegado a GitHub, también si el mismo `id` ya había llegado. 400 no válida; 409
+`in-progress`, el mismo `id` sigue en marcha; 413 demasiado grande; 429 `too-many`, más de 5 en una hora; 503 `suggestions-closed`, no hay
+buzón o su clave no vale, o `unavailable`.
+
 ## Administración (solo las cuentas de `ADMIN_ACCOUNT_IDS`, por su `oid`; nunca por el correo)
-- `GET /api/invitations` → 200 `[{ email, invitedAt }]`
-- `PUT /api/invitations/{email}` → 204
+- `GET /api/invitations` → 200 `[{ email, invitedAt, role }]`
+- `PUT /api/invitations/{email}?role=player|master` → 204. Si ya estaba invitado, solo cambia el rol; sin `role`,
+  conserva el que tuviera (jugador si es nuevo). Otro rol, 400 `{ "error": "invalid-role" }`
 - `DELETE /api/invitations/{email}` → 204. Las sesiones abiertas reciben 403 en la siguiente
   petición.

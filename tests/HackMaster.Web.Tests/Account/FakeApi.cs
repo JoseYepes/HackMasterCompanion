@@ -19,6 +19,9 @@ public sealed class FakeApi : HttpMessageHandler
 
     public List<string?> Bodies { get; } = [];
 
+    /// <summary>Como una API anterior a F024: rechaza los libros con un 400.</summary>
+    public bool RejectsBooks { get; set; }
+
     public bool Offline { get; set; }
 
     public bool Down { get; set; }
@@ -26,6 +29,15 @@ public sealed class FakeApi : HttpMessageHandler
     public bool Invited { get; set; } = true;
 
     public bool IsAdmin { get; set; }
+
+    /// <summary>Rol que dice la API; nulo, como una API anterior a los roles (F015).</summary>
+    public string? Role { get; set; }
+
+    /// <summary>Si dice que tiene buzón de sugerencias; nulo, como una API anterior a F021.</summary>
+    public bool? Suggestions { get; set; }
+
+    /// <summary>Lo que responde al recibir una sugerencia.</summary>
+    public (int Status, string? Error) SuggestionAnswer { get; set; } = (204, null);
 
     public long ServerTime { get; set; } = 1000;
 
@@ -86,7 +98,13 @@ public sealed class FakeApi : HttpMessageHandler
         switch (request.Method.Method, path)
         {
             case ("GET", "/api/me"):
-                return Json(HttpStatusCode.OK, new JsonObject { ["name"] = "Ana", ["email"] = "ana@pruebas.example", ["isAdmin"] = IsAdmin });
+                return Json(HttpStatusCode.OK, new JsonObject { ["name"] = "Ana", ["email"] = "ana@pruebas.example", ["isAdmin"] = IsAdmin, ["role"] = Role, ["suggestions"] = Suggestions });
+            case ("POST", "/api/suggestions"):
+                return SuggestionAnswer.Error is { } error
+                    ? Json((HttpStatusCode)SuggestionAnswer.Status, new JsonObject { ["error"] = error })
+                    : new HttpResponseMessage((HttpStatusCode)SuggestionAnswer.Status);
+            case ("GET", "/api/shared-characters"):
+                return Role is "master" or "admin" ? Json(HttpStatusCode.OK, new JsonArray([.. Docs.Values.Select(Shared)])) : Json(HttpStatusCode.Forbidden, new JsonObject { ["error"] = "not-master" });
             case ("GET", "/api/data"):
                 DuringPull?.Invoke();
                 DuringPull = null;
@@ -107,6 +125,11 @@ public sealed class FakeApi : HttpMessageHandler
         if (request.Method == HttpMethod.Put && path.StartsWith("/api/data/", StringComparison.Ordinal))
         {
             var id = Uri.UnescapeDataString(path["/api/data/".Length..]);
+            if (RejectsBooks && id.StartsWith("book:", StringComparison.Ordinal))
+            {
+                return Json(HttpStatusCode.BadRequest, new JsonObject { ["error"] = "invalid" });
+            }
+
             var doc = JsonNode.Parse(body!)!.AsObject();
             var ifMatch = request.Headers.TryGetValues("If-Match", out var match) ? match.Single() : null;
             var create = request.Headers.TryGetValues("If-None-Match", out var none) && none.Single() == "*";
@@ -114,6 +137,12 @@ public sealed class FakeApi : HttpMessageHandler
             if ((create && current is not null) || (!create && current?["etag"]?.GetValue<string>() != ifMatch))
             {
                 return current is null ? Json(HttpStatusCode.Conflict, new JsonObject { ["error"] = "conflict" }) : Json(HttpStatusCode.Conflict, Public(current));
+            }
+
+            if (current is not null && !doc["deleted"]!.GetValue<bool>() && !current["deleted"]!.GetValue<bool>()
+                && doc["schemaVersion"]!.GetValue<int>() < current["schemaVersion"]!.GetValue<int>())
+            {
+                return Json(HttpStatusCode.BadRequest, new JsonObject { ["error"] = "older-version" });
             }
 
             doc["etag"] = NextETag();
@@ -128,6 +157,13 @@ public sealed class FakeApi : HttpMessageHandler
         }
 
         return new HttpResponseMessage(HttpStatusCode.NotFound);
+    }
+
+    private static JsonObject Shared(JsonObject doc)
+    {
+        var copy = Public(doc);
+        copy["owner"] = "Bo";
+        return copy;
     }
 
     private static JsonObject Public(JsonObject doc)

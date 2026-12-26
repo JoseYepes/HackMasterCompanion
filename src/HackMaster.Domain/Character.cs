@@ -144,6 +144,17 @@ public sealed record Character
 
     public string? Notes { get; init; }
 
+    /// <summary>Apartados del libro de registro que no están en la ficha normal (F020); nulo si no hay nada escrito.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AdvancedSheet? Advanced { get; init; }
+
+    /// <summary>
+    /// Su dueño la comparte con el máster, que la ve sin poder cambiarla (F015). Solo se escribe si es
+    /// verdadero: las fichas de antes no cambian.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SharedWithMaster { get; init; }
+
     public required DateTimeOffset CreatedAt { get; init; }
 
     public required DateTimeOffset UpdatedAt { get; init; }
@@ -202,12 +213,16 @@ public sealed record Character
         return problems;
     }
 
-    /// <summary>Copia independiente con otro identificador y «(copia)» al final del nombre (FR-005).</summary>
+    /// <summary>
+    /// Copia independiente con otro identificador y «(copia)» al final del nombre (FR-005). No se
+    /// comparte hasta que lo elija su dueño (F015).
+    /// </summary>
     public Character Duplicate(string newId, DateTimeOffset now) => this with
     {
         Id = newId,
         Name = $"{Name} (copia)",
         Skills = [.. Skills],
+        SharedWithMaster = false,
         CreatedAt = now,
         UpdatedAt = now,
     };

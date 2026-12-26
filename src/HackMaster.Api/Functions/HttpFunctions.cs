@@ -1,5 +1,6 @@
 using System.Net;
 using HackMaster.Api.Auth;
+using HackMaster.Domain;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
 
@@ -40,6 +41,25 @@ public sealed class HttpFunctions(DataApi api, Cors cors)
     public Task<HttpResponseData> DeleteAccount([HttpTrigger(AuthorizationLevel.Anonymous, "delete", "options", Route = "account")] HttpRequestData req) =>
         HandleAsync(req, () => api.DeleteAccountAsync(Auth(req), req.FunctionContext.CancellationToken));
 
+    [Function("SharedCharacters")]
+    public Task<HttpResponseData> SharedCharacters([HttpTrigger(AuthorizationLevel.Anonymous, "get", "options", Route = "shared-characters")] HttpRequestData req) =>
+        HandleAsync(req, () => api.SharedCharactersAsync(Auth(req), req.FunctionContext.CancellationToken));
+
+    [Function("Suggestions")]
+    public Task<HttpResponseData> Suggestions([HttpTrigger(AuthorizationLevel.Anonymous, "post", "options", Route = "suggestions")] HttpRequestData req) =>
+        HandleAsync(req, async () =>
+        {
+            // Sin token o si es demasiado grande, ni se lee.
+            var auth = Auth(req);
+            if (auth is not null && long.TryParse(Header(req, "Content-Length"), out var length) && length > Suggestion.MaxBodyChars)
+            {
+                return new ApiResult(413, """{"error":"too-large"}""");
+            }
+
+            var body = auth is null ? null : await req.ReadAsStringAsync();
+            return await api.SuggestAsync(auth, body, req.FunctionContext.CancellationToken);
+        });
+
     [Function("Invitations")]
     public Task<HttpResponseData> Invitations([HttpTrigger(AuthorizationLevel.Anonymous, "get", "options", Route = "invitations")] HttpRequestData req) =>
         HandleAsync(req, () => api.ListInvitationsAsync(Auth(req), req.FunctionContext.CancellationToken));
@@ -51,7 +71,7 @@ public sealed class HttpFunctions(DataApi api, Cors cors)
             var address = Uri.UnescapeDataString(email);
             var ct = req.FunctionContext.CancellationToken;
             return req.Method.Equals("PUT", StringComparison.OrdinalIgnoreCase)
-                ? api.InviteAsync(Auth(req), address, ct)
+                ? api.InviteAsync(Auth(req), address, Query(req, "role"), ct)
                 : api.UninviteAsync(Auth(req), address, ct);
         });
 

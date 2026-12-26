@@ -2,6 +2,7 @@ using System.Net.Mail;
 using System.Text.Json;
 using HackMaster.Api.Auth;
 using HackMaster.Api.Storage;
+using HackMaster.Domain;
 using HackMaster.Domain.Sync;
 using Microsoft.Azure.Cosmos;
 
@@ -22,10 +23,13 @@ public sealed record DocDto(
 
 /// <summary>
 /// Lo que hace cada ruta de la API (contracts/api.md). Comprueba el token y la invitación en cada
-/// petición y solo toca la partición de la cuenta del token (FR-003, FR-008).
+/// petición y solo toca la partición de la cuenta del token (FR-003, FR-008), salvo las fichas que otras
+/// cuentas comparten con el máster, que solo se leen (F015).
 /// </summary>
-public sealed class DataApi(TokenValidator tokens, CosmosStore store, ApiSettings settings)
+public sealed class DataApi(TokenValidator tokens, CosmosStore store, ApiSettings settings, SuggestionBox? suggestions = null, TimeProvider? time = null)
 {
+    private readonly SuggestionLimiter _limiter = new(time ?? TimeProvider.System);
+
     /// <summary>Tamaño máximo del documento: Cosmos admite 2 MB y deja margen para los demás campos.</summary>
     public const int MaxPayloadChars = 2 * 1024 * 1024 - 64 * 1024;
 
@@ -34,8 +38,9 @@ public sealed class DataApi(TokenValidator tokens, CosmosStore store, ApiSetting
     public static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     public Task<ApiResult> MeAsync(string? authorization, CancellationToken ct = default) =>
-        WithAccountAsync(authorization, ct, (account, isAdmin) =>
-            Task.FromResult(Ok(new { name = account.Name, email = account.Email, isAdmin })));
+        WithAccountAsync(authorization, ct, (account, role) =>
+            // isAdmin se queda para las aplicaciones que aún no conocen los roles (F015).
+            Task.FromResult(Ok(new { name = account.Name, email = account.Email, isAdmin = role == AccountRole.Admin, role = AccountRoles.Id(role), suggestions = suggestions is not null })));
 
     public Task<ApiResult> GetDataAsync(string? authorization, long? since, CancellationToken ct = default) =>
         WithAccountAsync(authorization, ct, async (account, _) =>
@@ -86,9 +91,25 @@ public sealed class DataApi(TokenValidator tokens, CosmosStore store, ApiSetting
                 Deleted = doc.Deleted,
                 Payload = doc.Deleted ? null : doc.Payload,
             };
+            if (LocalDocs.IsSharedCharacter(new SyncDoc(doc.Id, doc.Kind, doc.SchemaVersion, doc.UpdatedAt, doc.Deleted, doc.Payload)))
+            {
+                cloud.Shared = true;
+                // Sin nombre, la cuenta se llama como su correo, y el correo no se enseña al máster.
+                cloud.OwnerName = account.Name.Contains('@', StringComparison.Ordinal) ? null : account.Name;
+            }
+
             if (System.Text.Encoding.UTF8.GetByteCount(JsonSerializer.Serialize(cloud, JsonOptions)) > MaxPayloadChars)
             {
                 return Error(413, "too-large");
+            }
+
+            // Una aplicación sin actualizar no conoce todo lo que guarda la nueva y lo borraría (F020, FR-009). Si
+            // además su versión es vieja, sigue el camino normal y recibe el conflicto.
+            if (!create && !doc.Deleted && doc.SchemaVersion < SyncKinds.CurrentVersion(doc.Kind)
+                && await store.GetAsync(account.AccountId, doc.Id, ct) is { Deleted: false } current
+                && current.ETag == ifMatch && current.SchemaVersion > doc.SchemaVersion)
+            {
+                return Error(400, "older-version");
             }
 
             var (outcome, saved) = await store.SaveAsync(cloud, create ? null : ifMatch, ct);
@@ -112,11 +133,77 @@ public sealed class DataApi(TokenValidator tokens, CosmosStore store, ApiSetting
             return new ApiResult(204);
         });
 
+    /// <summary>Fichas que otras cuentas comparten, para el máster y el administrador (F015).</summary>
+    public Task<ApiResult> SharedCharactersAsync(string? authorization, CancellationToken ct = default) =>
+        WithAccountAsync(authorization, ct, async (account, role) => role < AccountRole.Master
+            ? Error(403, "not-master")
+            : Ok((await store.ListSharedCharactersAsync(account.AccountId, ct))
+                .Select(d => new { id = d.Id, owner = d.OwnerName, schemaVersion = d.SchemaVersion, updatedAt = d.UpdatedAt, payload = d.Payload })));
+
+    /// <summary>Manda una sugerencia al repositorio privado (F021). Nunca lleva el correo ni el identificador de la cuenta.</summary>
+    public Task<ApiResult> SuggestAsync(string? authorization, string? body, CancellationToken ct = default) =>
+        WithAccountAsync(authorization, ct, async (account, _) =>
+        {
+            if (suggestions is null)
+            {
+                return Error(503, "suggestions-closed");
+            }
+
+            if (body is { Length: > Suggestion.MaxBodyChars })
+            {
+                return Error(413, "too-large");
+            }
+
+            Suggestion? suggestion;
+            try
+            {
+                suggestion = JsonSerializer.Deserialize<Suggestion>(body ?? "", JsonOptions);
+            }
+            catch (JsonException)
+            {
+                return Error(400, "invalid-json");
+            }
+
+            if (suggestion is null || suggestion.Problem() is not null)
+            {
+                return Error(400, "invalid-suggestion");
+            }
+
+            switch (_limiter.TryStart(account.AccountId, suggestion.Id))
+            {
+                case SuggestionTurn.InProgress:
+                    return Error(409, "in-progress");
+                case SuggestionTurn.AlreadySent:
+                    return new ApiResult(204);
+                case SuggestionTurn.TooMany:
+                    return Error(429, "too-many");
+            }
+
+            var outcome = SuggestionOutcome.Unavailable;
+            try
+            {
+                // Sin nombre, la cuenta se llama como su correo, y el correo no se manda.
+                var name = suggestion.WithName && !account.Name.Contains('@', StringComparison.Ordinal) ? account.Name : null;
+                outcome = await suggestions.SendAsync(suggestion, name, ct);
+            }
+            finally
+            {
+                _limiter.Finish(account.AccountId, suggestion.Id, outcome == SuggestionOutcome.Sent);
+            }
+
+            return outcome switch
+            {
+                SuggestionOutcome.Sent => new ApiResult(204),
+                SuggestionOutcome.Closed => Error(503, "suggestions-closed"),
+                _ => Error(503, "unavailable"),
+            };
+        });
+
     public Task<ApiResult> ListInvitationsAsync(string? authorization, CancellationToken ct = default) =>
         WithAdminAsync(authorization, ct, async _ =>
-            Ok((await store.ListInvitationsAsync(ct)).Select(i => new { email = i.Email, invitedAt = i.InvitedAt })));
+            Ok((await store.ListInvitationsAsync(ct)).Select(i => new { email = i.Email, invitedAt = i.InvitedAt, role = AccountRoles.Id(AccountRoles.Parse(i.Role)) })));
 
-    public Task<ApiResult> InviteAsync(string? authorization, string email, CancellationToken ct = default) =>
+    public Task<ApiResult> InviteAsync(string? authorization, string email, string? role = null, CancellationToken ct = default) =>
         WithAdminAsync(authorization, ct, async admin =>
         {
             if (!IsEmail(email))
@@ -124,7 +211,13 @@ public sealed class DataApi(TokenValidator tokens, CosmosStore store, ApiSetting
                 return Error(400, "invalid-email");
             }
 
-            await store.InviteAsync(email, admin.AccountId, ct);
+            // El administrador se fija en la configuración del servicio, nunca desde la web (F015).
+            if (role is not null && role != AccountRoles.Id(AccountRole.Player) && role != AccountRoles.Id(AccountRole.Master))
+            {
+                return Error(400, "invalid-role");
+            }
+
+            await store.InviteAsync(email, admin.AccountId, role is null ? null : AccountRoles.Parse(role), ct);
             return new ApiResult(204);
         });
 
@@ -138,7 +231,7 @@ public sealed class DataApi(TokenValidator tokens, CosmosStore store, ApiSetting
     private bool IsAdmin(AccountIdentity account) =>
         settings.AdminAccountIds.Contains(account.AccountId, StringComparer.OrdinalIgnoreCase);
 
-    private async Task<ApiResult> WithAccountAsync(string? authorization, CancellationToken ct, Func<AccountIdentity, bool, Task<ApiResult>> action)
+    private async Task<ApiResult> WithAccountAsync(string? authorization, CancellationToken ct, Func<AccountIdentity, AccountRole, Task<ApiResult>> action)
     {
         try
         {
@@ -148,13 +241,19 @@ public sealed class DataApi(TokenValidator tokens, CosmosStore store, ApiSetting
                 return Error(401, "unauthorized");
             }
 
-            var isAdmin = IsAdmin(account);
-            if (!isAdmin && !await store.IsInvitedAsync(account.Email, ct))
+            if (IsAdmin(account))
+            {
+                return await action(account, AccountRole.Admin);
+            }
+
+            if (await store.FindInvitationAsync(account.Email, ct) is not { } invitation)
             {
                 return Error(403, "not-invited");
             }
 
-            return await action(account, isAdmin);
+            // El administrador solo lo es por la configuración, diga lo que diga la invitación.
+            var role = AccountRoles.Parse(invitation.Role) == AccountRole.Master ? AccountRole.Master : AccountRole.Player;
+            return await action(account, role);
         }
         catch (CosmosException ex) when (ex.StatusCode == System.Net.HttpStatusCode.RequestEntityTooLarge)
         {
@@ -167,7 +266,7 @@ public sealed class DataApi(TokenValidator tokens, CosmosStore store, ApiSetting
     }
 
     private Task<ApiResult> WithAdminAsync(string? authorization, CancellationToken ct, Func<AccountIdentity, Task<ApiResult>> action) =>
-        WithAccountAsync(authorization, ct, (account, isAdmin) => isAdmin ? action(account) : Task.FromResult(Error(403, "not-admin")));
+        WithAccountAsync(authorization, ct, (account, role) => role == AccountRole.Admin ? action(account) : Task.FromResult(Error(403, "not-admin")));
 
     private static bool IsValidId(string id, string kind)
     {

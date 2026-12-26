@@ -26,6 +26,7 @@ builder.Services.AddSingleton<PlayerSuites>();
 // Fichas de PJ, guardadas en IndexedDB (F004).
 builder.Services.AddSingleton<IndexedStore>();
 builder.Services.AddSingleton<PlayerCharacters>();
+builder.Services.AddSingleton<PlayerBooks>();
 
 // Cuentas y sincronización (F006). Los valores de wwwroot/appsettings.json son públicos; sin
 // ellos la aplicación funciona como antes, solo con los datos del dispositivo (FR-012).

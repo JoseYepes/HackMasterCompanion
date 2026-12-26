@@ -1,0 +1,258 @@
+@page "/sugerencias"
+@using System.Reflection
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.JSInterop
+@implements IDisposable
+@inject IServiceProvider Services
+@inject IJSRuntime JS
+
+<NavigationLock OnBeforeInternalNavigation="ConfirmLeaveAsync" ConfirmExternalNavigation="@IsDirty" />
+
+<PageTitle>Sugerencias · @AppInfo.Name</PageTitle>
+
+<h1>Sugerencias</h1>
+
+<p>¿Falla algo o echas algo de menos? Cuéntalo aquí para mejorar la aplicación.</p>
+
+@if (_sync is null or { State: AccountState.NotConfigured })
+{
+    <p class="section-note" data-testid="suggestion-closed">Aquí no se puede iniciar sesión, y hace falta para enviar sugerencias.</p>
+}
+else if (_sync.State == AccountState.SignedOut)
+{
+    <p data-testid="suggestion-sign-in">Para enviar una sugerencia tienes que iniciar sesión con una cuenta invitada.</p>
+    <p class="suite-actions"><button type="button" class="primary" @onclick="_sync.SignInAsync">Iniciar sesión</button></p>
+}
+else if (_sync.State == AccountState.NotInvited)
+{
+    <p data-testid="suggestion-not-invited">Tu cuenta no está invitada, y solo las cuentas invitadas pueden enviar sugerencias.</p>
+}
+else if (_sent)
+{
+    <p role="status" data-testid="suggestion-sent">Sugerencia enviada. ¡Gracias!</p>
+    <p class="suite-actions"><button type="button" @onclick="Restart">Escribir otra</button></p>
+}
+else if (!_sync.CanSuggest && !IsDirty)
+{
+    <p class="section-note" role="status" data-testid="suggestion-closed">
+        @(_sync.State == AccountState.Connecting ? "Conectando con tu cuenta…" : "El buzón no está disponible ahora mismo. Prueba más tarde.")
+    </p>
+}
+else
+{
+    <div class="suggestion-form">
+        <label for="suggestion-text">Tu sugerencia</label>
+        <textarea id="suggestion-text" rows="7" maxlength="@Suggestion.MaxTextLength" data-testid="suggestion-text" disabled="@_busy" value="@_text" @oninput="args => { _text = args.Value?.ToString() ?? string.Empty; _problem = null; }"></textarea>
+
+        <label for="suggestion-image">Captura (opcional)</label>
+        <InputFile id="suggestion-image" accept="image/*" data-testid="suggestion-image" disabled="@_busy" OnChange="ChooseImageAsync" @key="_inputKey" />
+        @if (_reading)
+        {
+            <p role="status">Preparando la captura…</p>
+        }
+        @if (_image is not null)
+        {
+            <img class="suggestion-preview" alt="Captura que se va a enviar" data-testid="suggestion-preview" src="data:image/jpeg;base64,@Convert.ToBase64String(_image)" />
+            <p class="suite-actions"><button type="button" data-testid="suggestion-image-remove" disabled="@_busy" @onclick="RemoveImage">Quitar la captura</button></p>
+        }
+
+        @if (HasName)
+        {
+        <label class="character-share">
+            <input type="checkbox" data-testid="suggestion-name" disabled="@_busy" checked="@_withName" @onchange="args => _withName = args.Value is true" />
+            Decir quién soy (@_sync.Name)
+        </label>
+        }
+
+        <div class="section-note" data-testid="suggestion-details">
+            <p>
+                Se envían el texto, la captura si la adjuntas, la pantalla de la que vienes (@(Screen.Length == 0 ? "inicio" : Screen)), la
+                versión de la aplicación y la fecha. Tu correo no se envía@(HasName ? ", y tu nombre solo si marcas la casilla" : ", ni tu nombre").
+            </p>
+            <p>
+                Llega a un repositorio privado de GitHub. Lo leen el administrador y la inteligencia artificial que le ayuda a desarrollar la
+                aplicación. No escribas ni enseñes en la captura datos personales. <a href="privacidad">Privacidad</a>
+            </p>
+        </div>
+
+        @if (_problem is not null)
+        {
+            <p class="dice-error" role="alert" data-testid="suggestion-problem">@_problem</p>
+        }
+
+        <p class="suite-actions">
+            <button type="button" class="primary" data-testid="suggestion-send" disabled="@(_busy || _reading)" @onclick="SendAsync">@(_busy ? "Enviando…" : "Enviar")</button>
+        </p>
+    </div>
+}
+
+@code {
+    /// <summary>Lado mayor de la captura al enviarla: se lee bien y ocupa poco.</summary>
+    private const int MaxSide = 1600;
+
+    /// <summary>El navegador no avisa si no puede abrir una imagen: pasado este tiempo, se da por ilegible.</summary>
+    private static readonly TimeSpan ReadTimeout = TimeSpan.FromSeconds(15);
+
+    private IAccountSync? _sync;
+    /// <summary>Lo último que se intentó enviar: si no cambia, el reintento lleva el mismo identificador.</summary>
+    private Suggestion? _last;
+    private string? _accountId;
+    private string _text = string.Empty;
+    private byte[]? _image;
+    private bool _withName;
+    private bool _reading;
+    private bool _busy;
+    private bool _sent;
+    private int _inputKey;
+    private string? _problem;
+
+    /// <summary>Pantalla desde la que se ha pulsado el enlace.</summary>
+    [SupplyParameterFromQuery(Name = "desde")]
+    public string? From { get; set; }
+
+    /// <summary>Reduce la imagen elegida y la pasa a JPEG, lo que quita sus datos ocultos; las pruebas ponen otra.</summary>
+    [Parameter]
+    public Func<IBrowserFile, Task<byte[]>> ReadImageAsync { get; set; } = ReadReducedAsync;
+
+    /// <summary>Una cuenta sin nombre se llama como su correo, y el correo no se envía.</summary>
+    private bool HasName => _sync?.Name is { Length: > 0 } name && !name.Contains('@', StringComparison.Ordinal);
+
+    private string Screen => Suggestion.ScreenFrom(From);
+
+    private bool IsDirty => !_sent && (!string.IsNullOrWhiteSpace(_text) || _image is not null);
+
+    /// <summary>Versión publicada: el principio del commit con el que se compiló, si se sabe.</summary>
+    internal static string AppVersion
+    {
+        get
+        {
+            var version = typeof(App).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+');
+            return version is [_, { Length: >= 7 } commit, ..] ? commit[..7] : "desconocida";
+        }
+    }
+
+    private static string NewId() => Guid.NewGuid().ToString("N");
+
+    protected override void OnInitialized()
+    {
+        _sync = Services.GetService(typeof(IAccountSync)) as IAccountSync;
+        if (_sync is not null)
+        {
+            _accountId = _sync.AccountId;
+            _sync.Changed += OnSyncChanged;
+        }
+    }
+
+    private static async Task<byte[]> ReadReducedAsync(IBrowserFile file)
+    {
+        var reduced = await file.RequestImageFileAsync("image/jpeg", MaxSide, MaxSide).AsTask().WaitAsync(ReadTimeout);
+        using var content = new MemoryStream();
+        await using var stream = reduced.OpenReadStream(Suggestion.MaxImageBytes);
+        await stream.CopyToAsync(content);
+        return content.ToArray();
+    }
+
+    private async Task ChooseImageAsync(InputFileChangeEventArgs args)
+    {
+        _problem = null;
+        _image = null;
+        _reading = true;
+        try
+        {
+            if (!args.File.ContentType.StartsWith("image/", StringComparison.Ordinal))
+            {
+                _problem = "Ese archivo no es una imagen.";
+                return;
+            }
+
+            _image = await ReadImageAsync(args.File);
+        }
+        catch (Exception ex) when (ex is IOException or JSException or TimeoutException or InvalidOperationException)
+        {
+            _problem = "No se ha podido leer esa imagen. Prueba con una captura en PNG o JPEG.";
+        }
+        finally
+        {
+            _reading = false;
+            if (_image is null)
+            {
+                _inputKey++;
+            }
+        }
+    }
+
+    private void RemoveImage()
+    {
+        _image = null;
+        _problem = null;
+        _inputKey++;
+    }
+
+    private async Task SendAsync()
+    {
+        if (_busy || _sync is null)
+        {
+            return;
+        }
+
+        // Con otro contenido es otro envío: si no, llegaría la captura o el texto de antes.
+        var text = _text.Trim();
+        var same = _last is not null && _last.Text == text && _last.WithName == _withName && ReferenceEquals(_last.Image, _image);
+        var suggestion = new Suggestion(same ? _last!.Id : NewId(), text, Screen, AppVersion, _withName && HasName, _image);
+        _problem = suggestion.Problem();
+        if (_problem is not null)
+        {
+            return;
+        }
+
+        _last = suggestion;
+        _busy = true;
+        try
+        {
+            _problem = await _sync.SuggestAsync(suggestion);
+            _sent = _problem is null;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void Restart()
+    {
+        _last = null;
+        _text = string.Empty;
+        _image = null;
+        _withName = false;
+        _sent = false;
+        _inputKey++;
+    }
+
+    private async Task ConfirmLeaveAsync(LocationChangingContext context)
+    {
+        if (IsDirty && !await JS.InvokeAsync<bool>("confirm", "La sugerencia no se ha enviado. ¿Salir y perderla?"))
+        {
+            context.PreventNavigation();
+        }
+    }
+
+    private void OnSyncChanged() => InvokeAsync(() =>
+    {
+        if (_sync!.AccountId != _accountId)
+        {
+            // El permiso para dar el nombre era de la otra cuenta.
+            _accountId = _sync.AccountId;
+            _withName = false;
+        }
+
+        StateHasChanged();
+    });
+
+    public void Dispose()
+    {
+        if (_sync is not null)
+        {
+            _sync.Changed -= OnSyncChanged;
+        }
+    }
+}

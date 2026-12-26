@@ -1,0 +1,23 @@
+@* Enlace del pie al buzón de sugerencias, que recuerda la pantalla en la que se está (F021). *@
+@using Microsoft.AspNetCore.Components.Routing
+@implements IDisposable
+@inject NavigationManager Navigation
+
+<a href="@Href" data-testid="suggestion-link">Sugerencias</a>
+
+@code {
+    private string Href
+    {
+        get
+        {
+            var screen = Suggestion.ScreenFrom(Navigation.ToBaseRelativePath(Navigation.Uri));
+            return screen.Length == 0 || screen == "sugerencias" ? "sugerencias" : $"sugerencias?desde={Uri.EscapeDataString(screen)}";
+        }
+    }
+
+    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args) => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}

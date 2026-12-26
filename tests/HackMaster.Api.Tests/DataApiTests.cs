@@ -104,6 +104,18 @@ public class DataApiTests(EmulatorFixture fixture)
     }
 
     [EmulatorFact]
+    public async Task A_Spell_Book_Is_Stored_Like_The_Rest__F024_FR009()
+    {
+        var auth = await fixture.InvitedAccountAsync();
+        var api = fixture.Api();
+
+        Assert.Equal(200, (await api.PutAsync(auth, "book:b1", null, "*", Doc("book:b1", kind: "book", name: "Tomo", schemaVersion: 1))).Status);
+
+        var item = Assert.Single(Body(await api.GetDataAsync(auth, null)).GetProperty("items").EnumerateArray());
+        Assert.Equal("book:b1", item.GetProperty("id").GetString());
+    }
+
+    [EmulatorFact]
     public async Task Update_With_Current_Version_Succeeds__F006_FR004()
     {
         var auth = await fixture.InvitedAccountAsync();
@@ -171,5 +183,27 @@ public class DataApiTests(EmulatorFixture fixture)
         Assert.Equal(400, (await api.PutAsync(auth, "character:c1", null, "*", "no es json")).Status);
         Assert.Equal(400, (await api.PutAsync(auth, "character:c1", null, "*", Doc("character:c2"))).Status);
         Assert.Equal(400, (await api.PutAsync(auth, "otro:c1", null, "*", Doc("otro:c1", "otro"))).Status);
+    }
+
+    [EmulatorFact]
+    public async Task An_Older_Format_Does_Not_Replace_A_Newer_One__F020_FR009()
+    {
+        var auth = await fixture.InvitedAccountAsync();
+        var api = fixture.Api();
+        var first = Body(await api.PutAsync(auth, "character:c1", null, "*", Doc("character:c1", schemaVersion: 3))).GetProperty("etag").GetString();
+        var newer = Body(await api.PutAsync(auth, "character:c1", first, null, Doc("character:c1", name: "Avanzada", schemaVersion: 4))).GetProperty("etag").GetString();
+
+        var stale = await api.PutAsync(auth, "character:c1", first, null, Doc("character:c1", name: "Vieja", schemaVersion: 3));
+        var older = await api.PutAsync(auth, "character:c1", newer, null, Doc("character:c1", name: "Vieja", schemaVersion: 3));
+
+        // Con una versión pasada sigue siendo un conflicto, con la copia de la nube.
+        Assert.Equal(409, stale.Status);
+        Assert.Equal(400, older.Status);
+        Assert.Equal("older-version", Body(older).GetProperty("error").GetString());
+        var saved = Assert.Single(Body(await api.GetDataAsync(auth, null)).GetProperty("items").EnumerateArray());
+        Assert.Contains("Avanzada", saved.GetProperty("payload").GetString());
+
+        // Borrarla sí se puede desde una aplicación anterior.
+        Assert.Equal(200, (await api.PutAsync(auth, "character:c1", newer, null, Doc("character:c1", schemaVersion: 3, deleted: true))).Status);
     }
 }

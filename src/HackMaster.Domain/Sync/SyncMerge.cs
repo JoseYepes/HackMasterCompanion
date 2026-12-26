@@ -1,7 +1,15 @@
 namespace HackMaster.Domain.Sync;
 
-/// <summary>Resultado de un conflicto: el documento que se queda y el aviso para el jugador.</summary>
-public sealed record ConflictResult(SyncDoc Winner, bool LocalWins, string Warning);
+/// <summary>
+/// Resultado de un conflicto: el documento que se queda y el aviso para el jugador. Suele hacer falta o
+/// subirlo o guardarlo en el dispositivo; las dos cosas, si se ha completado con lo avanzado del otro (F020).
+/// </summary>
+public sealed record ConflictResult(SyncDoc Winner, bool LocalWins, string Warning, bool Completed = false)
+{
+    public bool Upload => LocalWins || Completed;
+
+    public bool Apply => !LocalWins || Completed;
+}
 
 /// <summary>Resultado de aplicar lo que trae la nube: lo que hay que guardar en el dispositivo, el nuevo estado y los avisos.</summary>
 public sealed record IncomingResult(IReadOnlyList<SyncDoc> Apply, SyncState State, IReadOnlyList<string> Warnings);
@@ -16,10 +24,11 @@ public static class SyncMerge
     public static ConflictResult Resolve(SyncDoc local, SyncDoc remote)
     {
         var localWins = local.UpdatedAt > remote.UpdatedAt;
-        var winner = localWins ? local with { ETag = remote.ETag } : remote;
+        var newest = localWins ? local with { ETag = remote.ETag } : remote;
         var loser = localWins ? remote : local;
+        var winner = LocalDocs.KeepAdvanced(newest, loser);
         var label = winner.Deleted ? loser.Label : winner.Label;
-        return new(winner, localWins, $"Se ha quedado la versión más reciente de «{label}».");
+        return new(winner, localWins, $"Se ha quedado la versión más reciente de «{label}».", Completed: winner != newest);
     }
 
     /// <summary>Aplica los documentos que trae la nube al estado del dispositivo.</summary>
@@ -47,21 +56,25 @@ public static class SyncMerge
 
             if (pending.ETag is not null && pending.ETag == remote.ETag)
             {
-                // El cambio pendiente se basa en esta misma versión: no hay conflicto.
+                // El cambio pendiente se basa en esta misma versión: no hay conflicto. Solo se completa si lo
+                // apuntó una versión sin ficha avanzada (F020).
+                var completed = LocalDocs.KeepAdvanced(pending, remote);
+                if (completed != pending)
+                {
+                    state = state.Replacing(completed);
+                    apply.Add(completed);
+                }
+
                 continue;
             }
 
             var conflict = Resolve(pending, remote);
             warnings.Add(conflict.Warning);
             state = remote.ETag is null ? state : state.WithKnown(remote.Id, remote.ETag);
-            if (conflict.LocalWins)
+            state = conflict.Upload ? state.Replacing(conflict.Winner) : state.WithoutPending(remote.Id);
+            if (conflict.Apply)
             {
-                state = state with { Pending = [.. state.Pending.Select(p => p.Id == remote.Id ? conflict.Winner : p)] };
-            }
-            else
-            {
-                state = state.WithoutPending(remote.Id);
-                apply.Add(remote);
+                apply.Add(conflict.Winner);
             }
         }
 

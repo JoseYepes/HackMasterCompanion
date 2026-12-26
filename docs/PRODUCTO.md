@@ -102,9 +102,11 @@ Como jugador, quiero que la pestaña «Conjuntos» se llame «Conjuntos de habil
 
 #### F020 — Ficha avanzada como la de papel (amplía F004 y F012)
 Como jugador, quiero un tipo de ficha avanzada que se parezca a la ficha original de papel pero editable, donde rellene cada campo, y que se pueda descargar en un archivo imprimible. Sin copiar la ficha oficial tal cual: el diseño se decide al especificarla.
+**Hecha (2026-12-26)**: los apartados del libro de registro en una página plegable, con impresión en A4 desde el navegador (decisiones del usuario). El libro de conjuros sale de «Mi grimorio»; la compañía, el tesoro del grupo y el testamento quedan para F026.
 
 #### F021 — Buzón de sugerencias
 Como usuario, quiero escribir sugerencias de mejora y adjuntar una captura, y que lleguen a un destino fácil de leer para el agente, para automatizar la mejora continua. Al especificarla se decide el destino (por ejemplo, las incidencias de GitHub) y cómo proteger los datos de quien escribe, porque el repositorio es público.
+**Hecha (2026-12-26), sin cerrar**: llegan a un repositorio privado de GitHub (decisión del usuario); falta configurarlo y un envío real.
 
 #### F022 — Pantalla principal con el índice de las pestañas (cambia F000)
 Como jugador, quiero que la pantalla principal muestre un índice con el resto de pestañas (dados, fichas…), para llegar a cada una desde ahí.
@@ -112,9 +114,11 @@ Como jugador, quiero que la pantalla principal muestre un índice con el resto d
 
 #### F023 — «Grimorio» pasa a «Magia» (cambia F009)
 Como jugador, quiero que la pestaña «Grimorio» se llame «Magia»; que el filtro de clase separe mago, clérigo y druida; y que la lista de conjuros muestre más datos sin desplegar (alcance, componentes V, S y M, libro y página), pero no la descripción.
+**Hecha (2026-12-25)**: la lista muestra alcance, componentes, libro y página; están los 111 conjuros de druida del MJ; `/grimorio` sigue funcionando.
 
 #### F024 — Mi grimorio: libro de conjuros propio
 Como jugador, quiero armar mi propio libro de conjuros siguiendo las reglas de la guía de magos (*Spellslinger's Guide to Wurld Domination*, SSG), con enlace a las reglas de libros de conjuros y de transcripción, guardarlo y asignarlo a mi PJ. Va como subsección de «Magia» (F023).
+**Hecha (2026-12-26)**: incluye fabricar el libro (decisión del usuario); los límites avisan y citan la fuente, pero no impiden guardar.
 
 #### F025 — Crónica de las aventuras
 Como jugador, quiero una pestaña donde anotar la cronología de nuestras aventuras, con imágenes y hojas de Excel del tesoro.

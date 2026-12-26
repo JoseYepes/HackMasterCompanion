@@ -1,0 +1,191 @@
+@page "/fichas/{Id}/avanzada"
+@using Microsoft.JSInterop
+@inject PlayerCharacters PlayerCharacters
+@inject PlayerBooks PlayerBooks
+@inject GameData Data
+@inject IJSRuntime JS
+
+@if (_notFound)
+{
+    @* Al recargar con sesión, la ficha no aparece hasta que se sabe qué cuenta es. *@
+    <AccountDataRefresh OnChanged="RetryAsync" />
+    <NotFound />
+}
+else
+{
+    <NavigationLock OnBeforeInternalNavigation="ConfirmLeaveAsync" ConfirmExternalNavigation="@IsDirty" />
+
+    <PageTitle>@Title · Ficha avanzada · @AppInfo.Name</PageTitle>
+
+    <p class="back-link"><a href="fichas/@Uri.EscapeDataString(Id)">← Ficha normal</a></p>
+
+    <h1>@Title: ficha avanzada</h1>
+
+    <CharacterStorageNotice />
+
+    @if (_character is null)
+    {
+        <p>Cargando…</p>
+    }
+    else
+    {
+        <p>Los apartados del libro de registro. Rellena solo lo que uses: nada se calcula y todo es opcional.</p>
+
+        @foreach (var section in SheetLayout.Sections)
+        {
+            var open = _open.Contains(section.Id);
+            <section class="sheet-section" data-testid="sheet-section-@section.Id" @key="section.Id">
+                <h2>
+                    <button type="button" aria-expanded="@(open ? "true" : "false")" aria-controls="section-@section.Id" @onclick="() => Toggle(section.Id)">
+                        @section.Title
+                        @if (section.HasData(_character, HasBooks))
+                        {
+                            <span class="character-summary">con datos</span>
+                        }
+                    </button>
+                </h2>
+                <div id="section-@section.Id" hidden="@(!open)">
+                    @if (open)
+                    {
+                        <SheetSectionEditor Section="section" Sheet="@(_character.Advanced ?? AdvancedSheet.Empty)" SheetChanged="sheet => Change(_character with { Advanced = sheet })" Common="Common" />
+                    }
+                </div>
+            </section>
+        }
+
+        <div class="sheet-bar">
+            @if (_problem is not null)
+            {
+                <p class="dice-error" role="alert" data-testid="sheet-problem">No se puede guardar: @_problem</p>
+            }
+
+            <p class="suite-actions">
+                <button type="button" class="primary" data-testid="sheet-save" disabled="@_busy" @onclick="SaveAsync">Guardar</button>
+                <a href="fichas/@Uri.EscapeDataString(Id)/imprimir" data-testid="sheet-to-print">Imprimir</a>
+                <span role="status" data-testid="sheet-saved">@(_saved ? "Ficha guardada." : IsDirty ? "Hay cambios sin guardar." : null)</span>
+            </p>
+        </div>
+    }
+}
+
+@code {
+    private readonly Dictionary<string, string> _invalid = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _open = new(StringComparer.Ordinal) { "main" };
+    private Character? _character;
+    private Character? _baseline;
+    private string? _problem;
+    private bool _saved;
+    private bool _busy;
+    private bool _notFound;
+
+    [Parameter]
+    public string Id { get; set; } = string.Empty;
+
+    private string Title => _baseline?.Name ?? "Ficha";
+
+    private bool HasBooks => PlayerBooks.Of(Id).Count > 0;
+
+    /// <summary>Lo que se guardaría: una fila recién añadida y vacía no cuenta como cambio.</summary>
+    private bool IsDirty => _character is not null && (_invalid.Count > 0 || !Clean(_baseline!).HasSameData(Clean(_character)));
+
+    private Task RetryAsync() => _notFound ? OnParametersSetAsync() : Task.CompletedTask;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_character?.Id == Id)
+        {
+            return;
+        }
+
+        await PlayerCharacters.LoadAsync();
+        await PlayerBooks.LoadAsync();
+        _invalid.Clear();
+        _problem = null;
+        _saved = false;
+        _character = _baseline = PlayerCharacters.Find(Id);
+        _notFound = _character is null;
+    }
+
+    private static Character Clean(Character character) => character with { Advanced = character.Advanced?.Clean() };
+
+    private void Toggle(string id)
+    {
+        if (!_open.Remove(id))
+        {
+            _open.Add(id);
+        }
+    }
+
+    private void Change(Character character)
+    {
+        _character = character;
+        _problem = null;
+        _saved = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        _problem = FormInput.Problem(_character!, _invalid);
+        if (_problem is not null || _busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var character = Clean(_character!) with { Name = _character!.Name.Trim(), UpdatedAt = DateTimeOffset.Now };
+            _problem = await PlayerCharacters.SaveAsync(character, SaveMode.Update,
+                (mine, saved) => mine with { Skills = saved.Skills, SharedWithMaster = saved.SharedWithMaster });
+            if (_problem is null)
+            {
+                _character = _baseline = PlayerCharacters.Find(character.Id) ?? character;
+                _saved = true;
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task ConfirmLeaveAsync(LocationChangingContext context)
+    {
+        if (IsDirty && !await JS.InvokeAsync<bool>("confirm", "Hay cambios sin guardar en la ficha. ¿Salir y perderlos?"))
+        {
+            context.PreventNavigation();
+        }
+    }
+
+    private RenderFragment Common(SheetCommonPart part) => part switch
+    {
+        SheetCommonPart.Basics => @<CharacterBasics Character="_character" CharacterChanged="Change" Invalid="_invalid" />,
+        SheetCommonPart.Skills =>
+            @<div>
+                @if (_character!.Skills.Count > 0)
+                {
+                    <ul>
+                        @foreach (var skill in _character.Skills)
+                        {
+                            <li>@skill.Name: @SkillMastery.Of(_character.Abilities, skill, Data.FindSkill(skill.Slug)).Text</li>
+                        }
+                    </ul>
+                }
+                <p class="section-note">Las habilidades se añaden y se cambian en la <a href="fichas/@Uri.EscapeDataString(Id)">ficha normal</a>.</p>
+            </div>,
+        SheetCommonPart.Equipment => LongText("Equipo", "character-equipment", _character!.Equipment, text => _character! with { Equipment = text }),
+        SheetCommonPart.Notes => LongText("Notas", "character-notes", _character!.Notes, text => _character! with { Notes = text }),
+        SheetCommonPart.SpellBooks =>
+            @<div>
+                <CharacterBooks CharacterId="@Id" />
+                <p class="section-note">Los libros se escriben en <a href="magia/mi-grimorio">Mi grimorio</a> y se asignan allí a esta ficha.</p>
+            </div>,
+        SheetCommonPart.Portrait => @<p class="section-note">Al imprimir sale un hueco para dibujar o pegar el retrato.</p>,
+        _ => @<p class="section-note">Al imprimir sale un hueco para dibujar el plano.</p>,
+    };
+
+    private RenderFragment LongText(string label, string testId, string? value, Func<string?, Character> change) =>
+        @<div class="sheet-fields"><label class="sheet-long">
+            <textarea rows="4" aria-label="@label" data-testid="@testId" value="@value" @oninput="args => Change(change(FormInput.Text(args)))"></textarea>
+        </label></div>;
+}

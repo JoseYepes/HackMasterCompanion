@@ -452,3 +452,33 @@
 - **Fuente**: MJ 214
 - **Duda**: La descripción del documento dice 4d4 puntos de daño a 20'; el MJ dice d4.
 - **Decisión provisional**: El resumen sigue el MJ; la descripción se deja como está en el documento.
+
+### General
+
+- **Fuente**: SSG 82; SSG 83
+- **Duda**: La guía dice cuántos conjuros caben en un libro lleno de un solo grupo de niveles (24 de nivel 1 a 3, 16 de nivel 4 a 6…), pero no cómo se cuentan mezclados.
+- **Decisión provisional**: En «Mi grimorio», cada conjuro ocupa su parte: 1/24 uno de nivel 1 a 3, 1/16 uno de nivel 4 a 6, 1/8 uno de nivel 7 a 9 y 1/36 un truco.
+
+### General
+
+- **Fuente**: SSG 83; SSG 85; SSG 86
+- **Duda**: La nota de la Tabla 7J1 dice que la media libra que resta el pergamino no puede dejar las páginas sin peso, pero la Tabla 7I1 ya la resta en libros de viaje cuyas páginas pesan justo media libra.
+- **Decisión provisional**: Se resta media libra al peso total del libro, como en las tablas 7G2 y 7I1 y en el texto de SSG 86.
+
+### General
+
+- **Fuente**: SSG 82; SSG 85
+- **Duda**: El texto dice que un libro normal tiene de 64 a 112 páginas (24 a 52 el de viaje), y la Tabla 7J1 pone el mínimo al fabricarlo en 48 (16 el de viaje).
+- **Decisión provisional**: «Mi grimorio» avisa por debajo de 48 (16) o por encima de 112 (52).
+
+### General
+
+- **Fuente**: SSG 86
+- **Duda**: La guía da un +4 a las salvaciones a las páginas de piel humana o semihumana, pero no dice si se suma al +2 de la vitela.
+- **Decisión provisional**: No se suman: la piel sustituye a la vitela como tipo de página.
+
+### General
+
+- **Fuente**: SSG 84
+- **Duda**: Un conjuro en un libro no normal ocupa una página más (nivel + 1d6), pero la guía no dice si eso vale también para los trucos (1d3).
+- **Decisión provisional**: Los trucos ocupan 1d3 páginas en cualquier libro.

@@ -5,23 +5,31 @@ namespace HackMaster.Domain.Sync;
 
 /// <summary>
 /// Paso entre los archivos que se guardan en el dispositivo y los documentos de la cuenta
-/// (research.md R4): una ficha o un conjunto por documento; el historial y el modo de pantalla,
+/// (research.md R4): una ficha, un conjunto o un libro por documento; el historial y el modo de pantalla,
 /// enteros. Los documentos antiguos se migran con <see cref="StoredData"/> al aplicarlos.
 /// </summary>
 public static class LocalDocs
 {
     public const string CharactersKey = "hackmaster.characters";
     public const string SuitesKey = "hackmaster.suites";
+    public const string BooksKey = "hackmaster.books";
     public const string RollsKey = "hackmaster.rolls";
     public const string ThemeKey = "hackmaster.theme";
 
     /// <summary>Claves del dispositivo que se guardan en la cuenta.</summary>
-    public static IReadOnlyList<string> SyncedKeys { get; } = [CharactersKey, SuitesKey, RollsKey, ThemeKey];
+    public static IReadOnlyList<string> SyncedKeys { get; } = [CharactersKey, SuitesKey, BooksKey, RollsKey, ThemeKey];
+
+    /// <summary>Las que guardan una lista de elementos del jugador, cada uno en su documento.</summary>
+    public static IReadOnlyList<string> ListKeys { get; } = [CharactersKey, SuitesKey, BooksKey];
+
+    /// <summary>Las que se guardan en IndexedDB; el resto, en localStorage.</summary>
+    public static bool IsIndexed(string baseKey) => baseKey is CharactersKey or BooksKey;
 
     public static string? KindForKey(string baseKey) => baseKey switch
     {
         CharactersKey => SyncKinds.Character,
         SuitesKey => SyncKinds.Suite,
+        BooksKey => SyncKinds.Book,
         RollsKey => SyncKinds.Rolls,
         ThemeKey => SyncKinds.Theme,
         _ => null,
@@ -31,6 +39,7 @@ public static class LocalDocs
     {
         SyncKinds.Character => CharactersKey,
         SyncKinds.Suite => SuitesKey,
+        SyncKinds.Book => BooksKey,
         SyncKinds.Rolls => RollsKey,
         SyncKinds.Theme => ThemeKey,
         _ => null,
@@ -61,6 +70,10 @@ public static class LocalDocs
             case SyncKinds.Suite:
                 return StoredData.ReadSuites(json).Value is { } suites
                     ? [.. suites.Suites.Select(s => Doc(kind, s.Slug, StoredData.SuitesVersion, s.UpdatedAt, Serialize(s)))]
+                    : null;
+            case SyncKinds.Book:
+                return StoredData.ReadBooks(json).Value is { } books
+                    ? [.. books.Books.Select(b => Doc(kind, b.Id, StoredData.BooksVersion, b.UpdatedAt, Serialize(b)))]
                     : null;
             case SyncKinds.Rolls:
                 return StoredData.ReadRolls(json).Value is { } rolls
@@ -119,7 +132,7 @@ public static class LocalDocs
                     var items = file.Characters.ToList();
                     foreach (var doc in mine)
                     {
-                        var item = doc.Deleted ? null : StoredData.ReadCharacters(Wrap(doc, "characters")).Value?.Characters.SingleOrDefault();
+                        var item = ReadCharacter(doc);
                         Merge(items, doc, item, c => c.Id);
                     }
 
@@ -141,6 +154,23 @@ public static class LocalDocs
                     }
 
                     return StoredData.Write(file with { Suites = items });
+                }
+
+            case SyncKinds.Book:
+                {
+                    if ((string.IsNullOrWhiteSpace(json) ? BooksFile.Empty : StoredData.ReadBooks(json).Value) is not { } file)
+                    {
+                        return json;
+                    }
+
+                    var items = file.Books.ToList();
+                    foreach (var doc in mine)
+                    {
+                        var item = doc.Deleted ? null : StoredData.ReadBooks(Wrap(doc, "books")).Value?.Books.SingleOrDefault();
+                        Merge(items, doc, item, b => b.Id);
+                    }
+
+                    return StoredData.Write(file with { Books = items });
                 }
 
             case SyncKinds.Rolls:
@@ -180,6 +210,104 @@ public static class LocalDocs
             }
         }
     }
+
+    /// <summary>La ficha de un documento, migrada si es antigua; nulo si no es una ficha o no se puede leer.</summary>
+    public static Character? ReadCharacter(SyncDoc doc) =>
+        doc.Kind == SyncKinds.Character && !doc.Deleted
+            ? StoredData.ReadCharacters(Wrap(doc, "characters")).Value?.Characters.SingleOrDefault()
+            : null;
+
+    /// <summary>
+    /// Si el documento es una ficha que su dueño comparte con el máster (F015). Ante la duda, no: solo
+    /// vale la marca escrita como verdadera.
+    /// </summary>
+    public static bool IsSharedCharacter(SyncDoc doc)
+    {
+        if (doc.Kind != SyncKinds.Character || doc.Deleted || doc.Payload is null)
+        {
+            return false;
+        }
+
+        try
+        {
+            using var payload = JsonDocument.Parse(doc.Payload);
+            return payload.RootElement.ValueKind == JsonValueKind.Object
+                && payload.RootElement.TryGetProperty("sharedWithMaster", out var shared)
+                && shared.ValueKind == JsonValueKind.True;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// La ficha del dispositivo con la marca de compartir que tiene en la nube y sin tocar nada más (F015);
+    /// nulo si no hay nada que recuperar.
+    /// </summary>
+    public static SyncDoc? RestoreSharing(SyncDoc cloud, string? charactersJson)
+    {
+        if (!IsSharedCharacter(cloud) || StoredData.ReadCharacters(charactersJson).Value is not { } file
+            || file.Characters.FirstOrDefault(c => c.Id == cloud.ItemId) is not { SharedWithMaster: false } local)
+        {
+            return null;
+        }
+
+        var shared = StoredData.Write(CharactersFile.Empty with { Characters = [local with { SharedWithMaster = true }] });
+        return Split(CharactersKey, shared, cloud.UpdatedAt)?.SingleOrDefault() is { } doc ? doc with { ETag = cloud.ETag } : null;
+    }
+
+    /// <summary>Primer formato de las fichas con apartados avanzados (F020).</summary>
+    private const int AdvancedVersion = 4;
+
+    /// <summary>
+    /// El documento que se queda, con los apartados avanzados del otro si viene de un formato que no los
+    /// conocía (F020, FR-009); si no, el mismo documento.
+    /// </summary>
+    public static SyncDoc KeepAdvanced(SyncDoc winner, SyncDoc other) =>
+        winner.SchemaVersion < AdvancedVersion && other.SchemaVersion >= AdvancedVersion
+        && ReadCharacter(winner) is { } mine && ReadCharacter(other) is { } theirs
+            ? winner with { SchemaVersion = StoredData.CharactersVersion, Payload = Serialize(mine with { Advanced = theirs.Advanced }) }
+            : winner;
+
+    /// <summary>
+    /// Una ficha de la nube que una versión anterior no supo leer aunque apuntara que la conocía: se queda la más
+    /// reciente de las dos, con los apartados avanzados de la nube si aquí no hay (F020, FR-009). Nulo si ya son iguales.
+    /// </summary>
+    public static SyncDoc? RestoreAdvanced(SyncDoc cloud, string? charactersJson, bool restoreSharing)
+    {
+        if (cloud.SchemaVersion < AdvancedVersion || ReadCharacter(cloud) is not { } theirs
+            || StoredData.ReadCharacters(charactersJson).Value is not { } file)
+        {
+            return null;
+        }
+
+        if (file.Characters.FirstOrDefault(c => c.Id == cloud.ItemId) is not { } local)
+        {
+            return cloud;
+        }
+
+        var merged = local with
+        {
+            Advanced = local.Advanced ?? theirs.Advanced,
+            SharedWithMaster = local.SharedWithMaster || (restoreSharing && theirs.SharedWithMaster),
+        };
+        if (local.HasSameData(theirs))
+        {
+            return null;
+        }
+
+        return cloud.UpdatedAt >= local.UpdatedAt || merged.HasSameData(theirs)
+            ? cloud
+            : cloud with { SchemaVersion = StoredData.CharactersVersion, UpdatedAt = local.UpdatedAt, Payload = Serialize(merged) };
+    }
+
+    /// <summary>
+    /// Un cambio hecho antes de releer la nube con esta versión: si no lleva apartados avanzados, no se sabe
+    /// si la nube los tiene, así que se manda como del formato anterior, que nunca los borra (F020, FR-009).
+    /// </summary>
+    public static SyncDoc UnawareOfAdvanced(SyncDoc doc) =>
+        doc.SchemaVersion >= AdvancedVersion && ReadCharacter(doc) is { Advanced: null } ? doc with { SchemaVersion = AdvancedVersion - 1 } : doc;
 
     /// <summary>Un elemento suelto dentro de un archivo de su versión, para leerlo y migrarlo como siempre.</summary>
     private static string Wrap(SyncDoc doc, string listName)

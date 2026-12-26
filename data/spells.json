@@ -26368,6 +26368,41 @@
       "source": "MJ 214",
       "question": "La descripción del documento dice 4d4 puntos de daño a 20'; el MJ dice d4.",
       "provisional": "El resumen sigue el MJ; la descripción se deja como está en el documento."
+    },
+    {
+      "id": "conjuro-77",
+      "subject": "General",
+      "source": "SSG 82; SSG 83",
+      "question": "La guía dice cuántos conjuros caben en un libro lleno de un solo grupo de niveles (24 de nivel 1 a 3, 16 de nivel 4 a 6…), pero no cómo se cuentan mezclados.",
+      "provisional": "En «Mi grimorio», cada conjuro ocupa su parte: 1/24 uno de nivel 1 a 3, 1/16 uno de nivel 4 a 6, 1/8 uno de nivel 7 a 9 y 1/36 un truco."
+    },
+    {
+      "id": "conjuro-78",
+      "subject": "General",
+      "source": "SSG 83; SSG 85; SSG 86",
+      "question": "La nota de la Tabla 7J1 dice que la media libra que resta el pergamino no puede dejar las páginas sin peso, pero la Tabla 7I1 ya la resta en libros de viaje cuyas páginas pesan justo media libra.",
+      "provisional": "Se resta media libra al peso total del libro, como en las tablas 7G2 y 7I1 y en el texto de SSG 86."
+    },
+    {
+      "id": "conjuro-79",
+      "subject": "General",
+      "source": "SSG 82; SSG 85",
+      "question": "El texto dice que un libro normal tiene de 64 a 112 páginas (24 a 52 el de viaje), y la Tabla 7J1 pone el mínimo al fabricarlo en 48 (16 el de viaje).",
+      "provisional": "«Mi grimorio» avisa por debajo de 48 (16) o por encima de 112 (52)."
+    },
+    {
+      "id": "conjuro-80",
+      "subject": "General",
+      "source": "SSG 86",
+      "question": "La guía da un +4 a las salvaciones a las páginas de piel humana o semihumana, pero no dice si se suma al +2 de la vitela.",
+      "provisional": "No se suman: la piel sustituye a la vitela como tipo de página."
+    },
+    {
+      "id": "conjuro-81",
+      "subject": "General",
+      "source": "SSG 84",
+      "question": "Un conjuro en un libro no normal ocupa una página más (nivel + 1d6), pero la guía no dice si eso vale también para los trucos (1d3).",
+      "provisional": "Los trucos ocupan 1d3 páginas en cualquier libro."
     }
   ]
 }

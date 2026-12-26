@@ -31,6 +31,7 @@
 
   <ItemGroup>
     <Compile Include="..\HackMaster.Api.Tests\TestTokens.cs" Link="Accounts\TestTokens.cs" />
+    <Compile Include="..\HackMaster.Api.Tests\FakeGitHub.cs" Link="Accounts\FakeGitHub.cs" />
     <Compile Include="..\HackMaster.Api.Tests\EmulatorFixture.cs" Link="Accounts\EmulatorFixture.cs" />
   </ItemGroup>
 

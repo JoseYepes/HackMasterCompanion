@@ -53,6 +53,12 @@ public sealed record CharacterFile(int SchemaVersion, string Kind, Character Cha
     public const string CharacterKind = "hackmaster.character";
 }
 
+/// <summary>Libros de conjuros guardados en el dispositivo (clave <c>hackmaster.books</c>, IndexedDB; F024).</summary>
+public sealed record BooksFile(int SchemaVersion, IReadOnlyList<SpellBook> Books)
+{
+    public static BooksFile Empty { get; } = new(StoredData.BooksVersion, []);
+}
+
 /// <summary>Resultado de leer algo guardado: el valor, o el motivo por el que no se pudo leer.</summary>
 public sealed record StoredRead<T>(T? Value, string? Error)
     where T : class;
@@ -100,14 +106,28 @@ public static class StoredData
     /// <summary>
     /// Versión del formato de las fichas, el mismo en lo guardado y en el archivo de exportar. La 1 es
     /// la del borrador de PRODUCTO.md B3 (seis características); la 2 añade Aspecto (F004); la 3 añade
-    /// el Dado de Honor y las mejoras de cada habilidad (F005).
+    /// el Dado de Honor y las mejoras de cada habilidad (F005); la 4 añade los apartados avanzados (F020).
     /// </summary>
-    public const int CharactersVersion = 3;
+    public const int CharactersVersion = 4;
 
     public static StoredRead<CharactersFile> ReadCharacters(string? json) =>
         Read(json, CharactersFile.Empty, IsComplete, CharactersVersion, MigrateCharacters);
 
     public static string Write(CharactersFile file) => JsonSerializer.Serialize(file with { SchemaVersion = CharactersVersion }, GameDataJson.Options);
+
+    /// <summary>Versión del formato de los libros de conjuros (F024).</summary>
+    public const int BooksVersion = 1;
+
+    public static StoredRead<BooksFile> ReadBooks(string? json) =>
+        Read(json, BooksFile.Empty, IsComplete, BooksVersion, (root, _) => root);
+
+    public static string Write(BooksFile file) => JsonSerializer.Serialize(file with { SchemaVersion = BooksVersion }, GameDataJson.Options);
+
+    private static bool IsComplete(BooksFile file) =>
+        file.Books is not null && file.Books.All(book =>
+            book is not null && !string.IsNullOrWhiteSpace(book.Id) && !string.IsNullOrWhiteSpace(book.Name)
+            && book.Spells is not null && book.Spells.All(spell => spell is not null && spell.Slug is not null && spell.Name is not null)
+            && (book.Making is null || (book.Making.Features is not null && book.Making.Features.All(feature => feature is not null))));
 
     /// <summary>Lee un archivo de ficha importado; si no es una ficha o no se entiende, da el motivo (FR-009).</summary>
     public static StoredRead<CharacterFile> ReadCharacterFile(string? json)
@@ -146,7 +166,8 @@ public static class StoredData
         !string.IsNullOrWhiteSpace(character.Id) && !string.IsNullOrWhiteSpace(character.Name)
         && character.Abilities is not null && character.Skills is not null
         && character.Skills.All(skill => skill is not null && skill.Slug is not null && skill.Name is not null
-            && skill.Improvements is not null && skill.Improvements.All(improvement => improvement is not null));
+            && skill.Improvements is not null && skill.Improvements.All(improvement => improvement is not null))
+        && character.Advanced?.IsComplete != false;
 
     private static JsonElement MigrateCharacters(JsonElement root, int version)
     {
@@ -192,6 +213,9 @@ public static class StoredData
                 case 2:
                     // 2 → 3 (F005): sin Dado de Honor y sin mejoras; la maestría de F004 queda como
                     // maestría escrita a mano. Las mejoras vacías las completa el bucle de abajo.
+                    break;
+                case 3:
+                    // 3 → 4 (F020): sin apartados avanzados.
                     break;
                 default:
                     throw new JsonException($"No se sabe migrar la versión {version} del formato de las fichas.");

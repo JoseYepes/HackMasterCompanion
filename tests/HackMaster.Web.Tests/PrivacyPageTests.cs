@@ -21,7 +21,7 @@ public partial class PrivacyPageTests : BunitContext
         Assert.Equal("Política de privacidad", cut.Find("h1").TextContent.Trim());
         var date = cut.Find("[data-testid=privacy-updated] time");
         Assert.Equal(Privacy.LastUpdated.ToString("yyyy-MM-dd"), date.GetAttribute("datetime"));
-        Assert.Contains("14 de diciembre de 2026", date.TextContent, StringComparison.Ordinal);
+        Assert.Contains("26 de diciembre de 2026", date.TextContent, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -53,6 +53,11 @@ public partial class PrivacyPageTests : BunitContext
     [InlineData("Si tienes la sesión abierta en otro dispositivo, ciérrala allí antes")]
     [InlineData("técnicamente puede ver la base de datos")]
     [InlineData("no se sube nada sin que lo aceptes")]
+    // F015: el rol y lo que ve el máster.
+    [InlineData("tu rol")]
+    [InlineData("solo si marcas «Compartir con el máster»")]
+    [InlineData("el nombre de tu cuenta")]
+    [InlineData("Puedes dejar de compartirla cuando quieras")]
     public void Page_Explains_What_The_App_Really_Does__FR003(string expected) =>
         Assert.Contains(expected, PageText(), StringComparison.Ordinal);
 

@@ -14,6 +14,7 @@ else
     <h1>@spell.Name</h1>
     <p class="suite-kind" data-testid="spell-class-level">@SpellClasses.Name(spell.Class), @(spell.Level == 0 ? "truco" : $"nivel {spell.Level}")</p>
 
+    <RoleOnly Role="AccountRole.Admin">
     @foreach (var doubt in Data.DoubtsFor(spell.Class, spell.Slug))
     {
         <aside class="doubt-notice" data-testid="spell-doubts-notice" role="note">
@@ -30,6 +31,7 @@ else
             <p><a href="dudas">Ver todas las dudas</a></p>
         </aside>
     }
+    </RoleOnly>
 
     <dl class="fields">
         <dt>Escuela</dt>

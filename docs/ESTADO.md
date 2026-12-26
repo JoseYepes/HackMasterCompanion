@@ -4,7 +4,7 @@
 > las specs: decisiones tomadas de palabra, hallazgos y lo que queda por decidir. Actualízala al
 > terminar cada sesión.
 
-Última actualización: 2026-12-25
+Última actualización: 2026-12-26
 
 ## Pendiente
 
@@ -12,15 +12,31 @@ Lista única de lo que queda, revisada con el usuario el 2026-12-23. Las funcion
 tienen todas sus tareas cerradas, salvo las pospuestas que se citan aquí. Lo que salga nuevo se
 añade a esta lista, no solo al historial de «Dónde estamos».
 
-**Funcionalidades sin empezar**: F010, F011, F012, F015, F016, F020, F021 y F024 a F026, en el orden de `docs/PRODUCTO.md`
+**Cómo se sigue**: abrir la sesión en la carpeta `HackMasterApp`; si se abre en la de arriba, los comandos `/speckit-…` no
+aparecen. El plan, las tareas y el análisis van antes del código (en F021 se escribieron después).
+
+**Funcionalidades sin empezar**: F010, F011, F012, F025 y F026, en el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**En curso**: F023 («Grimorio» pasa a «Magia»), por tandas: pantalla y conjuros de druida de nivel 1 en `develop` (#63);
-niveles 2 y 3 en #64 y niveles 4 a 7 en `022-druida-4-7`. Con eso están los 111 conjuros de druida del MJ. La hoja `Hackconjuros.xlsx` tiene copia de antes (`Hackconjuros.copia-2026-12-25.xlsx`).
-**En `develop`, a falta de entrega a los usuarios**: F027 (quitar la nota de origen, #58), F019 (estilos
-de combate al final de «Conjuntos de habilidades», #60), F022 (índice en el inicio, #61) y F018 (icono de yelmo, #62).
+**F020 (ficha avanzada), rama `024-ficha-avanzada`**: decidido por el usuario: sigue el libro de registro 3.0; se imprime desde el
+navegador en A4; no se repite lo que ya está en otra parte (el libro de conjuros sale de «Mi grimorio»; compañía, tesoro del grupo y
+testamento quedan para F026); el retrato es un hueco en papel. Las fichas pasan al formato 4: la API rechaza una ficha en un formato
+anterior al que ya tiene (`older-version`), para que una aplicación sin actualizar no borre lo avanzado.
 
-**Última entrega a los usuarios**: 2026-12-25 (#57), con F017 y la nota para instalar en Android (F013, #59).
+**F021 (buzón de sugerencias), en `develop` (#69) y publicada en pruebas, sin cerrar**: comprobada sin sesión. Falta:
+1. que el usuario cree el repositorio privado (propuesto: `hackmaster-sugerencias`), la clave, la variable
+   `SUGGESTIONS_REPOSITORY` y el secreto `SUGGESTIONS_TOKEN` (pasos en infra/README.md; la clave no se escribe en el chat);
+2. volver a ejecutar «Publicar en pruebas», porque la clave solo llega al publicar;
+3. que él envíe una sugerencia con captura y comprobar en GitHub que llega completa y sin su correo;
+4. apuntar aquí cuándo caduca la clave.
+
+**En `develop`, a falta de entrega a los usuarios**: F024 (Mi grimorio, con la fabricación del libro, #68), comprobada sin sesión en la
+web de pruebas; con cuenta la prueba la CI. F021, sin cerrar (arriba). Y F015 y F016 (roles, fichas compartidas y dudas solo para el
+administrador, #67), comprobadas sin sesión en la web de pruebas. Falta que el usuario las pruebe con su cuenta y que
+confirme que los avisos de duda de las fichas los ve solo el administrador (recomendación del agente).
+
+**Última entrega a los usuarios**: 2026-12-25 (#66), con F027, F019, F022, F018 y F023 («Magia» y los 111 conjuros de druida
+del MJ). La hoja `Hackconjuros.xlsx` tiene copia de antes (`Hackconjuros.copia-2026-12-25.xlsx`).
 
 **Del usuario:**
 - Volver a mirar el coste de Azure el 2026-12-25 o después: el entorno de pruebas se creó la tarde del 23 y
@@ -40,12 +56,16 @@ de combate al final de «Conjuntos de habilidades», #60), F022 (índice en el i
 - F000, T021: no se comprobó en GitHub que una prueba rota deja el CI en rojo (se vio en local).
 
 **Mejoras menores de código o de Azure:**
+- Lo que se guarda mientras la cabecera dice «Conectando…» se queda en el dispositivo y no se sube hasta que se vuelve a
+  cambiar esa ficha o ese conjunto (hallazgo de la revisión de F015; ya pasaba desde F006).
 - «Borrar mi cuenta» no deja marcas de borrado: otro dispositivo con la sesión abierta puede volver
   a crear los datos, y el reintento de 30 s puede subir pendientes antes de cerrar la sesión
   (hallazgo de F014; la política de privacidad lo avisa).
 - Al borrar la cuenta se cierra la sesión y se ve «Has cerrado la sesión»: el mensaje «Cuenta borrada» no
   llega a verse (hallazgo de F017).
 - En un equipo muy lento una tirada 3D puede pasar algo de los 4 s de F003 (hallazgo de F017, research R7).
+- Posible, sin reproducir: si se guarda una ficha justo mientras llegan datos de la cuenta (`ApplyLocalAsync`), lo guardado
+  podría quedar tapado (visto al leer el código en F024).
 - El historial de los dados no se refresca solo al llegar datos de la cuenta.
 - Un fallo sin explicar, visto una vez en el navegador del usuario a la vuelta del inicio de sesión
   («Se ha producido un error inesperado»); no se ha repetido.

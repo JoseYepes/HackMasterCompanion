@@ -8,15 +8,26 @@
 
 @if (_sync is null || _sync.State != AccountState.SignedIn || !_sync.IsAdmin)
 {
-    <p data-testid="invitations-denied">Solo quien administra la aplicación puede ver las invitaciones.</p>
+    <RoleOnly Role="AccountRole.Admin">
+        <Denied>
+            <p data-testid="invitations-denied">Solo quien administra la aplicación puede ver las invitaciones.</p>
+        </Denied>
+    </RoleOnly>
 }
 else
 {
-    <p>Solo las personas con un correo invitado pueden crear cuenta e iniciar sesión.</p>
+    <p>
+        Solo las personas con un correo invitado pueden crear cuenta e iniciar sesión. El máster ve, además,
+        las fichas que los jugadores compartan con él.
+    </p>
 
     <form class="invite-form" @onsubmit="InviteAsync">
         <label for="invite-email">Correo</label>
         <input id="invite-email" type="email" data-testid="invite-email" autocomplete="off" @bind="_email" @bind:event="oninput" />
+        <label for="invite-role">Rol</label>
+        <select id="invite-role" data-testid="invite-role" @bind="_role">
+            @RoleOptions
+        </select>
         <div class="suite-actions">
             <button type="submit" class="primary" data-testid="invite" disabled="@(_busy || string.IsNullOrWhiteSpace(_email))">Invitar</button>
         </div>
@@ -35,8 +46,12 @@ else
         <ul class="invitation-list" data-testid="invitation-list">
             @foreach (var invitation in _invitations)
             {
-                <li>
+                <li @key="(invitation.Email, _failures)">
                     <span class="invitation-email">@invitation.Email</span>
+                    <select aria-label="Rol de @invitation.Email" data-testid="invitation-role" disabled="@_busy"
+                            value="@AccountRoles.Id(invitation.AccountRole)" @onchange="args => ChangeRoleAsync(invitation.Email, args)">
+                        @RoleOptions
+                    </select>
                     <button type="button" class="account-button" data-testid="uninvite" disabled="@_busy" @onclick="() => UninviteAsync(invitation.Email)">Quitar</button>
                 </li>
             }
@@ -53,8 +68,12 @@ else
     private IAccountSync? _sync;
     private IReadOnlyList<InvitationInfo>? _invitations;
     private string _email = "";
+    private string _role = AccountRoles.Id(AccountRole.Player);
     private string? _message;
     private bool _busy;
+
+    /// <summary>Al fallar un cambio, las filas se crean de nuevo: si no, el desplegable se quedaría con lo elegido.</summary>
+    private int _failures;
 
     protected override async Task OnInitializedAsync()
     {
@@ -87,14 +106,32 @@ else
     {
         _busy = true;
         var email = _email.Trim();
-        _message = await _sync!.InviteAsync(email);
+        _message = await _sync!.InviteAsync(email, AccountRoles.Parse(_role));
         if (_message is null)
         {
             _message = $"Invitado: {email}.";
             _email = "";
+            _role = AccountRoles.Id(AccountRole.Player);
             await LoadAsync();
         }
 
+        _busy = false;
+    }
+
+    /// <summary>Los roles que se pueden dar: el administrador se fija en la configuración del servicio (F015).</summary>
+    private static readonly RenderFragment RoleOptions = @<text>
+        <option value="@AccountRoles.Id(AccountRole.Player)">@AccountRoles.Name(AccountRole.Player)</option>
+        <option value="@AccountRoles.Id(AccountRole.Master)">@AccountRoles.Name(AccountRole.Master)</option>
+    </text>;
+
+    private async Task ChangeRoleAsync(string email, ChangeEventArgs args)
+    {
+        _busy = true;
+        var role = AccountRoles.Parse(args.Value?.ToString());
+        var error = await _sync!.InviteAsync(email, role);
+        _message = error ?? $"{email} es ahora {AccountRoles.Name(role).ToLowerInvariant()}.";
+        _failures += error is null ? 0 : 1;
+        await LoadAsync();
         _busy = false;
     }
 

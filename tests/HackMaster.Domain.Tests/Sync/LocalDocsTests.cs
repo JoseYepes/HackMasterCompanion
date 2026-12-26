@@ -147,4 +147,82 @@ public class LocalDocsTests
         Assert.Equal(LocalDocs.ThemeKey, LocalDocs.KeyForKind(SyncKinds.Theme));
         Assert.Null(LocalDocs.KeyForKind("otro"));
     }
+
+    // F020: no perder los apartados avanzados por culpa de una aplicación sin actualizar (FR-009).
+    private static readonly AdvancedSheet Advanced = AdvancedSheetTests.Sample();
+
+    private static SyncDoc PjDoc(Character character, int version, string? etag = null) =>
+        LocalDocs.Split(LocalDocs.CharactersKey, Characters(character), Now)!.Single() with { SchemaVersion = version, ETag = etag };
+
+    [Fact]
+    public void A_Doc_Of_An_Older_Format_Takes_The_Advanced_Sheet_Of_The_Newer__F020_FR009()
+    {
+        var old = PjDoc(Pj("c1", "Vieja"), 3, "e1");
+
+        var kept = LocalDocs.KeepAdvanced(old, PjDoc(Pj("c1", "Nueva") with { Advanced = Advanced }, 4, "e2"));
+
+        Assert.Equal((4, "e1", old.UpdatedAt), (kept.SchemaVersion, kept.ETag, kept.UpdatedAt));
+        Assert.Equal(("Vieja", Advanced), (LocalDocs.ReadCharacter(kept)!.Name, LocalDocs.ReadCharacter(kept)!.Advanced));
+    }
+
+    [Fact]
+    public void A_Doc_Of_The_Current_Format_Keeps_Its_Own_Advanced_Sheet__F020_FR009()
+    {
+        var emptied = PjDoc(Pj("c1", "Vaciada"), 4);
+        var old = PjDoc(Pj("c1", "Vieja"), 3);
+        var deleted = old with { Deleted = true, Payload = null };
+        var cloud = PjDoc(Pj("c1", "Nueva") with { Advanced = Advanced }, 4);
+
+        Assert.Same(emptied, LocalDocs.KeepAdvanced(emptied, cloud));
+        Assert.Same(deleted, LocalDocs.KeepAdvanced(deleted, cloud));
+        Assert.Same(old, LocalDocs.KeepAdvanced(old, old));
+        Assert.Same(old, LocalDocs.KeepAdvanced(old, cloud with { Deleted = true, Payload = null }));
+    }
+
+    [Fact]
+    public void Restoring_Keeps_The_Newest_Data_With_The_Advanced_Sheet__F020_FR009()
+    {
+        var cloud = PjDoc(Pj("c1", "Nube", T0.AddMinutes(5)) with { Advanced = Advanced, SharedWithMaster = true }, 4, "e2");
+
+        Assert.Equal(cloud, LocalDocs.RestoreAdvanced(cloud, Characters(Pj("c1", "Antes")), restoreSharing: false));
+        var local = LocalDocs.RestoreAdvanced(cloud, Characters(Pj("c1", "Después", T0.AddMinutes(9))), restoreSharing: true)!;
+        Assert.Equal((T0.AddMinutes(9), "e2"), (local.UpdatedAt, local.ETag));
+        var character = LocalDocs.ReadCharacter(local)!;
+        Assert.Equal(("Después", Advanced, true), (character.Name, character.Advanced, character.SharedWithMaster));
+        Assert.False(LocalDocs.ReadCharacter(LocalDocs.RestoreAdvanced(cloud, Characters(Pj("c1", "Después", T0.AddMinutes(9))), restoreSharing: false)!)!.SharedWithMaster);
+    }
+
+    [Fact]
+    public void Nothing_To_Restore_When_Both_Are_The_Same_Or_Cannot_Be_Read__F020_FR009()
+    {
+        var cloud = PjDoc(Pj("c1", "Nube") with { Advanced = Advanced }, 4);
+
+        Assert.Null(LocalDocs.RestoreAdvanced(PjDoc(Pj("c1", "Nube"), 4), Characters(Pj("c1", "Nube")), restoreSharing: false));
+        Assert.Null(LocalDocs.RestoreAdvanced(cloud, Characters(Pj("c1", "Nube") with { Advanced = Advanced }), restoreSharing: false));
+        Assert.Null(LocalDocs.RestoreAdvanced(cloud, "basura", restoreSharing: false));
+    }
+
+    [Fact]
+    public void The_Newest_Of_Two_Different_Sheets_Is_Restored_Even_Without_Advanced_Data__F020_FR009()
+    {
+        var cloud = PjDoc(Pj("c1", "Nube"), 4);
+        var own = Advanced.With("a.b", "c");
+
+        Assert.Same(cloud, LocalDocs.RestoreAdvanced(cloud, Characters(Pj("c1", "Antes", T0.AddMinutes(-9))), restoreSharing: false));
+        Assert.Equal("Después", LocalDocs.ReadCharacter(LocalDocs.RestoreAdvanced(cloud, Characters(Pj("c1", "Después", T0.AddMinutes(9))), restoreSharing: false)!)!.Name);
+        Assert.Equal(own, LocalDocs.ReadCharacter(LocalDocs.RestoreAdvanced(cloud, Characters(Pj("c1", "Después", T0.AddMinutes(9)) with { Advanced = own }), restoreSharing: false)!)!.Advanced);
+        Assert.Same(cloud, LocalDocs.RestoreAdvanced(cloud, Characters(Pj("c2", "Otra")), restoreSharing: false));
+    }
+
+    [Fact]
+    public void Without_Having_Read_The_Cloud_A_Sheet_Is_Sent_As_The_Older_Format__F020_FR009()
+    {
+        var plain = PjDoc(Pj("c1", "Ana"), 4);
+        var advanced = PjDoc(Pj("c1", "Ana") with { Advanced = Advanced }, 4);
+        var theme = new SyncDoc("theme:main", SyncKinds.Theme, 1, Now, false, "{}");
+
+        Assert.Equal(plain with { SchemaVersion = 3 }, LocalDocs.UnawareOfAdvanced(plain));
+        Assert.Same(advanced, LocalDocs.UnawareOfAdvanced(advanced));
+        Assert.Same(theme, LocalDocs.UnawareOfAdvanced(theme));
+    }
 }

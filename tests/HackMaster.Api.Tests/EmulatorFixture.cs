@@ -19,6 +19,12 @@ public sealed class EmulatorFactAttribute : FactAttribute
     }
 }
 
+/// <summary>Como <see cref="EmulatorFactAttribute"/>, con casos.</summary>
+public sealed class EmulatorTheoryAttribute : TheoryAttribute
+{
+    public EmulatorTheoryAttribute() => Skip = new EmulatorFactAttribute().Skip;
+}
+
 [CollectionDefinition(Name)]
 public sealed class EmulatorCollection : ICollectionFixture<EmulatorFixture>
 {
@@ -43,7 +49,7 @@ public sealed class EmulatorFixture : IAsyncLifetime
 
     public TestTokens Tokens { get; } = new();
 
-    public DataApi Api() => new(Tokens.Validator(), Store, new ApiSettings { AdminAccountIds = [AdminOid] });
+    public DataApi Api(SuggestionBox? suggestions = null) => new(Tokens.Validator(), Store, new ApiSettings { AdminAccountIds = [AdminOid] }, suggestions);
 
     /// <summary>Token de la cuenta de administración.</summary>
     public string AdminBearer() => Tokens.Bearer(AdminOid, AdminEmail);

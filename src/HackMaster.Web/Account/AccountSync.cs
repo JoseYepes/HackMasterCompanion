@@ -2,6 +2,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using HackMaster.Domain;
 using HackMaster.Domain.Sync;
 using Microsoft.JSInterop;
 
@@ -52,7 +53,15 @@ public enum SyncStatus
 }
 
 /// <summary>Una invitación, para la página de administración.</summary>
-public sealed record InvitationInfo(string Email, DateTimeOffset InvitedAt);
+public sealed record InvitationInfo(string Email, DateTimeOffset InvitedAt, string? Role = null)
+{
+    /// <summary>Rol de la persona invitada; sin él (invitaciones de antes de F015), jugador.</summary>
+    [JsonIgnore]
+    public AccountRole AccountRole => AccountRoles.Parse(Role);
+}
+
+/// <summary>Ficha que otra persona comparte con el máster (F015); sin ficha si no se puede leer.</summary>
+public sealed record SharedCharacter(string? Owner, DateTimeOffset UpdatedAt, Character? Character);
 
 /// <summary>Sesión y sincronización con la cuenta (F006; ADR 0001). La usa la interfaz; los tests usan un falso.</summary>
 public interface IAccountSync
@@ -66,7 +75,19 @@ public interface IAccountSync
     /// <summary>Identificador de la cuenta con la que se ha entrado (también sin invitación, para dárselo al administrador).</summary>
     string? AccountId { get; }
 
+    /// <summary>Rol que ha dicho el servicio; mientras no lo diga, jugador (F015).</summary>
+    AccountRole Role { get; }
+
+    /// <summary>
+    /// Si el rol es firme: lo ha dicho el servicio, o no hay sesión. Es falso al arrancar y mientras el
+    /// servicio no responda; entonces no se puede decir a nadie que no tiene permiso (F015).
+    /// </summary>
+    bool RoleKnown { get; }
+
     bool IsAdmin { get; }
+
+    /// <summary>El servicio tiene abierto el buzón de sugerencias (F021).</summary>
+    bool CanSuggest { get; }
 
     /// <summary>Primera sesión en este dispositivo con datos sin sesión: hay que preguntar qué hacer (US4).</summary>
     bool NeedsDeviceChoice { get; }
@@ -104,9 +125,16 @@ public interface IAccountSync
 
     Task<IReadOnlyList<InvitationInfo>?> ListInvitationsAsync();
 
-    Task<string?> InviteAsync(string email);
+    /// <summary>Fichas que comparten con el máster, o nulo si no se han podido traer (F015).</summary>
+    Task<IReadOnlyList<SharedCharacter>?> ListSharedCharactersAsync();
+
+    /// <summary>Invita un correo con un rol o, si ya estaba invitado, le cambia el rol.</summary>
+    Task<string?> InviteAsync(string email, AccountRole role);
 
     Task<string?> UninviteAsync(string email);
+
+    /// <summary>Manda una sugerencia (F021); devuelve qué ha fallado, o nulo si ha llegado.</summary>
+    Task<string?> SuggestAsync(Suggestion suggestion);
 }
 
 /// <summary>
@@ -160,6 +188,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
         _js = js;
         _now = now ?? (() => DateTimeOffset.UtcNow);
         State = auth.IsConfigured ? AccountState.SignedOut : AccountState.NotConfigured;
+        RoleKnown = !auth.IsConfigured;
         _browser.Written += OnWrittenAsync;
         _indexed.Written += OnWrittenAsync;
         auth.OnUserChanged?.Invoke(() => _ = InitializeAsync());
@@ -173,7 +202,13 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
     public string? AccountId { get; private set; }
 
-    public bool IsAdmin { get; private set; }
+    public AccountRole Role { get; private set; }
+
+    public bool RoleKnown { get; private set; }
+
+    public bool IsAdmin => Role == AccountRole.Admin;
+
+    public bool CanSuggest { get; private set; }
 
     public bool NeedsDeviceChoice { get; private set; }
 
@@ -199,7 +234,8 @@ public sealed class AccountSync : IAccountSync, IDisposable
             State = AccountState.SignedOut;
             Name = null;
             AccountId = null;
-            IsAdmin = false;
+            Role = AccountRole.Player;
+            RoleKnown = true;
             _session.SetAccount(null);
             RaiseChanged();
             return;
@@ -208,31 +244,28 @@ public sealed class AccountSync : IAccountSync, IDisposable
         // La cuenta se fija antes de preguntar a la nube: así no se ven un instante los datos sin sesión.
         State = AccountState.Connecting;
         Name = user.Name;
+        if (AccountId != user.AccountId)
+        {
+            Role = AccountRole.Player;
+            RoleKnown = false;
+        }
+
         AccountId = user.AccountId;
         _session.SetAccount(user.AccountId);
         RaiseChanged();
 
-        var me = await SendAsync(HttpMethod.Get, "api/me");
-        if (me.Status == HttpStatusCode.Forbidden)
+        var status = await AskAccountAsync();
+        if (status == HttpStatusCode.Forbidden || AccountId != user.AccountId)
         {
-            State = AccountState.NotInvited;
-            _session.SetAccount(null);
-            RaiseChanged();
             return;
-        }
-
-        if (me.Status == HttpStatusCode.OK && me.Json is { } info)
-        {
-            Name = info.TryGetProperty("name", out var name) ? name.GetString() ?? user.Name : user.Name;
-            IsAdmin = info.TryGetProperty("isAdmin", out var admin) && admin.GetBoolean();
         }
 
         State = AccountState.SignedIn;
         await Enqueue(LoadLocalAsync);
-        _online = me.Status == HttpStatusCode.OK;
+        _online = status == HttpStatusCode.OK;
         if (!_online)
         {
-            SetStatus(me.Status is null ? SyncStatus.Pending : SyncStatus.Failed);
+            SetStatus(status is null ? SyncStatus.Pending : SyncStatus.Failed);
             RaiseChanged();
             return;
         }
@@ -242,6 +275,42 @@ public sealed class AccountSync : IAccountSync, IDisposable
         AccountHasData = _state.Known.Count > 0;
         await Enqueue(PushAsync);
         RaiseChanged();
+    }
+
+    /// <summary>
+    /// Pregunta al servicio por la cuenta: nombre y rol. Si ya no está invitada, cierra el paso a sus
+    /// datos. Si no responde, todo se queda como estaba.
+    /// </summary>
+    private async Task<HttpStatusCode?> AskAccountAsync()
+    {
+        var asked = AccountId;
+        var me = await SendAsync(HttpMethod.Get, "api/me");
+        if (AccountId != asked)
+        {
+            // Entretanto se ha cambiado de cuenta: la respuesta no es de esta.
+            return me.Status;
+        }
+
+        if (me.Status == HttpStatusCode.Forbidden)
+        {
+            State = AccountState.NotInvited;
+            Role = AccountRole.Player;
+            RoleKnown = true;
+            _session.SetAccount(null);
+            RaiseChanged();
+        }
+        else if (me.Status == HttpStatusCode.OK && me.Json is { } info)
+        {
+            Name = info.TryGetProperty("name", out var name) ? name.GetString() ?? Name : Name;
+            CanSuggest = info.TryGetProperty("suggestions", out var suggestions) && suggestions.ValueKind == JsonValueKind.True;
+            // Una API anterior a los roles solo dice si es el administrador.
+            Role = info.TryGetProperty("role", out var role) && role.ValueKind == JsonValueKind.String
+                ? AccountRoles.Parse(role.GetString())
+                : info.TryGetProperty("isAdmin", out var admin) && admin.ValueKind == JsonValueKind.True ? AccountRole.Admin : AccountRole.Player;
+            RoleKnown = true;
+        }
+
+        return me.Status;
     }
 
     public void StartRetries()
@@ -260,7 +329,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(30));
         while (await timer.WaitForNextTickAsync(token))
         {
-            if (State == AccountState.SignedIn && Status != SyncStatus.Synced)
+            if (State == AccountState.SignedIn && (Status != SyncStatus.Synced || !RoleKnown))
             {
                 await SyncNowAsync();
             }
@@ -280,7 +349,8 @@ public sealed class AccountSync : IAccountSync, IDisposable
         State = AccountState.SignedOut;
         Name = null;
         AccountId = null;
-        IsAdmin = false;
+        Role = AccountRole.Player;
+        RoleKnown = true;
         NeedsDeviceChoice = false;
         _snapshot.Clear();
         RaiseChanged();
@@ -313,6 +383,21 @@ public sealed class AccountSync : IAccountSync, IDisposable
             return;
         }
 
+        if (!RoleKnown)
+        {
+            // Al abrir no había conexión o el servicio fallaba: el rol se pide al recuperarla.
+            await AskAccountAsync();
+            if (State != AccountState.SignedIn)
+            {
+                return;
+            }
+
+            if (RoleKnown)
+            {
+                RaiseChanged();
+            }
+        }
+
         await Enqueue(PullAsync);
         await Enqueue(PushAsync);
     }
@@ -335,7 +420,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
     public async Task UploadDeviceDataAsync()
     {
         await WhenIdleAsync();
-        foreach (var key in new[] { LocalDocs.CharactersKey, LocalDocs.SuitesKey })
+        foreach (var key in LocalDocs.ListKeys)
         {
             await _session.DataGate.WaitAsync();
             try
@@ -423,9 +508,18 @@ public sealed class AccountSync : IAccountSync, IDisposable
             : null;
     }
 
-    public async Task<string?> InviteAsync(string email)
+    public async Task<IReadOnlyList<SharedCharacter>?> ListSharedCharactersAsync()
     {
-        var result = await SendAsync(HttpMethod.Put, "api/invitations/" + Uri.EscapeDataString(email.Trim()));
+        var result = await SendAsync(HttpMethod.Get, "api/shared-characters");
+        return result.Status == HttpStatusCode.OK && result.Body is not null
+            ? [.. JsonSerializer.Deserialize<List<SharedWire>>(result.Body, JsonOptions)!.Select(s => new SharedCharacter(
+                s.Owner, s.UpdatedAt, LocalDocs.ReadCharacter(new SyncDoc(s.Id, SyncKinds.Character, s.SchemaVersion, s.UpdatedAt, false, s.Payload))))]
+            : null;
+    }
+
+    public async Task<string?> InviteAsync(string email, AccountRole role)
+    {
+        var result = await SendAsync(HttpMethod.Put, $"api/invitations/{Uri.EscapeDataString(email.Trim())}?role={AccountRoles.Id(role)}");
         return result.Status switch
         {
             HttpStatusCode.NoContent => null,
@@ -439,6 +533,27 @@ public sealed class AccountSync : IAccountSync, IDisposable
         var result = await SendAsync(HttpMethod.Delete, "api/invitations/" + Uri.EscapeDataString(email));
         return result.Status == HttpStatusCode.NoContent ? null : Unreachable;
     }
+
+    public async Task<string?> SuggestAsync(Suggestion suggestion)
+    {
+        var result = await SendAsync(HttpMethod.Post, "api/suggestions", suggestion: suggestion);
+        var error = result.Json is { } json && json.TryGetProperty("error", out var code) ? code.GetString() : null;
+        return (result.Status, error) switch
+        {
+            (HttpStatusCode.NoContent, _) => null,
+            (HttpStatusCode.Conflict, _) => "El envío anterior sigue en marcha. Espera un momento y prueba otra vez.",
+            (HttpStatusCode.Unauthorized, _) => "Tu sesión ha caducado. Copia el texto, vuelve a iniciar sesión y envíalo de nuevo.",
+            (HttpStatusCode.Forbidden, _) => "Tu cuenta ya no está invitada, así que no puede enviar sugerencias.",
+            (HttpStatusCode.TooManyRequests, _) => $"Has enviado {Suggestion.MaxPerHour} sugerencias en la última hora. Prueba más tarde.",
+            (HttpStatusCode.RequestEntityTooLarge, _) => "La captura es demasiado grande.",
+            (HttpStatusCode.BadRequest, _) => "El servicio no ha aceptado la sugerencia. Revisa el texto y la captura.",
+            (_, "suggestions-closed") => "El buzón no funciona ahora mismo. Avisa a quien te invitó.",
+            _ => "No se ha podido enviar. Comprueba la conexión y prueba otra vez.",
+        };
+    }
+
+    /// <summary>Una ficha compartida tal como la manda la API.</summary>
+    private sealed record SharedWire(string Id, string? Owner, int SchemaVersion, DateTimeOffset UpdatedAt, string? Payload);
 
     public void Dispose()
     {
@@ -462,7 +577,8 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
         foreach (var change in LocalDocs.Changes(key, _snapshot.GetValueOrDefault(key), json, _now()))
         {
-            _state = _state.WithPending(change);
+            // Hasta releer la nube no se sabe si la ficha tiene allí apartados avanzados (F020).
+            _state = _state.WithPending(_state.SheetsRead ? change : LocalDocs.UnawareOfAdvanced(change));
         }
 
         _snapshot[key] = json;
@@ -488,11 +604,11 @@ public sealed class AccountSync : IAccountSync, IDisposable
             // al leer la nube, cada elemento se resuelve como un conflicto (gana el más reciente) en
             // vez de sustituir sin más lo que se cambió aquí.
             await _browser.SetLocalAsync(SyncKey + ".roto", raw!);
-            foreach (var key in new[] { LocalDocs.CharactersKey, LocalDocs.SuitesKey, LocalDocs.RollsKey })
+            foreach (var key in LocalDocs.ListKeys.Append(LocalDocs.RollsKey))
             {
                 foreach (var doc in LocalDocs.Split(key, _snapshot[key], _now()) ?? [])
                 {
-                    _state = _state.WithPending(doc);
+                    _state = _state.WithPending(LocalDocs.UnawareOfAdvanced(doc));
                 }
             }
 
@@ -502,7 +618,10 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
     private async Task PullAsync()
     {
-        var since = _state.LastSync?.ToUnixTimeSeconds();
+        // Una versión anterior a F015 pudo guardar aquí fichas compartidas sin su marca, y una anterior a F024
+        // se saltó los libros de conjuros, y una anterior a F020 las fichas con apartados avanzados: se lee todo una vez.
+        var upToDate = _state is { SharingRead: true, BooksRead: true, SheetsRead: true };
+        var since = upToDate ? _state.LastSync?.ToUnixTimeSeconds() : null;
         var result = await SendAsync(HttpMethod.Get, since is null ? "api/data" : $"api/data?since={since}");
         if (result.Status != HttpStatusCode.OK || result.Json is not { } body)
         {
@@ -512,8 +631,22 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
         _pullsOk++;
         var incoming = body.GetProperty("items").Deserialize<List<DocWire>>(JsonOptions)!.Select(d => d.ToDoc()).ToList();
+        var recovered = new List<SyncDoc>();
+        if (!upToDate)
+        {
+            // De lo que ya se conocía solo se recupera lo que falta: aquí puede haber cambios sin subir.
+            incoming = [.. incoming
+                .Select(doc => doc.ETag is not null && _state.Known.GetValueOrDefault(doc.Id) == doc.ETag ? Recover(doc) : doc)
+                .OfType<SyncDoc>()];
+        }
+
         var merge = SyncMerge.ApplyIncoming(incoming, _state);
-        _state = merge.State with { LastSync = DateTimeOffset.FromUnixTimeSeconds(body.GetProperty("serverTime").GetInt64()) };
+        _state = merge.State with { LastSync = DateTimeOffset.FromUnixTimeSeconds(body.GetProperty("serverTime").GetInt64()), SharingRead = true, BooksRead = true, SheetsRead = true };
+        foreach (var doc in recovered)
+        {
+            _state = _state.WithPending(doc);
+        }
+
         await ApplyLocalAsync(merge.Apply);
         await SaveStateAsync();
         foreach (var warning in merge.Warnings)
@@ -528,6 +661,31 @@ public sealed class AccountSync : IAccountSync, IDisposable
             // Las páginas vuelven a leer lo guardado aunque el estado no haya cambiado.
             RaiseChanged();
         }
+
+        SyncDoc? Recover(SyncDoc doc)
+        {
+            var characters = _snapshot.GetValueOrDefault(LocalDocs.CharactersKey);
+            if (!_state.SheetsRead)
+            {
+                if (_state.Pending.Any(p => p.Id == doc.Id))
+                {
+                    return doc;
+                }
+
+                if (LocalDocs.RestoreAdvanced(doc, characters, restoreSharing: !_state.SharingRead) is { } sheet)
+                {
+                    if (sheet != doc)
+                    {
+                        // El cambio que la nube no admitió de la versión anterior ya se puede subir.
+                        recovered.Add(sheet);
+                    }
+
+                    return sheet;
+                }
+            }
+
+            return _state.SharingRead ? null : LocalDocs.RestoreSharing(doc, characters);
+        }
     }
 
     private async Task PushAsync()
@@ -538,9 +696,9 @@ public sealed class AccountSync : IAccountSync, IDisposable
         }
 
         var attempts = 0;
-        while (_state.Pending.Count > 0 && attempts++ < 3 * (_state.Pending.Count + 1))
+        var postponed = new HashSet<string>(StringComparer.Ordinal);
+        while (_state.Pending.FirstOrDefault(p => !postponed.Contains(p.Id)) is { } change && attempts++ < 3 * (_state.Pending.Count + 1))
         {
-            var change = _state.Pending[0];
             var result = await SendAsync(HttpMethod.Put, "api/data/" + Uri.EscapeDataString(change.Id), DocWire.From(change), change.ETag);
             if (result.Status == HttpStatusCode.OK && result.Json is { } saved)
             {
@@ -549,6 +707,23 @@ public sealed class AccountSync : IAccountSync, IDisposable
             else if (result.Status == HttpStatusCode.Conflict)
             {
                 await ResolveConflictAsync(change, result.Json);
+            }
+            else if (result.Status == HttpStatusCode.BadRequest && change.Kind == SyncKinds.Book)
+            {
+                // Una API anterior a F024 no conoce los libros: el cambio espera a que se actualice.
+                postponed.Add(change.Id);
+            }
+            else if (result.Status == HttpStatusCode.BadRequest && !_state.SheetsRead
+                && result.Json is { } reason && reason.TryGetProperty("error", out var error) && error.GetString() == "older-version")
+            {
+                // Aún no se ha releído la nube, que ya tiene la ficha en el formato nuevo: al leerla se completa el cambio (F020).
+                await PullAsync();
+                if (!_state.SheetsRead)
+                {
+                    return;
+                }
+
+                continue;
             }
             else if (result.Status is HttpStatusCode.BadRequest or HttpStatusCode.RequestEntityTooLarge)
             {
@@ -579,17 +754,14 @@ public sealed class AccountSync : IAccountSync, IDisposable
         }
 
         var remote = json.Deserialize<DocWire>(JsonOptions)!.ToDoc();
-        var conflict = SyncMerge.Resolve(change, remote);
+        // Si entretanto se ha vuelto a guardar aquí, manda lo último.
+        var conflict = SyncMerge.Resolve(_state.Pending.FirstOrDefault(p => p.Id == change.Id) ?? change, remote);
         RaiseWarning(conflict.Warning);
         _state = _state.WithKnown(remote.Id, remote.ETag!);
-        if (conflict.LocalWins)
+        _state = conflict.Upload ? _state.Replacing(conflict.Winner) : _state.WithoutPending(change.Id);
+        if (conflict.Apply)
         {
-            _state = _state with { Pending = [.. _state.Pending.Select(p => p.Id == change.Id ? conflict.Winner : p)] };
-        }
-        else
-        {
-            _state = _state.WithoutPending(change.Id);
-            await ApplyLocalAsync([remote]);
+            await ApplyLocalAsync([conflict.Winner]);
         }
     }
 
@@ -603,7 +775,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
                 continue;
             }
 
-            var gated = key is LocalDocs.CharactersKey or LocalDocs.SuitesKey;
+            var gated = LocalDocs.ListKeys.Contains(key);
             if (gated)
             {
                 await _session.DataGate.WaitAsync();
@@ -647,7 +819,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
                     // Sin el script del modo, el modo no cambia; el resto sigue.
                 }
             }
-            else if (key == LocalDocs.CharactersKey)
+            else if (LocalDocs.IsIndexed(key))
             {
                 await _indexed.SetLocalAsync(key, updated);
             }
@@ -661,7 +833,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
     }
 
     private Task WriteSyncedAsync(string key, string json) =>
-        key == LocalDocs.CharactersKey ? _indexed.SetAsync(key, json) : _browser.SetAsync(key, json);
+        LocalDocs.IsIndexed(key) ? _indexed.SetAsync(key, json) : _browser.SetAsync(key, json);
 
     private async Task<string?> ReadLocalAsync(string key)
     {
@@ -677,16 +849,16 @@ public sealed class AccountSync : IAccountSync, IDisposable
             }
         }
 
-        return key == LocalDocs.CharactersKey ? (await _indexed.GetAsync(key)).Value : await _browser.GetAsync(key);
+        return LocalDocs.IsIndexed(key) ? (await _indexed.GetAsync(key)).Value : await _browser.GetAsync(key);
     }
 
     private async Task<string?> ReadDeviceAsync(string key) =>
-        key == LocalDocs.CharactersKey ? (await _indexed.GetDeviceAsync(key)).Value : await _browser.GetDeviceAsync(key);
+        LocalDocs.IsIndexed(key) ? (await _indexed.GetDeviceAsync(key)).Value : await _browser.GetDeviceAsync(key);
 
     private async Task<bool> DeviceHasDataAsync()
     {
         var now = _now();
-        foreach (var key in new[] { LocalDocs.CharactersKey, LocalDocs.SuitesKey })
+        foreach (var key in LocalDocs.ListKeys)
         {
             if (LocalDocs.Split(key, await ReadDeviceAsync(key), now) is { Count: > 0 })
             {
@@ -738,7 +910,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
     private void RaiseWarning(string text) => Warning?.Invoke(text);
 
-    private async Task<ApiResponse> SendAsync(HttpMethod method, string path, DocWire? body = null, string? etag = null)
+    private async Task<ApiResponse> SendAsync(HttpMethod method, string path, DocWire? body = null, string? etag = null, Suggestion? suggestion = null)
     {
         try
         {
@@ -755,6 +927,11 @@ public sealed class AccountSync : IAccountSync, IDisposable
             {
                 request.Content = new StringContent(JsonSerializer.Serialize(body, JsonOptions), Encoding.UTF8, "application/json");
                 request.Headers.TryAddWithoutValidation(etag is null ? "If-None-Match" : "If-Match", etag ?? "*");
+            }
+
+            if (suggestion is not null)
+            {
+                request.Content = new StringContent(JsonSerializer.Serialize(suggestion, JsonOptions), Encoding.UTF8, "application/json");
             }
 
             using var response = await _http.SendAsync(request);

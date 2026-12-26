@@ -1,0 +1,68 @@
+@* Datos comunes a la ficha normal y a la avanzada (F020, FR-003): los del personaje y sus características. *@
+
+<fieldset class="character-fields">
+    <legend>Personaje</legend>
+    <label>Nombre <input type="text" autocomplete="off" data-testid="character-name" value="@Character.Name" @oninput="args => ChangeAsync(Character with { Name = FormInput.Text(args) ?? string.Empty })" /></label>
+    <label>Raza <input type="text" autocomplete="off" data-testid="character-race" value="@Character.Race" @oninput="args => ChangeAsync(Character with { Race = FormInput.Text(args) })" /></label>
+    <label>Clase <input type="text" autocomplete="off" data-testid="character-class" value="@Character.Class" @oninput="args => ChangeAsync(Character with { Class = FormInput.Text(args) })" /></label>
+    <label>Nivel <input type="number" inputmode="numeric" min="0" data-testid="character-level" value="@Character.Level" @oninput='args => ChangeAsync(Character with { Level = Number(args, "level", "Nivel") })' /></label>
+    <label>Alineamiento <input type="text" autocomplete="off" data-testid="character-alignment" value="@Character.Alignment" @oninput="args => ChangeAsync(Character with { Alignment = FormInput.Text(args) })" /></label>
+    <label>PG <input type="number" inputmode="numeric" data-testid="character-hp" value="@Character.HitPoints" @oninput='args => ChangeAsync(Character with { HitPoints = Number(args, "hp", "PG") })' /></label>
+    <label>Honor <input type="number" inputmode="numeric" data-testid="character-honor" value="@Character.Honor" @oninput='args => ChangeAsync(Character with { Honor = Number(args, "honor", "Honor") })' /></label>
+    <label>Dado de Honor
+        <select data-testid="character-honor-die" value="@(Character.HonorDie?.ToString() ?? string.Empty)"
+                @onchange="args => ChangeAsync(Character with { HonorDie = HonorDie.TryParse(args.Value?.ToString(), out var die) ? die : null })">
+            <option value="">Sin elegir</option>
+            @foreach (var die in HonorDie.All)
+            {
+                <option value="@die">@die</option>
+            }
+        </select>
+    </label>
+</fieldset>
+
+<fieldset class="character-abilities">
+    <legend>Características</legend>
+    @foreach (var ability in Enum.GetValues<Ability>())
+    {
+        var score = Character.Abilities[ability];
+        var name = AbilityNames[ability];
+        <div class="character-ability">
+            <label for="ability-@ability" title="@name">@ability</label>
+            <input id="ability-@ability" type="number" inputmode="numeric" min="0" aria-label="@name" data-testid="character-ability-@ability"
+                   value="@score.Score" @oninput='args => ChangeAbilityAsync(ability, Character.Abilities[ability] with { Score = Number(args, $"score-{ability}", name) })' />
+            <span aria-hidden="true">/</span>
+            <input type="number" inputmode="numeric" min="0" max="99" aria-label="Fracción de @name" data-testid="character-fraction-@ability"
+                   value="@score.Fraction" @oninput='args => ChangeAbilityAsync(ability, Character.Abilities[ability] with { Fraction = Number(args, $"fraction-{ability}", $"Fracción de {name}") })' />
+        </div>
+    }
+</fieldset>
+
+@code {
+    private static readonly Dictionary<Ability, string> AbilityNames = new()
+    {
+        [Ability.FUE] = "Fuerza",
+        [Ability.DES] = "Destreza",
+        [Ability.CON] = "Constitución",
+        [Ability.INT] = "Inteligencia",
+        [Ability.SAB] = "Sabiduría",
+        [Ability.CAR] = "Carisma",
+        [Ability.ASP] = "Aspecto",
+    };
+
+    [Parameter, EditorRequired]
+    public Character Character { get; set; } = null!;
+
+    [Parameter]
+    public EventCallback<Character> CharacterChanged { get; set; }
+
+    /// <summary>Campos con un texto que no es un número entero, de la página que guarda (<see cref="FormInput.Number"/>).</summary>
+    [Parameter, EditorRequired]
+    public IDictionary<string, string> Invalid { get; set; } = null!;
+
+    private int? Number(ChangeEventArgs args, string key, string label) => FormInput.Number(args, Invalid, key, label);
+
+    private Task ChangeAsync(Character character) => CharacterChanged.InvokeAsync(character);
+
+    private Task ChangeAbilityAsync(Ability ability, AbilityScore score) => ChangeAsync(Character with { Abilities = Character.Abilities.With(ability, score) });
+}
