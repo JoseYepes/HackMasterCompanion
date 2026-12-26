@@ -1,6 +1,3 @@
-| Repetir una tirada del capítulo 4 cuesta 1 PC; sin PC no se puede | MJ p. 75 |
-| Peculiaridades y defectos elegidos: hasta dos menores (2 PC cada uno) y uno mayor (4 PC); tirados: hasta nueve tiradas declaradas antes, con los PC de su tabla | MJ p. 75 |
-| Cada PC que sobra: 25 po o 25 puntos fraccionales; el que no se convierta se pierde | MJ p. 80 |
 # Investigación: Creación de PJ (F010)
 
 Leído en la imagen de cada página del MJ, no en su texto extraído, que sale con errores. Solo datos; ningún texto del libro.
@@ -15,6 +12,9 @@ Leído en la imagen de cada página del MJ, no en su texto extraído, que sale c
 | Nunca por debajo de 3 (Fuerza del hada duende: 1); para ganar PC, tampoco del mínimo de raza o clase | MJ p. 16 y 75 |
 | Honor inicial: media de las siete, al entero más cercano, más el ajuste por Carisma; clase y trasfondo pueden cambiarlo | MJ p. 22 |
 | Los límites de la raza se miran antes de sus ajustes; bajar a propósito para cumplir un máximo pierde los puntos | MJ p. 23 |
+| Repetir una tirada del capítulo 4 cuesta 1 PC; sin PC no se puede | MJ p. 75 |
+| Peculiaridades y defectos elegidos: hasta dos menores (2 PC cada uno) y uno mayor (4 PC); tirados: hasta nueve tiradas declaradas antes, con los PC de su tabla | MJ p. 75 |
+| Cada PC que sobra: 25 po o 25 puntos fraccionales; el que no se convierta se pierde | MJ p. 80 |
 | Las clases HackMáster no se pueden elegir al crear el personaje | MJ p. 39 |
 
 PC por Honor inicial (tabla 1H, MJ p. 22): 1 a 9 → Honor − 10; 10 a 13 → 0; 14 a 25 → Honor − 13.
