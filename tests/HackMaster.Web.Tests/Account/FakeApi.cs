@@ -49,6 +49,9 @@ public sealed class FakeApi : HttpMessageHandler
     /// <summary>Se ejecuta mientras se responde a una lectura de datos, para simular algo que pasa a la vez.</summary>
     public Action? DuringPull { get; set; }
 
+    /// <summary>Se ejecuta mientras se pregunta por la cuenta, es decir, con la cabecera en «Conectando…».</summary>
+    public Func<Task>? DuringMe { get; set; }
+
     public HttpClient Client() => new(this) { BaseAddress = new Uri("https://api.pruebas.example/") };
 
     public string NextETag() => $"e{++_etag}";
@@ -82,6 +85,12 @@ public sealed class FakeApi : HttpMessageHandler
         Requests.Add(request);
         var body = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
         Bodies.Add(body);
+        if (DuringMe is { } during && request.RequestUri!.AbsolutePath == "/api/me")
+        {
+            DuringMe = null;
+            await during();
+        }
+
         LastAuthorization = request.Headers.Authorization?.ToString();
         LastToken = request.Headers.TryGetValues(HackMaster.Domain.Sync.ApiHeaders.Token, out var token) ? token.Single() : null;
         if (Offline)

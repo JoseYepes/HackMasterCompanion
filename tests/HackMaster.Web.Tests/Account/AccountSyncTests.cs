@@ -447,6 +447,95 @@ public class AccountSyncTests
     }
 
     [Fact]
+    public async Task What_Is_Saved_While_Connecting_Goes_To_The_Account__F006_FR004()
+    {
+        var first = NewSync();
+        await first.InitializeAsync();
+        await _characters.SaveAsync(Pj("c1", "Se cambia"));
+        await _characters.SaveAsync(Pj("c2", "Se borra"));
+        await first.WhenIdleAsync();
+        first.Dispose();
+
+        var sync = NewSync();
+        _api.DuringMe = async () =>
+        {
+            Assert.Equal(AccountState.Connecting, sync.State);
+            await _characters.SaveAsync(Pj("c1", "Cambiada al conectar", At.AddMinutes(1)));
+            await _characters.DeleteAsync("c2");
+            await _browser.SetAsync(LocalDocs.RollsKey, StoredData.Write(RollHistoryFile.Empty));
+        };
+        await sync.InitializeAsync();
+        await sync.WhenIdleAsync();
+
+        Assert.Contains("Cambiada al conectar", _api.Docs["character:c1"]["payload"]!.GetValue<string>(), StringComparison.Ordinal);
+        Assert.True(_api.Docs["character:c2"]["deleted"]!.GetValue<bool>());
+        Assert.Contains(_api.Docs.Values, d => d["kind"]!.GetValue<string>() == SyncKinds.Rolls);
+        Assert.Empty((await StateAsync()).Pending);
+        Assert.Equal(SyncStatus.Synced, sync.Status);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task What_Is_Saved_While_Connecting_Waits_If_The_Connection_Fails__F006_FR005(bool offline)
+    {
+        var sync = NewSync();
+        _api.DuringMe = async () =>
+        {
+            await _characters.SaveAsync(Pj("c1", "Al conectar"));
+            _api.Offline = offline;
+            _api.Invited = offline;
+        };
+        await sync.InitializeAsync();
+        await sync.WhenIdleAsync();
+        sync.Dispose();
+        Assert.Empty(_api.Docs);
+
+        // Al volver a abrir la aplicación, con conexión y con la cuenta invitada, sube.
+        (_api.Offline, _api.Invited) = (false, true);
+        var again = NewSync();
+        await again.InitializeAsync();
+        await again.WhenIdleAsync();
+
+        Assert.True(_api.Docs.ContainsKey("character:c1"));
+    }
+
+    [Fact]
+    public async Task Connecting_Again_With_The_Same_Account_Keeps_What_Was_Waiting__F006_FR005()
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        _api.Offline = true;
+        await _characters.SaveAsync(Pj("c1", "Sin conexión"));
+        await sync.WhenIdleAsync();
+        _api.Offline = false;
+        _api.DuringMe = () => _characters.SaveAsync(Pj("c2", "Al conectar"));
+
+        await sync.InitializeAsync();
+        await sync.WhenIdleAsync();
+
+        Assert.True(_api.Docs.ContainsKey("character:c1") && _api.Docs.ContainsKey("character:c2"));
+    }
+
+    [Fact]
+    public async Task What_Is_Saved_As_The_Session_Starts_Also_Goes_To_The_Account__F006_FR004()
+    {
+        // Nada más fijarse la cuenta, antes de haber leído lo que hay en el dispositivo.
+        var sync = NewSync();
+        Task? save = null;
+        _session.Changed += () => save ??= Task.WhenAll(
+            _characters.SaveAsync(Pj("c1", "Al empezar")),
+            _browser.SetAsync(LocalDocs.RollsKey, StoredData.Write(RollHistoryFile.Empty)));
+
+        await sync.InitializeAsync();
+        await save!;
+        await sync.WhenIdleAsync();
+
+        Assert.True(_api.Docs.ContainsKey("character:c1"));
+        Assert.Contains(_api.Docs.Values, d => d["kind"]!.GetValue<string>() == SyncKinds.Rolls);
+    }
+
+    [Fact]
     public async Task Unreadable_Sync_State_Keeps_Local_Edits_And_Backs_Up_The_Old_One__F006_Edge_Unreadable()
     {
         var sync = NewSync();
