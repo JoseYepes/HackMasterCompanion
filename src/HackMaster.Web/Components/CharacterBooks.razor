@@ -1,6 +1,8 @@
 @* Enlaces de una ficha a sus libros de conjuros (F024, FR-007); sin libros no muestra nada. *@
 @inject PlayerBooks PlayerBooks
 
+<AccountDataRefresh OnChanged="PlayerBooks.LoadAsync" />
+
 @if (PlayerBooks.Of(CharacterId) is { Count: > 0 } books)
 {
     <h2>Libros de conjuros</h2>

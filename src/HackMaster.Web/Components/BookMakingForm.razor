@@ -31,10 +31,15 @@
     </label>
     @if (Making.Cover != CoverType.Leather)
     {
-        <label>Precio de la piel (po) <input type="number" inputmode="numeric" min="0" data-testid="making-hide-cost" value="@Making.HideCost" @oninput='args => Set(Making with { HideCost = Number(args, "hide-cost", "Precio de la piel", 0) })' /></label>
-        <label>CA de la criatura <input type="number" inputmode="numeric" data-testid="making-hide-ac" value="@Making.HideArmorClass" @oninput='args => Set(Making with { HideArmorClass = Number(args, "hide-ac", "CA de la criatura", -100) })' /></label>
+        <label>Precio de la piel (po) <input type="number" inputmode="numeric" min="0" data-testid="making-hide-cost" value="@Making.HideCost" @oninput='args => Set(Making with { HideCost = Number(args, HideCostKey, "Precio de la piel", 0) })' /></label>
+        <label>CA de la criatura <input type="number" inputmode="numeric" data-testid="making-hide-ac" value="@Making.HideArmorClass" @oninput='args => Set(Making with { HideArmorClass = Number(args, HideArmorClassKey, "CA de la criatura", -100) })' /></label>
     }
 </div>
+
+@if (InkRisk is { } risk)
+{
+    <p class="section-note" data-testid="making-ink-risk">@risk</p>
+}
 
 <div class="character-fields">
     <label>Páginas más altas @Inches("making-page-height", Making.PageHeight, IsTravel ? 3 : 6, value => Making with { PageHeight = value })</label>
@@ -68,7 +73,7 @@
         </ul>
         @if (category.Key == BookFeatureCategory.Security && Making.Has(BookFeatures.Lock))
         {
-            <label class="book-lock">Precio de la cerradura (po) <input type="number" inputmode="numeric" min="0" data-testid="making-lock-cost" value="@Making.LockCost" @oninput='args => Set(Making with { LockCost = Number(args, "lock-cost", "Precio de la cerradura", 0) })' /></label>
+            <label class="book-lock">Precio de la cerradura (po) <input type="number" inputmode="numeric" min="0" data-testid="making-lock-cost" value="@Making.LockCost" @oninput='args => Set(Making with { LockCost = Number(args, LockCostKey, "Precio de la cerradura", 0) })' /></label>
         }
     </details>
 }
@@ -76,7 +81,8 @@
 @if (Pages is { } pages)
 {
     var result = Making.Calculate(Kind, pages);
-    <dl class="book-result" role="status" data-testid="making-result">
+    <div role="status">
+    <dl class="book-result" data-testid="making-result">
         <div><dt>Coste</dt><dd>@result.Cost po@(result.CostIsPartial ? " (falta el precio de la piel o de la cerradura)" : null)</dd></div>
         <div><dt>Trabajo</dt><dd>@BookText.Decimal(result.Hours) horas</dd></div>
         <div><dt>Peso</dt><dd>@BookText.Decimal(result.Weight) @(result.Weight == 1 ? "libra" : "libras")</dd></div>
@@ -88,6 +94,7 @@
         }
         <div><dt>Salvaciones del libro</dt><dd>@BookText.Saves(result.Saves)</dd></div>
     </dl>
+    </div>
 }
 else
 {
@@ -108,6 +115,11 @@ else
 </p>
 
 @code {
+    /// <summary>Claves con las que el editor apunta los números que no valen.</summary>
+    public const string HideCostKey = "hide-cost";
+    public const string HideArmorClassKey = "hide-ac";
+    public const string LockCostKey = "lock-cost";
+
     [Parameter, EditorRequired]
     public BookMaking Making { get; set; } = new();
 
@@ -128,6 +140,14 @@ else
     /// <summary>Lee un número del editor, que apunta los que no valen: argumentos, clave, nombre y mínimo.</summary>
     [Parameter, EditorRequired]
     public Func<ChangeEventArgs, string, string, int, int?> Number { get; set; } = (_, _, _, _) => null;
+
+    /// <summary>Lo que arriesga la tinta elegida (SSG 86); nulo con la normal.</summary>
+    private string? InkRisk => Making.Ink switch
+    {
+        InkType.Economy => "Tinta económica: cada vez que memorizas un conjuro escrito con ella puede borrarse, con un 1 % por nivel (SSG 86).",
+        InkType.Scroll => "Tinta de pergaminos: al ir a memorizar un conjuro puede lanzarse solo y borrarse, con un 3 % por nivel (SSG 86).",
+        _ => null,
+    };
 
     private bool IsTravel => Kind == BookKind.Travel;
 

@@ -202,7 +202,7 @@ public sealed record BookMaking
             _ => 0,
         };
         return new(
-            (Pages == PageMaterial.Vellum ? 2 : 0) + hide + (margin / 4) + features.Sum(feature => feature.Saves.All),
+            (Pages == PageMaterial.Vellum && !Has(BookFeatures.Skin) ? 2 : 0) + hide + (margin / 4) + features.Sum(feature => feature.Saves.All),
             binding + features.Sum(feature => feature.Saves.Blows),
             features.Sum(feature => feature.Saves.Acid),
             features.Sum(feature => feature.Saves.Fire),
@@ -255,6 +255,7 @@ public sealed record BookFeature(
 /// <summary>Las mejoras de la Tabla 7K, con un resumen propio de lo que hacen (SSG 86–87). Las de tamaño van aparte, en pulgadas.</summary>
 public static class BookFeatures
 {
+    public const string Skin = "skin-pages";
     public const string ExtraFineInk = "extra-fine-ink";
     public const string QuickRelease = "quick-release";
     public const string Lock = "metal-lock";
@@ -267,7 +268,7 @@ public static class BookFeatures
         new("acid-pages", BookFeatureCategory.Pages, "Páginas antiácido", 400, 1, 0, 0, 60, 45, 30, true, "+2 a las salvaciones contra ácido.", None with { Acid = 2 }),
         new("cloth-pages", BookFeatureCategory.Pages, "Hojas de tela intercaladas", 15, 2, 0, 0, 60, 40, 20, false, "Si el libro se moja, salvan la tinta de 0 a 9 páginas durante 20 minutos. Hay que secarlas después.", None),
         new("fire-pages", BookFeatureCategory.Pages, "Páginas ignífugas", 100, 1, 0, 0, 80, 70, 60, true, "+2 a las salvaciones contra fuego que dure 5 minutos o menos.", None with { Fire = 2 }),
-        new("skin-pages", BookFeatureCategory.Pages, "Piel humana o semihumana", 0, 1.5m, 0, 0, 0, 0, 0, false, "+4 a todas las salvaciones. No se vende en ningún mercado decente.", None with { All = 4 }),
+        new(Skin, BookFeatureCategory.Pages, "Piel humana o semihumana", 0, 1.5m, 0, 0, 0, 0, 0, false, "+4 a todas las salvaciones, en vez del +2 de la vitela. No se vende en ningún mercado decente.", None with { All = 4 }),
         new("perfumed-pages", BookFeatureCategory.Pages, "Páginas perfumadas", 5, 0.5m, 0, 0, 70, 60, 30, false, "75 % de que los bichos que comen papel lo dejen en paz.", None),
         new("water-pages", BookFeatureCategory.Pages, "Páginas impermeables", 50, 0.5m, 0, 0, 60, 50, 30, true, "Aguanta 5 minutos bajo el agua.", None),
         new(ExtraFineInk, BookFeatureCategory.Ink, "Tinta extrafina", 50, 0.5m, 0, 0, 75, 55, 35, false, "Cada conjuro ocupa una página menos, sin bajar de su nivel.", None),

@@ -94,7 +94,7 @@ public class BookRulesTests
         Assert.Equal(warns, BookRules.Warnings(Book(kind, pages), null, []).Any(w => w.Code == "pages"));
 
     [Fact]
-    public void Used_And_Free_Pages_Add_Up_And_Overflow_Warns_With_Its_Source__SSG82()
+    public void Used_And_Free_Pages_Add_Up_And_Overflow_Warns_With_Its_Source__SSG84()
     {
         var book = Book(pages: 48, spells: [Spell("a", 1, 40), Spell("b", 2, 6), Spell("c", 1)]);
 
@@ -103,7 +103,7 @@ public class BookRulesTests
         Assert.DoesNotContain(BookRules.Warnings(book, null, []), w => w.Code == "used");
         var full = book with { Spells = [.. book.Spells, Spell("d", 1, 3)] };
         var warning = Assert.Single(BookRules.Warnings(full, null, []), w => w.Code == "used");
-        Assert.StartsWith("SSG", warning.Source, StringComparison.Ordinal);
+        Assert.Equal("SSG 84", warning.Source);
         Assert.Contains("1 página", warning.Text, StringComparison.Ordinal);
     }
 
@@ -111,6 +111,8 @@ public class BookRulesTests
     public static TheoryData<int, int?, int?, int?, int?> Table1D => new()
     {
         { 1, null, null, null, null },
+        { 2, null, null, null, null },
+        { 6, null, null, null, null },
         { 7, null, null, null, null },
         { 8, null, 0, 30, 5 },
         { 9, null, 4, 35, 6 },

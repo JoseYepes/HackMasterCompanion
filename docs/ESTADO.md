@@ -12,7 +12,7 @@ Lista única de lo que queda, revisada con el usuario el 2026-12-23. Las funcion
 tienen todas sus tareas cerradas, salvo las pospuestas que se citan aquí. Lo que salga nuevo se
 añade a esta lista, no solo al historial de «Dónde estamos».
 
-**Funcionalidades sin empezar**: F010, F011, F012, F020, F021 y F024 a F026, en el orden de `docs/PRODUCTO.md`
+**Funcionalidades sin empezar**: F010, F011, F012, F020, F021, F025 y F026, en el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
 **En curso**: F024 (Mi grimorio), en `022-mi-grimorio`: con la fabricación del libro incluida (el usuario, 2026-12-26).

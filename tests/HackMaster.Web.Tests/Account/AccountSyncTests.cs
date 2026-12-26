@@ -708,6 +708,29 @@ public class AccountSyncTests
     }
 
     [Fact]
+    public async Task A_Book_Waits_For_An_Api_That_Does_Not_Know_Books_Yet__F024_FR009()
+    {
+        _api.RejectsBooks = true;
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        var books = new PlayerBooks(_indexed, _session);
+        Assert.Null(await books.SaveAsync(Libro("b1", "Tomo")));
+        Assert.Null(await _characters.SaveAsync(Pj("c1", "Ficha")));
+        await sync.WhenIdleAsync();
+
+        // La ficha sube igual; el libro sigue pendiente.
+        Assert.True(_api.Docs.ContainsKey("character:c1"));
+        Assert.Equal("book:b1", Assert.Single((await StateAsync()).Pending).Id);
+        Assert.Equal(SyncStatus.Pending, sync.Status);
+
+        _api.RejectsBooks = false;
+        await sync.SyncNowAsync();
+
+        Assert.True(_api.Docs.ContainsKey("book:b1"));
+        Assert.Empty((await StateAsync()).Pending);
+    }
+
+    [Fact]
     public async Task A_Broken_Sync_State_Does_Not_Lose_The_Books__F024_FR009()
     {
         var sync = NewSync();

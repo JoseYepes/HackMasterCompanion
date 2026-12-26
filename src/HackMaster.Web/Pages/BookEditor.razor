@@ -13,6 +13,8 @@
 
 @if (_notFound)
 {
+    @* Al recargar con sesión, el libro no aparece hasta que se sabe qué cuenta es. *@
+    <AccountDataRefresh OnChanged="RetryAsync" />
     <NotFound />
 }
 else
@@ -48,10 +50,14 @@ else
                         }
                     </select>
                 </label>
-                <label>Páginas <input type="number" inputmode="numeric" min="1" step="@(_book.Kind == BookKind.NonStandard ? 1 : 4)" data-testid="book-pages" value="@_book.Pages" @oninput='args => Change(_book with { Pages = Number(args, "pages", "Páginas", 1) })' /></label>
+                <label>Páginas <input type="number" inputmode="numeric" min="1" step="@(_book.Kind == BookKind.NonStandard ? 1 : 4)" data-testid="book-pages" @key="_book.Kind" value="@_book.Pages" @oninput='args => Change(_book with { Pages = Number(args, "pages", "Páginas", 1) })' /></label>
                 <label>Personaje
-                    <select data-testid="book-character" value="@(character?.Id ?? string.Empty)" @onchange="args => Change(_book with { CharacterId = args.Value?.ToString() is { Length: > 0 } id ? id : null })">
+                    <select data-testid="book-character" value="@(_book.CharacterId ?? string.Empty)" @onchange="args => Change(_book with { CharacterId = args.Value?.ToString() is { Length: > 0 } id ? id : null })">
                         <option value="">Sin asignar</option>
+                        @if (_book.CharacterId is not null && character is null)
+                        {
+                            <option value="@_book.CharacterId">Uno que no está en este dispositivo</option>
+                        }
                         @foreach (var option in PlayerCharacters.Characters)
                         {
                             <option value="@option.Id">@option.Name</option>
@@ -105,7 +111,7 @@ else
             }
             else if (_book.CharacterId is not null)
             {
-                <p class="section-note">El personaje de este libro no está en este dispositivo.</p>
+                <p class="section-note" data-testid="book-character-missing">El personaje de este libro no está en este dispositivo, así que no se comprueban sus límites.</p>
             }
 
             <h2>Conjuros (@_book.Spells.Count)</h2>
@@ -281,6 +287,8 @@ else
         _baseline = _book is null ? null : Snapshot(_book);
     }
 
+    private Task RetryAsync() => _notFound ? OnParametersSetAsync() : Task.CompletedTask;
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (_focusDelete && _confirmDelete)
@@ -305,6 +313,19 @@ else
     {
         _book = book;
         _problem = null;
+
+        // Un número mal escrito en un campo que ya no se muestra no debe impedir guardar.
+        var making = book.Kind == BookKind.NonStandard ? null : book.Making;
+        if (making is null || making.Cover == CoverType.Leather)
+        {
+            _invalid.Remove(BookMakingForm.HideCostKey);
+            _invalid.Remove(BookMakingForm.HideArmorClassKey);
+        }
+
+        if (making?.Has(BookFeatures.Lock) != true)
+        {
+            _invalid.Remove(BookMakingForm.LockCostKey);
+        }
     }
 
     /// <summary>El número escrito, o nulo si está vacío; si no vale, lo apunta como problema.</summary>
@@ -337,8 +358,17 @@ else
         var old = _book!.Kind;
         var pages = _book.Pages is null || _book.Pages == BookRules.BasicPages(old) ? BookRules.BasicPages(kind) : _book.Pages;
         var basic = BookMaking.Basic(old);
-        var isBasic = _book.Making is { Features.Count: 0 } making && making with { Features = basic.Features } == basic;
-        Change(_book with { Kind = kind, Pages = pages, Making = isBasic ? BookMaking.Basic(kind) : _book.Making });
+        var isBasic = _book.Making is { Features.Count: 0 } current && current with { Features = basic.Features } == basic;
+        var making = isBasic ? BookMaking.Basic(kind) : _book.Making;
+        if (kind != BookKind.Travel && making is not null)
+        {
+            // Un libro normal solo crece a lo alto, y su formulario no tiene dónde quitar el ancho de más.
+            making = making with { PageWidth = 0, CoverWidth = 0 };
+        }
+
+        // El campo de las páginas se crea de nuevo con lo que valga ahora.
+        _invalid.Remove("pages");
+        Change(_book with { Kind = kind, Pages = pages, Making = making });
     }
 
     private void ToggleMaking(ChangeEventArgs args) =>

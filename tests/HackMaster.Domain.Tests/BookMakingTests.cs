@@ -233,6 +233,7 @@ public class BookMakingTests
             Of(Standard with { Binding = BindingType.Heavy, Features = ["metal-binding", "metal-cover", "acid-binding", "fire-pages", "fire-binding", "platinum-ink"] }).Saves);
         Assert.Equal(new BookSaves(0, 0, 5, 0, 0), Of(Standard with { Features = ["quick-release", "acid-pages", "acid-cover"] }).Saves);
         Assert.Equal(new BookSaves(4, 0, 0, 3, 0), Of(Standard with { Pages = PageMaterial.Parchment, Features = ["skin-pages", "fire-cover"] }).Saves);
+        Assert.Equal(new BookSaves(4, 0, 0, 0, 0), Of(Standard with { Features = ["skin-pages"] }).Saves);
         // 4 pulgadas más de página: +1 contra líquidos. Cubierta 4 más grande que las páginas: +1 a todo.
         Assert.Equal(new BookSaves(2, 0, 0, 0, 1), Of(Standard with { PageHeight = 4 }).Saves);
         Assert.Equal(new BookSaves(3, 0, 0, 0, 0), Of(Standard with { CoverHeight = 2 }).Saves);

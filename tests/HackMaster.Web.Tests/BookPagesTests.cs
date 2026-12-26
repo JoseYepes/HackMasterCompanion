@@ -147,7 +147,7 @@ public class BookPagesTests : BunitContext
         Save(Tome(spells: new BookSpell("agrandar", "Agrandar", 1, 70)));
         var cut = Edit("b1");
 
-        Assert.Contains("SSG 82", cut.Find("[data-testid=book-warning]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("SSG 84", cut.Find("[data-testid=book-warning]").TextContent, StringComparison.Ordinal);
         cut.Find("[data-testid=book-name]").Input("Lleno");
         cut.Find("[data-testid=book-save]").Click();
 
@@ -202,12 +202,72 @@ public class BookPagesTests : BunitContext
         DeleteCharacter("c1");
         var cut = Edit("b1");
 
-        Assert.Equal(string.Empty, cut.Find("[data-testid=book-character]").GetAttribute("value"));
+        Assert.Contains("no está en este dispositivo", cut.Find("[data-testid=book-character-missing]").TextContent, StringComparison.Ordinal);
         Assert.Empty(cut.FindAll("[data-testid=book-limits]"));
         // Guardar otra cosa no borra la asignación: la ficha puede no haber llegado aún de la cuenta.
         cut.Find("[data-testid=book-name]").Input("Otro");
         cut.Find("[data-testid=book-save]").Click();
         Assert.Equal("c1", _books.Find("b1")!.CharacterId);
+
+        // Pero se puede quitar.
+        cut = Edit("b1");
+        cut.Find("[data-testid=book-character]").Change("");
+        cut.Find("[data-testid=book-save]").Click();
+        Assert.Null(_books.Find("b1")!.CharacterId);
+    }
+
+    public static TheoryData<string, string, string, object> HiddenNumbers => new()
+    {
+        { "making-hide-cost", "-5", "making-cover", "Leather" },
+        { "making-hide-ac", "x", "making-cover", "Leather" },
+        { "making-lock-cost", "-1", "making-feature-metal-lock", false },
+        { "making-hide-cost", "-5", "making-toggle", false },
+        { "making-lock-cost", "-1", "making-toggle", false },
+        { "making-hide-ac", "x", "book-kind", "NonStandard" },
+        { "book-pages", "0", "book-kind", "Travel" },
+    };
+
+    [Theory]
+    [MemberData(nameof(HiddenNumbers))]
+    public void A_Wrong_Number_In_A_Field_That_Goes_Away_Does_Not_Block_Saving__FR002(string field, string text, string control, object value)
+    {
+        Save(Tome() with { Making = new BookMaking { Cover = CoverType.MonsterHide, Features = [BookFeatures.Lock] } });
+        var cut = Edit("b1");
+        cut.Find($"[data-testid={field}]").Input(text);
+        cut.Find("[data-testid=book-save]").Click();
+        Assert.NotNull(cut.Find("[data-testid=book-problem]"));
+
+        cut.Find($"[data-testid={control}]").Change(value);
+        cut.Find("[data-testid=book-save]").Click();
+
+        Assert.Empty(cut.FindAll("[data-testid=book-problem]"));
+        Assert.EndsWith("/magia/mi-grimorio", Navigation.Uri, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_Standard_Book_Does_Not_Keep_The_Extra_Width_Of_A_Travel_One__SSG86()
+    {
+        Save(Tome() with { Kind = BookKind.Travel, Pages = 24, Making = BookMaking.Basic(BookKind.Travel) with { PageWidth = 2, CoverWidth = 1 } });
+        var cut = Edit("b1");
+
+        cut.Find("[data-testid=book-kind]").Change("Standard");
+
+        Assert.Empty(cut.FindAll("[data-testid=book-warning]"));
+        cut.Find("[data-testid=book-save]").Click();
+        Assert.Equal((0, 0), (_books.Find("b1")!.Making!.PageWidth, _books.Find("b1")!.Making!.CoverWidth));
+    }
+
+    [Fact]
+    public void Risky_Inks_Say_So__SSG86()
+    {
+        Save(Tome() with { Making = new BookMaking() });
+        var cut = Edit("b1");
+        Assert.Empty(cut.FindAll("[data-testid=making-ink-risk]"));
+
+        cut.Find("[data-testid=making-ink]").Change("Economy");
+        Assert.Contains("1 %", cut.Find("[data-testid=making-ink-risk]").TextContent, StringComparison.Ordinal);
+        cut.Find("[data-testid=making-ink]").Change("Scroll");
+        Assert.Contains("3 %", cut.Find("[data-testid=making-ink-risk]").TextContent, StringComparison.Ordinal);
     }
 
     [Fact]

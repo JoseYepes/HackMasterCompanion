@@ -124,7 +124,14 @@ public sealed class AccountJourneyTests(BrowserFixture browser, EmulatorFixture 
         await SignedInAsync(computer, ana);
         await BrowserFixture.GoToAsync(computer.Page, "magia/mi-grimorio");
 
-        await Assertions.Expect(computer.Page.Locator("[data-testid=book-row]", new PageLocatorOptions { HasText = "Tomo rojo" })).ToBeVisibleAsync();
+        var book = computer.Page.Locator("[data-testid=book-row]", new PageLocatorOptions { HasText = "Tomo rojo" });
+        await Assertions.Expect(book).ToBeVisibleAsync();
+
+        // Al recargar la página del libro, sigue ahí.
+        await book.Locator("a").ClickAsync();
+        await Assertions.Expect(computer.Page.Locator("[data-testid=book-name]")).ToHaveValueAsync("Tomo rojo");
+        await computer.Page.ReloadAsync();
+        await Assertions.Expect(computer.Page.Locator("[data-testid=book-name]")).ToHaveValueAsync("Tomo rojo");
     }
 
     [AccountsFact]

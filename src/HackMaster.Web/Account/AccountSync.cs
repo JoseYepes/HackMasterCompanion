@@ -639,9 +639,9 @@ public sealed class AccountSync : IAccountSync, IDisposable
         }
 
         var attempts = 0;
-        while (_state.Pending.Count > 0 && attempts++ < 3 * (_state.Pending.Count + 1))
+        var postponed = new HashSet<string>(StringComparer.Ordinal);
+        while (_state.Pending.FirstOrDefault(p => !postponed.Contains(p.Id)) is { } change && attempts++ < 3 * (_state.Pending.Count + 1))
         {
-            var change = _state.Pending[0];
             var result = await SendAsync(HttpMethod.Put, "api/data/" + Uri.EscapeDataString(change.Id), DocWire.From(change), change.ETag);
             if (result.Status == HttpStatusCode.OK && result.Json is { } saved)
             {
@@ -650,6 +650,11 @@ public sealed class AccountSync : IAccountSync, IDisposable
             else if (result.Status == HttpStatusCode.Conflict)
             {
                 await ResolveConflictAsync(change, result.Json);
+            }
+            else if (result.Status == HttpStatusCode.BadRequest && change.Kind == SyncKinds.Book)
+            {
+                // Una API anterior a F024 no conoce los libros: el cambio espera a que se actualice.
+                postponed.Add(change.Id);
             }
             else if (result.Status is HttpStatusCode.BadRequest or HttpStatusCode.RequestEntityTooLarge)
             {

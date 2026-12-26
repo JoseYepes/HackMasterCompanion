@@ -114,7 +114,7 @@ public static class BookRules
 
             if (UsedPages(book) - pages is > 0 and var over)
             {
-                warnings.Add(new("used", $"Los conjuros ocupan {over} {(over == 1 ? "página" : "páginas")} más de las que tiene el libro.", "SSG 82"));
+                warnings.Add(new("used", $"Los conjuros ocupan {over} {(over == 1 ? "página" : "páginas")} más de las que tiene el libro.", "SSG 84"));
             }
         }
 

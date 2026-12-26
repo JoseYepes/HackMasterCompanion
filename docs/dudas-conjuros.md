@@ -470,3 +470,15 @@
 - **Fuente**: SSG 82; SSG 85
 - **Duda**: El texto dice que un libro normal tiene de 64 a 112 páginas (24 a 52 el de viaje), y la Tabla 7J1 pone el mínimo al fabricarlo en 48 (16 el de viaje).
 - **Decisión provisional**: «Mi grimorio» avisa por debajo de 48 (16) o por encima de 112 (52).
+
+### General
+
+- **Fuente**: SSG 86; SSG 87
+- **Duda**: La guía da un +4 a las salvaciones a las páginas de piel humana o semihumana, pero no dice si se suma al +2 de la vitela.
+- **Decisión provisional**: No se suman: la piel sustituye a la vitela como tipo de página.
+
+### General
+
+- **Fuente**: SSG 84
+- **Duda**: Un conjuro en un libro no normal ocupa una página más (nivel + 1d6), pero la guía no dice si eso vale también para los trucos (1d3).
+- **Decisión provisional**: Los trucos ocupan 1d3 páginas en cualquier libro.
