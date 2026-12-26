@@ -65,6 +65,10 @@ public sealed class CreatorTests(BrowserFixture browser) : IClassFixture<Browser
             await CheckAsync(page, 4, size);
 
             await NextAsync(page, "Clase");
+            await By(page, "class-search").FillAsync("zelote");
+            await Assertions.Expect(By(page, "class-others")).ToBeVisibleAsync();
+            await CheckAsync(page, 5, size);
+            await By(page, "class-search").FillAsync("");
             await By(page, "class-guerrero").CheckAsync();
             await CheckAsync(page, 5, size);
 

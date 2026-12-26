@@ -1,7 +1,10 @@
 namespace HackMaster.Domain;
 
-/// <summary>Mínimo y máximo de una puntuación; nulo si no hay límite por ese lado.</summary>
-public sealed record ScoreLimits(int? Min, int? Max)
+/// <summary>
+/// Mínimo y máximo de una puntuación; nulo si no hay límite por ese lado. <paramref name="MinFraction"/> es la
+/// parte fraccional que piden algunas escuelas con la puntuación mínima justa (13/76, SSG p. 8).
+/// </summary>
+public sealed record ScoreLimits(int? Min, int? Max, int? MinFraction = null)
 {
     public bool Allows(int score) => !(score < Min) && !(score > Max);
 }

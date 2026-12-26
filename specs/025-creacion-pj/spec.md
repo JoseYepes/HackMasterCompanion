@@ -120,7 +120,8 @@ Como jugador, quiero cerrar la aplicación y seguir después, porque crear un pe
 
 - Los libros mandan sobre la «Guía de Creación de Personajes»: esta redondea el Honor hacia abajo y el MJ (p. 22), al más cercano. La
   discrepancia se apunta en la pestaña de dudas de la hoja nueva, de la que se genera su documento de dudas.
-- Fuera: tirar las tablas de trasfondo y de peculiaridades, el Método de Reserva Genética, comprar equipo, kits y escuelas con sus tablas.
+- Fuera: tirar las tablas de trasfondo y de peculiaridades, el Método de Reserva Genética, comprar equipo, los kits y las tablas de conjuros de las escuelas (las escuelas sí se
+  eligen, como una clase más).
 - Los talentos de otros libros y las competencias que no estén en los datos se apuntan a mano con su coste.
 - Las erratas oficiales (23-01-2009) mandan sobre el MJ; cada cambio que traen queda en la pestaña de dudas para que el usuario lo revise.
 - Ningún texto de los libros se copia: solo datos (números, nombres y página).

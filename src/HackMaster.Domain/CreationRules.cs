@@ -351,11 +351,16 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
     public IReadOnlyList<CreationOption<CharacterClass>> ClassOptions(CharacterCreation creation)
     {
         var result = Evaluate(creation);
-        return [.. data.Classes.Select(item => new CreationOption<CharacterClass>(item, ClassProblems(item, result.Race, result.BeforeClass)))];
+        return [.. data.Classes.Select(item => new CreationOption<CharacterClass>(item, ClassProblems(item, result)))];
     }
 
-    private static List<string> ClassProblems(CharacterClass item, Race? race, CharacterAbilities scores)
+    /// <summary>
+    /// La puntuación entera se mira al elegir la clase; la fracción que piden las escuelas (SSG p. 8 a 30), con
+    /// los puntos fraccionales comprados después (duda provisional).
+    /// </summary>
+    private static List<string> ClassProblems(CharacterClass item, CreationResult result)
     {
+        var (race, scores) = (result.Race, result.BeforeClass);
         var problems = new List<string>();
         if (race is not null && race.Classes.All(allowed => allowed.Class != item.Slug))
         {
@@ -372,7 +377,11 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
             }
             else if (score < min)
             {
-                problems.Add($"{ability} {score}: necesita {min}");
+                problems.Add($"{ability} {score}: necesita {min}{(limits.MinFraction is { } part ? $"/{part:00}" : null)}");
+            }
+            else if (score == min && limits.MinFraction is { } needed && result.Final[ability].Score == score && (result.Final[ability].Fraction ?? 0) < needed)
+            {
+                problems.Add($"{ability} {score}/{result.Final[ability].Fraction ?? 0:00}: necesita {min}/{needed:00}");
             }
             else if (score > limits.Max)
             {
@@ -555,7 +564,7 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
 
         foreach (var item in result.Classes)
         {
-            foreach (var problem in ClassProblems(item, result.Race, result.BeforeClass))
+            foreach (var problem in ClassProblems(item, result))
             {
                 yield return new(CharacterCreation.ClassStep, $"class:{item.Slug}:{problem}", $"{item.Name}: {problem}.");
             }

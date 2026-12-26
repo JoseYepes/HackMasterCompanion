@@ -146,6 +146,24 @@ public sealed class CharacterCreatorTests : BunitContext
     }
 
     [Fact]
+    public void Classes_Of_Other_Books_Are_Folded_And_Can_Be_Searched__FR003()
+    {
+        var page = Open(Human(CharacterCreation.ClassStep));
+        Assert.False(page.Find("[data-testid=class-others]").HasAttribute("open"));
+        Assert.DoesNotContain("Guerrero ·", Text(page, "class-others"), StringComparison.Ordinal);
+
+        page.Find("[data-testid=class-search]").Input("KUCHOOLÓO");
+
+        Assert.True(page.Find("[data-testid=class-others]").HasAttribute("open"));
+        Assert.Empty(page.FindAll("[data-testid=class-guerrero]"));
+        page.Find("[data-testid=class-zelote-de-kuchooloo]").Change("zelote-de-kuchooloo");
+        Assert.Equal(["zelote-de-kuchooloo"], _pending.Current!.Classes);
+
+        page.Find("[data-testid=class-search]").Input("hechicera");
+        Assert.NotEmpty(page.FindAll("[data-testid=class-empty]"));
+    }
+
+    [Fact]
     public void Background_Results_And_Rerolls_Are_Written__US2_2()
     {
         var page = Open(Human(CharacterCreation.BackgroundStep) with { Classes = [] });

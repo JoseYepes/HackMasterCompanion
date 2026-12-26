@@ -29,7 +29,9 @@ public static partial class CreationImporter
 
     private const string PendingMark = "?";
     private const string AllMark = "todas";
+    private const string AnyMark = "cualquiera";
     private const string NoneMark = "ninguna";
+    private const string ExceptMark = "menos ";
 
     private static readonly (string Column, Ability Ability)[] LimitColumns =
     [
@@ -57,6 +59,7 @@ public static partial class CreationImporter
         new("E", "requisitos", "Requisitos"),
         new("F", "alineamientos", "Alineamientos"),
         new("G", "libro", "Libro"),
+        new("H", "razas", "Razas permitidas"),
     ];
 
     private static readonly WorkbookReader.ExpectedColumn[] TalentColumns =
@@ -97,7 +100,9 @@ public static partial class CreationImporter
     {
         var errors = new List<ImportMessage>();
         var classes = classRows.Select(row => ReadClass(new RowReader(CreationSheetNames.Classes, row, errors))).ToList();
-        var races = raceRows.Select(row => ReadRace(new RowReader(CreationSheetNames.Races, row, errors), classes)).ToList();
+        var inRaceSheet = classRows.Zip(classes).Where(pair => pair.First["H"].Length == 0).Select(pair => pair.Second.Slug).ToHashSet(StringComparer.Ordinal);
+        var races = raceRows.Select(row => ReadRace(new RowReader(CreationSheetNames.Races, row, errors), classes, inRaceSheet)).ToList();
+        races = AddClassesByRace(classRows, classes, races, errors);
         var talents = talentRows.Select(row => ReadTalent(new RowReader(CreationSheetNames.Talents, row, errors), races)).ToList();
         var doubts = doubtRows.Select(row => ReadDoubt(new RowReader(CreationSheetNames.Doubts, row, errors))).ToList();
 
@@ -108,6 +113,79 @@ public static partial class CreationImporter
         return errors.Count > 0
             ? new CreationImportResult(null, errors)
             : new CreationImportResult(new CreationFile(GameDataJson.CurrentSchemaVersion, races, classes, talents, doubts), errors);
+    }
+
+    /// <summary>
+    /// Las clases de los libros de clase dicen ellas mismas qué razas las admiten (columna H de «Clases»); las
+    /// del manual, que la tienen vacía, vienen en la pestaña de las razas, como en la tabla 2C.
+    /// </summary>
+    private static List<Race> AddClassesByRace(IReadOnlyList<RawRow> classRows, List<CharacterClass> classes, List<Race> races, List<ImportMessage> errors)
+    {
+        var added = races.ToDictionary<Race, Race, List<RaceClass>>(race => race, _ => [], ReferenceEqualityComparer.Instance);
+        foreach (var (raw, item) in classRows.Zip(classes).Where(pair => pair.First["H"].Length > 0))
+        {
+            var row = new RowReader(CreationSheetNames.Classes, raw, errors);
+            foreach (var (race, level) in SelectRaces(row, "H", races, withLevels: true))
+            {
+                if (race.Classes.Any(allowed => allowed.Class == item.Slug))
+                {
+                    row.Fail($"la raza «{race.Name}» ya la tiene en la pestaña «{CreationSheetNames.Races}»; déjala solo en un sitio.");
+                }
+
+                added[race].Add(new RaceClass(item.Slug, level));
+            }
+        }
+
+        return [.. races.Select(race => race with { Classes = [.. race.Classes, .. added[race]] })];
+    }
+
+    /// <summary>
+    /// Razas de una celda, en orden: «Todas» o «Cualquiera», un grupo o una raza, «menos …» para quitar y, si
+    /// <paramref name="withLevels"/>, un nivel máximo detrás del nombre. Lo último que se dice de una raza es lo que vale.
+    /// </summary>
+    private static List<(Race Race, int? Level)> SelectRaces(RowReader row, string column, IReadOnlyList<Race> races, bool withLevels)
+    {
+        var levels = new Dictionary<Race, int?>(ReferenceEqualityComparer.Instance);
+        foreach (var part in Split(row[column], ','))
+        {
+            if (TextNormalizer.Normalize(part) is AllMark or AnyMark)
+            {
+                foreach (var race in races)
+                {
+                    levels[race] = null;
+                }
+
+                continue;
+            }
+
+            var isExcluded = part.StartsWith(ExceptMark, StringComparison.OrdinalIgnoreCase);
+            var match = withLevels && !isExcluded ? ClassLevelPattern().Match(part) : null;
+            var name = isExcluded ? part[ExceptMark.Length..] : match?.Groups[1].Value ?? part;
+            int? level = match is { } found && found.Groups[2].Success ? Number(found.Groups[2]) : null;
+
+            // El nombre exacto de una raza manda sobre el del grupo: «Gnomo» es las dos cosas, y como
+            // las subrazas tienen los talentos de la principal (MJ p. 337), ahí cuenta el grupo.
+            var slug = TextNormalizer.ToSlug(name);
+            var matches = races.Where(race => TextNormalizer.ToSlug(race.Group) == slug).DefaultIfEmpty(races.FirstOrDefault(race => race.Slug == slug)).OfType<Race>().ToList();
+            if (matches.Count == 0)
+            {
+                row.Fail($"la raza «{name}» no está en la pestaña «{CreationSheetNames.Races}».");
+            }
+
+            foreach (var race in matches)
+            {
+                if (isExcluded)
+                {
+                    levels.Remove(race);
+                }
+                else
+                {
+                    levels[race] = level;
+                }
+            }
+        }
+
+        return [.. races.Where(levels.ContainsKey).Select(race => (race, levels[race]))];
     }
 
     private static void FindRepeated(string sheet, IEnumerable<string> names, List<ImportMessage> errors) =>
@@ -144,9 +222,10 @@ public static partial class CreationImporter
         {
             var match = RequirementPattern().Match(part);
             if (!match.Success || !TryAbility(match.Groups[1].Value, out var ability)
-                || !requirements.TryAdd(ability, match.Groups[2].Success ? new ScoreLimits(null, Number(match.Groups[3])) : new ScoreLimits(Number(match.Groups[3]), null)))
+                || !requirements.TryAdd(ability, match.Groups[2].Success ? new ScoreLimits(null, Number(match.Groups[3])) : new ScoreLimits(Number(match.Groups[3]), null, match.Groups[4].Success ? Number(match.Groups[4]) : null))
+                || (match.Groups[2].Success && match.Groups[4].Success))
             {
-                row.Fail($"el requisito «{part}» no tiene la forma «FUE 9» o «SAB hasta 16», o está repetido.");
+                row.Fail($"el requisito «{part}» no tiene la forma «FUE 9», «SAB 13/76» o «SAB hasta 16», o está repetido.");
             }
         }
 
@@ -170,7 +249,7 @@ public static partial class CreationImporter
         };
     }
 
-    private static Race ReadRace(RowReader row, IReadOnlyList<CharacterClass> classes)
+    private static Race ReadRace(RowReader row, IReadOnlyList<CharacterClass> classes, HashSet<string> inRaceSheet)
     {
         var name = row.Name();
         if (row["B"].Length == 0)
@@ -222,7 +301,7 @@ public static partial class CreationImporter
         List<RaceClass> allowed = [];
         if (TextNormalizer.Normalize(row["L"]) == AllMark)
         {
-            allowed = [.. classes.Select(item => new RaceClass(item.Slug, null))];
+            allowed = [.. classes.Where(item => inRaceSheet.Contains(item.Slug)).Select(item => new RaceClass(item.Slug, null))];
         }
         else
         {
@@ -262,30 +341,7 @@ public static partial class CreationImporter
     private static Talent ReadTalent(RowReader row, IReadOnlyList<Race> races)
     {
         var name = row.Name();
-        List<string> Races(string column)
-        {
-            if (TextNormalizer.Normalize(row[column]) == AllMark)
-            {
-                return [.. races.Select(race => race.Slug)];
-            }
-
-            var slugs = new List<string>();
-            foreach (var part in Split(row[column], ','))
-            {
-                // El nombre exacto de una raza manda sobre el del grupo: «Gnomo» es las dos cosas, y como
-                // las subrazas tienen los talentos de la principal (MJ p. 337), ahí cuenta el grupo.
-                var slug = TextNormalizer.ToSlug(part);
-                var matches = races.Where(race => TextNormalizer.ToSlug(race.Group) == slug).DefaultIfEmpty(races.FirstOrDefault(race => race.Slug == slug)).OfType<Race>().ToList();
-                if (matches.Count == 0)
-                {
-                    row.Fail($"la raza «{part}» no está en la pestaña «{CreationSheetNames.Races}».");
-                }
-
-                slugs.AddRange(matches.Select(race => race.Slug));
-            }
-
-            return [.. slugs.Distinct()];
-        }
+        List<string> Races(string column) => [.. SelectRaces(row, column, races, withLevels: false).Select(item => item.Race.Slug)];
 
         var free = Races("D");
         var buyers = Races("C").Except(free).ToList();
@@ -428,7 +484,7 @@ public static partial class CreationImporter
     [GeneratedRegex(@"^d(\d{1,2})$")]
     private static partial Regex DiePattern();
 
-    [GeneratedRegex(@"^([A-Z]{3}) (hasta )?(\d{1,2})$")]
+    [GeneratedRegex(@"^([A-Z]{3}) (hasta )?(\d{1,2})(?:/(\d{2}))?$")]
     private static partial Regex RequirementPattern();
 
     [GeneratedRegex(@"^([A-Z]{3}) ([+-]\d{1,2})$")]

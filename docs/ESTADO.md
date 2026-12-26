@@ -18,10 +18,14 @@ aparecen. El plan, las tareas y el análisis van antes del código (en F021 se e
 **Funcionalidades sin empezar**: F011, F012, F025 y F026, en el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**F010 (creación de PJ), rama `025-creacion-pj`, en curso**: especificada, planificada y con tareas en `specs/025-creacion-pj`. Decidido
+**F010 (creación de PJ), hecha, sin entregar a los usuarios**: `/fichas/crear`, con lo hecho a medias guardado solo en el dispositivo. Decidido
 por el usuario: guía con cálculos (trasfondo, peculiaridades y defectos se tiran con el libro); MJ y libros de clase; talentos solo del MJ;
-tablas en un Excel nuevo, `Hackpersonajes.xlsx`. Del agente, por revisar: las erratas oficiales mandan sobre el MJ, y el Honor inicial se
-redondea al más cercano (la guía del usuario, hacia abajo). Falta un personaje hecho en papel para comprobar las cuentas (SC-001).
+tablas en un Excel nuevo, `Hackpersonajes.xlsx`, junto a `Hackconjuros.xlsx` (23 razas, 131 clases, 73 talentos; variable
+`HACKMASTER_CHARACTERS_EXCEL`). Falta:
+1. que el usuario revise las 41 dudas de `docs/dudas-personajes.md` (se corrigen en la hoja). Las principales: las erratas oficiales mandan sobre
+   el MJ y el Honor inicial se redondea al más cercano (su guía, hacia abajo);
+2. un personaje del grupo hecho en papel para comprobar las cuentas (SC-001, T018);
+3. decidir si al subir una habilidad en el editor de fichas (F005) los dados penetran, como dice la errata general. Hoy solo lo hacen al crear.
 
 **F020 (ficha avanzada), entregada (#70 y #71)**: decidido por el usuario: sigue el libro de registro 3.0; se imprime desde el
 navegador en A4; no se repite lo que ya está en otra parte (el libro de conjuros sale de «Mi grimorio»; compañía, tesoro del grupo y

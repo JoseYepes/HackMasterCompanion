@@ -53,11 +53,12 @@ Como jugador, quiero instalar la aplicación en el móvil o el ordenador y usarl
 
 ### F011 — Conjuntos y muchas habilidades en la ficha (sin orden todavía)
 Como jugador, quiero añadir a la ficha conjuntos de habilidades como si fueran una habilidad más (ese es el objetivo de un conjunto) y manejar con comodidad fichas con muchas habilidades. Pedida por el usuario el 2026-11-20; se especificará más adelante.
+**Hecha (2026-12-26)**: diez pasos con la cuenta de PC a la vista; razas, clases y talentos del MJ y razas y clases de los libros de clase (CG, GrG, SSG, ZG y PFG). El trasfondo, las peculiaridades y los kits se tiran con el libro y se apuntan (decisión del usuario).
 
 ### F012 — Descargar la ficha en PDF (sin orden todavía)
 Como jugador, quiero descargar mi ficha en las hojas de PJ que ya usamos: la hoja básica («HackMaster - Hoja De Personaje») y el «Player Character Record Book 3.0» en castellano, en PDF. Pedida por el usuario el 2026-11-20; necesitará una biblioteca de PDF (dependencia nueva, a consultar).
 
-### F010 — Creación de PJ (sin orden todavía)
+### F010 — Creación de PJ
 Como jugador, quiero una función o pestaña que me guíe al crear un personaje, con sus Puntos de Construcción (raza, clase, defectos y peculiaridades, características sacrificadas, repeticiones de tiradas y lo que sobra en oro o puntos fraccionales; MJ p. 75 y 80) y las compras iniciales de habilidades. Propuesta por el usuario el 2026-11-20; se especificará más adelante.
 
 ### F006 — Backend y cuentas en Azure

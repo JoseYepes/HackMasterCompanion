@@ -2154,6 +2154,18 @@ html[data-theme="dark"] .dice-board {
   cursor: pointer;
 }
 
+.creation-search {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.creation-search input {
+  min-width: 0;
+  width: 100%;
+  min-height: 2.75rem;
+}
+
 .creation-option {
   display: flex;
   align-items: center;

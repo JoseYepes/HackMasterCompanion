@@ -128,3 +128,123 @@
 - **Fuente**: MJ 16 y 24
 - **Duda**: No dice qué pasa si los ajustes de la raza dejan una característica por debajo de 1 (Fuerza de un hada duende).
 - **Decisión provisional**: Se queda en 1.
+
+## Requisitos con fracción
+
+- **Fuente**: SSG 8 a 30
+- **Duda**: Las escuelas piden puntos fraccionales (SAB 13/76). No dice si valen los que se compran al final de la creación.
+- **Decisión provisional**: Valen: la fracción se mira con los puntos fraccionales comprados; la puntuación entera, al elegir la clase.
+
+## Pirata guerrero
+
+- **Fuente**: CG 18
+- **Duda**: El título de su tabla habla de dados de 12 caras; las filas tiran 1d10.
+- **Decisión provisional**: d10.
+
+## Caballero sagrado
+
+- **Fuente**: CG 23
+- **Duda**: El recuadro pide ASP 9; el texto, ASP 14. También pide clase social alta baja o mejor.
+- **Decisión provisional**: ASP 9. La clase social la comprueba el jugador.
+
+## Clases de combatiente
+
+- **Fuente**: CG 14 a 23
+- **Duda**: Los recuadros no dan nivel máximo por raza.
+- **Decisión provisional**: Sin límite, salvo las hadas y sus híbridos, que lo tienen en PFG 17.
+
+## Escuelas de magia
+
+- **Fuente**: SSG 7 a 36
+- **Duda**: No dice el nivel máximo por raza.
+- **Decisión provisional**: Sin límite, salvo las hadas y sus híbridos, que lo tienen en PFG 18.
+
+## Artificiero de objetos y otros nombres
+
+- **Fuente**: SSG 22; CG; GrG; PFG
+- **Duda**: No hay traducción oficial de estas clases y razas.
+- **Decisión provisional**: Traducción propia, con el nombre inglés entre paréntesis.
+
+## Pirata ladrón
+
+- **Fuente**: GrG 22; PFG 10, 15 y 19
+- **Duda**: La tabla de niveles lo admite para el nacido de las hadas y el sprite; sus recuadros no lo nombran.
+- **Decisión provisional**: La tabla: se admite.
+
+## Híbridos de hada duende
+
+- **Fuente**: PFG 9 a 15
+- **Duda**: El nacido de las hadas y el grixie solo se crean con permiso del máster. Varios híbridos tienen el alineamiento limitado.
+- **Decisión provisional**: Se ofrecen; el permiso y el alineamiento los comprueba el jugador.
+
+## Practicantes exclusivos
+
+- **Fuente**: PFG 10 a 15 y 18
+- **Duda**: Solo los recuadros del nacido de las hadas y del sprite nombran a los practicantes exclusivos.
+- **Decisión provisional**: Se admiten para ellos y para el hada duende, con dos niveles más que su escuela.
+
+## Hipnotizador y tejedor de sombras
+
+- **Fuente**: SSG 22
+- **Duda**: La tabla 2B admite a los gnomos titanes en la escuela de ilusión, pero no los nombra en estos dos.
+- **Decisión provisional**: No se admiten.
+
+## Zelotes
+
+- **Fuente**: ZG 12 a 50
+- **Duda**: Las páginas son las de la guía en castellano.
+- **Decisión provisional**: Se citan así.
+
+## Nivel máximo de los zelotes
+
+- **Fuente**: ZG 12 a 50; PFG 16
+- **Duda**: La guía no da nivel máximo por raza. La de las hadas dice que, si el dios no es de su raza, es el del clérigo.
+- **Decisión provisional**: Las hadas y sus híbridos, como el clérigo; las demás razas, sin límite.
+
+## Zelote de Zeus
+
+- **Fuente**: ZG 15
+- **Duda**: Da 1 PC «(mirar HTCs)»: sus habilidades gratis cambian la cuenta.
+- **Decisión provisional**: 1 PC.
+
+## Zelote de Pangrus
+
+- **Fuente**: ZG 46
+- **Duda**: El dado de golpe es 1d8+1.
+- **Decisión provisional**: d8; el +1 se suma a mano.
+
+## Zelote de Bast
+
+- **Fuente**: ZG 38
+- **Duda**: Solo pueden serlo las mujeres.
+- **Decisión provisional**: Lo comprueba el jugador.
+
+## Zelote de Arnuya
+
+- **Fuente**: ZG 47
+- **Duda**: Solo pueden serlo los hombres.
+- **Decisión provisional**: Lo comprueba el jugador.
+
+## Zelote de Gruumsh
+
+- **Fuente**: ZG 22
+- **Duda**: También admite orcos, orkins y «otros que secretamente desean ser orcos».
+- **Decisión provisional**: Solo el semiorco, que es la única de esas razas en la aplicación.
+
+## Zelote de Ikka Pataang
+
+- **Fuente**: ZG 32; MJ 64
+- **Duda**: Es el druida del MJ, con los mismos requisitos y PC.
+- **Decisión provisional**: No se repite: se elige «Druida».
+
+## Zelote de Ariel
+
+- **Fuente**: PFG 22
+- **Duda**: Nombra seis razas y «otras de sangre de hada».
+- **Decisión provisional**: Todas las hadas y sus híbridos.
+
+## Elegido
+
+- **Fuente**: ZG 6
+- **Duda**: Puede ser multiclase o tener doble clase con permiso del máster, con reglas propias.
+- **Decisión provisional**: No se ofrece como multiclase: se apunta a mano.

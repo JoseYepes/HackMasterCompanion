@@ -68,6 +68,24 @@ public sealed class CreationChoiceTests
         Assert.Equal(["SAB 17: máximo 16"], ClassProblems(Creation(str: 15, dex: 14, con: 15, wis: 17), "barbaro"));
 
     [Theory]
+    [InlineData(12, 100, 0, "SAB 12: necesita 13/76")]
+    [InlineData(13, 75, 0, "SAB 13/75: necesita 13/76")]
+    [InlineData(13, 76, 0, null)]
+    [InlineData(14, 1, 0, null)]
+    [InlineData(13, 60, 1, null)] // 60 + 25 comprados
+    public void A_School_May_Need_A_Fraction__SSG8(int wisdom, int fraction, int bought, string? problem)
+    {
+        var creation = Creation() with { Fractions = new Dictionary<Ability, int> { [Ability.SAB] = bought } };
+        creation = creation with { Rolls = creation.Rolls with { SAB = new(wisdom, fraction) } };
+
+        Assert.Equal(problem is null ? [] : [problem], ClassProblems(creation, "abjurador-abjurer"));
+    }
+
+    [Fact]
+    public void A_Blood_Mage_Cannot_Be_Wise__SSG33() =>
+        Assert.Equal(["SAB 9: máximo 8"], ClassProblems(Creation(con: 16, wis: 9), "mago-de-sangre-blood-mage"));
+
+    [Theory]
     [InlineData(7, true)] // 7 + 1 de la raza
     [InlineData(6, false)]
     public void A_Titan_Gnome_Is_A_Battle_Mage_With_Intelligence_8__MJ33(int intelligence, bool allowed) =>

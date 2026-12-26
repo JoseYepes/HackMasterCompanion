@@ -114,7 +114,7 @@ public sealed class OfflineTests(PublishedBrowserFixture fixture) : IClassFixtur
             Assert.False(string.IsNullOrEmpty(spell));
 
             // Cada dirección se abre escribiéndola (recarga completa), no navegando dentro de la aplicación.
-            foreach (var uri in new[] { string.Empty, "habilidades", "habilidades?q=" + Uri.EscapeDataString("espada"), skill!, "conjuntos", "conjuntos/nuevo", "estilos", "magia", spell!, "magia/reglas", "grimorio", "dudas", "dados", "fichas", "fichas/nueva" })
+            foreach (var uri in new[] { string.Empty, "habilidades", "habilidades?q=" + Uri.EscapeDataString("espada"), skill!, "conjuntos", "conjuntos/nuevo", "estilos", "magia", spell!, "magia/reglas", "grimorio", "dudas", "dados", "fichas", "fichas/nueva", "fichas/crear" })
             {
                 await GoAsync(page, site, uri);
                 await AssertNoOverflowAsync(page, $"/{uri} sin conexión a {viewport.Width} px");

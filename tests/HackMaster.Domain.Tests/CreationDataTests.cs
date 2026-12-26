@@ -63,6 +63,74 @@ public sealed class CreationDataTests
     }
 
     [Fact]
+    public void Classes_And_Races_Of_The_Class_Books__CG_GrG_SSG_ZG_PFG()
+    {
+        var byBook = Data.Classes.GroupBy(item => item.Books[0].Acronym).ToDictionary(group => group.Key, group => group.Count());
+
+        // SSG: 7 escuelas además de la de ilusión, 8 dobles, 19 exclusivos y 4 magos distintos. ZG: 46 zelotes, elegido y chamán. PFG: 12 zelotes y animalista.
+        Assert.Equal((7, 8, 38, 48, 13), (byBook["CG"], byBook["GrG"], byBook["SSG"], byBook["ZG"], byBook["PFG"]));
+        Assert.Equal(7, Data.Races.Count(race => race.Books[0].Acronym == "PFG"));
+    }
+
+    [Theory]
+    [InlineData("cazarrecompensas-bounty-hunter", 9, 8)]
+    [InlineData("samurai", 9, 10)]
+    [InlineData("espadachin-swashbuckler", 13, 8)]
+    [InlineData("caballero-sagrado-holy-knight", 6, 12)]
+    [InlineData("acrobata-acrobat", 8, 6)]
+    [InlineData("charlatan-charlatan", 15, 6)]
+    [InlineData("ninja", 4, 6)]
+    [InlineData("abjurador-abjurer", 11, 4)]
+    [InlineData("adivino-doble-double-specialist-diviner", 10, 4)]
+    [InlineData("francotirador-sniper", 5, 4)]
+    [InlineData("elementalista-elementalist", 8, 4)]
+    [InlineData("chaman", 10, 8)]
+    [InlineData("zelote-de-hokalas", 1, 4)]
+    [InlineData("zelote-de-odin", 4, 10)]
+    [InlineData("zelote-de-navinger", 12, 6)]
+    [InlineData("zelote-de-auberon", 2, 4)]
+    [InlineData("animalista-animalist", 7, 6)]
+    public void Points_And_Hit_Die_Of_The_Class_Books__CG14_GrG6_SSG8_ZG6_PFG19(string slug, int points, int hitDie) =>
+        Assert.Equal((points, hitDie), (Class(slug).Points, Class(slug).HitDie));
+
+    [Fact]
+    public void A_Sole_Practitioner_Meets_The_School_And_Its_Own_Requirements__SSG21_22() =>
+        Assert.Equal([(Ability.CON, new ScoreLimits(15, null, 93)), (Ability.INT, new ScoreLimits(12, null, 1)), (Ability.SAB, new ScoreLimits(13, null, 11))],
+            Class("orador-del-poder-power-speaker").Requirements.Select(pair => (pair.Key, pair.Value)));
+
+    [Theory]
+    [InlineData("humano", "samurai", true, null)]
+    [InlineData("enano", "samurai", false, null)]
+    [InlineData("enano", "juglar-minstrel", true, 3)]
+    [InlineData("semiogro", "juglar-minstrel", false, null)]
+    [InlineData("gnomo-titan", "elementalista-elementalist", false, null)]
+    [InlineData("elfo-oscuro-drow", "nigromante-necromancer", true, null)]
+    [InlineData("elfo-alto", "nigromante-necromancer", false, null)]
+    [InlineData("hada-duende", "zelote-de-benyar", true, 10)]
+    [InlineData("hada-duende", "zelote-de-titania", true, 20)]
+    [InlineData("humano", "zelote-de-titania", false, null)]
+    [InlineData("elfo-grunge-grel", "zelote-de-gronfyr", true, null)]
+    [InlineData("elfo-gris", "zelote-de-gronfyr", false, null)]
+    [InlineData("elvariel", "mago-tatuado-painted-mage", false, null)]
+    [InlineData("grixie", "mago-de-sangre-blood-mage", true, 15)]
+    public void Races_And_Levels_Of_The_Class_Books__GrG6_SSG17_ZG12_PFG16_19(string race, string characterClass, bool allowed, int? level)
+    {
+        var found = Race(race).Classes.SingleOrDefault(item => item.Class == characterClass);
+
+        Assert.Equal((allowed, level), (found is not null, found?.MaxLevel));
+    }
+
+    [Fact]
+    public void Pixie_Hybrids_Only_Buy_The_Talents_Of_Their_Box__PFG9_15()
+    {
+        string[] Talents(string race) => [.. Data.Talents.Where(talent => talent.Races.Contains(race)).Select(talent => talent.Slug).Order(StringComparer.Ordinal)];
+
+        Assert.Equal(["bonificador-a-los-puntos-de-golpe", "bonificador-de-ataque", "bonificador-magico", "resistencia-al-frio"], Talents("duende-nixie-pixie-nixie"));
+        Assert.Contains("elvariel", Data.Talents.Single(talent => talent.Slug == "ambidiestro").FreeFor);
+        Assert.Equal(2, Race("duende-brownie-pixie-brownie").Adjustments[Ability.DES]);
+    }
+
+    [Fact]
     public void Race_Limits_Depend_On_The_Sex__MJ23()
     {
         Assert.Equal(new AbilityLimits(new ScoreLimits(8, 18), new ScoreLimits(8, 17)), Race("enano").Limits[Ability.FUE]);

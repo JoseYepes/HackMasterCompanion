@@ -123,6 +123,9 @@ Magia (F009 y F023, antes «Grimorio»):
 - `SpellQueryTests` (dominio): búsqueda sin acentos ni mayúsculas y filtros de clase, nivel y escuela.
 - `SpellImportTests` (importador): la hoja `Hackconjuros.xlsx`, campos pendientes con «?», errores y
   la orden `DataImport conjuros`.
+- `CreationImportTests` (importador): la hoja `Hackpersonajes.xlsx` (razas, clases, talentos y dudas) y la orden `DataImport personajes`.
+- `CreationDataTests`, `CreationAbilityTests`, `CreationChoiceTests`, `CreationPointsTests` y `CreationFinishTests` (dominio): datos y reglas
+  para crear un personaje (F010). `CharacterCreatorTests` y `E2E/CreatorTests`: el asistente, en bUnit y en el navegador.
 - `GrimoirePagesTests` (bUnit) y `E2E/GrimoireTests`: lista, filtros en la dirección, direcciones antiguas de `/grimorio`,
   ficha, reglas y desbordamiento.
 

@@ -177,6 +177,15 @@ Van a la pestaña de dudas de la hoja nueva, con la decisión provisional. El us
 - Requisitos de habilidad: se resuelven los que son solo «y» o solo «o»; los que mezclan las dos cosas o piden otra condición los confirma el jugador.
 - Talentos y alineamientos cotejados: están en la hoja, con su página.
 
+## Libros de clase (T016)
+
+- Leídos en imagen los recuadros y tablas de CG, GrG, SSG y PFG, y en el texto de la edición en castellano los de ZG: 114 clases y 7 razas. Los
+  datos están en la hoja, cada uno con su página; las dudas, en `docs/dudas-personajes.md`.
+- Las clases del MJ dicen sus razas en la pestaña «Razas» (como la tabla 2C); las de los demás libros, en la columna «Razas permitidas» de
+  «Clases»: una fila por clase es más fácil de corregir que 23 listas de cien nombres.
+- Las especialidades dobles y los practicantes exclusivos (SSG 19 a 31) son clases aparte. Sus requisitos juntan los de su escuela y los propios.
+- Algunas escuelas piden una fracción (SAB 13/76): se mira con los puntos fraccionales comprados.
+
 ## Falta por cotejar
 
-Honor de cada clase (cap. 3), alineamientos del explorador y clases de los libros de clase (escaneados, sin texto: hay que leerlos en imagen).
+Honor de cada clase (cap. 3) y alineamientos del explorador.

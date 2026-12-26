@@ -5,7 +5,7 @@
 - **Race**: `slug`, `name`, `group` (la columna de las tablas 2A y 2C: un elfo gris es «Elfo»), `limits` (por característica: mínimo y máximo
   masculino y femenino, o nada), `adjustments` (por característica), `points`, `classes` (clases permitidas, con nivel máximo o sin límite),
   `combinations` (listas de clases), `talents`, `books`, `pending`.
-- **CharacterClass**: `slug`, `name`, `group` (guerreros, magos, clérigos, ladrones), `minimums`, `maximums` (bárbaro: SAB 16), `points`,
+- **CharacterClass**: `slug`, `name`, `group` (guerreros, magos, clérigos, ladrones), `requirements` (mínimo, máximo —bárbaro: SAB 16— y fracción mínima —abjurador: SAB 13/76—), `points`,
   `hitDie`, `alignments`, `books`, `pending`.
 - **Talent**: `slug`, `name`, `cost`, `races` (o todas), `summary` propio, `books`, `pending`.
 - **CreationDoubt**: `subject`, `source`, `question`, `decision`.

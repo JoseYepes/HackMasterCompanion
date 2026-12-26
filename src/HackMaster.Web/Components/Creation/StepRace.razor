@@ -5,7 +5,8 @@
     <label class="creation-option"><input type="radio" name="sex" data-testid="sex-female" checked="@(Creation.Sex == CharacterSex.Female)" @onchange="() => ChangeAsync(Creation with { Sex = CharacterSex.Female })" /> Femenino</label>
 </fieldset>
 
-<OptionList T="Race" Legend="Raza" TestId="race" Options="Rules.RaceOptions(Creation)" Key="race => race.Slug" Selected="@Creation.Race" SelectedChanged="slug => ChangeAsync(Creation with { Race = slug })">
+<OptionList T="Race" Legend="Raza" TestId="race" Options="Rules.RaceOptions(Creation)" Key="race => race.Slug" Name="race => race.Name" IsFromOtherBook="race => IsFromOtherBook(race.Books)"
+            Selected="@Creation.Race" SelectedChanged="slug => ChangeAsync(Creation with { Race = slug })">
     <Description Context="race">
         <strong>@race.Name</strong> · @race.Points PC · @Display.Books(race.Books)
         <span class="skill-breakdown">@(race.Adjustments.Count == 0 ? "sin ajustes" : string.Join(", ", race.Adjustments.Select(pair => $"{pair.Key} {Signed(pair.Value)}")))</span>

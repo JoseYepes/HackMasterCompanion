@@ -49,6 +49,9 @@ public abstract class CreationStep : ComponentBase
     /// <summary>Puntuación y fracción para leer: «14/50», o «—» si falta.</summary>
     protected static string Score(AbilityScore score) => score.Score is null ? "—" : (score.Fraction == 100 ? score with { Fraction = 0 } : score).ToString();
 
+    /// <summary>Verdadero si no sale en el Manual del Jugador, que es el primer libro cuando sale en él.</summary>
+    protected static bool IsFromOtherBook(IReadOnlyList<BookRef> books) => books.Count > 0 && books[0].Acronym != "MJ";
+
     /// <summary>Un número con su signo.</summary>
     protected static string Signed(int value) => value.ToString("+0;−0;0", CultureInfo.InvariantCulture);
 }

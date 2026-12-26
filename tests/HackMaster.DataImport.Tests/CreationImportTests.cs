@@ -24,8 +24,8 @@ public sealed class CreationImportTests : IDisposable
         Sheet.Row(CreationSheetNames.Races, row, ("A", name), ("B", group), ("C", points), ("D", strength), ("K", adjustments), ("L", classes), ("M", combinations), ("N", book));
 
     private static RawRow Class(int row, string name, string group = "Guerreros", string points = "10", string die = "d10", string requirements = "FUE 9",
-        string alignments = "Cualquiera", string book = "MJ 42") =>
-        Sheet.Row(CreationSheetNames.Classes, row, ("A", name), ("B", group), ("C", points), ("D", die), ("E", requirements), ("F", alignments), ("G", book));
+        string alignments = "Cualquiera", string book = "MJ 42", string races = "") =>
+        Sheet.Row(CreationSheetNames.Classes, row, ("A", name), ("B", group), ("C", points), ("D", die), ("E", requirements), ("F", alignments), ("G", book), ("H", races));
 
     private static RawRow Talent(int row, string name = "Sigilo", string cost = "10", string races = "Elfo", string free = "", string summary = "Resumen propio.", string book = "MJ 340") =>
         Sheet.Row(CreationSheetNames.Talents, row, ("A", name), ("B", cost), ("C", races), ("D", free), ("E", summary), ("F", book));
@@ -133,11 +133,70 @@ public sealed class CreationImportTests : IDisposable
         Assert.Contains(result.Errors, error => error.ToString().Contains("Elfo gris", StringComparison.Ordinal));
     }
 
+    private static readonly RawRow[] SeveralRaces =
+    [
+        Race(2), Race(3, "Elfo oscuro (drow)"), Race(4, "Enano", "Enano"), Race(5, "Humano", "Humano", strength: "", adjustments: "", classes: "Todas", combinations: "Ninguna"),
+    ];
+
+    private static CreationImportResult ImportClass(string races, string requirements = "SAB 13") =>
+        CreationImporter.Import(SeveralRaces, [.. Classes, Class(4, "Chamán", "Clérigos", requirements: requirements, book: "ZG 8", races: races)], [], []);
+
+    [Theory]
+    [InlineData("Cualquiera", "elfo-gris elfo-oscuro-drow enano humano")]
+    [InlineData("Cualquiera, menos Elfo", "enano humano")]
+    [InlineData("Elfo, menos Elfo oscuro (drow), Enano 12", "elfo-gris enano:12")]
+    [InlineData("Cualquiera, Elfo oscuro (drow) 9", "elfo-gris elfo-oscuro-drow:9 enano humano")]
+    [InlineData("Humano", "humano")]
+    public void A_Class_May_Say_Which_Races_Admit_It_And_Their_Level__FR003(string races, string expected)
+    {
+        var result = ImportClass(races);
+
+        Assert.Empty(result.Errors);
+        Assert.Equal(expected, string.Join(' ', result.File!.Races
+            .SelectMany(race => race.Classes.Where(item => item.Class == "chaman").Select(item => item.MaxLevel is { } level ? $"{race.Slug}:{level}" : race.Slug))));
+    }
+
+    [Theory]
+    [InlineData("Orco")]
+    [InlineData("Cualquiera, menos Orco")]
+    public void A_Class_For_An_Unknown_Race_Stops_The_Import__FR003(string races)
+    {
+        var result = ImportClass(races);
+
+        Assert.Null(result.File);
+        Assert.Contains(result.Errors, error => error.ToString().Contains("Orco", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_Class_Cannot_Be_In_Both_Sheets__FR003()
+    {
+        var result = CreationImporter.Import([Race(2)], [Classes[0], Class(3, "Mago", "Magos", races: "Elfo")], [], []);
+
+        Assert.Contains(result.Errors, error => error.ToString().Contains("solo en un sitio", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_Requirement_May_Have_A_Fraction__SSG8()
+    {
+        var item = ImportClass("Humano", "INT 9, SAB 13/76").File!.Classes[^1];
+
+        Assert.Equal([new ScoreLimits(9, null), new ScoreLimits(13, null, 76)], item.Requirements.Values);
+        Assert.Null(ImportClass("Humano", "SAB hasta 8/50").File);
+    }
+
+    [Fact]
+    public void A_Talent_May_Leave_Out_Some_Races__PFG9()
+    {
+        var result = CreationImporter.Import(SeveralRaces, Classes, [Talent(2, races: "Todas, menos Elfo")], []);
+
+        Assert.Equal(["enano", "humano"], Assert.Single(result.File!.Talents).Races);
+    }
+
     private string WriteWorkbook(bool withDoubts = true)
     {
         using var workbook = new XLWorkbook();
         Fill(workbook, CreationSheetNames.Races, "Raza|Grupo|PC|FUE|DES|CON|INT|SAB|CAR|ASP|Ajustes|Clases permitidas|Multiclase|Libro", "Humano|Humano|10||||||||||Ninguna|MJ 36".Replace("||||||||||", "|||||||||Todas|", StringComparison.Ordinal));
-        Fill(workbook, CreationSheetNames.Classes, "Clase|Grupo|PC|Dado de golpe|Requisitos|Alineamientos|Libro", "Guerrero|Guerreros|10|d10|FUE 9|Cualquiera|MJ 42");
+        Fill(workbook, CreationSheetNames.Classes, "Clase|Grupo|PC|Dado de golpe|Requisitos|Alineamientos|Libro|Razas permitidas", "Guerrero|Guerreros|10|d10|FUE 9|Cualquiera|MJ 42|", "Ninja|Ladrones|4|d6|DES 15|Legal malvado|GrG 20|Humano");
         Fill(workbook, CreationSheetNames.Talents, "Talento|Coste en PC|Razas|Gratis para|Resumen propio|Libro", "Aguante|5|Humano||Aguanta más.|MJ 337");
         if (withDoubts)
         {
