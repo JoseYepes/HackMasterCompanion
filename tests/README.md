@@ -110,6 +110,14 @@ Fichas con reglas (F005):
   maestría escrita de F004 y prueba de habilidad guardada en el historial.
 - `E2E/CharacterTests`: el flujo completo en el navegador, hasta ver la tirada en `/dados`.
 
+Ficha avanzada (F020):
+
+- `AdvancedSheetTests`, `CharacterStorageTests`, `LocalDocsTests` y `SyncMergeTests` (dominio): la definición de los apartados,
+  el formato de fichas versión 4 y que una aplicación sin actualizar no borre lo avanzado al sincronizar.
+- `AdvancedSheetPagesTests` (bUnit): escribir, filas, aviso al salir, qué apartados se imprimen y que en papel sale todo lo escrito.
+- `E2E/AdvancedSheetTests`: recargar y exportar, desbordamiento con todo abierto y el papel: A4, negro sobre blanco, letra de
+  8 pt o más, huecos para escribir y nada cortado. Con `HACKMASTER_PDF` guarda el PDF en esa ruta para mirarlo.
+
 Magia (F009 y F023, antes «Grimorio»):
 
 - `SpellQueryTests` (dominio): búsqueda sin acentos ni mayúsculas y filtros de clase, nivel y escuela.

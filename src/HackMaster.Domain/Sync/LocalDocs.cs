@@ -257,6 +257,58 @@ public static class LocalDocs
         return Split(CharactersKey, shared, cloud.UpdatedAt)?.SingleOrDefault() is { } doc ? doc with { ETag = cloud.ETag } : null;
     }
 
+    /// <summary>Primer formato de las fichas con apartados avanzados (F020).</summary>
+    private const int AdvancedVersion = 4;
+
+    /// <summary>
+    /// El documento que se queda, con los apartados avanzados del otro si viene de un formato que no los
+    /// conocía (F020, FR-009); si no, el mismo documento.
+    /// </summary>
+    public static SyncDoc KeepAdvanced(SyncDoc winner, SyncDoc other) =>
+        winner.SchemaVersion < AdvancedVersion && other.SchemaVersion >= AdvancedVersion
+        && ReadCharacter(winner) is { } mine && ReadCharacter(other) is { } theirs
+            ? winner with { SchemaVersion = StoredData.CharactersVersion, Payload = Serialize(mine with { Advanced = theirs.Advanced }) }
+            : winner;
+
+    /// <summary>
+    /// Una ficha de la nube que una versión anterior no supo leer aunque apuntara que la conocía: se queda la más
+    /// reciente de las dos, con los apartados avanzados de la nube si aquí no hay (F020, FR-009). Nulo si ya son iguales.
+    /// </summary>
+    public static SyncDoc? RestoreAdvanced(SyncDoc cloud, string? charactersJson, bool restoreSharing)
+    {
+        if (cloud.SchemaVersion < AdvancedVersion || ReadCharacter(cloud) is not { } theirs
+            || StoredData.ReadCharacters(charactersJson).Value is not { } file)
+        {
+            return null;
+        }
+
+        if (file.Characters.FirstOrDefault(c => c.Id == cloud.ItemId) is not { } local)
+        {
+            return cloud;
+        }
+
+        var merged = local with
+        {
+            Advanced = local.Advanced ?? theirs.Advanced,
+            SharedWithMaster = local.SharedWithMaster || (restoreSharing && theirs.SharedWithMaster),
+        };
+        if (local.HasSameData(theirs))
+        {
+            return null;
+        }
+
+        return cloud.UpdatedAt >= local.UpdatedAt || merged.HasSameData(theirs)
+            ? cloud
+            : cloud with { SchemaVersion = StoredData.CharactersVersion, UpdatedAt = local.UpdatedAt, Payload = Serialize(merged) };
+    }
+
+    /// <summary>
+    /// Un cambio hecho antes de releer la nube con esta versión: si no lleva apartados avanzados, no se sabe
+    /// si la nube los tiene, así que se manda como del formato anterior, que nunca los borra (F020, FR-009).
+    /// </summary>
+    public static SyncDoc UnawareOfAdvanced(SyncDoc doc) =>
+        doc.SchemaVersion >= AdvancedVersion && ReadCharacter(doc) is { Advanced: null } ? doc with { SchemaVersion = AdvancedVersion - 1 } : doc;
+
     /// <summary>Un elemento suelto dentro de un archivo de su versión, para leerlo y migrarlo como siempre.</summary>
     private static string Wrap(SyncDoc doc, string listName)
     {

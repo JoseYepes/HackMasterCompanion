@@ -103,6 +103,15 @@ public sealed class DataApi(TokenValidator tokens, CosmosStore store, ApiSetting
                 return Error(413, "too-large");
             }
 
+            // Una aplicación sin actualizar no conoce todo lo que guarda la nueva y lo borraría (F020, FR-009). Si
+            // además su versión es vieja, sigue el camino normal y recibe el conflicto.
+            if (!create && !doc.Deleted && doc.SchemaVersion < SyncKinds.CurrentVersion(doc.Kind)
+                && await store.GetAsync(account.AccountId, doc.Id, ct) is { Deleted: false } current
+                && current.ETag == ifMatch && current.SchemaVersion > doc.SchemaVersion)
+            {
+                return Error(400, "older-version");
+            }
+
             var (outcome, saved) = await store.SaveAsync(cloud, create ? null : ifMatch, ct);
             return outcome == SaveOutcome.Saved
                 ? Ok(ToDto(saved!))

@@ -1,0 +1,125 @@
+@page "/fichas/{Id}/imprimir"
+@using Microsoft.JSInterop
+@inject PlayerCharacters PlayerCharacters
+@inject PlayerBooks PlayerBooks
+@inject IJSRuntime JS
+
+@if (_notFound)
+{
+    @* Al recargar con sesión, la ficha no aparece hasta que se sabe qué cuenta es. *@
+    <AccountDataRefresh OnChanged="RetryAsync" />
+    <NotFound />
+}
+else if (_character is null)
+{
+    <h1>Imprimir</h1>
+    <p>Cargando…</p>
+}
+else
+{
+    @* El navegador propone este título como nombre del PDF. *@
+    <PageTitle>@_character.Name · @AppInfo.Name</PageTitle>
+
+    <div class="print-options">
+        <p class="back-link"><a href="fichas/@Uri.EscapeDataString(Id)/avanzada">← Ficha avanzada</a></p>
+
+        <h1>Imprimir la ficha de @_character.Name</h1>
+
+        <p>Elige los apartados. En la ventana de impresión puedes mandarla a la impresora o guardarla como PDF. Lo que esté vacío sale con hueco para escribir a mano.</p>
+
+        <fieldset class="print-choices">
+            <legend>Apartados</legend>
+            @foreach (var section in SheetLayout.Sections)
+            {
+                <label class="sheet-check">
+                    <input type="checkbox" data-testid="print-choose-@section.Id" checked="@_chosen.Contains(section.Id)" @onchange="args => Choose(section.Id, args.Value is true)" />
+                    @section.Title
+                </label>
+            }
+        </fieldset>
+
+        <p class="suite-actions">
+            <button type="button" class="primary" data-testid="print-now" disabled="@(_chosen.Count == 0)" @onclick="PrintAsync">Imprimir</button>
+            <button type="button" data-testid="print-all" @onclick="() => _chosen.UnionWith(SheetLayout.Sections.Select(section => section.Id))">Marcar todos</button>
+            <button type="button" data-testid="print-written" @onclick="ChooseWritten">Solo lo escrito</button>
+        </p>
+
+        @if (_problem is not null)
+        {
+            <p class="dice-error" role="alert">@_problem</p>
+        }
+
+        <h2>Así queda</h2>
+    </div>
+
+    <div class="sheet-print" data-testid="sheet-print">
+        @foreach (var section in SheetLayout.Sections.Where(section => _chosen.Contains(section.Id)))
+        {
+            <section class="print-section" data-section="@section.Id" @key="section.Id">
+                <h2>@section.Title</h2>
+                <SheetView Section="section" Character="_character" Blanks="true" Books="@PlayerBooks.Of(Id)" />
+            </section>
+        }
+    </div>
+}
+
+@code {
+    private readonly HashSet<string> _chosen = new(StringComparer.Ordinal);
+    private Character? _character;
+    private string? _problem;
+    private bool _notFound;
+
+    [Parameter]
+    public string Id { get; set; } = string.Empty;
+
+    private Task RetryAsync() => _notFound ? OnParametersSetAsync() : Task.CompletedTask;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_character?.Id == Id)
+        {
+            return;
+        }
+
+        await PlayerCharacters.LoadAsync();
+        await PlayerBooks.LoadAsync();
+        _character = PlayerCharacters.Find(Id);
+        _notFound = _character is null;
+        if (_character is not null)
+        {
+            ChooseWritten();
+        }
+    }
+
+    /// <summary>El principal y los apartados con algo escrito.</summary>
+    private void ChooseWritten()
+    {
+        _chosen.Clear();
+        _chosen.UnionWith(SheetLayout.Sections.Where(section => section.HasData(_character!, PlayerBooks.Of(Id).Count > 0)).Select(section => section.Id));
+    }
+
+    private void Choose(string id, bool chosen)
+    {
+        if (chosen)
+        {
+            _chosen.Add(id);
+        }
+        else
+        {
+            _chosen.Remove(id);
+        }
+    }
+
+    private async Task PrintAsync()
+    {
+        try
+        {
+            _problem = null;
+            await JS.InvokeVoidAsync("print");
+        }
+        catch (JSException)
+        {
+            _problem = "El navegador no ha abierto la impresión. Prueba desde su menú.";
+        }
+    }
+}

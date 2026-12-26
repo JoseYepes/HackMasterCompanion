@@ -9,7 +9,7 @@ JSON. CORS solo para el origen de GitHub Pages y `http://localhost:*`.
 |---|---|
 | 401 | sin token, token caducado o firma, emisor o audiencia incorrectos |
 | 403 | correo no invitado (`{ "error": "not-invited" }`), o ruta de administración sin ser administrador |
-| 400 | JSON no válido, `id` distinto del de la ruta, tipo desconocido, o sin `If-Match` ni `If-None-Match: *` |
+| 400 | JSON no válido, `id` distinto del de la ruta, tipo desconocido, o sin `If-Match` ni `If-None-Match: *`; o una ficha en un formato anterior al que ya hay en la nube (`{ "error": "older-version" }`, F020) |
 | 409 | `If-Match` no coincide, o ya existe con `If-None-Match: *`; el cuerpo es el documento de la nube |
 | 413 | documento mayor de 2 MB una vez guardado (se cuentan los bytes en UTF-8) |
 | 503 | Cosmos no responde o cuota agotada (`{ "error": "unavailable" }`) |

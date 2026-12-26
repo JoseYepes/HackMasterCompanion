@@ -6,7 +6,7 @@ namespace HackMaster.Domain.Sync;
 /// Lo que el dispositivo sabe de la cuenta (data-model.md de F006): la versión de la nube de cada
 /// documento que ha visto, los cambios que aún no han llegado a la nube, la hora de la nube de la
 /// última lectura, si ya se eligió qué hacer con los datos del dispositivo (US4) y si ya se ha leído todo
-/// con una versión que conoce la marca de compartir (F015) y los libros de conjuros (F024).
+/// con una versión que conoce la marca de compartir (F015), los libros de conjuros (F024) y los apartados avanzados de las fichas (F020).
 /// </summary>
 public sealed record SyncState(
     int SchemaVersion,
@@ -15,7 +15,8 @@ public sealed record SyncState(
     DateTimeOffset? LastSync = null,
     bool DeviceChoiceMade = false,
     bool SharingRead = false,
-    bool BooksRead = false)
+    bool BooksRead = false,
+    bool SheetsRead = false)
 {
     public const int CurrentVersion = 1;
 
@@ -47,6 +48,9 @@ public sealed record SyncState(
             .ToList();
         return known with { Pending = pending };
     }
+
+    /// <summary>Cambia el documento en cola del mismo elemento por <paramref name="change"/>, con su versión.</summary>
+    public SyncState Replacing(SyncDoc change) => this with { Pending = [.. Pending.Select(p => p.Id == change.Id ? change : p)] };
 
     /// <summary>Quita un cambio de la cola sin tocar la versión conocida.</summary>
     public SyncState WithoutPending(string id) => this with { Pending = [.. Pending.Where(p => p.Id != id)] };

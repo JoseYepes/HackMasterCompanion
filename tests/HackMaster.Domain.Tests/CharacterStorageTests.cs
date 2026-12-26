@@ -95,17 +95,17 @@ public class CharacterStorageTests
     }
 
     [Fact]
-    public void Both_Formats_Are_Written_With_Version_3__F005_FR006()
+    public void Both_Formats_Are_Written_With_Version_4__F020_FR006()
     {
         var character = CharacterTests.Full();
 
         var file = JsonNode.Parse(StoredData.WriteCharacterFile(character))!;
         var saved = JsonNode.Parse(StoredData.Write(new CharactersFile(1, [character])))!;
 
-        Assert.Equal(3, StoredData.CharactersVersion);
-        Assert.Equal(3, (int)file["schemaVersion"]!);
+        Assert.Equal(4, StoredData.CharactersVersion);
+        Assert.Equal(4, (int)file["schemaVersion"]!);
         Assert.Equal("hackmaster.character", (string)file["kind"]!);
-        Assert.Equal(3, (int)saved["schemaVersion"]!);
+        Assert.Equal(4, (int)saved["schemaVersion"]!);
     }
 
     [Fact]
@@ -182,7 +182,7 @@ public class CharacterStorageTests
     }
 
     [Theory]
-    [InlineData("""{ "schemaVersion": 4, "kind": "hackmaster.character", "character": { "id": "a", "name": "b" } }""", "versión más reciente")]
+    [InlineData("""{ "schemaVersion": 5, "kind": "hackmaster.character", "character": { "id": "a", "name": "b" } }""", "versión más reciente")]
     [InlineData("""{ "kind": "hackmaster.character", "character": { "id": "a", "name": "b" } }""", "versión")]
     [InlineData("""{ "schemaVersion": 2, "kind": "hackmaster.suites", "character": { "id": "a", "name": "b" } }""", "no es una ficha")]
     [InlineData("""{ "schemaVersion": 2, "character": { "id": "a", "name": "b" } }""", "no es una ficha")]
@@ -214,7 +214,7 @@ public class CharacterStorageTests
 
     [Theory]
     [InlineData("""{ "kind": "hackmaster.character", "character": {} }""")]
-    [InlineData("""{ "schemaVersion": 4, "kind": "hackmaster.character" }""")]
+    [InlineData("""{ "schemaVersion": 5, "kind": "hackmaster.character" }""")]
     [InlineData("""{ "schemaVersion": 2, "kind": "hackmaster.character" }""")]
     [InlineData("""{ "schemaVersion": 2, "kind": "hackmaster.character", "character": { "id": "a", "name": "b", "level": "tres" } }""")]
     public void Import_Messages_Talk_About_The_File_Not_The_Saved_Data__Review(string json)
@@ -281,12 +281,12 @@ public class CharacterStorageTests
     }
 
     [Fact]
-    public void A_Version_1_File_Is_Migrated_Up_To_Version_3__F005_FR006()
+    public void A_Version_1_File_Is_Migrated_Up_To_The_Current_Version__F005_FR006()
     {
         var read = StoredData.ReadCharacterFile(Version1File);
 
         Assert.Null(read.Error);
-        Assert.Equal(3, read.Value!.SchemaVersion);
+        Assert.Equal(StoredData.CharactersVersion, read.Value!.SchemaVersion);
         Assert.Empty(read.Value.Character.Skills[0].Improvements);
     }
 
@@ -327,5 +327,55 @@ public class CharacterStorageTests
 
         Assert.Null(read.Error);
         Assert.Empty(read.Value!.Character.Skills[0].Improvements);
+    }
+
+    // F020: versión 4 con los apartados avanzados.
+    [Fact]
+    public void The_Advanced_Sheet_Survives_Export_Import_And_Copy__F020_SC002()
+    {
+        var original = CharacterTests.Full() with { Advanced = AdvancedSheetTests.Sample() };
+
+        var read = StoredData.ReadCharacterFile(StoredData.WriteCharacterFile(original));
+
+        Assert.Null(read.Error);
+        Assert.True(original.HasSameData(read.Value!.Character));
+        Assert.False(original.HasSameData(CharacterTests.Full()));
+        Assert.Equal(StoredData.WriteCharacterFile(original), StoredData.WriteCharacterFile(read.Value.Character));
+        Assert.Equal(original.Advanced, original.Duplicate("copia", original.UpdatedAt).Advanced);
+    }
+
+    [Fact]
+    public void Without_Advanced_Sheet_Nothing_Is_Written__F020_FR006() =>
+        Assert.DoesNotContain("advanced", StoredData.WriteCharacterFile(CharacterTests.Full()), StringComparison.Ordinal);
+
+    [Fact]
+    public void A_Version_3_File_Is_Read_The_Same_Without_Advanced_Sheet__F020_FR006()
+    {
+        var file = JsonNode.Parse(StoredData.WriteCharacterFile(WithRules()))!;
+        file["schemaVersion"] = 3;
+
+        var read = StoredData.ReadCharacterFile(file.ToJsonString());
+
+        Assert.Null(read.Error);
+        Assert.Equal(4, read.Value!.SchemaVersion);
+        Assert.Null(read.Value.Character.Advanced);
+        Assert.True(WithRules().HasSameData(read.Value.Character));
+    }
+
+    [Theory]
+    [InlineData("""{ "fields": { "a.b": null }, "lists": {} }""")]
+    [InlineData("""{ "fields": null, "lists": {} }""")]
+    [InlineData("""{ "fields": {}, "lists": { "gear": null } }""")]
+    [InlineData("""{ "fields": {}, "lists": { "gear": [ null ] } }""")]
+    [InlineData("""{ "fields": {}, "lists": { "gear": [ { "item": null } ] } }""")]
+    public void A_Broken_Advanced_Sheet_Is_Rejected__F020_FR006(string advanced)
+    {
+        var file = JsonNode.Parse(StoredData.WriteCharacterFile(CharacterTests.Full()))!;
+        file["character"]!["advanced"] = JsonNode.Parse(advanced);
+
+        var read = StoredData.ReadCharacterFile(file.ToJsonString());
+
+        Assert.Null(read.Value);
+        Assert.Contains("incompleto", read.Error, StringComparison.Ordinal);
     }
 }

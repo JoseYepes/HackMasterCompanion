@@ -5,7 +5,7 @@ Nombre al exportar: el nombre de la ficha pasado a slug + `.hackmaster.json` (po
 
 ```json
 {
-  "schemaVersion": 2,
+  "schemaVersion": 4,
   "kind": "hackmaster.character",
   "character": {
     "id": "8b0c…",
@@ -24,13 +24,18 @@ Nombre al exportar: el nombre de la ficha pasado a slug + `.hackmaster.json` (po
     "skills": [ { "slug": "actuar", "name": "Actuar", "mastery": 25, "points": 2 } ],
     "equipment": "Hacha de batalla",
     "notes": "…",
+    "advanced": {
+      "fields": { "identity.player": "Ana" },
+      "lists": { "weapons": [ { "name": "Hacha" } ] }
+    },
     "createdAt": "2026-11-19T10:00:00+00:00",
     "updatedAt": "2026-11-19T10:05:00+00:00"
   }
 }
 ```
 
-Los valores de ejemplo son solo ilustrativos. Los campos vacíos se omiten.
+Los valores de ejemplo son solo ilustrativos. Los campos vacíos se omiten. `advanced`
+(F020) son los apartados de la ficha avanzada; sus claves están en `SheetLayout` y falta si no hay nada escrito.
 
 ## Reglas al importar (`StoredData.ReadCharacterFile`)
 
@@ -38,8 +43,8 @@ Los valores de ejemplo son solo ilustrativos. Los campos vacíos se omiten.
 |---|---|
 | `kind` distinto de `hackmaster.character` o falta | error «El archivo no es una ficha de HackMaster Companion.» |
 | sin `schemaVersion` | error de versión |
-| `schemaVersion` > 2 | error «versión más reciente» |
-| `schemaVersion` 1 | se migra a 2 (ASP vacío) |
+| `schemaVersion` > 4 | error «versión más reciente» |
+| `schemaVersion` 1 a 3 | se migra a 4 (1 → 2: ASP vacío) |
 | sin `id` o `name` | error «incompleto» |
 | JSON no válido | error «dañado» |
 

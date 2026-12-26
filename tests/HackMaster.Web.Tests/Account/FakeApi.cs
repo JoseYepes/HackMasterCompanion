@@ -139,6 +139,12 @@ public sealed class FakeApi : HttpMessageHandler
                 return current is null ? Json(HttpStatusCode.Conflict, new JsonObject { ["error"] = "conflict" }) : Json(HttpStatusCode.Conflict, Public(current));
             }
 
+            if (current is not null && !doc["deleted"]!.GetValue<bool>() && !current["deleted"]!.GetValue<bool>()
+                && doc["schemaVersion"]!.GetValue<int>() < current["schemaVersion"]!.GetValue<int>())
+            {
+                return Json(HttpStatusCode.BadRequest, new JsonObject { ["error"] = "older-version" });
+            }
+
             doc["etag"] = NextETag();
             doc["ts"] = ++ServerTime;
             Docs[id] = doc;

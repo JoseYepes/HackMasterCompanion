@@ -144,6 +144,10 @@ public sealed record Character
 
     public string? Notes { get; init; }
 
+    /// <summary>Apartados del libro de registro que no están en la ficha normal (F020); nulo si no hay nada escrito.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AdvancedSheet? Advanced { get; init; }
+
     /// <summary>
     /// Su dueño la comparte con el máster, que la ve sin poder cambiarla (F015). Solo se escribe si es
     /// verdadero: las fichas de antes no cambian.

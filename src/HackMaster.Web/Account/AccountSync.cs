@@ -577,7 +577,8 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
         foreach (var change in LocalDocs.Changes(key, _snapshot.GetValueOrDefault(key), json, _now()))
         {
-            _state = _state.WithPending(change);
+            // Hasta releer la nube no se sabe si la ficha tiene allí apartados avanzados (F020).
+            _state = _state.WithPending(_state.SheetsRead ? change : LocalDocs.UnawareOfAdvanced(change));
         }
 
         _snapshot[key] = json;
@@ -607,7 +608,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
             {
                 foreach (var doc in LocalDocs.Split(key, _snapshot[key], _now()) ?? [])
                 {
-                    _state = _state.WithPending(doc);
+                    _state = _state.WithPending(LocalDocs.UnawareOfAdvanced(doc));
                 }
             }
 
@@ -618,8 +619,8 @@ public sealed class AccountSync : IAccountSync, IDisposable
     private async Task PullAsync()
     {
         // Una versión anterior a F015 pudo guardar aquí fichas compartidas sin su marca, y una anterior a F024
-        // se saltó los libros de conjuros: se lee todo una vez.
-        var upToDate = _state is { SharingRead: true, BooksRead: true };
+        // se saltó los libros de conjuros, y una anterior a F020 las fichas con apartados avanzados: se lee todo una vez.
+        var upToDate = _state is { SharingRead: true, BooksRead: true, SheetsRead: true };
         var since = upToDate ? _state.LastSync?.ToUnixTimeSeconds() : null;
         var result = await SendAsync(HttpMethod.Get, since is null ? "api/data" : $"api/data?since={since}");
         if (result.Status != HttpStatusCode.OK || result.Json is not { } body)
@@ -630,18 +631,22 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
         _pullsOk++;
         var incoming = body.GetProperty("items").Deserialize<List<DocWire>>(JsonOptions)!.Select(d => d.ToDoc()).ToList();
+        var recovered = new List<SyncDoc>();
         if (!upToDate)
         {
-            // De lo que ya se conocía solo se recupera la marca, si falta: aquí puede haber cambios sin subir.
+            // De lo que ya se conocía solo se recupera lo que falta: aquí puede haber cambios sin subir.
             incoming = [.. incoming
-                .Select(doc => doc.ETag is not null && _state.Known.GetValueOrDefault(doc.Id) == doc.ETag
-                    ? _state.SharingRead ? null : LocalDocs.RestoreSharing(doc, _snapshot.GetValueOrDefault(LocalDocs.CharactersKey))
-                    : doc)
+                .Select(doc => doc.ETag is not null && _state.Known.GetValueOrDefault(doc.Id) == doc.ETag ? Recover(doc) : doc)
                 .OfType<SyncDoc>()];
         }
 
         var merge = SyncMerge.ApplyIncoming(incoming, _state);
-        _state = merge.State with { LastSync = DateTimeOffset.FromUnixTimeSeconds(body.GetProperty("serverTime").GetInt64()), SharingRead = true, BooksRead = true };
+        _state = merge.State with { LastSync = DateTimeOffset.FromUnixTimeSeconds(body.GetProperty("serverTime").GetInt64()), SharingRead = true, BooksRead = true, SheetsRead = true };
+        foreach (var doc in recovered)
+        {
+            _state = _state.WithPending(doc);
+        }
+
         await ApplyLocalAsync(merge.Apply);
         await SaveStateAsync();
         foreach (var warning in merge.Warnings)
@@ -655,6 +660,31 @@ public sealed class AccountSync : IAccountSync, IDisposable
         {
             // Las páginas vuelven a leer lo guardado aunque el estado no haya cambiado.
             RaiseChanged();
+        }
+
+        SyncDoc? Recover(SyncDoc doc)
+        {
+            var characters = _snapshot.GetValueOrDefault(LocalDocs.CharactersKey);
+            if (!_state.SheetsRead)
+            {
+                if (_state.Pending.Any(p => p.Id == doc.Id))
+                {
+                    return doc;
+                }
+
+                if (LocalDocs.RestoreAdvanced(doc, characters, restoreSharing: !_state.SharingRead) is { } sheet)
+                {
+                    if (sheet != doc)
+                    {
+                        // El cambio que la nube no admitió de la versión anterior ya se puede subir.
+                        recovered.Add(sheet);
+                    }
+
+                    return sheet;
+                }
+            }
+
+            return _state.SharingRead ? null : LocalDocs.RestoreSharing(doc, characters);
         }
     }
 
@@ -682,6 +712,18 @@ public sealed class AccountSync : IAccountSync, IDisposable
             {
                 // Una API anterior a F024 no conoce los libros: el cambio espera a que se actualice.
                 postponed.Add(change.Id);
+            }
+            else if (result.Status == HttpStatusCode.BadRequest && !_state.SheetsRead
+                && result.Json is { } reason && reason.TryGetProperty("error", out var error) && error.GetString() == "older-version")
+            {
+                // Aún no se ha releído la nube, que ya tiene la ficha en el formato nuevo: al leerla se completa el cambio (F020).
+                await PullAsync();
+                if (!_state.SheetsRead)
+                {
+                    return;
+                }
+
+                continue;
             }
             else if (result.Status is HttpStatusCode.BadRequest or HttpStatusCode.RequestEntityTooLarge)
             {
@@ -712,17 +754,14 @@ public sealed class AccountSync : IAccountSync, IDisposable
         }
 
         var remote = json.Deserialize<DocWire>(JsonOptions)!.ToDoc();
-        var conflict = SyncMerge.Resolve(change, remote);
+        // Si entretanto se ha vuelto a guardar aquí, manda lo último.
+        var conflict = SyncMerge.Resolve(_state.Pending.FirstOrDefault(p => p.Id == change.Id) ?? change, remote);
         RaiseWarning(conflict.Warning);
         _state = _state.WithKnown(remote.Id, remote.ETag!);
-        if (conflict.LocalWins)
+        _state = conflict.Upload ? _state.Replacing(conflict.Winner) : _state.WithoutPending(change.Id);
+        if (conflict.Apply)
         {
-            _state = _state with { Pending = [.. _state.Pending.Select(p => p.Id == change.Id ? conflict.Winner : p)] };
-        }
-        else
-        {
-            _state = _state.WithoutPending(change.Id);
-            await ApplyLocalAsync([remote]);
+            await ApplyLocalAsync([conflict.Winner]);
         }
     }
 
