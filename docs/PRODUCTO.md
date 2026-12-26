@@ -136,6 +136,14 @@ Como jugador, quiero una pestaña con los documentos de la compañía que descri
 Como jugador, no quiero ver la nota «Descripción del documento del usuario, con el texto del Manual del Jugador.» en los conjuros (ni en las habilidades futuras); solo queda la nota de los resúmenes del autor. Al especificarla se comprueba que no choca con la excepción 1.1.0 del principio I de la constitución.
 **Hecha (2026-12-24)**: la ficha del conjuro muestra solo la descripción; no hizo falta enmendar la constitución.
 
+### Ideas del usuario del 2026-12-26
+
+#### F029 — Solicitudes de acceso (cambia F006)
+Como jugador nuevo, quiero pedir acceso al entrar con mi cuenta, y como administrador, recibir un aviso y aceptarlo con un toque, sin tener que escribir correos.
+
+#### F030 — Retirar los dados al agitar el teléfono (cambia F003)
+Como jugador, quiero agitar el teléfono, o pulsar un botón, para quitar los dados 3D de la mesa.
+
 ## A5. Dudas abiertas
 Desde F001 la lista viva está en la pestaña "Dudas" de la hoja y se publica en `docs/dudas.md` (generado por `DataImport`); estas son las dudas de partida, ya trasladadas a la hoja.
 

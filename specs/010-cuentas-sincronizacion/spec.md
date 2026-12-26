@@ -128,7 +128,8 @@ Como jugador, quiero poder descargar todo lo que hay en mi cuenta y borrar la cu
   Google. La aplicación no guarda contraseñas propias.
 - **FR-003**: Solo pueden crear cuenta las personas que el administrador invite (por su dirección
   de correo). Quien inicie sesión sin invitación ve un aviso de que no tiene acceso y la aplicación
-  sigue funcionando sin sesión. El administrador puede retirar una invitación.
+  sigue funcionando sin sesión. El administrador puede retirar una invitación. **Cambiado por F029**:
+  quien no tiene invitación puede pedir acceso desde la aplicación y el administrador lo acepta o no.
 - **FR-004**: Con sesión iniciada, se guardan en la cuenta las fichas, los conjuntos propios, el
   historial de tiradas, el aspecto de los dados y el modo de pantalla.
 - **FR-005**: Cada cambio se guarda primero en el dispositivo y después en la cuenta; sin conexión,
