@@ -24,7 +24,7 @@ public static class CompanyLayout
         ]),
         new("contract", "Contrato de división del botín",
         [
-            new SheetList("Reparto", "shares", "Añadir reparto", [Column("who", "Miembro o motivo", 4), Column("shares", "Partes"), Column("notes", "Notas", 3)], 10),
+            new SheetList("Reparto", "shares", "Añadir reparto", [Column("who", "Miembro o motivo", 4), Column("shares", "Partes", 2), Column("notes", "Notas", 3)], 10),
             new SheetFields("Acuerdos",
             [
                 Long("contract.experience", "Reparto de la experiencia"), Long("contract.death", "Muerte de un miembro"), Long("contract.newMembers", "Miembros nuevos"),
@@ -45,14 +45,14 @@ public static class CompanyLayout
         new("treasure", "Tesoro del grupo",
         [
             new SheetList(null, "treasure", "Añadir objeto",
-                [Column("item", "Objeto", 4), Column("count", "Cantidad"), Column("value", "Valor (po)"), Column("holder", "Quién lo lleva", 2), Column("notes", "Notas", 3)], 24),
+                [Column("item", "Objeto", 4), Column("count", "Cantidad", 2), Column("value", "Valor (po)", 2), Column("holder", "Quién lo lleva", 3), Column("notes", "Notas", 3)], 24),
         ]),
     ];
 
     public static SheetSection? Find(string? id) => Documents.FirstOrDefault(document => document.Id == id);
 
     private static SheetList Signatures(string title) =>
-        new(title, "signatures", "Añadir firma", [Column("name", "Nombre", 3), Column("signature", "Firma", 3), Column("date", "Fecha")], 8);
+        new(title, "signatures", "Añadir firma", [Column("name", "Nombre", 3), Column("signature", "Firma", 3), Column("date", "Fecha", 2)], 8);
 }
 
 /// <summary>Lo escrito en un documento de la compañía. Quién lo cambió lo sabe el servicio por la sesión.</summary>

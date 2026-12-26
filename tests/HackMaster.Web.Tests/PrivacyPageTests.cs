@@ -61,6 +61,9 @@ public partial class PrivacyPageTests : BunitContext
     // F025: la crónica la ve todo el grupo.
     [InlineData("todas las cuentas invitadas ven tus entradas")]
     [InlineData("tus entradas de la crónica con sus adjuntos")]
+    // F026: los documentos son del grupo y no se van con la cuenta.
+    [InlineData("todas las cuentas invitadas los ven y los cambian")]
+    [InlineData("Los documentos de la compañía se quedan, sin tu nombre")]
     public void Page_Explains_What_The_App_Really_Does__FR003(string expected) =>
         Assert.Contains(expected, PageText(), StringComparison.Ordinal);
 

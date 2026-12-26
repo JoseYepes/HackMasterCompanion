@@ -15,8 +15,13 @@ añade a esta lista, no solo al historial de «Dónde estamos».
 **Cómo se sigue**: abrir la sesión en la carpeta `HackMasterApp`; si se abre en la de arriba, los comandos `/speckit-…` no
 aparecen. El plan, las tareas y el análisis van antes del código (en F021 se escribieron después).
 
-**Funcionalidades sin empezar**: F026, según el orden de `docs/PRODUCTO.md`
-(«Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
+**Funcionalidades sin empezar**: ninguna de la lista de `docs/PRODUCTO.md` («Ideas del usuario del 2026-12-23»).
+
+**F026 (documentos de la compañía), hecha, sin entregar**: `/compania`, con la carta del grupo, el contrato del botín, el manual de procedimiento y
+el tesoro común (decisiones del usuario: los cuatro documentos básicos de los once del MJ 142-143; los cambia todo el grupo; por apartados; el tesoro, en una
+tabla). El testamento es un apartado más de la ficha avanzada y se ve como ella. Si dos cambian lo mismo a la vez, el segundo recibe un aviso y no se
+pisa nada. Partición propia (`_company`) en la base de datos que ya había; nada nuevo en Azure. No hay historial de versiones. Falta que el usuario la
+pruebe con su cuenta y lea el apartado nuevo de la política de privacidad.
 
 **F025 (crónica de las aventuras), entregada (#75 y #76)**: `/cronica`, una sola para todas las cuentas
 invitadas (decisión del usuario); cada una cambia y borra lo suyo y el administrador puede borrar cualquiera. Lleva imágenes reducidas y Excel de
@@ -51,12 +56,10 @@ navegador en A4; no se repite lo que ya está en otra parte (el libro de conjuro
 testamento quedan para F026); el retrato es un hueco en papel. Las fichas pasan al formato 4: la API rechaza una ficha en un formato
 anterior al que ya tiene (`older-version`), para que una aplicación sin actualizar no borre lo avanzado.
 
-**F021 (buzón de sugerencias), entregada (#69 y #71) pero oculta hasta configurarla, sin cerrar**: comprobada sin sesión. Falta:
-1. que el usuario cree el repositorio privado (propuesto: `hackmaster-sugerencias`), la clave, la variable
-   `SUGGESTIONS_REPOSITORY` y el secreto `SUGGESTIONS_TOKEN` (pasos en infra/README.md; la clave no se escribe en el chat);
-2. volver a ejecutar «Publicar en pruebas», porque la clave solo llega al publicar;
-3. que él envíe una sugerencia con captura y comprobar en GitHub que llega completa y sin su correo;
-4. apuntar aquí cuándo caduca la clave.
+**F021 (buzón de sugerencias), entregada (#69 y #71) y configurada el 2026-12-26**: las sugerencias van al repositorio privado
+`hackmaster-sugerencias`. **La clave caduca el 2027-12-26**: antes, el usuario crea otra (pasos en infra/README.md; no se escribe en el chat), cambia
+el secreto `SUGGESTIONS_TOKEN` y se vuelven a publicar las dos webs, porque la clave solo llega al publicar. Falta que él envíe una sugerencia
+con captura y comprobar en GitHub que llega completa y sin su correo.
 
 **Falta probar con cuenta**: el usuario aún no ha dicho que haya probado con la suya F015 y F016 (roles, fichas compartidas y dudas solo para
 el administrador, #67), F024 (Mi grimorio, #68) y F020. Tampoco ha confirmado que los avisos de duda de las fichas los vea solo el

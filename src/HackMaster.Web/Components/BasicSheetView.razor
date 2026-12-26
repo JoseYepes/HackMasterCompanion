@@ -313,7 +313,13 @@
     </table>
 
     <div class="print-fields basic-after">
-        @Wide("Última voluntad y testamento", null)
+        @Wide("Última voluntad y testamento", Join("; ",
+            Join("; ", [.. Rows("heirs").Select(row => Join(" — ", Cell(row, "name"), Cell(row, "receives"), Cell(row, "notes")))]),
+            Prefixed("Funeral: ", Get("will.funeral")),
+            Get("will.other"),
+            Prefixed("Han jurado cumplirlo: ", Get("will.sworn")),
+            Prefixed("Abogado: ", Get("will.lawyer")),
+            Prefixed("Fecha: ", Get("will.date"))))
     </div>
 </section>
 

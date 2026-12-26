@@ -199,6 +199,45 @@ public sealed class AccountJourneyTests(BrowserFixture browser, EmulatorFixture 
     }
 
     [AccountsFact]
+    public async Task The_Company_Documents_Are_Shared_And_Not_Overwritten__F026_US1_SC001_SC002()
+    {
+        var phone = await DeviceAsync();
+        await SignedInAsync(phone, await InvitedAsync("Ana"));
+        var other = await DeviceAsync();
+        await SignedInAsync(other, await InvitedAsync("Bo"));
+        var name = "Lucero " + Guid.NewGuid().ToString("N")[..6];
+        foreach (var page in new[] { phone.Page, other.Page })
+        {
+            await page.Locator(".site-nav a[href=compania]").ClickAsync();
+            await page.Locator("[data-testid=company-charter] summary").ClickAsync();
+            await page.Locator("[data-testid=company-edit-charter]").ClickAsync();
+            await Assertions.Expect(page.Locator("[data-testid='sheet-charter.name']")).ToBeVisibleAsync();
+        }
+
+        await phone.Page.Locator("[data-testid='sheet-charter.name']").FillAsync(name);
+        await phone.Page.Locator("[data-testid=company-save]").ClickAsync();
+        await Assertions.Expect(phone.Page.Locator("[data-testid=company-charter]")).ToContainTextAsync("Ana");
+
+        // Bo la había abierto antes: no la pisa, y lo suyo sigue en pantalla.
+        await other.Page.Locator("[data-testid='sheet-charter.name']").FillAsync("De Bo");
+        await other.Page.Locator("[data-testid=company-save]").ClickAsync();
+        await Assertions.Expect(other.Page.Locator("[data-testid=company-problem]")).ToContainTextAsync("Alguien ha cambiado");
+        await Assertions.Expect(other.Page.Locator("[data-testid='sheet-charter.name']")).ToHaveValueAsync("De Bo");
+
+        other.Page.Dialog += (_, dialog) => _ = dialog.AcceptAsync();
+        await other.Page.Locator(".site-nav a[href=compania]").ClickAsync();
+        await other.Page.Locator("[data-testid=company-charter] summary").ClickAsync();
+        await Assertions.Expect(other.Page.Locator("[data-testid=company-charter]")).ToContainTextAsync(name);
+
+        // Sin conexión se lee la última copia.
+        await other.SetOfflineAsync(true);
+        await other.Page.Locator(".site-nav a[href=dados]").ClickAsync();
+        await other.Page.Locator(".site-nav a[href=compania]").ClickAsync();
+        await Assertions.Expect(other.Page.Locator("[data-testid=company-offline]")).ToBeVisibleAsync();
+        await Assertions.Expect(other.Page.Locator("[data-testid=company-charter]")).ToContainTextAsync(name);
+    }
+
+    [AccountsFact]
     public async Task A_Spell_Book_Reaches_The_Other_Device__F024_US3_2()
     {
         var ana = await InvitedAsync("Ana");

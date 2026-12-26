@@ -198,6 +198,8 @@ Cuentas y sincronización (F006):
   cambio más reciente; en empate, la nube).
 - `ChronicleTests` (F025), en tres sitios: límites y tipos de archivo (dominio), permisos y adjuntos (API, casi todas con el emulador)
   y escribir una entrada sin desbordamiento (`E2E`, con la API simulada). El recorrido con dos cuentas está en `AccountJourneyTests`.
+- `CompanyTests` (F026): apartados y límites (dominio), permisos y cambios a la vez (API, con el emulador) y escribir e imprimir los cuatro
+  documentos sin desbordamiento (`E2E`, con la API simulada). El recorrido con dos cuentas está en `AccountJourneyTests`.
 - `HackMaster.Api.Tests`: validación del token con una clave de prueba, CORS y, contra el emulador de
   Cosmos DB, datos, aislamiento entre cuentas, invitaciones, exportar y borrar. Las pruebas del
   emulador se saltan si no está. Para ejecutarlas:

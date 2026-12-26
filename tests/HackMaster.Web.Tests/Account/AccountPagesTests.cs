@@ -499,6 +499,23 @@ public sealed class FakeAccountSync : IAccountSync
         return Task.FromResult(ChronicleFiles.GetValueOrDefault(id));
     }
 
+    /// <summary>Los documentos de la compañía que se traen; nulo, como si no hubiera conexión ni copia.</summary>
+    public CompanyList? Company { get; set; } = new([], FromDevice: false);
+
+    public Queue<TaskCompletionSource<CompanyList?>> HeldCompany { get; } = new();
+
+    public List<(CompanyDocument Document, string? ETag)> SavedDocuments { get; } = [];
+
+    public string? CompanyError { get; set; }
+
+    public Task<CompanyList?> ListCompanyAsync() => HeldCompany.TryDequeue(out var held) ? held.Task : Task.FromResult(Company);
+
+    public Task<string?> SaveCompanyAsync(CompanyDocument document, string? etag)
+    {
+        SavedDocuments.Add((document, etag));
+        return Task.FromResult(CompanyError);
+    }
+
     public Task<string?> UninviteAsync(string email)
     {
         InvitationList.RemoveAll(i => i.Email == email);

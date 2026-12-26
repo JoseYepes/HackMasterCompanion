@@ -55,6 +55,19 @@ public sealed class BasicSheetTests : BunitContext
     private static string Text(IRenderedComponent<SheetPrint> page) => page.Find("[data-testid=sheet-print]").TextContent;
 
     [Fact]
+    public void The_Will_Goes_In_Its_Box__F026_US4_2()
+    {
+        var sheet = AdvancedSheet.Empty
+            .With("will.funeral", "Pira junto al río")
+            .With("will.lawyer", "Maese Tolo")
+            .WithRows("heirs", [new Dictionary<string, string> { ["name"] = "Dorna", ["receives"] = "El hacha" }]);
+
+        var text = Text(Basic(Grimbold(sheet)));
+
+        Assert.All(new[] { "Dorna — El hacha", "Pira junto al río", "Abogado: Maese Tolo" }, part => Assert.Contains(part, text, StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void The_Basic_Sheet_Is_Chosen_Instead_Of_The_Sections_And_Back__F012_FR001()
     {
         var page = Basic(Grimbold());

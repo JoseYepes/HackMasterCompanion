@@ -414,14 +414,18 @@ public static class SheetLayout
     /// <summary>Si hay algo escrito en el bloque.</summary>
     public static bool HasData(SheetBlock block, Character character, bool hasBooks = false) => block switch
     {
-        SheetList list => character.Advanced?.Rows(list.Key).Any(row => row.Values.Any(Written)) == true,
         SheetCommon { Part: SheetCommonPart.Basics } => true,
         SheetCommon { Part: SheetCommonPart.Skills } => character.Skills.Count > 0,
         SheetCommon { Part: SheetCommonPart.Equipment } => Written(character.Equipment),
         SheetCommon { Part: SheetCommonPart.Notes } => Written(character.Notes),
         SheetCommon { Part: SheetCommonPart.SpellBooks } => hasBooks,
-        _ => character.Advanced is { } sheet && Keys(block).Any(key => Written(sheet.Get(key))),
+        _ => character.Advanced is { } sheet && HasData(block, sheet),
     };
+
+    /// <summary>Si hay algo escrito en el bloque, sin contar lo común con la ficha normal.</summary>
+    public static bool HasData(SheetBlock block, AdvancedSheet sheet) => block is SheetList list
+        ? sheet.Rows(list.Key).Any(row => row.Values.Any(Written))
+        : Keys(block).Any(key => Written(sheet.Get(key)));
 
     private static IEnumerable<string> Keys(SheetBlock block) => block switch
     {

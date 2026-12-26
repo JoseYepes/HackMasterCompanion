@@ -1,0 +1,125 @@
+@page "/compania"
+@implements IDisposable
+@inject IServiceProvider Services
+
+<PageTitle>Compañía · @AppInfo.Name</PageTitle>
+
+<h1>Compañía</h1>
+
+<p>Los documentos del grupo y su tesoro. Los leéis y los cambiáis todos los que tenéis una cuenta invitada. El testamento de cada personaje está en su <a href="fichas">ficha</a> avanzada.</p>
+
+<GroupGate Name="los documentos de la compañía" TestId="company">
+    @if (!_loaded)
+    {
+        <p role="status">Cargando…</p>
+    }
+    else if (_list is null)
+    {
+        <p role="alert" data-testid="company-error">No se han podido traer los documentos. Comprueba la conexión y prueba otra vez.</p>
+        <p class="suite-actions"><button type="button" data-testid="company-retry" @onclick="() => LoadAsync(again: true)">Reintentar</button></p>
+    }
+    else
+    {
+        @if (_list.FromDevice)
+        {
+            <p class="section-note" role="status" data-testid="company-offline">El servicio no responde: esta es la última copia guardada en el dispositivo. Para cambiar algo hace falta conexión.</p>
+            <p class="suite-actions"><button type="button" data-testid="company-retry" @onclick="() => LoadAsync(again: true)">Reintentar</button></p>
+        }
+
+        @foreach (var section in CompanyLayout.Documents)
+        {
+            var item = _list.Items.FirstOrDefault(item => item.Id == section.Id);
+            var written = item?.Document is { } document && section.Blocks.Any(block => SheetLayout.HasData(block, document.Content));
+            <details class="shared-character" data-testid="company-@section.Id" @key="section.Id">
+                <summary>
+                    <span class="character-name">@section.Title</span>
+                    <span class="character-summary">@(item is null ? "Sin escribir" : $"Último cambio: {item.Author ?? "un jugador"}, {item.UpdatedAt.LocalDateTime:dd/MM/yyyy HH:mm}")</span>
+                </summary>
+
+                @if (item is { Document: null })
+                {
+                    <p class="section-note" data-testid="company-unreadable">Este documento lo escribió una versión más nueva de la aplicación. Actualízala para verlo y cambiarlo.</p>
+                }
+                else
+                {
+                    @if (written)
+                    {
+                        <div class="company-paper"><SheetView Section="section" Content="item!.Document!.Content" /></div>
+                    }
+                    else
+                    {
+                        <p class="section-note">Está en blanco.</p>
+                    }
+                    <p class="suite-actions">
+                        @if (!_list.FromDevice)
+                        {
+                            <a class="button-link" href="compania/@section.Id/editar" data-testid="company-edit-@section.Id">@(written ? "Cambiar" : "Escribir")</a>
+                        }
+                        <a class="button-link" href="compania/@section.Id/imprimir" data-testid="company-print-@section.Id">Imprimir</a>
+                    </p>
+                }
+            </details>
+        }
+    }
+</GroupGate>
+
+@code {
+    private IAccountSync? _sync;
+    private CompanyList? _list;
+    private string? _account;
+
+    /// <summary>La última petición; la respuesta de una anterior se descarta.</summary>
+    private object? _request;
+    private bool _loaded;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _sync = Services.GetService(typeof(IAccountSync)) as IAccountSync;
+        if (_sync is not null)
+        {
+            _sync.Changed += OnChanged;
+            await LoadAsync();
+        }
+    }
+
+    private async Task LoadAsync(bool again = false)
+    {
+        if (_sync is not { State: AccountState.SignedIn })
+        {
+            _list = null;
+            _loaded = false;
+            _request = null;
+            return;
+        }
+
+        if (!again && _request is not null && _account == _sync.AccountId)
+        {
+            return;
+        }
+
+        var request = _request = new object();
+        _account = _sync.AccountId;
+        _list = null;
+        _loaded = false;
+        var list = await _sync.ListCompanyAsync();
+        if (_request == request)
+        {
+            _list = list;
+            _loaded = true;
+        }
+    }
+
+    private void OnChanged() => InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    public void Dispose()
+    {
+        if (_sync is not null)
+        {
+            _sync.Changed -= OnChanged;
+        }
+    }
+}
