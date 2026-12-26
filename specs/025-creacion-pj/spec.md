@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Borrador
+**Status**: Aclarada
 
 **Input**: F010 de `docs/PRODUCTO.md`: «una función o pestaña que me guíe al crear un personaje, con sus Puntos de Construcción (raza, clase,
 defectos y peculiaridades, características sacrificadas, repeticiones de tiradas y lo que sobra en oro o puntos fraccionales; MJ p. 75 y 80) y
@@ -23,6 +23,8 @@ siguen tirando con el libro delante: aquí se escribe el resultado y sus PC.
 - Q: ¿Cuánto hace la aplicación en la primera versión? → A: Guía con cálculos: tiradas de características, raza y clase, cuenta de los PC,
   compra de habilidades, Honor inicial y conversión de los PC que sobran. Trasfondo, peculiaridades y defectos se escriben a mano con sus PC.
 - Q: ¿Qué libros admite? → A: El Manual del Jugador y los libros de clase.
+- Q: ¿Se añaden los talentos? → A: Los del MJ (Apéndice H), con coste, quién puede tenerlos, página y un resumen propio. Los demás, a mano.
+- Q: ¿Dónde se guardan las tablas nuevas? → A: En un Excel nuevo, `Hackpersonajes.xlsx`, fuera del repositorio, que el usuario corrige.
 
 ## User Scenarios & Testing
 
@@ -91,7 +93,7 @@ Como jugador, quiero cerrar la aplicación y seguir después, porque crear un pe
 - **FR-004**: La cuenta de PC DEBE estar a la vista en todos los pasos, con el origen de cada entrada y de cada gasto.
 - **FR-005**: El Honor inicial DEBE ser la media de las siete características, redondeada al entero más cercano, más el ajuste por Carisma (MJ
   p. 22) y los demás ajustes que apunte el jugador; de él salen los PC de la tabla 1H y el Dado de Honor (F005).
-- **FR-006**: Las habilidades DEBEN salir de las que ya tiene la aplicación (F001), con su coste, su dado y sus prerrequisitos.
+- **FR-006**: Los talentos DEBEN salir del Apéndice H del MJ. Las habilidades DEBEN salir de las que ya tiene la aplicación (F001), con su coste, su dado y sus prerrequisitos.
 - **FR-007**: Incumplir un requisito DEBE avisarse sin impedir seguir si el jugador confirma que su máster lo permite, salvo gastar PC que no hay.
 - **FR-008**: Al terminar DEBE crearse una ficha normal; la creación a medias no aparece como ficha.
 - **FR-009**: Una creación a medias DEBE conservarse en el dispositivo hasta terminarla o descartarla.
@@ -114,5 +116,5 @@ Como jugador, quiero cerrar la aplicación y seguir después, porque crear un pe
 - Los libros mandan sobre la «Guía de Creación de Personajes»: esta redondea el Honor hacia abajo y el MJ (p. 22), al más cercano. La
   discrepancia se apunta en `docs/dudas.md`.
 - Fuera: tirar las tablas de trasfondo y de peculiaridades, el Método de Reserva Genética, comprar equipo, kits y escuelas con sus tablas.
-- Los talentos y las competencias que no estén en los datos se apuntan a mano con su coste.
+- Los talentos de otros libros y las competencias que no estén en los datos se apuntan a mano con su coste.
 - Ningún texto de los libros se copia: solo datos (números, nombres y página).
