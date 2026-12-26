@@ -26,7 +26,8 @@ Como jugador nuevo, quiero pedir acceso al entrar con mi cuenta, sin tener que m
 
 1. **Given** una cuenta sin invitación, **When** entro, **Then** veo que aún no tengo acceso, qué verá el administrador (nombre y correo) y «Pedir acceso».
 2. **Given** que lo he pedido, **When** vuelvo a abrir la aplicación, **Then** veo que está pendiente, y puedo comprobarlo otra vez o retirar la solicitud.
-3. **Given** que me han aceptado, **When** abro la aplicación o pulso «Comprobar ahora», **Then** entro como jugador.
+3. **Given** que me han aceptado, **When** abro la aplicación o pulso «Comprobar ahora», **Then** entro como jugador; si la tenía abierta de antes, me
+   avisa y entro con un botón.
 4. **Given** que me han rechazado, **When** entro, **Then** lo veo y no puedo volver a pedirlo con esa cuenta.
 
 ### User Story 2 - Aceptar o rechazar (Priority: P1)
@@ -46,6 +47,7 @@ Como administrador, quiero ver quién pide acceso y decidir con un toque.
 - Pedirlo dos veces no crea dos solicitudes ni dos avisos.
 - GitHub no responde: la solicitud queda guardada igual.
 - Muchas solicitudes de extraños: hay un tope de pendientes y otro de avisos por hora.
+- Se invita como máster a alguien con una solicitud y después se acepta: sigue siendo máster.
 - Se invita a mano un correo que tenía una solicitud: la solicitud desaparece.
 - Una API anterior, que no conoce las solicitudes: se ve el aviso de siempre, sin botón.
 - Sin conexión: se dice que no se ha podido y se puede reintentar.

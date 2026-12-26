@@ -13,7 +13,7 @@
 
 | Ruta | Quién | Qué hace | Errores |
 |---|---|---|---|
-| `GET me` | todos | al administrador le añade `accessRequests` (número); a quien no está invitado, el 403 lleva `request`: `none`, `pending` o `rejected` | |
+| `GET me` | sin invitación | el 403 lleva `request`: `none`, `pending` o `rejected` | |
 | `POST access-request` | sin invitación | pide acceso; repetirlo responde igual | 403 `rejected`, 409 `already-invited`, 429 `too-many` |
 | `DELETE access-request` | sin invitación | retira la suya si está pendiente | 409 `already-invited` |
 | `GET access-requests` | administrador | pendientes: `id`, `name`, `email`, `requestedAt` | 403 |
@@ -24,6 +24,8 @@
 
 - **Aceptar por la solicitud y no por el correo**: el servicio invita el correo del token con el que se pidió, no uno que mande el navegador.
 - **Sin invitación se sigue respondiendo 403** en todo lo demás; las rutas nuevas son la única excepción y no devuelven datos.
+- **El número de solicitudes** sale de la lista, que solo pide el administrador al abrir: `me` no hace más consultas.
+- **Al volver a la aplicación no se entra solo**: si ya le han aceptado, sale «Entrar». Cambiar de cuenta a mitad de una ficha la guardaría en otro sitio.
 - **El tope de avisos** reutiliza `SuggestionLimiter` con una clave común: vive en memoria y basta.
 
 ## Constitution Check

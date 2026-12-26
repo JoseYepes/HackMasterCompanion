@@ -1682,6 +1682,22 @@ html[data-theme="dark"] .dice-board {
   white-space: nowrap;
 }
 
+/* F029: solicitudes de acceso pendientes, junto a la cuenta del administrador. */
+.access-count {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--gold);
+  border-radius: 1.375rem;
+  background: var(--gold);
+  color: var(--nav-bg);
+  font-weight: 700;
+  text-decoration: none;
+}
+
 .account-status {
   flex: none;
   width: 0.625rem;

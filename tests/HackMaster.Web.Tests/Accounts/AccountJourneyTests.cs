@@ -62,6 +62,16 @@ public sealed class AccountJourneyTests(BrowserFixture browser, EmulatorFixture 
         await Assertions.Expect(device.Page.Locator("[data-testid=account-name]")).ToContainTextAsync(account.Name);
     }
 
+    /// <summary>Sin desbordamiento horizontal a 390 y 820 px.</summary>
+    private static async Task NoOverflowAsync(IPage page)
+    {
+        foreach (var viewport in new[] { Viewports.Tablet, Viewports.Phone })
+        {
+            await page.SetViewportSizeAsync(viewport.Width, viewport.Height);
+            Assert.True(await page.EvaluateAsync<bool>("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), $"Desbordamiento a {viewport.Width} px");
+        }
+    }
+
     private static async Task CreateCharacterAsync(IPage page, string name)
     {
         await page.Locator(".site-nav a[href=fichas]").ClickAsync();
@@ -329,6 +339,33 @@ public sealed class AccountJourneyTests(BrowserFixture browser, EmulatorFixture 
         await CreateCharacterAsync(device.Page, "Solo aqui");
         await Assertions.Expect(Character(device.Page, "De antes")).ToBeVisibleAsync();
         Assert.Empty(await cloud.Store.ListAsync(eva.Oid, null));
+    }
+
+    [AccountsFact]
+    public async Task Someone_New_Asks_And_The_Admin_Lets_Them_In_With_One_Tap__F029_SC001_SC003()
+    {
+        var eva = TestAccount.New("Eva");
+        var guest = await DeviceAsync();
+        await guest.SignInAsync(eva);
+        await guest.Page.Locator("[data-testid=access-request]").ClickAsync();
+        await Assertions.Expect(guest.Page.Locator("[data-testid=access-withdraw]")).ToBeVisibleAsync();
+        await guest.Page.Locator("[data-testid=access-check]").ClickAsync();
+        await Assertions.Expect(guest.Page.Locator("[data-testid=access-message]")).ToContainTextAsync("Todavía no");
+        await NoOverflowAsync(guest.Page);
+
+        var admin = await DeviceAsync();
+        await SignedInAsync(admin, new TestAccount(EmulatorFixture.AdminOid, EmulatorFixture.AdminEmail, "Admin"));
+        await admin.Page.Locator("[data-testid=access-count]").ClickAsync();
+        var request = admin.Page.Locator("[data-testid=request]", new PageLocatorOptions { HasText = eva.Email });
+        await Assertions.Expect(request).ToContainTextAsync("Eva");
+        await NoOverflowAsync(admin.Page);
+        await request.Locator("[data-testid=request-accept]").ClickAsync();
+        await Assertions.Expect(request).ToHaveCountAsync(0);
+
+        await guest.Page.Locator("[data-testid=access-check]").ClickAsync();
+        await Assertions.Expect(guest.Page.Locator("[data-testid=account-name]")).ToContainTextAsync("Eva");
+        await CreateCharacterAsync(guest.Page, "Ficha de Eva");
+        await InCloudAsync(eva, "Ficha de Eva");
     }
 
     [AccountsFact]

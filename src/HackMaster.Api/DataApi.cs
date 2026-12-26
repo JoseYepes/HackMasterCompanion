@@ -39,9 +39,13 @@ public sealed partial class DataApi(TokenValidator tokens, CosmosStore store, Ap
     public static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     public Task<ApiResult> MeAsync(string? authorization, CancellationToken ct = default) =>
-        WithAccountAsync(authorization, ct, (account, role) =>
-            // isAdmin se queda para las aplicaciones que aún no conocen los roles (F015).
-            Task.FromResult(Ok(new { name = account.Name, email = account.Email, isAdmin = role == AccountRole.Admin, role = AccountRoles.Id(role), suggestions = suggestions is not null })));
+        WithAccountAsync(
+            authorization,
+            ct,
+            (account, role) =>
+                // isAdmin se queda para las aplicaciones que aún no conocen los roles (F015).
+                Task.FromResult(Ok(new { name = account.Name, email = account.Email, isAdmin = role == AccountRole.Admin, role = AccountRoles.Id(role), suggestions = suggestions is not null })),
+            account => NotInvitedAsync(account, ct));
 
     public Task<ApiResult> GetDataAsync(string? authorization, long? since, CancellationToken ct = default) =>
         WithAccountAsync(authorization, ct, async (account, _) =>
@@ -235,7 +239,9 @@ public sealed partial class DataApi(TokenValidator tokens, CosmosStore store, Ap
     private bool IsAdmin(AccountIdentity account) =>
         settings.AdminAccountIds.Contains(account.AccountId, StringComparer.OrdinalIgnoreCase);
 
-    private async Task<ApiResult> WithAccountAsync(string? authorization, CancellationToken ct, Func<AccountIdentity, AccountRole, Task<ApiResult>> action)
+    /// <summary>Ejecuta la acción con la cuenta del token si está invitada. Si no, <paramref name="notInvited"/> o un 403.</summary>
+    private async Task<ApiResult> WithAccountAsync(
+        string? authorization, CancellationToken ct, Func<AccountIdentity, AccountRole, Task<ApiResult>> action, Func<AccountIdentity, Task<ApiResult>>? notInvited = null)
     {
         try
         {
@@ -252,7 +258,7 @@ public sealed partial class DataApi(TokenValidator tokens, CosmosStore store, Ap
 
             if (await store.FindInvitationAsync(account.Email, ct) is not { } invitation)
             {
-                return Error(403, "not-invited");
+                return notInvited is null ? Error(403, "not-invited") : await notInvited(account);
             }
 
             // El administrador solo lo es por la configuración, diga lo que diga la invitación.

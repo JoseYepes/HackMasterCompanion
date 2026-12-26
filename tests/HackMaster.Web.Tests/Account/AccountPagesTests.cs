@@ -516,6 +516,50 @@ public sealed class FakeAccountSync : IAccountSync
         return Task.FromResult(CompanyError);
     }
 
+    public AccessState Access { get; set; }
+
+    public List<AccessRequestInfo> AccessRequests { get; } = [];
+
+    public int PendingAccessRequests => AccessRequests.Count;
+
+    /// <summary>Lo que falla con las solicitudes de acceso; nulo si va bien.</summary>
+    public string? AccessError { get; set; }
+
+    /// <summary>Cómo queda la solicitud al preguntar por ella.</summary>
+    public AccessState? AccessAfterCheck { get; set; }
+
+    public List<string> AccessCalls { get; } = [];
+
+    public Task<string?> RequestAccessAsync() => AccessAsync("pedir", AccessState.Pending);
+
+    public Task<string?> WithdrawAccessAsync() => AccessAsync("retirar", AccessState.None);
+
+    public Task<string?> CheckAccessAsync() => AccessAsync("comprobar", AccessAfterCheck ?? Access);
+
+    public Task<IReadOnlyList<AccessRequestInfo>?> ListAccessRequestsAsync() => Task.FromResult<IReadOnlyList<AccessRequestInfo>?>([.. AccessRequests]);
+
+    public Task<string?> AcceptAccessAsync(string id) => DecideAsync("aceptar " + id, id);
+
+    public Task<string?> RejectAccessAsync(string id) => DecideAsync("rechazar " + id, id);
+
+    private Task<string?> AccessAsync(string call, AccessState after)
+    {
+        AccessCalls.Add(call);
+        Access = AccessError is null ? after : Access;
+        return Task.FromResult(AccessError);
+    }
+
+    private Task<string?> DecideAsync(string call, string id)
+    {
+        AccessCalls.Add(call);
+        if (AccessError is null)
+        {
+            AccessRequests.RemoveAll(request => request.Id == id);
+        }
+
+        return Task.FromResult(AccessError);
+    }
+
     public Task<string?> UninviteAsync(string email)
     {
         InvitationList.RemoveAll(i => i.Email == email);

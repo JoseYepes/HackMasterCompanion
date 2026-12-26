@@ -11,13 +11,32 @@
     {
         <div class="storage-warning account-notice" role="alert" data-testid="not-invited">
             <p>
-                Esta cuenta no está invitada. Pide acceso a quien administra la aplicación.
+                @AccessText
                 @if (_sync.AccountId is not null)
                 {
                     <br /><small>Identificador de tu cuenta: <code>@_sync.AccountId</code></small>
                 }
             </p>
-            <button type="button" class="account-button" @onclick="_sync.SignOutAsync">Cerrar sesión</button>
+            <div class="suite-actions">
+                @if (_sync.Access == AccessState.None)
+                {
+                    <button type="button" class="primary" data-testid="access-request" disabled="@_busy" @onclick="() => DoAsync(_sync.RequestAccessAsync)">Pedir acceso</button>
+                }
+                else if (_sync.Access == AccessState.Pending)
+                {
+                    <button type="button" class="primary" data-testid="access-check" disabled="@_busy" @onclick="CheckAsync">Comprobar ahora</button>
+                    <button type="button" class="account-button" data-testid="access-withdraw" disabled="@_busy" @onclick="() => DoAsync(_sync.WithdrawAccessAsync)">Retirar la solicitud</button>
+                }
+                else if (_sync.Access == AccessState.Accepted)
+                {
+                    <button type="button" class="primary" data-testid="access-enter" disabled="@_busy" @onclick="() => DoAsync(_sync.CheckAccessAsync)">Entrar</button>
+                }
+                <button type="button" class="account-button" @onclick="_sync.SignOutAsync">Cerrar sesión</button>
+            </div>
+            @if (_accessMessage is not null)
+            {
+                <p role="status" data-testid="access-message">@_accessMessage</p>
+            }
         </div>
     }
     else if (_sync.State == AccountState.SignedIn)
@@ -71,6 +90,35 @@
     private DotNetObjectReference<AccountNotices>? _self;
     private int? _watchId;
     private bool _disposed;
+    private bool _busy;
+    private string? _accessMessage;
+
+    /// <summary>Qué puede hacer una cuenta sin invitación (F029).</summary>
+    private string AccessText => _sync!.Access switch
+    {
+        AccessState.None => "Tu cuenta aún no está invitada. Si pides acceso, quien administra la aplicación verá tu nombre y tu correo y decidirá. Mientras tanto puedes usar la aplicación sin cuenta.",
+        AccessState.Pending => "Has pedido acceso y tu cuenta aún no está invitada: falta que te acepten. Mientras tanto puedes usar la aplicación sin cuenta.",
+        AccessState.Rejected => "Tu cuenta no está invitada: no se ha aceptado tu solicitud. Si crees que es un error, habla con quien administra la aplicación.",
+        AccessState.Accepted => "Han aceptado tu solicitud. Guarda lo que tengas a medias y entra.",
+        _ => "Esta cuenta no está invitada. Pide acceso a quien administra la aplicación.",
+    };
+
+    private async Task DoAsync(Func<Task<string?>> action)
+    {
+        _busy = true;
+        _accessMessage = null;
+        _accessMessage = await action();
+        _busy = false;
+    }
+
+    private async Task CheckAsync()
+    {
+        await DoAsync(_sync!.CheckAccessAsync);
+        if (_sync is { State: AccountState.NotInvited, Access: AccessState.Pending })
+        {
+            _accessMessage ??= "Todavía no te han aceptado.";
+        }
+    }
 
     protected override void OnInitialized()
     {
