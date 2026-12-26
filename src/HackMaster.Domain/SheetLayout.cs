@@ -391,6 +391,16 @@ public static class SheetLayout
                 ],
                 2, Cards: true),
         ]),
+        // F026; MJ 142-143. No es del libro de registro: en él son dos páginas sin apartados.
+        new("will", "Última voluntad y testamento",
+        [
+            new SheetList("Herederos", "heirs", "Añadir heredero", [Column("name", "Heredero", 2), Column("receives", "Qué recibe", 4), Column("notes", "Notas", 2)], 6),
+            new SheetFields(null,
+            [
+                Text("will.date", "Fecha"), Text("will.lawyer", "Abogado", 2), Text("will.sworn", "Quién ha jurado cumplirlo", 4), Long("will.funeral", "Funeral y entierro"),
+                Long("will.other", "Otras voluntades"),
+            ]),
+        ]),
     ];
 
     public static IReadOnlyList<SheetList> Lists { get; } = [.. Sections.SelectMany(section => section.Blocks).OfType<SheetList>()];
@@ -422,13 +432,13 @@ public static class SheetLayout
 
     private static bool Written(string? text) => !string.IsNullOrWhiteSpace(text);
 
-    private static SheetField Text(string key, string label, int weight = 1) => new(key, label, SheetInput.Short, weight);
+    internal static SheetField Text(string key, string label, int weight = 1) => new(key, label, SheetInput.Short, weight);
 
-    private static SheetField Long(string key, string label) => new(key, label, SheetInput.Long, 4);
+    internal static SheetField Long(string key, string label) => new(key, label, SheetInput.Long, 4);
 
     private static SheetField Check(string key, string label) => new(key, label, SheetInput.Check);
 
-    private static SheetField Column(string key, string label, int weight = 1, SheetInput input = SheetInput.Short) => new(key, label, input, weight);
+    internal static SheetField Column(string key, string label, int weight = 1, SheetInput input = SheetInput.Short) => new(key, label, input, weight);
 
     private static IEnumerable<SheetField> WeaponColumns(string attacks) =>
     [
