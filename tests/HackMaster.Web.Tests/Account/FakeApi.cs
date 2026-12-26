@@ -33,6 +33,12 @@ public sealed class FakeApi : HttpMessageHandler
     /// <summary>Rol que dice la API; nulo, como una API anterior a los roles (F015).</summary>
     public string? Role { get; set; }
 
+    /// <summary>Si dice que tiene buzón de sugerencias; nulo, como una API anterior a F021.</summary>
+    public bool? Suggestions { get; set; }
+
+    /// <summary>Lo que responde al recibir una sugerencia.</summary>
+    public (int Status, string? Error) SuggestionAnswer { get; set; } = (204, null);
+
     public long ServerTime { get; set; } = 1000;
 
     public string? LastAuthorization { get; private set; }
@@ -92,7 +98,11 @@ public sealed class FakeApi : HttpMessageHandler
         switch (request.Method.Method, path)
         {
             case ("GET", "/api/me"):
-                return Json(HttpStatusCode.OK, new JsonObject { ["name"] = "Ana", ["email"] = "ana@pruebas.example", ["isAdmin"] = IsAdmin, ["role"] = Role });
+                return Json(HttpStatusCode.OK, new JsonObject { ["name"] = "Ana", ["email"] = "ana@pruebas.example", ["isAdmin"] = IsAdmin, ["role"] = Role, ["suggestions"] = Suggestions });
+            case ("POST", "/api/suggestions"):
+                return SuggestionAnswer.Error is { } error
+                    ? Json((HttpStatusCode)SuggestionAnswer.Status, new JsonObject { ["error"] = error })
+                    : new HttpResponseMessage((HttpStatusCode)SuggestionAnswer.Status);
             case ("GET", "/api/shared-characters"):
                 return Role is "master" or "admin" ? Json(HttpStatusCode.OK, new JsonArray([.. Docs.Values.Select(Shared)])) : Json(HttpStatusCode.Forbidden, new JsonObject { ["error"] = "not-master" });
             case ("GET", "/api/data"):

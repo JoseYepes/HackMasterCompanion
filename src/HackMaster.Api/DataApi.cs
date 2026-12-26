@@ -26,8 +26,10 @@ public sealed record DocDto(
 /// petición y solo toca la partición de la cuenta del token (FR-003, FR-008), salvo las fichas que otras
 /// cuentas comparten con el máster, que solo se leen (F015).
 /// </summary>
-public sealed class DataApi(TokenValidator tokens, CosmosStore store, ApiSettings settings)
+public sealed class DataApi(TokenValidator tokens, CosmosStore store, ApiSettings settings, SuggestionBox? suggestions = null, TimeProvider? time = null)
 {
+    private readonly SuggestionLimiter _limiter = new(time ?? TimeProvider.System);
+
     /// <summary>Tamaño máximo del documento: Cosmos admite 2 MB y deja margen para los demás campos.</summary>
     public const int MaxPayloadChars = 2 * 1024 * 1024 - 64 * 1024;
 
@@ -38,7 +40,7 @@ public sealed class DataApi(TokenValidator tokens, CosmosStore store, ApiSetting
     public Task<ApiResult> MeAsync(string? authorization, CancellationToken ct = default) =>
         WithAccountAsync(authorization, ct, (account, role) =>
             // isAdmin se queda para las aplicaciones que aún no conocen los roles (F015).
-            Task.FromResult(Ok(new { name = account.Name, email = account.Email, isAdmin = role == AccountRole.Admin, role = AccountRoles.Id(role) })));
+            Task.FromResult(Ok(new { name = account.Name, email = account.Email, isAdmin = role == AccountRole.Admin, role = AccountRoles.Id(role), suggestions = suggestions is not null })));
 
     public Task<ApiResult> GetDataAsync(string? authorization, long? since, CancellationToken ct = default) =>
         WithAccountAsync(authorization, ct, async (account, _) =>
@@ -128,6 +130,65 @@ public sealed class DataApi(TokenValidator tokens, CosmosStore store, ApiSetting
             ? Error(403, "not-master")
             : Ok((await store.ListSharedCharactersAsync(account.AccountId, ct))
                 .Select(d => new { id = d.Id, owner = d.OwnerName, schemaVersion = d.SchemaVersion, updatedAt = d.UpdatedAt, payload = d.Payload })));
+
+    /// <summary>Manda una sugerencia al repositorio privado (F021). Nunca lleva el correo ni el identificador de la cuenta.</summary>
+    public Task<ApiResult> SuggestAsync(string? authorization, string? body, CancellationToken ct = default) =>
+        WithAccountAsync(authorization, ct, async (account, _) =>
+        {
+            if (suggestions is null)
+            {
+                return Error(503, "suggestions-closed");
+            }
+
+            if (body is { Length: > Suggestion.MaxBodyChars })
+            {
+                return Error(413, "too-large");
+            }
+
+            Suggestion? suggestion;
+            try
+            {
+                suggestion = JsonSerializer.Deserialize<Suggestion>(body ?? "", JsonOptions);
+            }
+            catch (JsonException)
+            {
+                return Error(400, "invalid-json");
+            }
+
+            if (suggestion is null || suggestion.Problem() is not null)
+            {
+                return Error(400, "invalid-suggestion");
+            }
+
+            switch (_limiter.TryStart(account.AccountId, suggestion.Id))
+            {
+                case SuggestionTurn.InProgress:
+                    return Error(409, "in-progress");
+                case SuggestionTurn.AlreadySent:
+                    return new ApiResult(204);
+                case SuggestionTurn.TooMany:
+                    return Error(429, "too-many");
+            }
+
+            var outcome = SuggestionOutcome.Unavailable;
+            try
+            {
+                // Sin nombre, la cuenta se llama como su correo, y el correo no se manda.
+                var name = suggestion.WithName && !account.Name.Contains('@', StringComparison.Ordinal) ? account.Name : null;
+                outcome = await suggestions.SendAsync(suggestion, name, ct);
+            }
+            finally
+            {
+                _limiter.Finish(account.AccountId, suggestion.Id, outcome == SuggestionOutcome.Sent);
+            }
+
+            return outcome switch
+            {
+                SuggestionOutcome.Sent => new ApiResult(204),
+                SuggestionOutcome.Closed => Error(503, "suggestions-closed"),
+                _ => Error(503, "unavailable"),
+            };
+        });
 
     public Task<ApiResult> ListInvitationsAsync(string? authorization, CancellationToken ct = default) =>
         WithAdminAsync(authorization, ct, async _ =>

@@ -49,7 +49,7 @@ public sealed class EmulatorFixture : IAsyncLifetime
 
     public TestTokens Tokens { get; } = new();
 
-    public DataApi Api() => new(Tokens.Validator(), Store, new ApiSettings { AdminAccountIds = [AdminOid] });
+    public DataApi Api(SuggestionBox? suggestions = null) => new(Tokens.Validator(), Store, new ApiSettings { AdminAccountIds = [AdminOid] }, suggestions);
 
     /// <summary>Token de la cuenta de administración.</summary>
     public string AdminBearer() => Tokens.Bearer(AdminOid, AdminEmail);

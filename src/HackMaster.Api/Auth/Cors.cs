@@ -36,7 +36,7 @@ public sealed class Cors(IReadOnlyList<string> allowedOrigins)
 
         headers.Add("Access-Control-Allow-Origin", origin!);
         headers.Add("Vary", "Origin");
-        headers.Add("Access-Control-Allow-Methods", "GET, PUT, DELETE, OPTIONS");
+        headers.Add("Access-Control-Allow-Methods", "GET, PUT, POST, DELETE, OPTIONS");
         headers.Add("Access-Control-Allow-Headers", ApiHeaders.Token + ", Content-Type, If-Match, If-None-Match");
         headers.Add("Access-Control-Expose-Headers", "Content-Disposition");
         headers.Add("Access-Control-Max-Age", "600");

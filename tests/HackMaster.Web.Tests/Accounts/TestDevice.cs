@@ -221,6 +221,7 @@ public sealed class TestDevice
             ("GET", "invitations", 1) => await api.ListInvitationsAsync(token),
             ("PUT", "invitations", 2) => await api.InviteAsync(token, id, HttpUtility.ParseQueryString(url.Query)["role"]),
             ("GET", "shared-characters", 1) => await api.SharedCharactersAsync(token),
+            ("POST", "suggestions", 1) => await api.SuggestAsync(token, request.PostData),
             ("DELETE", "invitations", 2) => await api.UninviteAsync(token, id),
             _ => new ApiResult(404),
         };

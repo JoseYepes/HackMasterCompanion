@@ -3,7 +3,8 @@ namespace HackMaster.Api;
 /// <summary>
 /// Ajustes de la API. Se leen de los ajustes de la aplicación en Azure (nunca del repositorio):
 /// <c>AUTH_AUTHORITY</c>, <c>AUTH_AUDIENCE</c>, <c>ALLOWED_ORIGINS</c>, <c>ADMIN_ACCOUNT_IDS</c>,
-/// <c>COSMOS_ENDPOINT</c>, <c>COSMOS_KEY</c> y <c>COSMOS_DATABASE</c>.
+/// <c>COSMOS_ENDPOINT</c>, <c>COSMOS_KEY</c> y <c>COSMOS_DATABASE</c>. El buzón de sugerencias (F021) es
+/// opcional: <c>SUGGESTIONS_REPOSITORY</c>, <c>SUGGESTIONS_TOKEN</c> y <c>SUGGESTIONS_ORIGIN</c>.
 /// </summary>
 public sealed record ApiSettings
 {

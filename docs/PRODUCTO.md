@@ -116,6 +116,7 @@ Como jugador, quiero que la pestaña «Grimorio» se llame «Magia»; que el fil
 
 #### F024 — Mi grimorio: libro de conjuros propio
 Como jugador, quiero armar mi propio libro de conjuros siguiendo las reglas de la guía de magos (*Spellslinger's Guide to Wurld Domination*, SSG), con enlace a las reglas de libros de conjuros y de transcripción, guardarlo y asignarlo a mi PJ. Va como subsección de «Magia» (F023).
+**Hecha (2026-12-26)**: incluye fabricar el libro (decisión del usuario); los límites avisan y citan la fuente, pero no impiden guardar.
 
 #### F025 — Crónica de las aventuras
 Como jugador, quiero una pestaña donde anotar la cronología de nuestras aventuras, con imágenes y hojas de Excel del tesoro.

@@ -12,11 +12,13 @@ Lista única de lo que queda, revisada con el usuario el 2026-12-23. Las funcion
 tienen todas sus tareas cerradas, salvo las pospuestas que se citan aquí. Lo que salga nuevo se
 añade a esta lista, no solo al historial de «Dónde estamos».
 
-**Funcionalidades sin empezar**: F010, F011, F012, F020, F021, F025 y F026, en el orden de `docs/PRODUCTO.md`
+**Funcionalidades sin empezar**: F010, F011, F012, F020, F025 y F026, en el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**En curso**: F024 (Mi grimorio), en `022-mi-grimorio`: con la fabricación del libro incluida (el usuario, 2026-12-26).
-**En `develop`, a falta de entrega a los usuarios**: F015 y F016 (roles, fichas compartidas y dudas solo para el
+**En curso**: F021 (buzón de sugerencias), en `023-buzon-sugerencias`: hecha, con destino en un repositorio privado de GitHub
+(decisión del usuario). Falta que él cree el repositorio, la clave, la variable y el secreto (infra/README.md).
+**En `develop`, a falta de entrega a los usuarios**: F024 (Mi grimorio, con la fabricación del libro, #68), comprobada sin sesión en la
+web de pruebas; con cuenta la prueba la CI. Y F015 y F016 (roles, fichas compartidas y dudas solo para el
 administrador, #67), comprobadas sin sesión en la web de pruebas. Falta que el usuario las pruebe con su cuenta y que
 confirme que los avisos de duda de las fichas los ve solo el administrador (recomendación del agente).
 
