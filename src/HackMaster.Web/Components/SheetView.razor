@@ -1,0 +1,189 @@
+@* Un apartado de la ficha avanzada para leerlo o imprimirlo (F020). Con huecos salen todos los campos, para escribir a
+   mano los vacíos; sin huecos, solo lo escrito y sin lo común con la ficha normal, que quien lo usa ya enseña. *@
+@inject GameData Data
+
+@foreach (var block in Section.Blocks)
+{
+    if (!Blanks && (block is SheetCommon || !SheetLayout.HasData(block, Character)))
+    {
+        continue;
+    }
+
+    <div class="print-block">
+        @if (block.Title is not null)
+        {
+            <h3>@block.Title</h3>
+        }
+
+        @switch (block)
+        {
+            case SheetCommon common:
+                @Common(common.Part)
+                break;
+
+            case SheetFields fields:
+                <div class="print-fields">
+                    @foreach (var field in fields.Fields)
+                    {
+                        @Field(field, Sheet.Get(field.Key))
+                    }
+                </div>
+                break;
+
+            case SheetGrid grid:
+                <div class="table-scroll">
+                    <table class="print-table">
+                        <thead>
+                            <tr>
+                                <td></td>
+                                @foreach (var column in grid.Columns)
+                                {
+                                    <th scope="col">@column.Label</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in grid.Rows.Where(row => Blanks || grid.Columns.Any(column => Written(Sheet.Get(grid.CellKey(row, column))))))
+                            {
+                                <tr>
+                                    <th scope="row">@row.Label</th>
+                                    @foreach (var column in grid.Columns)
+                                    {
+                                        <td>@Sheet.Get(grid.CellKey(row, column))</td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                break;
+
+            case SheetList { Cards: true } list:
+                <div data-list="@list.Key">
+                    @foreach (var row in Rows(list))
+                    {
+                        <div class="print-card print-fields">
+                            @foreach (var column in list.Columns)
+                            {
+                                @Field(column, row.GetValueOrDefault(column.Key))
+                            }
+                        </div>
+                    }
+                </div>
+                break;
+
+            case SheetList list:
+                var total = list.Columns.Sum(column => column.Weight);
+                <div class="table-scroll">
+                    <table class="print-table print-list" data-list="@list.Key">
+                        <thead>
+                            <tr>
+                                @foreach (var column in list.Columns)
+                                {
+                                    <th scope="col" style="width: @(100 * column.Weight / total)%">@column.Label</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Rows(list))
+                            {
+                                <tr>
+                                    @foreach (var column in list.Columns)
+                                    {
+                                        <td>@row.GetValueOrDefault(column.Key)</td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                break;
+        }
+    </div>
+}
+
+@code {
+    private static readonly IReadOnlyDictionary<string, string> BlankRow = new Dictionary<string, string>();
+
+    [Parameter, EditorRequired]
+    public SheetSection Section { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public Character Character { get; set; } = null!;
+
+    /// <summary>Para imprimir: todos los campos, con hueco los vacíos.</summary>
+    [Parameter]
+    public bool Blanks { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<SpellBook> Books { get; set; } = [];
+
+    private AdvancedSheet Sheet => Character.Advanced ?? AdvancedSheet.Empty;
+
+    private static bool Written(string? text) => !string.IsNullOrWhiteSpace(text);
+
+    /// <summary>Las filas escritas, todas, y las que falten hasta las del papel si se imprimen huecos.</summary>
+    private IEnumerable<IReadOnlyDictionary<string, string>> Rows(SheetList list)
+    {
+        var rows = Sheet.Rows(list.Key);
+        return Blanks ? rows.Concat(Enumerable.Repeat(BlankRow, Math.Max(0, list.BlankRows - rows.Count))) : rows;
+    }
+
+    private RenderFragment? Field(SheetField field, string? value) => !Blanks && !Written(value) ? null : field.Input switch
+    {
+        SheetInput.Check => @<span class="print-field">@(Written(value) ? "☒" : "☐") @field.Label</span>,
+        SheetInput.Long => @<div class="print-field print-long"><span class="print-label">@field.Label</span> <span class="print-value">@value</span></div>,
+        _ => @<div class="print-field" style="flex-grow: @field.Weight"><span class="print-label">@field.Label</span> <span class="print-value">@value</span></div>,
+    };
+
+    private RenderFragment Common(SheetCommonPart part) => part switch
+    {
+        SheetCommonPart.Basics =>
+            @<div class="print-fields">
+                @Field(new("name", "Nombre", Weight: 4), Character.Name)
+                @Field(new("race", "Raza", Weight: 2), Character.Race)
+                @Field(new("class", "Clase", Weight: 2), Character.Class)
+                @Field(new("level", "Nivel"), Character.Level?.ToString())
+                @Field(new("alignment", "Alineamiento", Weight: 2), Character.Alignment)
+                @Field(new("hp", "PG máximos"), Character.HitPoints?.ToString())
+                @Field(new("honor", "Honor"), Character.Honor?.ToString())
+                @Field(new("honorDie", "Dado de Honor"), Character.HonorDie?.ToString())
+                @foreach (var ability in Enum.GetValues<Ability>())
+                {
+                    @Field(new($"{ability}", $"{ability}"), Character.Abilities[ability].ToString())
+                }
+            </div>,
+        SheetCommonPart.Skills =>
+            @<ul class="print-skills">
+                @foreach (var skill in Character.Skills)
+                {
+                    <li>@skill.Name: @SkillMastery.Of(Character.Abilities, skill, Data.FindSkill(skill.Slug)).Text</li>
+                }
+                @for (var i = Character.Skills.Count; i < 12; i++)
+                {
+                    <li class="print-blank"></li>
+                }
+            </ul>,
+        SheetCommonPart.Equipment => @<div class="print-text">@Character.Equipment</div>,
+        SheetCommonPart.Notes => @<div class="print-text">@Character.Notes</div>,
+        SheetCommonPart.SpellBooks =>
+            @<div>
+                @if (Books.Count == 0)
+                {
+                    <div class="print-text"></div>
+                }
+                @foreach (var book in Books)
+                {
+                    <h3>@book.Name</h3>
+                    <p>@BookText.Kind(book.Kind) · @BookText.Spells(book.Spells.Count) · @BookText.Pages(book)</p>
+                    <ul class="print-skills">
+                        @foreach (var spell in book.Spells.OrderBy(spell => spell.Level).ThenBy(spell => spell.Name, StringComparer.Ordinal))
+                        {
+                            <li>@spell.Name (@BookText.Level(spell.Level))</li>
+                        }
+                    </ul>
+                }
+            </div>,
+        _ => @<div class="print-drawing"></div>,
+    };
+}

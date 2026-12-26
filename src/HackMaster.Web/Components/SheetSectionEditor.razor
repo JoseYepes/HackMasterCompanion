@@ -1,0 +1,121 @@
+@* Un apartado de la ficha avanzada para escribirlo (F020). Lo común con la ficha normal lo pone la página. *@
+
+@foreach (var block in Section.Blocks)
+{
+    @if (block.Title is not null && block is not SheetCommon { Part: SheetCommonPart.Basics or SheetCommonPart.Portrait or SheetCommonPart.Plan })
+    {
+        <h3>@block.Title</h3>
+    }
+
+    switch (block)
+    {
+        case SheetCommon common:
+            @Common(common.Part)
+            break;
+
+        case SheetFields fields:
+            <div class="sheet-fields">
+                @foreach (var field in fields.Fields)
+                {
+                    @Input(field, $"sheet-{field.Key}", Sheet.Get(field.Key), value => ChangeAsync(Sheet.With(field.Key, value)))
+                }
+            </div>
+            break;
+
+        case SheetGrid grid:
+            <div class="table-scroll">
+                <table class="sheet-grid">
+                    <thead>
+                        <tr>
+                            <td></td>
+                            @foreach (var column in grid.Columns)
+                            {
+                                <th scope="col">@column.Label</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in grid.Rows)
+                        {
+                            <tr>
+                                <th scope="row">@row.Label</th>
+                                @foreach (var column in grid.Columns)
+                                {
+                                    var key = grid.CellKey(row, column);
+                                    <td><input type="text" autocomplete="off" aria-label="@row.Label, @column.Label" data-testid="sheet-@key" value="@Sheet.Get(key)"
+                                               @onchange="args => ChangeAsync(Sheet.With(key, FormInput.Text(args)))" /></td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            break;
+
+        case SheetList list:
+            var rows = Sheet.Rows(list.Key);
+            <ol class="sheet-rows">
+                @for (var i = 0; i < rows.Count; i++)
+                {
+                    var index = i;
+                    <li>
+                        <div class="sheet-fields">
+                            @foreach (var column in list.Columns)
+                            {
+                                @Input(column, $"sheet-{list.Key}-{index}-{column.Key}", rows[index].GetValueOrDefault(column.Key), value => ChangeCellAsync(list.Key, index, column.Key, value))
+                            }
+                        </div>
+                        <button type="button" data-testid="sheet-remove-@list.Key-@index" aria-label="Quitar la fila @(index + 1) de @(list.Title ?? Section.Title)"
+                                @onclick="() => ChangeAsync(Sheet.WithRows(list.Key, [.. Sheet.Rows(list.Key).Where((_, position) => position != index)]))">Quitar</button>
+                    </li>
+                }
+            </ol>
+            <p><button type="button" data-testid="sheet-add-@list.Key" @onclick="() => ChangeAsync(Sheet.WithRows(list.Key, [.. Sheet.Rows(list.Key), NewRow()]))">@list.AddLabel</button></p>
+            break;
+    }
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public SheetSection Section { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public AdvancedSheet Sheet { get; set; } = null!;
+
+    [Parameter]
+    public EventCallback<AdvancedSheet> SheetChanged { get; set; }
+
+    [Parameter, EditorRequired]
+    public RenderFragment<SheetCommonPart> Common { get; set; } = null!;
+
+    private static Dictionary<string, string> NewRow() => [];
+
+    private Task ChangeAsync(AdvancedSheet sheet) => SheetChanged.InvokeAsync(sheet);
+
+    private Task ChangeCellAsync(string list, int index, string column, string? value)
+    {
+        var rows = Sheet.Rows(list).ToList();
+        var row = new Dictionary<string, string>(rows[index]);
+        if (value is null)
+        {
+            row.Remove(column);
+        }
+        else
+        {
+            row[column] = value;
+        }
+
+        rows[index] = row;
+        return ChangeAsync(Sheet.WithRows(list, rows));
+    }
+
+    private RenderFragment Input(SheetField field, string testId, string? value, Func<string?, Task> change) => field.Input switch
+    {
+        SheetInput.Check =>
+            @<label class="sheet-check"><input type="checkbox" data-testid="@testId" checked="@(value is not null)" @onchange="args => change(args.Value is true ? SheetLayout.Checked : null)" /> @field.Label</label>,
+        SheetInput.Long =>
+            @<label class="sheet-long">@field.Label <textarea rows="3" data-testid="@testId" value="@value" @onchange="args => change(FormInput.Text(args))"></textarea></label>,
+        _ =>
+            @<label>@field.Label <input type="text" autocomplete="off" data-testid="@testId" value="@value" @onchange="args => change(FormInput.Text(args))" /></label>,
+    };
+}

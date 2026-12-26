@@ -159,7 +159,8 @@ public class SyncMergeTests
         LocalDocs.Split(
             LocalDocs.CharactersKey,
             StoredData.Write(CharactersFile.Empty with { Characters = [new Character { Id = "c1", Name = name, CreatedAt = T0, UpdatedAt = at, Advanced = advanced }] }),
-            at)!.Single() with { SchemaVersion = version, ETag = etag };
+            at)!.Single() with
+        { SchemaVersion = version, ETag = etag };
 
     [Fact]
     public void An_Older_Pending_Change_That_Wins_Keeps_The_Advanced_Sheet__F020_FR009()

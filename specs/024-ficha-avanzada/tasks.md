@@ -15,18 +15,18 @@ Pruebas antes del código. Las rutas son del repositorio.
 
 Se comprueba sola: abrir la avanzada de una ficha, escribir, guardar y verlo al volver y en la normal.
 
-- [ ] T007 [US1] Pruebas en `tests/HackMaster.Web.Tests/AdvancedSheetPagesTests.cs`: datos comunes en las dos, listas, apartados plegados, aviso al salir, ficha que no existe y libros de «Mi grimorio» (FR-003, FR-007, FR-008).
-- [ ] T008 [US1] `src/HackMaster.Web/Components/CharacterBasics.razor`, sacado de `Pages/CharacterEditor.razor` sin cambiar lo que hace.
-- [ ] T009 [US1] `src/HackMaster.Web/Components/SheetSectionEditor.razor` y `Pages/AdvancedSheetEditor.razor`; enlace desde la ficha normal.
-- [ ] T010 [US1] Estilos en `src/HackMaster.Web/wwwroot/css/app.css`.
+- [X] T007 [US1] Pruebas en `tests/HackMaster.Web.Tests/AdvancedSheetPagesTests.cs`: datos comunes en las dos, listas, apartados plegados, aviso al salir, ficha que no existe y libros de «Mi grimorio» (FR-003, FR-007, FR-008).
+- [X] T008 [US1] `src/HackMaster.Web/Components/CharacterBasics.razor`, sacado de `Pages/CharacterEditor.razor` sin cambiar lo que hace.
+- [X] T009 [US1] `src/HackMaster.Web/Components/SheetSectionEditor.razor` y `Pages/AdvancedSheetEditor.razor`; enlace desde la ficha normal.
+- [X] T010 [US1] Estilos en `src/HackMaster.Web/wwwroot/css/app.css`.
 
 ## Fase 3: imprimir y compartir (US2)
 
 Se comprueba sola: elegir apartados, imprimir a PDF y encontrar en él todo lo escrito.
 
-- [ ] T011 [US2] Pruebas en `AdvancedSheetPagesTests.cs` y `Account/RolePagesTests.cs`: apartados marcados de entrada, huecos, ninguna fila perdida, llamada a imprimir y vista del máster solo con lo escrito (FR-004, FR-010).
-- [ ] T012 [US2] `src/HackMaster.Web/Components/SheetView.razor` y `Pages/SheetPrint.razor`, con los estilos de impresión.
-- [ ] T013 [US2] `src/HackMaster.Web/Pages/SharedCharacters.razor`.
+- [X] T011 [US2] Pruebas en `AdvancedSheetPagesTests.cs` y `Account/RolePagesTests.cs`: apartados marcados de entrada, huecos, ninguna fila perdida, llamada a imprimir y vista del máster solo con lo escrito (FR-004, FR-010).
+- [X] T012 [US2] `src/HackMaster.Web/Components/SheetView.razor` y `Pages/SheetPrint.razor`, con los estilos de impresión.
+- [X] T013 [US2] `src/HackMaster.Web/Pages/SharedCharacters.razor`.
 
 ## Fase 4: cierre
 

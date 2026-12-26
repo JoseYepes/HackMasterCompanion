@@ -75,6 +75,12 @@
                         <h2>Notas</h2>
                         <p class="shared-text">@character.Notes</p>
                     }
+
+                    @foreach (var section in SheetLayout.Sections.Where(section => section.Blocks.Any(block => block is not SheetCommon && SheetLayout.HasData(block, character))))
+                    {
+                        <h2>@section.Title</h2>
+                        <SheetView Section="section" Character="character" />
+                    }
                 </details>
             }
         }

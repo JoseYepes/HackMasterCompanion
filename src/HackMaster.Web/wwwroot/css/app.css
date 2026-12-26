@@ -1921,3 +1921,325 @@ html[data-theme="dark"] .dice-board {
   border: 1px solid var(--line-soft);
   border-radius: 0.5rem;
 }
+
+/* Ficha avanzada (F020) */
+
+.sheet-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+
+.sheet-section {
+  margin-bottom: 0.625rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.5rem;
+}
+
+.sheet-section h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.sheet-section h2 button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sheet-section h2 button::before {
+  content: "▸";
+}
+
+.sheet-section h2 button[aria-expanded="true"]::before {
+  content: "▾";
+}
+
+.sheet-section h2 .character-summary {
+  font-family: var(--font-text);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.sheet-section > div {
+  padding: 0 0.875rem 0.875rem;
+}
+
+.sheet-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  align-items: end;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.sheet-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  color: var(--muted);
+}
+
+.sheet-fields .sheet-long {
+  grid-column: 1 / -1;
+}
+
+.sheet-fields .sheet-check,
+.sheet-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+}
+
+.sheet-fields input[type="text"],
+.sheet-fields textarea,
+.sheet-grid input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.625rem;
+  color: var(--ink);
+}
+
+.sheet-fields textarea {
+  resize: vertical;
+}
+
+.sheet-grid th {
+  text-align: left;
+  font-weight: 400;
+}
+
+.sheet-grid thead th {
+  color: var(--muted);
+}
+
+.sheet-grid input {
+  min-width: 3.5rem;
+}
+
+.sheet-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sheet-rows > li {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.5rem;
+}
+
+.sheet-bar {
+  position: sticky;
+  bottom: 0;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line-soft);
+  background: var(--card);
+}
+
+.sheet-bar .suite-actions {
+  align-items: center;
+  margin: 0;
+}
+
+/* Ficha para leer o imprimir (F020) */
+
+.print-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 0 0.75rem;
+  min-width: 0;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.5rem;
+}
+
+.sheet-print {
+  padding: 0.75rem;
+  border: 1px solid var(--line-soft);
+  background: var(--card);
+}
+
+.sheet-print h2,
+.print-block h3 {
+  margin: 0.75rem 0 0.25rem;
+}
+
+.print-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.875rem;
+}
+
+.print-field {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: baseline;
+  gap: 0.375rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.print-label {
+  color: var(--muted);
+}
+
+.print-value {
+  flex: 1 1 3.5rem;
+  min-width: 0;
+  min-height: 1.4em;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.print-long {
+  display: block;
+  flex-basis: 100%;
+}
+
+.print-long .print-value {
+  display: block;
+}
+
+.sheet-print .print-long .print-value,
+.print-text {
+  min-height: 5.6em;
+}
+
+.print-text {
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.print-card {
+  margin-bottom: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+}
+
+.sheet-print .print-table {
+  width: 100%;
+}
+
+.print-table th,
+.print-table td {
+  height: 1.9em;
+  border: 1px solid var(--line);
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.print-table thead td {
+  border: 0;
+}
+
+.print-skills {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 2 14rem;
+}
+
+.print-skills li {
+  min-height: 1.6em;
+  border-bottom: 1px solid var(--line-soft);
+  break-inside: avoid;
+  overflow-wrap: anywhere;
+}
+
+.print-drawing {
+  height: 9cm;
+  border: 1px solid var(--line);
+}
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+/* En papel, blanco y negro en los dos modos: Canvas y CanvasText son los colores claros del sistema. */
+@media print {
+  html,
+  html[data-theme="dark"] {
+    color-scheme: light;
+    --paper: Canvas;
+    --card: Canvas;
+    --ink: CanvasText;
+    --muted: CanvasText;
+    --accent: CanvasText;
+    --line: CanvasText;
+    --line-soft: CanvasText;
+  }
+
+  html,
+  html body,
+  html[data-theme="dark"] body {
+    background: none;
+    font-size: 9.5pt;
+    line-height: 1.3;
+  }
+
+  #app > :not(main),
+  #blazor-error-ui,
+  .print-options {
+    display: none;
+  }
+
+  main {
+    max-width: none;
+    padding: 0;
+  }
+
+  .sheet-print {
+    padding: 0;
+    border: 0;
+  }
+
+  .sheet-print h2 {
+    border-bottom: 2px solid var(--line);
+    font-size: 13pt;
+    break-after: avoid;
+  }
+
+  .print-block h3 {
+    font-size: 10.5pt;
+    break-after: avoid;
+  }
+
+  .print-label,
+  .print-table {
+    font-size: 8.5pt;
+  }
+
+  .print-value,
+  .print-table td {
+    font-size: 9.5pt;
+  }
+
+  .table-scroll {
+    overflow: visible;
+    margin: 0;
+  }
+
+  .print-card,
+  .print-table tr,
+  .print-drawing {
+    break-inside: avoid;
+  }
+}

@@ -242,6 +242,27 @@ public class RolePagesTests : BunitContext
     }
 
     [Fact]
+    public void A_Master_Reads_Only_What_Is_Written_In_The_Advanced_Sheet__F020_FR010()
+    {
+        SignIn(AccountRole.Master);
+        var advanced = AdvancedSheet.Empty.With("saves.spell.target", "15").WithRows("weapons", [new Dictionary<string, string> { ["name"] = "Hacha enana" }]);
+        _sync.Shared = [new SharedCharacter("Bo", At, Pj("Grimbold", shared: true) with { Advanced = advanced })];
+
+        var cut = Render<SharedCharacters>();
+
+        var sheet = cut.Find("[data-testid=shared-character]").TextContent;
+        Assert.Contains("Tiradas de salvación", sheet, StringComparison.Ordinal);
+        Assert.Contains("15", sheet, StringComparison.Ordinal);
+        Assert.Contains("Hacha enana", sheet, StringComparison.Ordinal);
+        foreach (var empty in new[] { "Disculpas", "Velocidad", "Artes marciales", "Fortaleza", "Jugador" })
+        {
+            Assert.DoesNotContain(empty, sheet, StringComparison.Ordinal);
+        }
+
+        Assert.Empty(cut.FindAll("input, textarea, select, button"));
+    }
+
+    [Fact]
     public void While_The_Sheets_Arrive_It_Says_Loading_And_No_Error__F015_US4()
     {
         SignIn(AccountRole.Master);

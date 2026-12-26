@@ -33,43 +33,16 @@ else
     }
     else
     {
-        <div class="character-form">
-            <fieldset class="character-fields">
-                <legend>Personaje</legend>
-                <label>Nombre <input type="text" autocomplete="off" data-testid="character-name" value="@_character.Name" @oninput="args => Change(_character with { Name = Text(args) ?? string.Empty })" /></label>
-                <label>Raza <input type="text" autocomplete="off" data-testid="character-race" value="@_character.Race" @oninput="args => Change(_character with { Race = Text(args) })" /></label>
-                <label>Clase <input type="text" autocomplete="off" data-testid="character-class" value="@_character.Class" @oninput="args => Change(_character with { Class = Text(args) })" /></label>
-                <label>Nivel <input type="number" inputmode="numeric" min="0" data-testid="character-level" value="@_character.Level" @oninput='args => Change(_character with { Level = Number(args, "level", "Nivel") })' /></label>
-                <label>Alineamiento <input type="text" autocomplete="off" data-testid="character-alignment" value="@_character.Alignment" @oninput="args => Change(_character with { Alignment = Text(args) })" /></label>
-                <label>PG <input type="number" inputmode="numeric" data-testid="character-hp" value="@_character.HitPoints" @oninput='args => Change(_character with { HitPoints = Number(args, "hp", "PG") })' /></label>
-                <label>Honor <input type="number" inputmode="numeric" data-testid="character-honor" value="@_character.Honor" @oninput='args => Change(_character with { Honor = Number(args, "honor", "Honor") })' /></label>
-                <label>Dado de Honor
-                    <select data-testid="character-honor-die" value="@(_character.HonorDie?.ToString() ?? string.Empty)" @onchange="ChangeHonorDie">
-                        <option value="">Sin elegir</option>
-                        @foreach (var die in HonorDie.All)
-                        {
-                            <option value="@die">@die</option>
-                        }
-                    </select>
-                </label>
-            </fieldset>
+        @if (Id is not null)
+        {
+            <p class="sheet-links">
+                <a href="fichas/@Uri.EscapeDataString(Id)/avanzada" data-testid="character-advanced">Ficha avanzada</a>
+                <a href="fichas/@Uri.EscapeDataString(Id)/imprimir" data-testid="character-print">Imprimir</a>
+            </p>
+        }
 
-            <fieldset class="character-abilities">
-                <legend>Características</legend>
-                @foreach (var ability in Enum.GetValues<Ability>())
-                {
-                    var score = _character.Abilities[ability];
-                    var name = AbilityNames[ability];
-                    <div class="character-ability">
-                        <label for="ability-@ability" title="@name">@ability</label>
-                        <input id="ability-@ability" type="number" inputmode="numeric" min="0" aria-label="@name" data-testid="character-ability-@ability"
-                               value="@score.Score" @oninput='args => ChangeAbility(ability, _character.Abilities[ability] with { Score = Number(args, $"score-{ability}", name) })' />
-                        <span aria-hidden="true">/</span>
-                        <input type="number" inputmode="numeric" min="0" max="99" aria-label="Fracción de @name" data-testid="character-fraction-@ability"
-                               value="@score.Fraction" @oninput='args => ChangeAbility(ability, _character.Abilities[ability] with { Fraction = Number(args, $"fraction-{ability}", $"Fracción de {name}") })' />
-                    </div>
-                }
-            </fieldset>
+        <div class="character-form">
+            <CharacterBasics Character="_character" CharacterChanged="Change" Invalid="_invalid" />
 
             <h2>Habilidades (@_character.Skills.Count)</h2>
             <div class="search">
@@ -266,17 +239,6 @@ else
 @code {
     private const int MaxResults = 12;
 
-    private static readonly Dictionary<Ability, string> AbilityNames = new()
-    {
-        [Ability.FUE] = "Fuerza",
-        [Ability.DES] = "Destreza",
-        [Ability.CON] = "Constitución",
-        [Ability.INT] = "Inteligencia",
-        [Ability.SAB] = "Sabiduría",
-        [Ability.CAR] = "Carisma",
-        [Ability.ASP] = "Aspecto",
-    };
-
     /// <summary>Campos con un texto que no es un número entero: clave del campo → nombre que se muestra (revisión H7).</summary>
     private readonly Dictionary<string, string> _invalid = new(StringComparer.Ordinal);
 
@@ -310,8 +272,7 @@ else
     }
 
     /// <summary>Lo que impide guardar o exportar lo que hay en pantalla, o nulo.</summary>
-    private string? Problem =>
-        _invalid.Count > 0 ? $"«{_invalid.Values.First()}» debe ser un número entero." : _character!.Problems().FirstOrDefault();
+    private string? Problem => FormInput.Problem(_character!, _invalid);
 
     protected override void OnInitialized() => Store.AvailabilityChanged += OnAvailabilityChanged;
 
@@ -385,34 +346,15 @@ else
         }
     }
 
-    private static string? Text(ChangeEventArgs args) => args.Value?.ToString() is { Length: > 0 } text ? text : null;
+    private static string? Text(ChangeEventArgs args) => FormInput.Text(args);
 
-    /// <summary>El número escrito, o nulo si está vacío; si no es un entero, lo apunta como problema.</summary>
-    private int? Number(ChangeEventArgs args, string key, string label)
-    {
-        var text = args.Value?.ToString()?.Trim();
-        _invalid.Remove(key);
-        if (string.IsNullOrEmpty(text))
-        {
-            return null;
-        }
-
-        if (int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value))
-        {
-            return value;
-        }
-
-        _invalid[key] = label;
-        return null;
-    }
+    private int? Number(ChangeEventArgs args, string key, string label) => FormInput.Number(args, _invalid, key, label);
 
     private void Change(Character character)
     {
         _character = character;
         _problem = null;
     }
-
-    private void ChangeAbility(Ability ability, AbilityScore score) => Change(_character! with { Abilities = _character.Abilities.With(ability, score) });
 
     /// <summary>Cambia la habilidad de esa posición (por posición: un archivo puede traer dos iguales).</summary>
     private void ChangeSkill(int index, CharacterSkill changed) =>
@@ -484,9 +426,6 @@ else
         SkillCheckOutcome.AutomaticFailure => "Fallo automático (98–00)",
         _ => "Fallo",
     };
-
-    private void ChangeHonorDie(ChangeEventArgs args) =>
-        Change(_character! with { HonorDie = HonorDie.TryParse(args.Value?.ToString(), out var die) ? die : null });
 
     private void AddImprovementTo(int index, SkillImprovement improvement) =>
         ChangeSkill(index, _character!.Skills[index] with { Improvements = [.. _character.Skills[index].Improvements, improvement] });
