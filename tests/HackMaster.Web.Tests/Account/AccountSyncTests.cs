@@ -820,4 +820,88 @@ public class AccountSyncTests
         _api.Offline = true;
         Assert.Null(await sync.ListSharedCharactersAsync());
     }
+
+    private static readonly AdvancedSheet Advanced = AdvancedSheet.Empty.With("identity.player", "Ana");
+
+    private void SeedSheet(Character character)
+    {
+        var doc = LocalDocs.Split(LocalDocs.CharactersKey, StoredData.Write(CharactersFile.Empty with { Characters = [character] }), At)!.Single();
+        _api.Seed(doc.Id, doc.Kind, doc.SchemaVersion, character.UpdatedAt, doc.Payload);
+    }
+
+    private Character Uploaded(string id) =>
+        LocalDocs.ReadCharacter(new SyncDoc($"character:{id}", SyncKinds.Character, StoredData.CharactersVersion, At, false, _api.Docs[$"character:{id}"]["payload"]!.GetValue<string>()))!;
+
+    [Theory]
+    [InlineData(-5, "En la nube")]
+    [InlineData(5, "Solo aquí")]
+    public async Task After_Updating_The_App_The_Advanced_Sheet_Is_Recovered__F020_FR009(int minutes, string expected)
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        SeedSheet(Pj("c1", "En la nube") with { Advanced = Advanced });
+        await sync.SyncNowAsync();
+        sync.Dispose();
+        // Lo que deja una versión sin ficha avanzada: su cambio se quedó aquí y la nube no lo admitió.
+        var state = await StateAsync() with { SheetsRead = false, LastSync = DateTimeOffset.FromUnixTimeSeconds(_api.ServerTime + 1) };
+        await _browser.SetAsync("hackmaster.sync", SyncState.Write(state));
+        await _indexed.SetAsync(LocalDocs.CharactersKey, StoredData.Write(CharactersFile.Empty with { Characters = [Pj("c1", "Solo aquí", At.AddMinutes(minutes))] }));
+
+        var updated = NewSync();
+        await updated.InitializeAsync();
+        await updated.WhenIdleAsync();
+
+        await _characters.LoadAsync();
+        Assert.Equal((expected, Advanced), (_characters.Find("c1")!.Name, _characters.Find("c1")!.Advanced));
+        Assert.Equal((expected, Advanced), (Uploaded("c1").Name, Uploaded("c1").Advanced));
+        state = await StateAsync();
+        Assert.True(state.SheetsRead);
+        Assert.Empty(state.Pending);
+    }
+
+    [Fact]
+    public async Task A_Change_Made_Before_The_First_Read_After_Updating_Does_Not_Erase_The_Advanced_Sheet__F020_FR009()
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        SeedSheet(Pj("c1", "En la nube") with { Advanced = Advanced });
+        await sync.SyncNowAsync();
+        sync.Dispose();
+        await _browser.SetAsync("hackmaster.sync", SyncState.Write(await StateAsync() with { SheetsRead = false }));
+        await _indexed.SetAsync(LocalDocs.CharactersKey, StoredData.Write(CharactersFile.Empty with { Characters = [Pj("c1", "En la nube")] }));
+        _api.Offline = true;
+        var updated = NewSync();
+        await updated.InitializeAsync();
+        _clock = At.AddMinutes(10);
+        await _indexed.SetAsync(LocalDocs.CharactersKey, StoredData.Write(CharactersFile.Empty with { Characters = [Pj("c1", "Sin conexión", _clock)] }));
+        await updated.WhenIdleAsync();
+
+        _api.Offline = false;
+        await updated.SyncNowAsync();
+        await updated.WhenIdleAsync();
+
+        await _characters.LoadAsync();
+        Assert.Equal(("Sin conexión", Advanced), (_characters.Find("c1")!.Name, _characters.Find("c1")!.Advanced));
+        Assert.Equal(("Sin conexión", Advanced), (Uploaded("c1").Name, Uploaded("c1").Advanced));
+    }
+
+    [Fact]
+    public async Task A_Conflict_While_Sending_Keeps_The_Advanced_Sheet_Of_Both__F020_FR009()
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        SeedSheet(Pj("c1", "Primera"));
+        await sync.SyncNowAsync();
+        // Otro dispositivo sin actualizar la cambia más tarde, y aquí se escribe lo avanzado a la vez.
+        SeedSheet(Pj("c1", "Otro dispositivo", At.AddMinutes(30)));
+        _api.Docs["character:c1"]["schemaVersion"] = 3;
+        _clock = At.AddMinutes(10);
+        await _indexed.SetAsync(LocalDocs.CharactersKey, StoredData.Write(CharactersFile.Empty with { Characters = [Pj("c1", "Aquí", _clock) with { Advanced = Advanced }] }));
+        await sync.WhenIdleAsync();
+
+        await _characters.LoadAsync();
+        Assert.Equal(("Otro dispositivo", Advanced), (_characters.Find("c1")!.Name, _characters.Find("c1")!.Advanced));
+        Assert.Equal(("Otro dispositivo", Advanced), (Uploaded("c1").Name, Uploaded("c1").Advanced));
+        Assert.Empty((await StateAsync()).Pending);
+    }
 }

@@ -154,4 +154,53 @@ public class SyncMergeTests
         Assert.Equal("character:c1", SyncDoc.MakeId(SyncKinds.Character, "c1"));
         Assert.Equal("c1", Character("c1", "x", T0).ItemId);
     }
+
+    private static SyncDoc Sheet(string name, DateTimeOffset at, int version, string? etag, AdvancedSheet? advanced = null) =>
+        LocalDocs.Split(
+            LocalDocs.CharactersKey,
+            StoredData.Write(CharactersFile.Empty with { Characters = [new Character { Id = "c1", Name = name, CreatedAt = T0, UpdatedAt = at, Advanced = advanced }] }),
+            at)!.Single() with { SchemaVersion = version, ETag = etag };
+
+    [Fact]
+    public void An_Older_Pending_Change_That_Wins_Keeps_The_Advanced_Sheet__F020_FR009()
+    {
+        var pending = Sheet("Local", T0.AddMinutes(9), 3, "e1");
+        var remote = Sheet("Nube", T0, 4, "e2", AdvancedSheetTests.Sample());
+
+        var result = SyncMerge.ApplyIncoming([remote], SyncState.Empty.WithKnown(pending.Id, "e1").WithPending(pending));
+
+        var sent = Assert.Single(result.State.Pending);
+        Assert.Equal((4, "e2"), (sent.SchemaVersion, sent.ETag));
+        Assert.Equal(("Local", AdvancedSheetTests.Sample()), (LocalDocs.ReadCharacter(sent)!.Name, LocalDocs.ReadCharacter(sent)!.Advanced));
+        Assert.Equal([sent], result.Apply);
+    }
+
+    [Fact]
+    public void An_Older_Cloud_Copy_That_Wins_Keeps_The_Advanced_Sheet_Not_Sent_Yet__F020_FR009()
+    {
+        var pending = Sheet("Local", T0, 4, "e1", AdvancedSheetTests.Sample());
+        var remote = Sheet("Nube", T0.AddMinutes(9), 3, "e2");
+
+        var result = SyncMerge.ApplyIncoming([remote], SyncState.Empty.WithKnown(pending.Id, "e1").WithPending(pending));
+
+        var sent = Assert.Single(result.State.Pending);
+        Assert.Equal("e2", sent.ETag);
+        Assert.Equal(("Nube", AdvancedSheetTests.Sample()), (LocalDocs.ReadCharacter(sent)!.Name, LocalDocs.ReadCharacter(sent)!.Advanced));
+        Assert.Equal([sent], result.Apply);
+    }
+
+    [Fact]
+    public void An_Older_Pending_Change_Based_On_The_Same_Version_Is_Completed__F020_FR009()
+    {
+        var pending = Sheet("Local", T0.AddMinutes(9), 3, "e2");
+        var remote = Sheet("Nube", T0, 4, "e2", AdvancedSheetTests.Sample());
+
+        var result = SyncMerge.ApplyIncoming([remote], SyncState.Empty.WithKnown(pending.Id, "e2").WithPending(pending));
+
+        var sent = Assert.Single(result.State.Pending);
+        Assert.Equal((4, "e2"), (sent.SchemaVersion, sent.ETag));
+        Assert.NotNull(LocalDocs.ReadCharacter(sent)!.Advanced);
+        Assert.Equal([sent], result.Apply);
+        Assert.Empty(result.Warnings);
+    }
 }

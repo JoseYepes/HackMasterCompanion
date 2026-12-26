@@ -257,6 +257,53 @@ public static class LocalDocs
         return Split(CharactersKey, shared, cloud.UpdatedAt)?.SingleOrDefault() is { } doc ? doc with { ETag = cloud.ETag } : null;
     }
 
+    /// <summary>Primer formato de las fichas con apartados avanzados (F020).</summary>
+    private const int AdvancedVersion = 4;
+
+    /// <summary>
+    /// El documento que se queda, con los apartados avanzados del otro si viene de un formato que no los
+    /// conocía (F020, FR-009); si no, el mismo documento.
+    /// </summary>
+    public static SyncDoc KeepAdvanced(SyncDoc winner, SyncDoc other) =>
+        winner.SchemaVersion < AdvancedVersion && other.SchemaVersion >= AdvancedVersion
+        && ReadCharacter(winner) is { } mine && ReadCharacter(other) is { } theirs
+            ? winner with { SchemaVersion = StoredData.CharactersVersion, Payload = Serialize(mine with { Advanced = theirs.Advanced }) }
+            : winner;
+
+    /// <summary>
+    /// La ficha del dispositivo con los apartados avanzados que tiene en la nube y que una versión anterior no
+    /// supo leer: lo más reciente de las dos (F020, FR-009). Nulo si no hay nada que recuperar.
+    /// </summary>
+    public static SyncDoc? RestoreAdvanced(SyncDoc cloud, string? charactersJson, bool restoreSharing)
+    {
+        if (cloud.SchemaVersion < AdvancedVersion || ReadCharacter(cloud) is not { Advanced: { } advanced } theirs
+            || StoredData.ReadCharacters(charactersJson).Value is not { } file
+            || file.Characters.FirstOrDefault(c => c.Id == cloud.ItemId) is not { Advanced: null } local)
+        {
+            return null;
+        }
+
+        if (cloud.UpdatedAt >= local.UpdatedAt)
+        {
+            return cloud;
+        }
+
+        var shared = local.SharedWithMaster || (restoreSharing && theirs.SharedWithMaster);
+        return cloud with
+        {
+            SchemaVersion = StoredData.CharactersVersion,
+            UpdatedAt = local.UpdatedAt,
+            Payload = Serialize(local with { Advanced = advanced, SharedWithMaster = shared }),
+        };
+    }
+
+    /// <summary>
+    /// Un cambio hecho antes de releer la nube con esta versión: si no lleva apartados avanzados, no se sabe
+    /// si la nube los tiene, así que se manda como del formato anterior, que nunca los borra (F020, FR-009).
+    /// </summary>
+    public static SyncDoc UnawareOfAdvanced(SyncDoc doc) =>
+        doc.SchemaVersion >= AdvancedVersion && ReadCharacter(doc) is { Advanced: null } ? doc with { SchemaVersion = AdvancedVersion - 1 } : doc;
+
     /// <summary>Un elemento suelto dentro de un archivo de su versión, para leerlo y migrarlo como siempre.</summary>
     private static string Wrap(SyncDoc doc, string listName)
     {

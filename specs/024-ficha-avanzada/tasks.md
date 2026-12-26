@@ -4,12 +4,12 @@ Pruebas antes del código. Las rutas son del repositorio.
 
 ## Fase 1: base común
 
-- [ ] T001 Pruebas en `tests/HackMaster.Domain.Tests/AdvancedSheetTests.cs`: textos y listas en su orden, limpieza («se quitan los textos en blanco, las filas enteras en blanco y las listas vacías»), claves desconocidas conservadas, igualdad; y de `SheetLayout`: claves sin repetir y los apartados de `campos.md` (FR-001, FR-002, SC-001).
-- [ ] T002 Pruebas en `CharacterStorageTests.cs`: formato 4, migración 3 → 4, exportar e importar idéntica, copia, y sin nada avanzado no se escribe (FR-006, SC-002).
-- [ ] T003 Pruebas en `Sync/LocalDocsTests.cs`, `Sync/SyncMergeTests.cs`, `Account/AccountSyncTests.cs` y `HackMaster.Api.Tests/DataApiTests.cs`: la API rechaza un formato anterior sobre uno más nuevo, y al actualizar se recupera lo avanzado, también con un cambio pendiente (FR-009).
-- [ ] T004 `src/HackMaster.Domain/AdvancedSheet.cs` y `SheetLayout.cs`.
-- [ ] T005 `src/HackMaster.Domain/Character.cs` y `StoredData.cs`: formato 4.
-- [ ] T006 `src/HackMaster.Domain/Sync/`, `src/HackMaster.Web/Account/AccountSync.cs` y `src/HackMaster.Api/DataApi.cs`: no pisar y recuperar (FR-009).
+- [X] T001 Pruebas en `tests/HackMaster.Domain.Tests/AdvancedSheetTests.cs`: textos y listas en su orden, limpieza («se quitan los textos en blanco, las filas enteras en blanco y las listas vacías»), claves desconocidas conservadas, igualdad; y de `SheetLayout`: claves sin repetir y los apartados de `campos.md` (FR-001, FR-002, SC-001).
+- [X] T002 Pruebas en `CharacterStorageTests.cs`: formato 4, migración 3 → 4, exportar e importar idéntica, copia, y sin nada avanzado no se escribe (FR-006, SC-002).
+- [X] T003 Pruebas en `Sync/LocalDocsTests.cs`, `Sync/SyncMergeTests.cs`, `Account/AccountSyncTests.cs` y `HackMaster.Api.Tests/DataApiTests.cs`: la API rechaza un formato anterior sobre uno más nuevo, y al actualizar se recupera lo avanzado, también con un cambio pendiente (FR-009).
+- [X] T004 `src/HackMaster.Domain/AdvancedSheet.cs` y `SheetLayout.cs`.
+- [X] T005 `src/HackMaster.Domain/Character.cs` y `StoredData.cs`: formato 4.
+- [X] T006 `src/HackMaster.Domain/Sync/`, `src/HackMaster.Web/Account/AccountSync.cs` y `src/HackMaster.Api/DataApi.cs`: no pisar y recuperar (FR-009).
 
 ## Fase 2: rellenar la ficha (US1)
 
