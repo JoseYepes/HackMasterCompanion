@@ -96,6 +96,61 @@ public class Dice3DPageTests : BunitContext
         _module.VerifyInvoke("finish");
     }
 
+    private IRenderedComponent<Dice> RenderWithDiceOnTable()
+    {
+        var cut = RenderWith3DOn();
+        Assert.Empty(cut.FindAll("[data-testid=dice-retire]"));
+        Submit(cut, "2d6+3");
+        cut.WaitForAssertion(() => _module.VerifyInvoke("roll"));
+        // Mientras ruedan no hay nada que retirar.
+        Assert.Empty(cut.FindAll("[data-testid=dice-retire]"));
+        _roll.SetVoidResult();
+        cut.WaitForElement("[data-testid=dice-retire]");
+        return cut;
+    }
+
+    [Fact]
+    public void Retiring_Empties_The_Table_And_Keeps_The_Result__F030_US1_1_FR003()
+    {
+        var cut = RenderWithDiceOnTable();
+        var saved = LastSaved();
+
+        cut.Find("[data-testid=dice-retire]").Click();
+
+        _module.VerifyInvoke("retire");
+        Assert.Empty(cut.FindAll("[data-testid=dice-retire]"));
+        Assert.Equal("10", cut.Find("[data-testid=dice-total]").TextContent.Trim());
+        Assert.Equal(saved, LastSaved());
+    }
+
+    [Fact]
+    public async Task Shaking_Retires_Only_If_There_Are_Dice__F030_US1_2_FR002()
+    {
+        var cut = RenderWithDiceOnTable();
+        var board = cut.FindComponent<HackMaster.Web.Components.DiceBoardView>().Instance;
+
+        await board.OnShaken();
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("[data-testid=dice-retire]")));
+        await board.OnShaken();
+
+        _module.VerifyInvoke("retire", 1);
+    }
+
+    [Fact]
+    public async Task Denying_The_Sensor_Leaves_The_Button__F030_FR004_EdgeCases()
+    {
+        _module.Setup<string?>("watchShake", _ => true).SetResult("ask");
+        var cut = RenderWithDiceOnTable();
+        Assert.Contains("permiso", cut.Find(".dice-table-actions").TextContent, StringComparison.Ordinal);
+        Assert.Single(_module.Invocations["askShakeOnClick"]);
+
+        await cut.FindComponent<HackMaster.Web.Components.DiceBoardView>().Instance.OnShakeAnswered(false);
+
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll("[data-testid=dice-shake-denied]")));
+        Assert.Empty(cut.FindAll("[data-testid=dice-shake-ask]"));
+        Assert.Single(cut.FindAll("[data-testid=dice-retire]"));
+    }
+
     [Fact]
     public void Rolling_Again_While_The_Dice_Roll_Finishes_The_Previous_Roll_And_Shows_The_New_One__US1()
     {

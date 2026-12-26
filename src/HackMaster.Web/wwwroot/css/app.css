@@ -1135,6 +1135,18 @@ html[data-theme="dark"] .dice-board {
   display: block;
 }
 
+.dice-table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0 0 1rem;
+}
+
+.dice-table-actions button {
+  min-height: 2.75rem;
+}
+
 /* Aspecto de los dados (F008) */
 
 .dice-look {
