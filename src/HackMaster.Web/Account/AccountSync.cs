@@ -411,7 +411,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
     public async Task UploadDeviceDataAsync()
     {
         await WhenIdleAsync();
-        foreach (var key in new[] { LocalDocs.CharactersKey, LocalDocs.SuitesKey })
+        foreach (var key in LocalDocs.ListKeys)
         {
             await _session.DataGate.WaitAsync();
             try
@@ -576,7 +576,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
             // al leer la nube, cada elemento se resuelve como un conflicto (gana el más reciente) en
             // vez de sustituir sin más lo que se cambió aquí.
             await _browser.SetLocalAsync(SyncKey + ".roto", raw!);
-            foreach (var key in new[] { LocalDocs.CharactersKey, LocalDocs.SuitesKey, LocalDocs.RollsKey })
+            foreach (var key in LocalDocs.ListKeys.Append(LocalDocs.RollsKey))
             {
                 foreach (var doc in LocalDocs.Split(key, _snapshot[key], _now()) ?? [])
                 {
@@ -590,8 +590,10 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
     private async Task PullAsync()
     {
-        // Una versión anterior a F015 pudo guardar aquí fichas compartidas sin su marca: se leen todas una vez.
-        var since = _state.SharingRead ? _state.LastSync?.ToUnixTimeSeconds() : null;
+        // Una versión anterior a F015 pudo guardar aquí fichas compartidas sin su marca, y una anterior a F024
+        // se saltó los libros de conjuros: se lee todo una vez.
+        var upToDate = _state is { SharingRead: true, BooksRead: true };
+        var since = upToDate ? _state.LastSync?.ToUnixTimeSeconds() : null;
         var result = await SendAsync(HttpMethod.Get, since is null ? "api/data" : $"api/data?since={since}");
         if (result.Status != HttpStatusCode.OK || result.Json is not { } body)
         {
@@ -601,18 +603,18 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
         _pullsOk++;
         var incoming = body.GetProperty("items").Deserialize<List<DocWire>>(JsonOptions)!.Select(d => d.ToDoc()).ToList();
-        if (!_state.SharingRead)
+        if (!upToDate)
         {
-            // De lo que ya se conocía solo se recupera la marca: aquí puede haber cambios sin subir.
+            // De lo que ya se conocía solo se recupera la marca, si falta: aquí puede haber cambios sin subir.
             incoming = [.. incoming
                 .Select(doc => doc.ETag is not null && _state.Known.GetValueOrDefault(doc.Id) == doc.ETag
-                    ? LocalDocs.RestoreSharing(doc, _snapshot.GetValueOrDefault(LocalDocs.CharactersKey))
+                    ? _state.SharingRead ? null : LocalDocs.RestoreSharing(doc, _snapshot.GetValueOrDefault(LocalDocs.CharactersKey))
                     : doc)
                 .OfType<SyncDoc>()];
         }
 
         var merge = SyncMerge.ApplyIncoming(incoming, _state);
-        _state = merge.State with { LastSync = DateTimeOffset.FromUnixTimeSeconds(body.GetProperty("serverTime").GetInt64()), SharingRead = true };
+        _state = merge.State with { LastSync = DateTimeOffset.FromUnixTimeSeconds(body.GetProperty("serverTime").GetInt64()), SharingRead = true, BooksRead = true };
         await ApplyLocalAsync(merge.Apply);
         await SaveStateAsync();
         foreach (var warning in merge.Warnings)
@@ -702,7 +704,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
                 continue;
             }
 
-            var gated = key is LocalDocs.CharactersKey or LocalDocs.SuitesKey;
+            var gated = LocalDocs.ListKeys.Contains(key);
             if (gated)
             {
                 await _session.DataGate.WaitAsync();
@@ -746,7 +748,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
                     // Sin el script del modo, el modo no cambia; el resto sigue.
                 }
             }
-            else if (key == LocalDocs.CharactersKey)
+            else if (LocalDocs.IsIndexed(key))
             {
                 await _indexed.SetLocalAsync(key, updated);
             }
@@ -760,7 +762,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
     }
 
     private Task WriteSyncedAsync(string key, string json) =>
-        key == LocalDocs.CharactersKey ? _indexed.SetAsync(key, json) : _browser.SetAsync(key, json);
+        LocalDocs.IsIndexed(key) ? _indexed.SetAsync(key, json) : _browser.SetAsync(key, json);
 
     private async Task<string?> ReadLocalAsync(string key)
     {
@@ -776,16 +778,16 @@ public sealed class AccountSync : IAccountSync, IDisposable
             }
         }
 
-        return key == LocalDocs.CharactersKey ? (await _indexed.GetAsync(key)).Value : await _browser.GetAsync(key);
+        return LocalDocs.IsIndexed(key) ? (await _indexed.GetAsync(key)).Value : await _browser.GetAsync(key);
     }
 
     private async Task<string?> ReadDeviceAsync(string key) =>
-        key == LocalDocs.CharactersKey ? (await _indexed.GetDeviceAsync(key)).Value : await _browser.GetDeviceAsync(key);
+        LocalDocs.IsIndexed(key) ? (await _indexed.GetDeviceAsync(key)).Value : await _browser.GetDeviceAsync(key);
 
     private async Task<bool> DeviceHasDataAsync()
     {
         var now = _now();
-        foreach (var key in new[] { LocalDocs.CharactersKey, LocalDocs.SuitesKey })
+        foreach (var key in LocalDocs.ListKeys)
         {
             if (LocalDocs.Split(key, await ReadDeviceAsync(key), now) is { Count: > 0 })
             {

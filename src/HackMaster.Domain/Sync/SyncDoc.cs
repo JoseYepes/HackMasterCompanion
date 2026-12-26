@@ -7,6 +7,7 @@ public static class SyncKinds
 {
     public const string Character = "character";
     public const string Suite = "suite";
+    public const string Book = "book";
     public const string Rolls = "rolls";
     public const string Theme = "theme";
 
@@ -21,6 +22,7 @@ public static class SyncKinds
     {
         Character => StoredData.CharactersVersion,
         Suite => StoredData.SuitesVersion,
+        Book => StoredData.BooksVersion,
         Rolls => StoredData.RollsVersion,
         Theme => ThemeVersion,
         _ => null,
@@ -28,7 +30,7 @@ public static class SyncKinds
 }
 
 /// <summary>
-/// Un elemento guardado en la cuenta: una ficha, un conjunto, el historial de tiradas o el modo de
+/// Un elemento guardado en la cuenta: una ficha, un conjunto, un libro de conjuros, el historial de tiradas o el modo de
 /// pantalla. <see cref="Payload"/> es el JSON del elemento tal como se guarda en el dispositivo;
 /// <see cref="ETag"/> es la versión de la nube en la que se basa (null si nunca ha estado allí).
 /// </summary>

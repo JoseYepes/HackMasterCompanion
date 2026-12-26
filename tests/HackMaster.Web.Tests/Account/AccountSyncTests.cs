@@ -637,6 +637,92 @@ public class AccountSyncTests
         Assert.True((await StateAsync()).SharingRead);
     }
 
+    private static SpellBook Libro(string id, string name) => new() { Id = id, Name = name, CreatedAt = At, UpdatedAt = At };
+
+    private static string BooksJson(params SpellBook[] books) => StoredData.Write(BooksFile.Empty with { Books = books });
+
+    [Fact]
+    public async Task A_Book_Reaches_Another_Device_And_Its_Removal_Too__F024_FR009()
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        var books = new PlayerBooks(_indexed, _session);
+        Assert.Null(await books.SaveAsync(Libro("b1", "Tomo")));
+        await sync.WhenIdleAsync();
+        Assert.Contains("Tomo", _api.Docs["book:b1"]["payload"]!.GetValue<string>());
+        sync.Dispose();
+
+        // Otro dispositivo: nada guardado.
+        _js.Indexed.Clear();
+        _js.Local.Clear();
+        var other = NewSync();
+        await other.InitializeAsync();
+        await books.LoadAsync();
+        Assert.Equal("Tomo", Assert.Single(books.Books).Name);
+
+        Assert.Null(await books.DeleteAsync("b1"));
+        await other.WhenIdleAsync();
+        Assert.True(_api.Docs["book:b1"]["deleted"]!.GetValue<bool>());
+    }
+
+    [Fact]
+    public async Task After_Updating_The_App_The_Skipped_Books_Arrive_Once__F024_FR009()
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        var characters = StoredData.Write(CharactersFile.Empty with { Characters = [Pj("c1", "En la nube")] });
+        var sheet = LocalDocs.Split(LocalDocs.CharactersKey, characters, At)!.Single();
+        _api.Seed(sheet.Id, sheet.Kind, sheet.SchemaVersion, At, sheet.Payload);
+        await sync.SyncNowAsync();
+        sync.Dispose();
+        var book = LocalDocs.Split(LocalDocs.BooksKey, BooksJson(Libro("b1", "Tomo")), At)!.Single();
+        _api.Seed(book.Id, book.Kind, book.SchemaVersion, At, book.Payload);
+        // Lo que deja una versión sin libros: el estado al día, y una ficha cambiada aquí que no llegó a la cola.
+        var state = await StateAsync() with { BooksRead = false, LastSync = DateTimeOffset.FromUnixTimeSeconds(_api.ServerTime + 1) };
+        Assert.True(state.SharingRead);
+        await _browser.SetAsync("hackmaster.sync", SyncState.Write(state));
+        await _indexed.SetAsync(LocalDocs.CharactersKey, StoredData.Write(CharactersFile.Empty with { Characters = [Pj("c1", "Solo aquí")] }));
+
+        await NewSync().InitializeAsync();
+
+        var books = new PlayerBooks(_indexed, _session);
+        await books.LoadAsync();
+        Assert.Equal("Tomo", Assert.Single(books.Books).Name);
+        await _characters.LoadAsync();
+        Assert.Equal("Solo aquí", _characters.Find("c1")!.Name);
+        Assert.True((await StateAsync()).BooksRead);
+    }
+
+    [Fact]
+    public async Task Books_On_The_Device_Are_Offered_And_Uploaded__F024_FR009()
+    {
+        _js.Indexed[LocalDocs.BooksKey] = BooksJson(Libro("b1", "Sin cuenta"));
+        var sync = NewSync();
+
+        await sync.InitializeAsync();
+
+        Assert.True(sync.NeedsDeviceChoice);
+        await sync.UploadDeviceDataAsync();
+        await sync.WhenIdleAsync();
+        Assert.True(_api.Docs.ContainsKey("book:b1"));
+    }
+
+    [Fact]
+    public async Task A_Broken_Sync_State_Does_Not_Lose_The_Books__F024_FR009()
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        sync.Dispose();
+        _js.Indexed[_session.Key(LocalDocs.BooksKey)] = BooksJson(Libro("b1", "Sin subir"));
+        await _browser.SetAsync("hackmaster.sync", "basura");
+
+        var again = NewSync();
+        await again.InitializeAsync();
+        await again.WhenIdleAsync();
+
+        Assert.True(_api.Docs.ContainsKey("book:b1"));
+    }
+
     [Fact]
     public async Task Another_Account_Does_Not_Inherit_The_Role__F015_FR003()
     {

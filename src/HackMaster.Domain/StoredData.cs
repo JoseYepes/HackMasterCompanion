@@ -53,6 +53,12 @@ public sealed record CharacterFile(int SchemaVersion, string Kind, Character Cha
     public const string CharacterKind = "hackmaster.character";
 }
 
+/// <summary>Libros de conjuros guardados en el dispositivo (clave <c>hackmaster.books</c>, IndexedDB; F024).</summary>
+public sealed record BooksFile(int SchemaVersion, IReadOnlyList<SpellBook> Books)
+{
+    public static BooksFile Empty { get; } = new(StoredData.BooksVersion, []);
+}
+
 /// <summary>Resultado de leer algo guardado: el valor, o el motivo por el que no se pudo leer.</summary>
 public sealed record StoredRead<T>(T? Value, string? Error)
     where T : class;
@@ -108,6 +114,20 @@ public static class StoredData
         Read(json, CharactersFile.Empty, IsComplete, CharactersVersion, MigrateCharacters);
 
     public static string Write(CharactersFile file) => JsonSerializer.Serialize(file with { SchemaVersion = CharactersVersion }, GameDataJson.Options);
+
+    /// <summary>Versión del formato de los libros de conjuros (F024).</summary>
+    public const int BooksVersion = 1;
+
+    public static StoredRead<BooksFile> ReadBooks(string? json) =>
+        Read(json, BooksFile.Empty, IsComplete, BooksVersion, (root, _) => root);
+
+    public static string Write(BooksFile file) => JsonSerializer.Serialize(file with { SchemaVersion = BooksVersion }, GameDataJson.Options);
+
+    private static bool IsComplete(BooksFile file) =>
+        file.Books is not null && file.Books.All(book =>
+            book is not null && !string.IsNullOrWhiteSpace(book.Id) && !string.IsNullOrWhiteSpace(book.Name)
+            && book.Spells is not null && book.Spells.All(spell => spell is not null && spell.Slug is not null && spell.Name is not null)
+            && (book.Making is null || (book.Making.Features is not null && book.Making.Features.All(feature => feature is not null))));
 
     /// <summary>Lee un archivo de ficha importado; si no es una ficha o no se entiende, da el motivo (FR-009).</summary>
     public static StoredRead<CharacterFile> ReadCharacterFile(string? json)
