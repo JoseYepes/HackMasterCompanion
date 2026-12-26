@@ -7,6 +7,6 @@
 - [x] T005 [US1] [US2] `Account/AccountSync.cs`, `Account/AccountNotices.razor`, `Account/LoginDisplay.razor` y `Pages/Invitations.razor`
 - [x] T006 `Pages/Privacy.razor` y su prueba (FR-008); nota en `specs/010-cuentas-sincronizacion/spec.md` (FR-003 de F006)
 - [x] T007 Recorrido con dos cuentas en `Accounts/AccountJourneyTests.cs` (SC-001, SC-003)
-- [ ] T008 `docs/ESTADO.md` y `docs/PRODUCTO.md`; revisión independiente; pull request a `develop`
+- [x] T008 `docs/ESTADO.md` y `docs/PRODUCTO.md`; revisión independiente; pull request a `develop`
 
 **Dependencias**: en orden.

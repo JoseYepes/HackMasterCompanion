@@ -140,9 +140,11 @@ Como jugador, no quiero ver la nota «Descripción del documento del usuario, co
 
 #### F029 — Solicitudes de acceso (cambia F006)
 Como jugador nuevo, quiero pedir acceso al entrar con mi cuenta, y como administrador, recibir un aviso y aceptarlo con un toque, sin tener que escribir correos.
+**Hecha (2026-12-26)**: aviso en la aplicación y en GitHub, sin clave de grupo (decisiones del usuario).
 
 #### F030 — Retirar los dados al agitar el teléfono (cambia F003)
 Como jugador, quiero agitar el teléfono, o pulsar un botón, para quitar los dados 3D de la mesa.
+**Hecha (2026-12-26)**: botón y gesto; en iPhone, con permiso para el sensor.
 
 ## A5. Dudas abiertas
 Desde F001 la lista viva está en la pestaña "Dudas" de la hoja y se publica en `docs/dudas.md` (generado por `DataImport`); estas son las dudas de partida, ya trasladadas a la hoja.
