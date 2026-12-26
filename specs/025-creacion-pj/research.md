@@ -14,7 +14,7 @@ Leído en la imagen de cada página del MJ, no en su texto extraído, que sale c
 | Los límites de la raza se miran antes de sus ajustes; bajar a propósito para cumplir un máximo pierde los puntos | MJ p. 23 |
 | Repetir una tirada del capítulo 4 cuesta 1 PC; sin PC no se puede | MJ p. 75 |
 | Peculiaridades y defectos elegidos: hasta dos menores (2 PC cada uno) y uno mayor (4 PC); tirados: hasta nueve tiradas declaradas antes, con los PC de su tabla | MJ p. 75 |
-| Cada PC que sobra: 25 po o 25 puntos fraccionales; el que no se convierta se pierde | MJ p. 80 |
+| Cada PC que sobra al final: 25 po. Los 25 puntos fraccionales por PC, solo antes de cerrar las características | MJ p. 80 con su errata |
 | Las clases HackMáster no se pueden elegir al crear el personaje | MJ p. 39 |
 
 PC por Honor inicial (tabla 1H, MJ p. 22): 1 a 9 → Honor − 10; 10 a 13 → 0; 14 a 25 → Honor − 13.
@@ -120,7 +120,7 @@ El gnomo titán paga la mitad de los PC por habilidades militares o de combate, 
 | Bárbaro | FUE 15, DES 14, CON 15, SAB menor de 17 |
 | Berserk | FUE 17, CON 15 |
 | Caballero | FUE 15, DES 15, CON 15, INT 10, SAB 10, ASP 9 |
-| Caballero errante | FUE 14, SAB 13, CAR 17, ASP 15 |
+| Caballero errante | FUE 14, CON 10, SAB 13, CAR 17, ASP 15 |
 | Caballero oscuro | FUE 12, CON 12, SAB 13, CAR 17 |
 | Explorador | FUE 13, DES 13, CON 14, SAB 14 |
 | Monje | FUE 12, DES 15, CON 11, INT 12, SAB 15 |
@@ -151,9 +151,23 @@ Van a la pestaña de dudas de la hoja nueva, con la decisión provisional. El us
 | Mediano berserk: la tabla 2C (p. 24) lo permite a todos; la p. 37 dice que solo a los farrucones | La tabla |
 | Farrucón: DES +2 «además» o «en lugar» del +1 | En lugar: el recuadro (p. 36) lo pone entre paréntesis |
 | Enano: el recuadro (p. 30) olvida al guerrero; la tabla 2C y el texto (p. 31) lo admiten | Se admite |
-| Caballero errante: el recuadro (p. 49) añade CON 10; la tabla 3D (p. 41) no | La tabla |
 | Caballero oscuro: el recuadro (p. 51) dice CON 9; la tabla 3D, CON 12 | La tabla |
+
+## Erratas oficiales que cambian la creación (documento de 23-01-2009; páginas de la edición inglesa)
+
+| Cambio | Página |
+|---|---|
+| Al final, los PC que sobran solo pasan a oro; las características no cambian después del paso 8 | 80 |
+| Una habilidad se puede pagar varias veces: cada vez, un dado de maestría y uno de Honor más; la característica, una sola vez; tope del 125 % | 101 |
+| Cada hueco inicial de competencia con armas cuesta 1 PC | 101 |
+| Los PC ganados en un paso solo pagan repeticiones de pasos posteriores, y solo de la última tirada | general |
+| Caballero errante: también CON 10 | 51 |
+| Semiorca: FUE mínima 6 (la tabla 2A en castellano dice 8) | 23 |
+| Grunge y drow no pueden ser caballeros; el gnomo titán sí puede ser mago de batalla | 30, 31, 60 |
+| Druida: solo neutral auténtico; clérigo: el alineamiento de su dios | 65, 63 |
+| Listas de talentos de cada raza, corregidas | 25 a 37 |
+| Talentos: bonificador a la experiencia solo humanos y gnomianos; piel gruesa, 10 PC; faltaban Revolotear (2) y Bonificador mágico (5), de hada, y Rastrear caza (5), de grunge | 312 a 340 |
 
 ## Falta por cotejar
 
-Honor de cada clase (cap. 3), alineamientos, talentos (Apéndice H), clases de los libros de clase y erratas del MJ.
+Honor de cada clase (cap. 3), alineamientos, talentos (Apéndice H) y clases de los libros de clase (escaneados, sin texto: hay que leerlos en imagen).

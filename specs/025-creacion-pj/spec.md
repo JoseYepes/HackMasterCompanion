@@ -64,10 +64,10 @@ Como jugador, quiero gastar los PC en habilidades y obtener mi ficha hecha, para
 
 **Acceptance Scenarios**:
 
-1. **Given** PC disponibles, **When** compro una habilidad, **Then** se descuenta su coste, se tira o se escribe su dado de maestría, y no me
-   deja comprar una sin sus prerrequisitos.
-2. **Given** PC sin gastar, **When** termino, **Then** reparto cada uno en 25 po o en 25 puntos fraccionales de una característica, que sube un
-   punto al pasar de 100; los que no reparta se pierden, y se avisa antes.
+1. **Given** PC disponibles, **When** compro una habilidad, **Then** se descuenta su coste, se tiran o se escriben su dado de maestría y el
+   Dado de Honor, y no me deja comprar una sin sus prerrequisitos. Puedo pagarla más veces para tirar de nuevo y sumar, hasta el 125 %.
+2. **Given** PC sin gastar, **When** termino, **Then** cada uno se convierte en 25 po (errata del MJ p. 80). Los puntos fraccionales, 25 por
+   PC, se compran antes, al ajustar las características; al pasar de 100 sube un punto.
 3. **Given** el último paso, **When** confirmo, **Then** se crea una ficha normal con todo lo decidido, que se edita como cualquier otra.
 
 ### User Story 4 - Dejarlo a medias (Priority: P2)
@@ -122,4 +122,5 @@ Como jugador, quiero cerrar la aplicación y seguir después, porque crear un pe
   discrepancia se apunta en la pestaña de dudas de la hoja nueva, de la que se genera su documento de dudas.
 - Fuera: tirar las tablas de trasfondo y de peculiaridades, el Método de Reserva Genética, comprar equipo, kits y escuelas con sus tablas.
 - Los talentos de otros libros y las competencias que no estén en los datos se apuntan a mano con su coste.
+- Las erratas oficiales (23-01-2009) mandan sobre el MJ; cada cambio que traen queda en la pestaña de dudas para que el usuario lo revise.
 - Ningún texto de los libros se copia: solo datos (números, nombres y página).
