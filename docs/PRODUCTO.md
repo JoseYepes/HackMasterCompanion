@@ -51,14 +51,17 @@ Como jugador, quiero que la ficha calcule la maestría de mis habilidades y me d
 Como jugador, quiero instalar la aplicación en el móvil o el ordenador y usarla en la mesa aunque no haya conexión, como piden A1 y A2.
 **Aceptación:** se puede instalar desde el navegador y se abre como una aplicación propia, con su nombre e icono; tras la primera visita con conexión, todo lo que no necesita la cuenta funciona sin conexión, incluso al recargar o abrir una dirección interna; el inicio de sesión y la sincronización (F006) no se guardan para usarlos sin conexión; las versiones nuevas llegan sin tener que borrar nada; funciona con la ruta base de GitHub Pages; sin desbordamiento a 390 px y 820 px. Hallazgo de F007; numerada F013 y ordenada por el usuario el 2026-11-26.
 
-### F011 — Conjuntos y muchas habilidades en la ficha (sin orden todavía)
+### F011 — Conjuntos y muchas habilidades en la ficha
 Como jugador, quiero añadir a la ficha conjuntos de habilidades como si fueran una habilidad más (ese es el objetivo de un conjunto) y manejar con comodidad fichas con muchas habilidades. Pedida por el usuario el 2026-11-20; se especificará más adelante.
+**Hecha (2026-12-26)**: un conjunto es una línea más, con una sola maestría, y se despliega para tirar cada habilidad (decisión del usuario); filtro y orden con más de 8 habilidades; al crear un PJ también se compran conjuntos. Un conjunto cuesta lo mismo a todas las clases y razas (decisión del usuario).
 
-### F012 — Descargar la ficha en PDF (sin orden todavía)
-Como jugador, quiero descargar mi ficha en las hojas de PJ que ya usamos: la hoja básica («HackMaster - Hoja De Personaje») y el «Player Character Record Book 3.0» en castellano, en PDF. Pedida por el usuario el 2026-11-20; necesitará una biblioteca de PDF (dependencia nueva, a consultar).
+### F012 — Descargar la ficha en PDF
+Como jugador, quiero descargar mi ficha en las hojas de PJ que ya usamos: la hoja básica («HackMaster - Hoja De Personaje») y el «Player Character Record Book 3.0» en castellano, en PDF. Pedida por el usuario el 2026-11-20.
+**Hecha (2026-12-26)**, sin biblioteca de PDF: se imprime o se guarda en PDF desde el navegador, con diseño propio. El libro de registro es la ficha avanzada (F020); la hoja básica es una segunda forma de imprimir, de dos caras (decisión del usuario).
 
-### F010 — Creación de PJ (sin orden todavía)
+### F010 — Creación de PJ
 Como jugador, quiero una función o pestaña que me guíe al crear un personaje, con sus Puntos de Construcción (raza, clase, defectos y peculiaridades, características sacrificadas, repeticiones de tiradas y lo que sobra en oro o puntos fraccionales; MJ p. 75 y 80) y las compras iniciales de habilidades. Propuesta por el usuario el 2026-11-20; se especificará más adelante.
+**Hecha (2026-12-26)**: diez pasos con la cuenta de PC a la vista; razas, clases y talentos del MJ y razas y clases de los libros de clase (CG, GrG, SSG, ZG y PFG). El trasfondo, las peculiaridades y los kits se tiran con el libro y se apuntan (decisión del usuario).
 
 ### F006 — Backend y cuentas en Azure
 Como jugador, quiero tener mi propia cuenta e iniciar sesión para ver mis datos en cualquier dispositivo: fichas, historial de tiradas, configuración de los dados (F008), conjuntos propios y modo de pantalla.
@@ -122,6 +125,8 @@ Como jugador, quiero armar mi propio libro de conjuros siguiendo las reglas de l
 
 #### F025 — Crónica de las aventuras
 Como jugador, quiero una pestaña donde anotar la cronología de nuestras aventuras, con imágenes y hojas de Excel del tesoro.
+
+**Hecha (2026-12-26)**: una sola crónica para las cuentas invitadas, ordenada por la fecha de cada sesión; el Excel se adjunta y se descarga tal cual (decisiones del usuario).
 
 #### F026 — Documentos de la compañía
 Como jugador, quiero una pestaña con los documentos de la compañía que describe el Manual del Jugador (contrato de la compañía, procedimientos, testamento…). Qué documentos y con qué campos se toma del MJ al especificarla (constitución I).

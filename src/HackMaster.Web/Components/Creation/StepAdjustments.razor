@@ -1,0 +1,68 @@
+@inherits CreationStep
+<p class="section-note">
+    Cada punto que sacrifiques da @CreationRules.PointsPerSacrifice PC. O cambia dos puntos de una característica por uno de otra, salvo el Aspecto (MJ 16).
+    Ninguna puede bajar de 3, y la raza y la clase que elijas pedirán sus mínimos.
+</p>
+<h3>Sacrificar por PC</h3>
+<ul class="creation-steppers">
+    @foreach (var ability in Abilities)
+    {
+        var score = Result.BeforeRace[ability];
+        <li @key="ability">
+            <span><strong>@ability</strong> <span data-testid="adjusted-@ability">@Score(score)</span></span>
+            <Stepper Label="@($"puntos de {ability} por PC")" TestId="@($"sacrifice-{ability}")" Value="@Creation.Sacrifices.GetValueOrDefault(ability)" CanAdd="@(score.Score > MinOf(ability))"
+                     ValueChanged="value => ChangeAsync(Creation with { Sacrifices = With(Creation.Sacrifices, ability, value) })" />
+        </li>
+    }
+</ul>
+<h3>Cambiar dos por uno</h3>
+<fieldset class="character-fields">
+    <legend class="visually-hidden">Cambiar dos por uno</legend>
+    <label>Quitar 2 de
+        <select data-testid="trade-from" value="@_from.ToString()" @onchange="args => _from = Read(args)">
+            @foreach (var ability in Tradable)
+            {
+                <option value="@ability">@ability</option>
+            }
+        </select>
+    </label>
+    <label>Añadir 1 a
+        <select data-testid="trade-to" value="@_to.ToString()" @onchange="args => _to = Read(args)">
+            @foreach (var ability in Tradable)
+            {
+                <option value="@ability">@ability</option>
+            }
+        </select>
+    </label>
+    <div class="suite-actions">
+        <button type="button" data-testid="trade-add" disabled="@(!CanTrade)" @onclick="() => ChangeAsync(Creation with { Trades = [.. Creation.Trades, new AbilityTrade(_from, _to)] })">Cambiar</button>
+    </div>
+</fieldset>
+@if (Creation.Trades.Count > 0)
+{
+    <ul class="suite-components">
+        @for (var i = 0; i < Creation.Trades.Count; i++)
+        {
+            var index = i;
+            var trade = Creation.Trades[index];
+            <li data-testid="trade">
+                <span class="component-name">−2 @trade.From, +1 @trade.To</span>
+                <button type="button" aria-label="Deshacer el cambio de @trade.From a @trade.To" @onclick="() => ChangeAsync(Creation with { Trades = [.. Creation.Trades.Where((_, other) => other != index)] })">Deshacer</button>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private Ability _from = Ability.FUE;
+    private Ability _to = Ability.DES;
+
+    private static IEnumerable<Ability> Tradable => Abilities.Where(ability => ability != Ability.ASP);
+
+    private bool CanTrade => _from != _to && Result.BeforeRace[_from].Score - 2 >= MinOf(_from);
+
+    /// <summary>El mínimo del paso; la Fuerza de un hada duende puede bajar a 1 (MJ p. 16).</summary>
+    private int MinOf(Ability ability) => ability == Ability.FUE && Creation.Race == "hada-duende" ? 1 : 3;
+
+    private static Ability Read(ChangeEventArgs args) => Enum.TryParse<Ability>(args.Value?.ToString(), out var ability) ? ability : Ability.FUE;
+}

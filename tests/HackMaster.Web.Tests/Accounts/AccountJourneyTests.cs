@@ -157,6 +157,48 @@ public sealed class AccountJourneyTests(BrowserFixture browser, EmulatorFixture 
     }
 
     [AccountsFact]
+    public async Task The_Chronicle_Is_Shared_By_The_Group__F025_US1_US2_SC001_SC003()
+    {
+        var phone = await DeviceAsync();
+        await SignedInAsync(phone, await InvitedAsync("Ana"));
+        var page = phone.Page;
+        var title = "La cripta " + Guid.NewGuid().ToString("N")[..6];
+        byte[] treasure = [0x50, 0x4B, 0x03, 0x04, .. Enumerable.Range(0, 5000).Select(i => (byte)i)];
+        await page.Locator(".site-nav a[href=cronica]").ClickAsync();
+        await page.Locator("[data-testid=chronicle-new]").ClickAsync();
+        await page.Locator("[data-testid=chronicle-date]").FillAsync("2026-12-20");
+        await page.Locator("[data-testid=chronicle-title]").FillAsync(title);
+        await page.Locator("[data-testid=chronicle-text]").FillAsync("Entramos de noche.");
+        await page.Locator("[data-testid=chronicle-files]").SetInputFilesAsync(
+        [
+            new FilePayload { Name = "mapa.png", MimeType = "image/png", Buffer = await page.ScreenshotAsync() },
+            new FilePayload { Name = "tesoro.xlsx", MimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", Buffer = treasure },
+        ]);
+        await Assertions.Expect(page.Locator("[data-testid=chronicle-file]")).ToHaveCountAsync(2);
+        await page.Locator("[data-testid=chronicle-save]").ClickAsync();
+        await Assertions.Expect(page.Locator("[data-testid=chronicle-entry]", new() { HasText = title })).ToBeVisibleAsync();
+
+        var other = await DeviceAsync();
+        await SignedInAsync(other, await InvitedAsync("Bo"));
+        await other.Page.Locator(".site-nav a[href=cronica]").ClickAsync();
+        var entry = other.Page.Locator("[data-testid=chronicle-entry]", new() { HasText = title });
+        await Assertions.Expect(entry).ToContainTextAsync("De Ana");
+        await entry.Locator("summary").ClickAsync();
+        await Assertions.Expect(entry.Locator("[data-testid=chronicle-image]")).ToBeVisibleAsync();
+        await Assertions.Expect(entry.Locator("[data-testid=chronicle-delete]")).ToHaveCountAsync(0);
+        var download = await other.Page.RunAndWaitForDownloadAsync(() => entry.Locator("[data-testid=chronicle-download]").ClickAsync());
+        Assert.Equal("tesoro.xlsx", download.SuggestedFilename);
+        Assert.Equal(treasure, await File.ReadAllBytesAsync(await download.PathAsync()));
+
+        // Sin conexión se lee la última copia.
+        await other.SetOfflineAsync(true);
+        await other.Page.Locator(".site-nav a[href=dados]").ClickAsync();
+        await other.Page.Locator(".site-nav a[href=cronica]").ClickAsync();
+        await Assertions.Expect(other.Page.Locator("[data-testid=chronicle-offline]")).ToBeVisibleAsync();
+        await Assertions.Expect(entry).ToBeVisibleAsync();
+    }
+
+    [AccountsFact]
     public async Task A_Spell_Book_Reaches_The_Other_Device__F024_US3_2()
     {
         var ana = await InvitedAsync("Ana");

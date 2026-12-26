@@ -155,9 +155,9 @@
             </div>,
         SheetCommonPart.Skills =>
             @<ul class="print-skills">
-                @foreach (var skill in Character.Skills)
+                @foreach (var skill in SheetSkill.All(Character, Data))
                 {
-                    <li>@skill.Name: @SkillMastery.Of(Character.Abilities, skill, Data.FindSkill(skill.Slug)).Text</li>
+                    <li>@skill.Summary</li>
                 }
                 @for (var i = Character.Skills.Count; i < 12; i++)
                 {

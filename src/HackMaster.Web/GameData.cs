@@ -109,6 +109,10 @@ public sealed class GameData
     /// <summary>Conjunto de ese tipo con ese <c>slug</c>, o nulo.</summary>
     public SkillSuite? FindSuite(SuiteKind kind, string slug) => _suites.GetValueOrDefault((kind, slug));
 
+    /// <summary>Conjunto de la aplicación por su tipo de elemento, o nulo.</summary>
+    public SkillSuite? FindSuite(ElementKind kind, string slug) =>
+        FindSuite(kind == ElementKind.OfficialSuite ? SuiteKind.Official : SuiteKind.Custom, slug);
+
     /// <summary>Estilo con ese <c>slug</c>, o nulo.</summary>
     public CombatStyle? FindStyle(string slug) => _styles.GetValueOrDefault(slug);
 

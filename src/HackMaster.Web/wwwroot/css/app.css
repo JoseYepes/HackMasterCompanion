@@ -1022,6 +1022,7 @@ button {
 .suite-actions button,
 .suite-results button,
 .suite-components button,
+.chronicle-files button,
 .doubt-notice button,
 .install-prompt button {
   display: inline-flex;
@@ -1433,7 +1434,7 @@ html[data-theme="dark"] .dice-board {
 }
 
 .character-skills .component-name {
-  flex-basis: 100%;
+  flex: 1 1 10rem;
 }
 
 .character-skills label {
@@ -1449,11 +1450,15 @@ html[data-theme="dark"] .dice-board {
 /* Maestría y pruebas de habilidad en la ficha (F005) */
 
 .character-skills > li {
-  align-items: flex-start;
+  align-items: center;
+}
+
+.creation-skills .component-name,
+.creation-skills .skill-mastery {
+  flex-basis: 100%;
 }
 
 .skill-mastery {
-  flex-basis: 100%;
   font-weight: 600;
 }
 
@@ -1469,8 +1474,55 @@ html[data-theme="dark"] .dice-board {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.375rem 0.75rem;
-  flex-basis: 100%;
   margin: 0.25rem 0;
+}
+
+.skill-improve {
+  flex-basis: 100%;
+}
+
+/* Cada habilidad ocupa poco: el resultado y lo desplegado, cuando los hay, van en su propia línea (F011). */
+.skill-live {
+  flex-basis: 100%;
+}
+
+.character-skills > li > .skill-live {
+  order: 1;
+}
+
+.character-skills > li > .skill-live:has(p) {
+  order: 0;
+}
+
+.skill-list-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0.5rem 0;
+}
+
+.skill-list-tools label {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex: 1 1 14rem;
+  color: var(--muted);
+}
+
+.skill-list-tools input,
+.skill-list-tools select {
+  flex: 1 1 auto;
+  width: 0;
+  min-width: 8rem;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.5rem;
+  color: var(--ink);
+}
+
+.suite-parts {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 0.75rem;
 }
 
 .skill-check .primary {
@@ -1505,6 +1557,18 @@ html[data-theme="dark"] .dice-board {
 .skill-more {
   flex-basis: 100%;
   min-width: 0;
+}
+
+.character-skills > li > .skill-more {
+  flex: 0 1 auto;
+}
+
+.character-skills > li > .skill-more > summary {
+  font-size: 0.9375rem;
+}
+
+.character-skills > li > .skill-more[open] {
+  flex-basis: 100%;
 }
 
 .skill-more summary {
@@ -1922,6 +1986,54 @@ html[data-theme="dark"] .dice-board {
   border-radius: 0.5rem;
 }
 
+/* Crónica (F025) */
+
+.chronicle-form input[type="text"],
+.chronicle-form input[type="date"] {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  margin: 0.25rem 0 1rem;
+  padding: 0.25rem 0.75rem;
+}
+
+.chronicle-form input[type="date"] {
+  max-width: 14rem;
+}
+
+.chronicle-files {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.chronicle-files li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  overflow-wrap: anywhere;
+}
+
+.chronicle-files button {
+  flex: none;
+}
+
+/* El nombre de un archivo puede ser largo y sin espacios. */
+.shared-character .suite-actions button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.chronicle-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0.75rem 0;
+  border-radius: 0.5rem;
+}
+
 /* Ficha avanzada (F020) */
 
 .sheet-links {
@@ -2056,6 +2168,194 @@ html[data-theme="dark"] .dice-board {
   margin: 0;
 }
 
+/* Crear personaje (F010) */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.search select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.creation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 0.5rem 1rem;
+}
+
+.creation-grid .character-ability {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.creation-steppers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0 1.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.creation-steppers li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.stepper output {
+  min-width: 2rem;
+  text-align: center;
+}
+
+.stepper button,
+.creation-issues button,
+.doubt-notice > button,
+.creation-roll button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.375rem;
+  background: var(--card);
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.stepper button:disabled,
+.creation-roll button:disabled,
+.suite-components button:disabled,
+.suite-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.creation-options {
+  min-width: 0;
+  margin: 0 0 1.25rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.5rem;
+}
+
+.creation-options summary,
+.points-ledger summary {
+  min-height: 2.75rem;
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+
+.creation-search {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.creation-search input {
+  min-width: 0;
+  width: 100%;
+  min-height: 2.75rem;
+}
+
+.creation-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.375rem 0;
+  border-bottom: 1px solid var(--line-soft);
+  overflow-wrap: anywhere;
+}
+
+.creation-option input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.creation-option .skill-breakdown,
+.creation-option .pending-reason {
+  display: block;
+}
+
+.creation-issues {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.creation-roll {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  flex-basis: 100%;
+}
+
+.creation-roll label {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--muted);
+}
+
+.creation-roll input {
+  width: 4.5rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.375rem;
+  color: var(--ink);
+}
+
+.creation-roll .primary {
+  background: var(--button-bg);
+  color: var(--button-ink);
+}
+
+.points-ledger ul {
+  max-height: 40vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.points-ledger li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.125rem 0;
+}
+
+.points-ledger li span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.points-short {
+  color: var(--error);
+}
+
 /* Ficha para leer o imprimir (F020) */
 
 .print-choices {
@@ -2173,6 +2473,87 @@ html[data-theme="dark"] .dice-board {
   border: 1px solid var(--line);
 }
 
+/* Hoja básica de dos caras (F012) */
+
+.basic-side h3 {
+  margin: 0.5rem 0 0.25rem;
+}
+
+.basic-side .print-fields {
+  gap: 0.125rem 0.75rem;
+}
+
+.basic-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0 1rem;
+}
+
+.basic-columns > div {
+  min-width: 0;
+}
+
+.basic-wide,
+.basic-supply {
+  flex-basis: 100%;
+}
+
+.basic-side .print-table {
+  width: calc(100% - 1px);
+  border-collapse: collapse;
+}
+
+.basic-side .print-table th,
+.basic-side .print-table td {
+  height: 1.7em;
+  padding: 0 0.25rem;
+}
+
+.basic-side abbr {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.basic-abilities th {
+  width: 3rem;
+}
+
+.basic-damage {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.basic-damage .print-value {
+  flex-basis: 100%;
+}
+
+.basic-side .print-list {
+  table-layout: fixed;
+}
+
+.basic-side .basic-score {
+  min-width: 3.5rem;
+  text-align: center;
+}
+
+.basic-side .print-skills {
+  columns: 2 12rem;
+}
+
+.basic-boxes {
+  overflow-wrap: anywhere;
+}
+
+.basic-after {
+  margin-top: 0.375rem;
+}
+
+.basic-paragraph {
+  margin: 0 0 0.375rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 @page {
   size: A4;
   margin: 12mm;
@@ -2240,6 +2621,41 @@ html[data-theme="dark"] .dice-board {
   .table-scroll {
     overflow: visible;
     margin: 0;
+  }
+
+  .basic-side + .basic-side {
+    break-before: page;
+  }
+
+  .sheet-print .basic-side h2 {
+    margin-top: 0;
+  }
+
+  .basic-columns {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .basic-talents {
+    grid-template-columns: 1fr 2fr;
+  }
+
+  .basic-notes {
+    min-height: 12em;
+  }
+
+  .basic-side .print-value,
+  .basic-side .print-table td,
+  .basic-side .print-text,
+  .basic-side .print-skills {
+    font-size: 8.5pt;
+  }
+
+  .basic-side .print-drawing {
+    height: 4.5cm;
+  }
+
+  .basic-side .print-table tbody {
+    break-inside: auto;
   }
 
   .print-card,

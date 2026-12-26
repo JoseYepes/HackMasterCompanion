@@ -95,17 +95,17 @@ public class CharacterStorageTests
     }
 
     [Fact]
-    public void Both_Formats_Are_Written_With_Version_4__F020_FR006()
+    public void Both_Formats_Are_Written_With_Version_5__F011_FR009()
     {
         var character = CharacterTests.Full();
 
         var file = JsonNode.Parse(StoredData.WriteCharacterFile(character))!;
         var saved = JsonNode.Parse(StoredData.Write(new CharactersFile(1, [character])))!;
 
-        Assert.Equal(4, StoredData.CharactersVersion);
-        Assert.Equal(4, (int)file["schemaVersion"]!);
+        Assert.Equal(5, StoredData.CharactersVersion);
+        Assert.Equal(5, (int)file["schemaVersion"]!);
         Assert.Equal("hackmaster.character", (string)file["kind"]!);
-        Assert.Equal(4, (int)saved["schemaVersion"]!);
+        Assert.Equal(5, (int)saved["schemaVersion"]!);
     }
 
     [Fact]
@@ -182,7 +182,7 @@ public class CharacterStorageTests
     }
 
     [Theory]
-    [InlineData("""{ "schemaVersion": 5, "kind": "hackmaster.character", "character": { "id": "a", "name": "b" } }""", "versión más reciente")]
+    [InlineData("""{ "schemaVersion": 6, "kind": "hackmaster.character", "character": { "id": "a", "name": "b" } }""", "versión más reciente")]
     [InlineData("""{ "kind": "hackmaster.character", "character": { "id": "a", "name": "b" } }""", "versión")]
     [InlineData("""{ "schemaVersion": 2, "kind": "hackmaster.suites", "character": { "id": "a", "name": "b" } }""", "no es una ficha")]
     [InlineData("""{ "schemaVersion": 2, "character": { "id": "a", "name": "b" } }""", "no es una ficha")]
@@ -357,7 +357,7 @@ public class CharacterStorageTests
         var read = StoredData.ReadCharacterFile(file.ToJsonString());
 
         Assert.Null(read.Error);
-        Assert.Equal(4, read.Value!.SchemaVersion);
+        Assert.Equal(5, read.Value!.SchemaVersion);
         Assert.Null(read.Value.Character.Advanced);
         Assert.True(WithRules().HasSameData(read.Value.Character));
     }

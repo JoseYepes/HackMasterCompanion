@@ -1,0 +1,474 @@
+@* Habilidades y conjuntos de la ficha (F004, F005 y F011): buscar, filtrar, ordenar, tirar y mejorar. *@
+@using System.Globalization
+@inject GameData Data
+@inject PlayerSuites PlayerSuites
+@inject BrowserStore RollStore
+@inject IRandom Random
+
+<AccountDataRefresh OnChanged="ReloadSuitesAsync" />
+
+<h2>Habilidades (@Character.Skills.Count)</h2>
+<div class="search">
+    <label for="character-skill-search">Añadir habilidades o conjuntos</label>
+    <input id="character-skill-search" type="search" autocomplete="off" placeholder="Buscar por nombre" data-testid="character-skill-search"
+           value="@_search" @oninput="SearchAsync" />
+</div>
+
+@{
+    var results = Results;
+}
+@if (results.Count > 0)
+{
+    <ul class="suite-results">
+        @foreach (var result in results.Take(MaxResults))
+        {
+            <li data-testid="character-skill-result" @key="@((result.Kind, result.Slug))">
+                <span>@result.Name @if (result.Kind != ElementKind.Skill) { <span class="result-kind">(@KindText(result.Kind))</span> }</span>
+                <button type="button" aria-label="@AddLabel(result)" @onclick="() => AddAsync(result)">Añadir</button>
+            </li>
+        }
+    </ul>
+    @if (results.Count > MaxResults)
+    {
+        <p class="section-note" data-testid="character-skill-more-results">Hay @(results.Count - MaxResults) más: escribe algo más del nombre.</p>
+    }
+}
+@if (_search.Length > 0 && PlayerSuites.LoadError is not null)
+{
+    <p class="section-note">Tus conjuntos guardados no se han podido leer, así que no salen aquí.</p>
+}
+@if (_notice is not null)
+{
+    <p class="section-note" role="status">@_notice</p>
+}
+
+@if (Character.Skills.Count == 0)
+{
+    <p class="section-note">Todavía no hay habilidades: búscalas y añádelas.</p>
+}
+else
+{
+    var lines = SheetSkill.All(Character, Data);
+    var shown = Shown(lines);
+    @if (Character.Skills.Count > FilterFrom)
+    {
+        <div class="skill-list-tools">
+            <label>Filtrar <input type="search" autocomplete="off" data-testid="character-skill-filter" value="@_filter" @oninput="args => ShowAs(FormInput.Text(args) ?? string.Empty, _order)" /></label>
+            <label>Orden
+                <select data-testid="character-skill-order" @onchange="args => ShowAs(_filter, Enum.Parse<SkillOrder>(args.Value!.ToString()!))">
+                    <option value="@SkillOrder.Added" selected="@(_order == SkillOrder.Added)">Como se añadieron</option>
+                    <option value="@SkillOrder.Name" selected="@(_order == SkillOrder.Name)">Nombre</option>
+                    <option value="@SkillOrder.Mastery" selected="@(_order == SkillOrder.Mastery)">Maestría</option>
+                </select>
+            </label>
+        </div>
+        <p class="section-note" role="status" data-testid="character-skill-shown">@(Filter.Length == 0 ? null : shown.Count == 0 ? "Ninguna habilidad de la ficha tiene ese nombre." : $"Se ven {shown.Count} de {lines.Count}.")</p>
+    }
+    <p id="modifier-help" class="skill-breakdown" data-testid="character-skill-modifier-help">
+        El modificador se suma a la tirada: positivo, más difícil; negativo, más fácil (MJ p. 356).
+    </p>
+    <ul class="suite-components character-skills">
+        @foreach (var index in shown)
+        {
+            var line = lines[index];
+            var skill = line.Skill;
+            var label = skill.Suite is null ? skill.Name : $"{skill.Name} ({KindText(skill.Kind)})";
+            var mastery = line.Mastery;
+            var masterySides = CreationRules.MasteryDieSides(line.MasteryDie);
+            var best = SheetSkill.Best(lines, skill.Kind, skill.Slug);
+            var modifierError = ModifierError(index);
+            <li data-testid="character-skill" @key="index">
+                <span class="component-name">
+                    @if (line.Href is not null)
+                    {
+                        <a href="@line.Href">@skill.Name</a>
+                    }
+                    else
+                    {
+                        @skill.Name
+                    }
+                    @if (skill.Suite is { } suite)
+                    {
+                        <span class="result-kind" data-testid="character-skill-kind"> (@(suite.Own ? "conjunto propio" : KindText(suite.Kind)))</span>
+                    }
+                    @if (!line.IsKnown)
+                    {
+                        <span class="pending-reason" data-testid="character-skill-missing"> (no encontrada en los datos)</span>
+                    }
+                </span>
+                <span class="skill-mastery" data-testid="character-skill-value">@mastery.Text</span>
+                @if (best is not null && !ReferenceEquals(best.Skill, skill) && best.Value != mastery.Value)
+                {
+                    <span class="skill-breakdown" data-testid="character-skill-best">Se tira con «@best.Skill.Name»: @best.Value %.</span>
+                }
+
+                <div class="skill-check">
+                    <label>Modificador <input type="number" inputmode="numeric" min="@(-SkillRules.MaxModifier)" max="@SkillRules.MaxModifier"
+                                              aria-label="Modificador de la prueba de @label" aria-describedby="modifier-help" data-testid="character-skill-modifier"
+                                              value="@_modifierTexts.GetValueOrDefault(index)" @oninput="args => _modifierTexts[index] = args.Value?.ToString() ?? string.Empty" /></label>
+                    <button type="button" class="primary" aria-label="Tirar @label" data-testid="character-skill-check"
+                            disabled="@(best is null || modifierError is not null || _busy)" @onclick="() => CheckAsync(index, skill.Kind, skill.Slug)">Tirar</button>
+                    @if (modifierError is not null)
+                    {
+                        <span class="dice-error" role="alert" data-testid="character-skill-modifier-error">@modifierError</span>
+                    }
+                </div>
+                @Live((index, skill.Kind, skill.Slug), "character-skill-live", "character-skill-check-result")
+
+                @if (skill.Suite is not null)
+                {
+                    <details class="skill-more" data-testid="character-suite-parts">
+                        <summary>Sus habilidades @(line.Components.Count == 0 ? null : $"({line.Components.Count})")</summary>
+                        @if (line.Components.Count == 0)
+                        {
+                            <p class="section-note">La fuente no detalla qué habilidades tiene: se tira entero.</p>
+                        }
+                        <ul class="suite-parts">
+                            @foreach (var part in line.Components)
+                            {
+                                var with = SheetSkill.Best(lines, part.Kind, part.Slug);
+                                <li data-testid="character-suite-part" @key="@((part.Kind, part.Slug))">
+                                    <span class="component-name">
+                                        @if (part.Kind == ElementKind.Skill && Data.FindSkill(part.Slug) is not null)
+                                        {
+                                            <a href="habilidades/@part.Slug">@part.Name</a>
+                                        }
+                                        else
+                                        {
+                                            @part.Name
+                                        }
+                                        @if (with is not null && !ReferenceEquals(with.Skill, skill))
+                                        {
+                                            <span class="skill-breakdown" data-testid="character-suite-part-best">@(with.Skill.IsSame(part.Kind, part.Slug) ? "suelta" : $"con «{with.Skill.Name}»"): @with.Value %</span>
+                                        }
+                                    </span>
+                                    <button type="button" aria-label="Tirar @part.Name, de @label" data-testid="character-suite-part-check"
+                                            disabled="@(with is null || modifierError is not null || _busy)" @onclick="() => CheckAsync(index, part.Kind, part.Slug)">Tirar</button>
+                                    @Live((index, part.Kind, part.Slug), "character-suite-part-live", "character-suite-part-result")
+                                </li>
+                            }
+                        </ul>
+                    </details>
+                }
+
+                <details class="skill-more">
+                    <summary>Mejoras y datos</summary>
+                    <p class="skill-breakdown" data-testid="character-skill-breakdown">@mastery.Breakdown</p>
+                    @if (skill.Improvements.Count > 0)
+                    {
+                        <ul class="skill-improvements">
+                            @for (var j = 0; j < skill.Improvements.Count; j++)
+                            {
+                                var improvementIndex = j;
+                                var improvement = skill.Improvements[improvementIndex];
+                                <li data-testid="character-skill-improvement">
+                                    <span>+@improvement.Mastery (maestría) +@improvement.Honor (Honor)</span>
+                                    <button type="button" aria-label="Quitar la mejora @(improvementIndex + 1) de @label" data-testid="character-skill-improvement-remove"
+                                            @onclick="() => RemoveImprovementAsync(index, improvementIndex)">Quitar</button>
+                                </li>
+                            }
+                        </ul>
+                    }
+
+                    <div class="skill-improve">
+                        <button type="button" data-testid="character-skill-roll-improvement" aria-label="Tirar una mejora de @label"
+                                disabled="@(skill.Mastery is not null || Character.HonorDie is null || masterySides is null)" @onclick="() => RollImprovementAsync(index, masterySides!.Value)">Tirar mejora</button>
+                        @if (skill.Mastery is not null)
+                        {
+                            <span class="pending-reason" data-testid="character-skill-roll-note">Mientras haya maestría escrita, las mejoras no cuentan: bórrala (abajo) para calcularla.</span>
+                        }
+                        else if (Character.HonorDie is null)
+                        {
+                            <span class="pending-reason" data-testid="character-skill-roll-note">Elige tu Dado de Honor (arriba) para tirar mejoras.</span>
+                        }
+                        else if (masterySides is null)
+                        {
+                            <span class="pending-reason" data-testid="character-skill-roll-note">El dado de maestría de @(skill.Suite is null ? "esta habilidad" : "este conjunto") no se conoce; apunta la mejora a mano.</span>
+                        }
+                        @if (_rolled.TryGetValue(index, out var rolled))
+                        {
+                            <span role="status" data-testid="character-skill-rolled">@rolled</span>
+                        }
+                    </div>
+
+                    <div class="skill-improve">
+                        <label>Dado de maestría <input type="number" inputmode="numeric" min="0" aria-label="Tirada del dado de maestría de @label" data-testid="character-skill-new-mastery"
+                                                       value="@_newImprovements.GetValueOrDefault(index).Mastery" @oninput="args => _newImprovements[index] = _newImprovements.GetValueOrDefault(index) with { Mastery = args.Value?.ToString() }" /></label>
+                        <label>Dado de Honor <input type="number" inputmode="numeric" min="0" aria-label="Tirada del Dado de Honor de @label" data-testid="character-skill-new-honor"
+                                                    value="@_newImprovements.GetValueOrDefault(index).Honor" @oninput="args => _newImprovements[index] = _newImprovements.GetValueOrDefault(index) with { Honor = args.Value?.ToString() }" /></label>
+                        <button type="button" aria-label="Apuntar la mejora de @label" data-testid="character-skill-add-improvement" disabled="@(skill.Mastery is not null)" @onclick="() => AddImprovementAsync(index)">Apuntar mejora</button>
+                    </div>
+
+                    <div class="skill-improve">
+                        <label>Maestría escrita <input type="number" inputmode="numeric" min="0" max="@SkillRules.MaxMastery" aria-label="Maestría escrita de @label" data-testid="character-skill-mastery" value="@skill.Mastery"
+                                                       @oninput='args => ChangeSkillAsync(index, Character.Skills[index] with { Mastery = FormInput.Number(args, Invalid, $"mastery-{index}", $"Maestría de {skill.Name}") })' /></label>
+                        <label>Puntos <input type="number" inputmode="numeric" min="0" aria-label="Puntos de @label" data-testid="character-skill-points" value="@skill.Points"
+                                             @oninput='args => ChangeSkillAsync(index, Character.Skills[index] with { Points = FormInput.Number(args, Invalid, $"points-{index}", $"Puntos de {skill.Name}") })' /></label>
+                        <button type="button" aria-label="Quitar @label" data-testid="character-skill-remove" @onclick="() => RemoveSkillAsync(index)">@(skill.Suite is null ? "Quitar habilidad" : "Quitar conjunto")</button>
+                    </div>
+                </details>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private const int MaxResults = 12;
+
+    /// <summary>Con más habilidades que estas salen el filtro y el orden (F011, US2).</summary>
+    private const int FilterFrom = 8;
+
+    private enum SkillOrder
+    {
+        Added,
+        Name,
+        Mastery,
+    }
+
+    /// <summary>Algo que se puede añadir a la ficha: una habilidad o un conjunto.</summary>
+    private sealed record Found(ElementKind Kind, string Slug, string Name, string SearchName, SkillSuite? Suite);
+
+    /// <summary>Una prueba hecha: con qué línea se tiró, si no es la misma, y si no se pudo guardar en el historial.</summary>
+    private sealed record Check(SkillCheck Result, string? With, string? Error);
+
+    /// <summary>Lo que se escribe en «Apuntar mejora» antes de pulsar el botón.</summary>
+    private readonly record struct NewImprovement(string? Mastery, string? Honor);
+
+    // Todo va por la posición en la ficha, no en la lista filtrada: un archivo puede traer dos iguales.
+    private readonly Dictionary<int, string> _modifierTexts = [];
+    private readonly Dictionary<(int Index, ElementKind Kind, string Slug), Check> _checks = [];
+    private readonly Dictionary<int, string> _rolled = [];
+    private readonly Dictionary<int, NewImprovement> _newImprovements = [];
+
+    private string _search = string.Empty;
+    private string _filter = string.Empty;
+    private SkillOrder _order;
+    private string? _notice;
+
+    /// <summary>Orden por maestría de las posiciones; se fija al elegirlo o al filtrar, para que las líneas no salten mientras se escribe en ellas.</summary>
+    private List<int>? _byMastery;
+
+    private bool _busy;
+
+    [Parameter, EditorRequired]
+    public Character Character { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<Character> CharacterChanged { get; set; }
+
+    /// <summary>Campos con un texto que no es un número entero (los comparte con el resto del editor).</summary>
+    [Parameter, EditorRequired]
+    public IDictionary<string, string> Invalid { get; set; } = default!;
+
+    protected override Task OnParametersSetAsync() => PlayerSuites.LoadAsync();
+
+    /// <summary>Al sincronizar se olvidan los conjuntos leídos: se leen otra vez.</summary>
+    private Task ReloadSuitesAsync() => PlayerSuites.LoadAsync();
+
+    private Task SearchAsync(ChangeEventArgs args)
+    {
+        _search = FormInput.Text(args) ?? string.Empty;
+        return PlayerSuites.LoadAsync();
+    }
+
+    private void ShowAs(string filter, SkillOrder order)
+    {
+        _filter = filter;
+        _order = order;
+        _byMastery = null;
+    }
+
+    private static string AddLabel(Found found) => found.Kind == ElementKind.Skill ? $"Añadir {found.Name}" : $"Añadir {found.Name} ({KindText(found.Kind)})";
+
+    private static string KindText(ElementKind kind) => kind == ElementKind.OfficialSuite ? "conjunto oficial" : "conjunto";
+
+    /// <summary>Habilidades y conjuntos cuyo nombre contiene lo buscado, sin acentos ni mayúsculas (FR-003 de F004).</summary>
+    private List<Found> Results
+    {
+        get
+        {
+            var text = TextNormalizer.Normalize(_search);
+            return text.Length == 0 ? [] :
+            [
+                .. Data.Skills.Select(skill => new Found(ElementKind.Skill, skill.Slug, skill.Name, skill.SearchName, null))
+                    .Concat(PlayerSuites.AllSuites.Select(suite => new Found(SheetSuite.KindOf(suite), suite.Slug, suite.Name, suite.SearchName, suite)))
+                    .Where(found => found.SearchName.Contains(text, StringComparison.Ordinal))
+                    .OrderBy(found => found.SearchName, StringComparer.Ordinal),
+            ];
+        }
+    }
+
+    private string Filter => Character.Skills.Count > FilterFrom ? TextNormalizer.Normalize(_filter) : string.Empty;
+
+    /// <summary>Posiciones que se ven, en el orden elegido. El filtro también mira lo que contienen los conjuntos.</summary>
+    private List<int> Shown(IReadOnlyList<SheetSkill> lines)
+    {
+        var filter = Filter;
+        bool Matches(string name) => TextNormalizer.Normalize(name).Contains(filter, StringComparison.Ordinal);
+        var shown = Enumerable.Range(0, lines.Count)
+            .Where(index => filter.Length == 0 || HasInvalid(index) || Matches(lines[index].Skill.Name) || lines[index].Components.Any(part => Matches(part.Name)));
+        string Name(int index) => TextNormalizer.Normalize(lines[index].Skill.Name);
+        if (_byMastery?.Count != lines.Count)
+        {
+            _byMastery = [.. Enumerable.Range(0, lines.Count).OrderByDescending(index => lines[index].Mastery.Value ?? -1).ThenBy(Name, StringComparer.Ordinal)];
+        }
+
+        return (lines.Count > FilterFrom ? _order : SkillOrder.Added) switch
+        {
+            SkillOrder.Name => [.. shown.OrderBy(Name, StringComparer.Ordinal)],
+            SkillOrder.Mastery => [.. _byMastery.Where(shown.ToHashSet().Contains)],
+            _ => [.. shown],
+        };
+    }
+
+    /// <summary>Con un número mal escrito, la línea se ve aunque no pase el filtro: impide guardar y hay que poder corregirlo.</summary>
+    private bool HasInvalid(int index) => Invalid.ContainsKey($"mastery-{index}") || Invalid.ContainsKey($"points-{index}");
+
+    private RenderFragment Live((int Index, ElementKind Kind, string Slug) key, string testId, string resultTestId)
+    {
+        var check = _checks.GetValueOrDefault(key);
+        return @<div class="skill-live" role="status" aria-live="polite" data-testid="@testId">
+            @if (check is not null)
+            {
+                <p class="skill-check-result @(check.Result.Succeeded ? "success" : "failure")" data-testid="@resultTestId">
+                    d100: @check.Result.Roll · @(check.Result.Modifier == 0 ? "sin modificador" : $"modificador {check.Result.Modifier.ToString("+0;−0", CultureInfo.InvariantCulture)}") · total @check.Result.Total contra @check.Result.Mastery %@(check.With is null ? null : $" («{check.With}»)") → <strong>@OutcomeText(check.Result.Outcome)</strong>
+                    @if (check.Error is not null)
+                    {
+                        <span class="pending-reason"> (no se guardó en el historial: @check.Error)</span>
+                    }
+                </p>
+            }
+        </div>;
+    }
+
+    /// <summary>Cambia la habilidad de esa posición.</summary>
+    private Task ChangeSkillAsync(int index, CharacterSkill changed) =>
+        CharacterChanged.InvokeAsync(Character with { Skills = [.. Character.Skills.Select((skill, i) => i == index ? changed : skill)] });
+
+    private async Task AddAsync(Found found)
+    {
+        // Entre buscarlo y añadirlo puede haber llegado algo de la cuenta: se copia el conjunto de ahora.
+        await PlayerSuites.LoadAsync();
+        var suite = found.Suite is null ? null : PlayerSuites.AllSuites.FirstOrDefault(other => SheetSuite.KindOf(other) == found.Kind && other.Slug == found.Slug);
+        if (Character.Skills.Any(existing => existing.IsSame(found.Kind, found.Slug)))
+        {
+            _notice = $"«{found.Name}» ya está en la ficha.";
+            return;
+        }
+
+        if (found.Suite is not null && suite is null)
+        {
+            _notice = $"«{found.Name}» ya no está entre tus conjuntos.";
+            return;
+        }
+
+        _notice = null;
+        _search = string.Empty;
+        ShowAs(string.Empty, _order);
+        var added = new CharacterSkill(found.Slug, found.Name) { Suite = suite is null ? null : PlayerSuites.ToSheetSuite(suite) };
+        await CharacterChanged.InvokeAsync(Character with { Skills = [.. Character.Skills, added] });
+    }
+
+    private Task RemoveSkillAsync(int index)
+    {
+        // Las claves de las habilidades van por posición: al quitar una, dejan de corresponder.
+        foreach (var key in Invalid.Keys.Where(key => key.StartsWith("mastery-", StringComparison.Ordinal) || key.StartsWith("points-", StringComparison.Ordinal)).ToList())
+        {
+            Invalid.Remove(key);
+        }
+
+        _modifierTexts.Clear();
+        _checks.Clear();
+        _rolled.Clear();
+        _newImprovements.Clear();
+        _byMastery = null;
+        return CharacterChanged.InvokeAsync(Character with { Skills = [.. Character.Skills.Where((_, i) => i != index)] });
+    }
+
+    /// <summary>El modificador escrito (0 si está vacío), o nulo si no es un entero de −1000 a 1000.</summary>
+    private int? ModifierOf(int index)
+    {
+        var text = _modifierTexts.GetValueOrDefault(index)?.Trim();
+        if (string.IsNullOrEmpty(text))
+        {
+            return 0;
+        }
+
+        return int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value) && SkillRules.IsValidModifier(value) ? value : null;
+    }
+
+    private string? ModifierError(int index) =>
+        ModifierOf(index) is null ? $"El modificador debe ser un número entero entre −{SkillRules.MaxModifier} y {SkillRules.MaxModifier}." : null;
+
+    private static string OutcomeText(SkillCheckOutcome outcome) => outcome switch
+    {
+        SkillCheckOutcome.Success => "Éxito",
+        SkillCheckOutcome.AutomaticSuccess => "Éxito automático (01–05)",
+        SkillCheckOutcome.AutomaticFailure => "Fallo automático (98–00)",
+        _ => "Fallo",
+    };
+
+    private Task AddImprovementToAsync(int index, SkillImprovement improvement) =>
+        ChangeSkillAsync(index, Character.Skills[index] with { Improvements = [.. Character.Skills[index].Improvements, improvement] });
+
+    /// <summary>Tira el dado de maestría y el Dado de Honor y suma la mejora (MJ p. 101).</summary>
+    private Task RollImprovementAsync(int index, int masterySides)
+    {
+        var honorDie = Character.HonorDie!;
+        var improvement = SkillRules.RollImprovement(masterySides, honorDie, Random);
+        _rolled[index] = $"Mejora tirada: d{masterySides}: {improvement.Mastery} + {honorDie}: {improvement.Honor} = +{improvement.Total}. Guarda la ficha para conservarla.";
+        return AddImprovementToAsync(index, improvement);
+    }
+
+    /// <summary>Apunta una mejora tirada con dados físicos.</summary>
+    private Task AddImprovementAsync(int index)
+    {
+        var typed = _newImprovements.GetValueOrDefault(index);
+        if (!int.TryParse(typed.Mastery, NumberStyles.None, CultureInfo.InvariantCulture, out var mastery)
+            || !int.TryParse(typed.Honor, NumberStyles.None, CultureInfo.InvariantCulture, out var honor))
+        {
+            _rolled[index] = "Escribe las dos tiradas (dado de maestría y Dado de Honor) como números enteros.";
+            return Task.CompletedTask;
+        }
+
+        _newImprovements.Remove(index);
+        _rolled.Remove(index);
+        return AddImprovementToAsync(index, new SkillImprovement(mastery, honor));
+    }
+
+    private Task RemoveImprovementAsync(int index, int improvementIndex)
+    {
+        _rolled.Remove(index);
+        return ChangeSkillAsync(index, Character.Skills[index] with { Improvements = [.. Character.Skills[index].Improvements.Where((_, i) => i != improvementIndex)] });
+    }
+
+    /// <summary>
+    /// Prueba de habilidad (MJ p. 100 y 356) con la mejor maestría del personaje para ella (F011, FR-003); la tirada se
+    /// guarda en el historial del tirador. Con los botones desactivados mientras guarda, para que un doble toque no
+    /// pise una tirada con otra.
+    /// </summary>
+    private async Task CheckAsync(int index, ElementKind kind, string slug)
+    {
+        if (_busy || ModifierOf(index) is not { } modifier || SheetSkill.Best(SheetSkill.All(Character, Data), kind, slug) is not { Value: { } mastery } best)
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var (roll, check) = SkillRules.RollCheck(mastery, modifier, Random, DateTimeOffset.Now);
+            var with = ReferenceEquals(best.Skill, Character.Skills[index]) ? null : best.Skill.Name;
+            _checks[(index, kind, slug)] = new Check(check, with, null);
+            var (_, error) = await RollHistoryUpdate.ApplyAsync(RollStore, RollHistoryFile.Empty, history => RollHistory.Add(history, roll));
+            if (error is not null)
+            {
+                _checks[(index, kind, slug)] = new Check(check, with, error);
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

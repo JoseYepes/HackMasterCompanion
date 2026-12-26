@@ -1,0 +1,57 @@
+@inherits CreationStep
+<fieldset class="creation-options">
+    <legend>Cómo las tienes (MJ 75)</legend>
+    <label class="creation-option"><input type="radio" name="quirks" data-testid="quirks-chosen" checked="@(!Creation.QuirksRolled)" @onchange="() => ChangeAsync(Creation with { QuirksRolled = false })" /> Elegidas: hasta dos menores (@CreationRules.MinorQuirkPoints PC cada una) y una mayor (@CreationRules.MajorQuirkPoints PC)</label>
+    <label class="creation-option"><input type="radio" name="quirks" data-testid="quirks-rolled" checked="@Creation.QuirksRolled" @onchange="() => ChangeAsync(Creation with { QuirksRolled = true })" /> Tiradas en la tabla: hasta @CreationRules.MaxDeclaredQuirks, declaradas antes de empezar</label>
+</fieldset>
+
+<fieldset class="character-fields">
+    <legend>Peculiaridad o defecto</legend>
+    @if (Creation.QuirksRolled)
+    {
+        <label>Tiradas declaradas <input type="number" inputmode="numeric" min="0" max="@CreationRules.MaxDeclaredQuirks" data-testid="quirks-declared" value="@Creation.DeclaredQuirks" @onchange="args => ChangeAsync(Creation with { DeclaredQuirks = Number(args) ?? 0 })" /></label>
+    }
+    <label>Nombre <input type="text" autocomplete="off" data-testid="quirk-name" value="@_name" @oninput="args => _name = args.Value?.ToString() ?? string.Empty" /></label>
+    <label>Tipo
+        <select data-testid="quirk-major" value="@(_major ? "major" : "minor")" @onchange='args => _major = args.Value?.ToString() == "major"'>
+            <option value="minor">Menor</option>
+            <option value="major">Mayor</option>
+        </select>
+    </label>
+    @if (Creation.QuirksRolled)
+    {
+        <label>PC de la tabla <input type="number" inputmode="numeric" min="0" data-testid="quirk-points" value="@_points" @oninput="args => _points = Number(args)" /></label>
+    }
+    <div class="suite-actions">
+        <button type="button" data-testid="quirk-add" disabled="@(string.IsNullOrWhiteSpace(_name) || (Creation.QuirksRolled && _points is null or < 0 or > 100))" @onclick="AddAsync">Apuntar</button>
+    </div>
+</fieldset>
+
+@if (Creation.Quirks.Count > 0)
+{
+    <ul class="suite-components">
+        @for (var i = 0; i < Creation.Quirks.Count; i++)
+        {
+            var index = i;
+            var quirk = Creation.Quirks[index];
+            <li data-testid="quirk">
+                <span class="component-name">@quirk.Name</span>
+                <span>@(quirk.Major ? "mayor" : "menor") · @Signed(CreationRules.QuirkPoints(Creation, quirk)) PC</span>
+                <button type="button" aria-label="Quitar @quirk.Name" @onclick="() => ChangeAsync(Creation with { Quirks = [.. Creation.Quirks.Where((_, other) => other != index)] })">Quitar</button>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private string _name = string.Empty;
+    private bool _major;
+    private int? _points;
+
+    private Task AddAsync()
+    {
+        var quirk = new CreationQuirk(_name.Trim(), _major, Creation.QuirksRolled ? _points ?? 0 : 0);
+        (_name, _points) = (string.Empty, null);
+        return ChangeAsync(Creation with { Quirks = [.. Creation.Quirks, quirk] });
+    }
+}

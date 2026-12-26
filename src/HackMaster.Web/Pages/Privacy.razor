@@ -19,7 +19,7 @@
 
     <h2>Sin iniciar sesión</h2>
     <p>
-        Puedes usar toda la aplicación sin cuenta. Tus fichas, tus conjuntos, tus libros de conjuros, el historial de tiradas,
+        Puedes usar toda la aplicación sin cuenta. Tus fichas, tus conjuntos, tus libros de conjuros, el personaje que tengas a medio crear, el historial de tiradas,
         el aspecto de los dados y el modo de pantalla se guardan solo en este dispositivo, en el
         almacenamiento del navegador (<code>localStorage</code> e IndexedDB). No se envían a ningún
         sitio. Para borrarlos, borra los datos de este sitio en los ajustes del navegador.
@@ -56,7 +56,7 @@
             tus conjuntos, tus libros de conjuros, el historial de tiradas con el aspecto de los dados, el modo de pantalla y la
             fecha de cada cambio. Cuando borras una ficha, un conjunto o un libro, queda una marca de borrado con su
             identificador (en los conjuntos, sacado del nombre) y la fecha, sin el contenido, para que tus
-            otros dispositivos también lo borren. Todo se guarda en Azure Cosmos DB, un servicio de
+            otros dispositivos también lo borren. Un personaje a medio crear no se lleva a la nube: se queda en el dispositivo hasta que lo terminas. Todo se guarda en Azure Cosmos DB, un servicio de
             Microsoft, en la región Centro de Suecia (Suecia). La parte de la aplicación que recibe y
             entrega esos datos (la API) funciona en la región Este de Estados Unidos 2: tus datos pasan por
             allí al sincronizarse, pero no se guardan allí. Tu correo no se guarda con tus datos: solo está en
@@ -69,6 +69,14 @@
             toda la ficha, también el equipo y las notas, y el nombre de tu cuenta, que se guarda
             con ella; nunca tu correo. No pueden cambiarla. Puedes dejar de compartirla cuando quieras;
             también deja de verse si la borras o si borras tu cuenta, pero no si solo se quita tu invitación.
+        </li>
+        <li>
+            <strong>Crónica.</strong> Si escribes en la <a href="cronica">crónica del grupo</a>, todas las cuentas invitadas ven tus
+            entradas, sus imágenes y sus archivos de Excel, con el nombre de tu cuenta; nunca tu correo. Se guardan
+            en la misma base de datos, junto al identificador de tu cuenta y las fechas. Solo tú puedes cambiarlas; borrarlas,
+            tú y el administrador. Las imágenes se reducen y pierden sus datos ocultos antes de enviarse, pero un Excel se guarda tal cual,
+            también con el autor que lleve escrito dentro. Quien las haya visto o descargado puede conservar una copia. Si solo se quita
+            tu invitación, tus entradas se quedan.
         </li>
         <li>
             <strong>Sugerencias.</strong> Si envías una desde <a href="sugerencias">Sugerencias</a>, se guardan el
@@ -86,14 +94,14 @@
         </li>
         <li>
             <strong>En el dispositivo.</strong> Mientras la pestaña está abierta, el navegador guarda tu
-            sesión (<code>sessionStorage</code>). También se guarda una copia de tus datos para cada
+            sesión (<code>sessionStorage</code>). También se guarda una copia de tus datos y de los textos de la crónica para cada
             cuenta, para que la aplicación funcione sin conexión. Cerrar sesión no la borra; la aplicación
             no se la muestra a quien use el dispositivo después con otra cuenta o sin sesión, pero no está
             cifrada. El modo de pantalla es del dispositivo, no de cada cuenta.
         </li>
         <li>
             <strong>Quién puede verlos.</strong> A través de la aplicación, solo tu cuenta puede cambiar tus
-            datos, y solo ella puede leerlos, salvo las fichas que compartas; el servicio lo comprueba en cada
+            datos, y solo ella puede leerlos, salvo las fichas que compartas y lo que escribas en la crónica; el servicio lo comprueba en cada
             petición. Las conexiones van cifradas
             (HTTPS). El administrador gestiona Azure y Microsoft Entra, así que técnicamente puede ver la
             base de datos, la lista de cuentas y los registros de inicio de sesión de Microsoft Entra.
@@ -105,11 +113,12 @@
     <ul>
         <li>
             <strong>Descargar mis datos</strong> te da un archivo con tus fichas, conjuntos, libros de conjuros, historial y
-            modo de pantalla guardados en la cuenta (sin las marcas de borrado).
+            modo de pantalla guardados en la cuenta (sin las marcas de borrado), y con tus entradas de la crónica. Las imágenes y los
+            Excel de la crónica se descargan desde ella.
         </li>
         <li>
             <strong>Borrar mi cuenta</strong> (hay que escribir BORRAR para confirmarlo) borra de la nube
-            todo lo guardado en tu cuenta, también las marcas de borrado. Las copias de tus dispositivos
+            todo lo guardado en tu cuenta, también las marcas de borrado, y tus entradas de la crónica con sus adjuntos. Las copias de tus dispositivos
             se quedan. Si tienes la sesión abierta en otro dispositivo, ciérrala allí antes: si no, lo que
             cambies en él puede volver a subirse a la nube.
         </li>
@@ -125,7 +134,7 @@
     <ul>
         <li>No hay publicidad.</li>
         <li>No hay analítica ni seguimiento, y la aplicación no usa cookies propias.</li>
-        <li>No vende tus datos. Las fichas solo las ve el máster si tú las compartes, y una sugerencia solo sale si tú la envías.</li>
+        <li>No vende tus datos. Las fichas solo las ve el máster si tú las compartes, la crónica solo la ven las cuentas invitadas, y una sugerencia solo sale si tú la envías.</li>
     </ul>
 
     <h2>Servicios de terceros</h2>

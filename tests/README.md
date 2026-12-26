@@ -117,12 +117,17 @@ Ficha avanzada (F020):
 - `AdvancedSheetPagesTests` (bUnit): escribir, filas, aviso al salir, qué apartados se imprimen y que en papel sale todo lo escrito.
 - `E2E/AdvancedSheetTests`: recargar y exportar, desbordamiento con todo abierto y el papel: A4, negro sobre blanco, letra de
   8 pt o más, huecos para escribir y nada cortado. Con `HACKMASTER_PDF` guarda el PDF en esa ruta para mirarlo.
+- Hoja básica (F012): `BasicSheetTests` (bUnit), cada dato en su hueco y las filas de más; en `E2E/AdvancedSheetTests`, dos páginas A4
+  con una ficha vacía y con una llena.
 
 Magia (F009 y F023, antes «Grimorio»):
 
 - `SpellQueryTests` (dominio): búsqueda sin acentos ni mayúsculas y filtros de clase, nivel y escuela.
 - `SpellImportTests` (importador): la hoja `Hackconjuros.xlsx`, campos pendientes con «?», errores y
   la orden `DataImport conjuros`.
+- `CreationImportTests` (importador): la hoja `Hackpersonajes.xlsx` (razas, clases, talentos y dudas) y la orden `DataImport personajes`.
+- `CreationDataTests`, `CreationAbilityTests`, `CreationChoiceTests`, `CreationPointsTests` y `CreationFinishTests` (dominio): datos y reglas
+  para crear un personaje (F010). `CharacterCreatorTests` y `E2E/CreatorTests`: el asistente, en bUnit y en el navegador.
 - `GrimoirePagesTests` (bUnit) y `E2E/GrimoireTests`: lista, filtros en la dirección, direcciones antiguas de `/grimorio`,
   ficha, reglas y desbordamiento.
 
@@ -191,6 +196,8 @@ Cuentas y sincronización (F006):
 
 - `Sync/*Tests` (dominio): claves por cuenta, cola de cambios pendientes y reglas de fusión (gana el
   cambio más reciente; en empate, la nube).
+- `ChronicleTests` (F025), en tres sitios: límites y tipos de archivo (dominio), permisos y adjuntos (API, casi todas con el emulador)
+  y escribir una entrada sin desbordamiento (`E2E`, con la API simulada). El recorrido con dos cuentas está en `AccountJourneyTests`.
 - `HackMaster.Api.Tests`: validación del token con una clave de prueba, CORS y, contra el emulador de
   Cosmos DB, datos, aislamiento entre cuentas, invitaciones, exportar y borrar. Las pruebas del
   emulador se saltan si no está. Para ejecutarlas:

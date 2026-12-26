@@ -52,6 +52,91 @@ public class AccountSyncTests
 
     private async Task<SyncState> StateAsync() => SyncState.Read(await _browser.GetAsync("hackmaster.sync")).Value!;
 
+    private static ChronicleEntry Entry(string title = "La cripta") => new(new string('a', 32), title, new DateOnly(2026, 12, 20), null, "Texto", []);
+
+    [Fact]
+    public async Task The_Chronicle_Is_Read_Again_Without_Connection_By_The_Same_Account__F025_EdgeCases()
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        Assert.Null((_api.Offline = true, await sync.ListChronicleAsync()).Item2);
+        _api.Offline = false;
+        _api.Chronicle.Add(new System.Text.Json.Nodes.JsonObject
+        {
+            ["id"] = Entry().Id,
+            ["author"] = "Bo",
+            ["mine"] = false,
+            ["createdAt"] = "2026-12-20T10:00:00+00:00",
+            ["etag"] = "e1",
+            ["schemaVersion"] = 1,
+            ["payload"] = Entry().Write(),
+        });
+
+        var online = await sync.ListChronicleAsync();
+        _api.Offline = true;
+        var offline = await sync.ListChronicleAsync();
+
+        Assert.Equal((false, "Bo", "e1", "La cripta"), (online!.FromDevice, online.Items[0].Author, online.Items[0].ETag, online.Items[0].Entry!.Title));
+        Assert.True(offline!.FromDevice);
+        Assert.Equal("La cripta", Assert.Single(offline.Items).Entry!.Title);
+        // La copia es de esta cuenta, no del dispositivo.
+        Assert.NotNull((await _indexed.GetDeviceAsync(AccountKeys.For("hackmaster.chronicle", "cuenta-a"))).Value);
+        Assert.Null((await _indexed.GetDeviceAsync("hackmaster.chronicle")).Value);
+    }
+
+    [Theory]
+    [InlineData(System.Net.HttpStatusCode.Unauthorized, true)]
+    [InlineData(System.Net.HttpStatusCode.NotFound, true)]
+    [InlineData(System.Net.HttpStatusCode.ServiceUnavailable, true)]
+    [InlineData(System.Net.HttpStatusCode.Forbidden, false)]
+    public async Task The_Copy_Is_Kept_Unless_The_Invitation_Is_Gone__F025_FR001(System.Net.HttpStatusCode answer, bool kept)
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        await sync.ListChronicleAsync();
+
+        _api.ChronicleAnswer = answer;
+        Assert.Equal(kept, await sync.ListChronicleAsync() is { FromDevice: true });
+
+        _api.Offline = true;
+        Assert.Equal(kept, await sync.ListChronicleAsync() is not null);
+    }
+
+    [Theory]
+    [InlineData(null, "If-None-Match", "*")]
+    [InlineData("\"e1\"", "If-Match", "\"e1\"")]
+    public async Task Saving_An_Entry_Says_What_It_Is_Based_On__F025_FR007(string? etag, string header, string value)
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+
+        Assert.Null(await sync.SaveChronicleAsync(Entry(), etag));
+
+        var request = _api.Requests[^1];
+        Assert.Equal("/api/chronicle/" + Entry().Id, request.RequestUri!.AbsolutePath);
+        Assert.Equal(value, request.Headers.GetValues(header).Single());
+        Assert.Contains("\"schemaVersion\":1", _api.Bodies[^1], StringComparison.Ordinal);
+
+        _api.ChronicleAnswer = System.Net.HttpStatusCode.Conflict;
+        Assert.Contains("desde otro sitio", await sync.SaveChronicleAsync(Entry(), etag), StringComparison.Ordinal);
+        _api.Offline = true;
+        Assert.Contains("conexión", await sync.SaveChronicleAsync(Entry(), etag), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Files_Go_Up_And_Down_As_They_Are__F025_US2_SC003()
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        _api.ChronicleAnswer = System.Net.HttpStatusCode.NoContent;
+
+        Assert.Null(await sync.UploadChronicleFileAsync("f1", new ChronicleUpload(Entry().Id, "tesoro.xlsx", [0x50, 0x4B, 3, 4])));
+
+        Assert.Contains("\"content\":\"UEsDBA==\"", _api.Bodies[^1], StringComparison.Ordinal);
+        Assert.Equal([0x50, 0x4B, 3, 4], await sync.ReadChronicleFileAsync("f1"));
+        Assert.Null(await sync.DeleteChronicleAsync(Entry().Id));
+    }
+
     [Fact]
     public async Task Without_Configuration_There_Is_No_Session__F006_FR012()
     {
@@ -857,6 +942,67 @@ public class AccountSyncTests
         state = await StateAsync();
         Assert.True(state.SheetsRead);
         Assert.Empty(state.Pending);
+    }
+
+    [Theory]
+    [InlineData(-5, "En la nube")]
+    [InlineData(5, "Solo aquí")]
+    public async Task After_Updating_The_App_The_Suites_Of_A_Sheet_Are_Recovered__F011_FR005(int minutes, string expected)
+    {
+        var suite = new CharacterSkill("acrobata", "Acróbata", 40)
+        {
+            Suite = new(ElementKind.Suite, false, [Ability.DES], "d6", 6, ["Todas"], [new(ElementKind.Skill, "saltar", "Saltar")]),
+        };
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        SeedSheet(Pj("c1", "En la nube") with { Skills = [suite] });
+        await sync.SyncNowAsync();
+        sync.Dispose();
+        // La versión anterior ya conocía lo avanzado, pero no los conjuntos.
+        await _browser.SetAsync("hackmaster.sync", SyncState.Write(await StateAsync() with { SheetSuitesRead = false }));
+        await _indexed.SetAsync(LocalDocs.CharactersKey, StoredData.Write(CharactersFile.Empty with { Characters = [Pj("c1", "Solo aquí", At.AddMinutes(minutes))] }));
+
+        var updated = NewSync();
+        await updated.InitializeAsync();
+        await updated.WhenIdleAsync();
+
+        await _characters.LoadAsync();
+        Assert.Equal((expected, suite), (_characters.Find("c1")!.Name, Assert.Single(_characters.Find("c1")!.Skills)));
+        Assert.Equal((expected, suite), (Uploaded("c1").Name, Assert.Single(Uploaded("c1").Skills)));
+        Assert.True((await StateAsync()).SheetSuitesRead);
+        Assert.Empty((await StateAsync()).Pending);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_Suite_Added_Before_Reading_The_Cloud_Is_Stored_In_The_Format_That_Has_It__F011_FR005(bool inCloud)
+    {
+        var suite = new CharacterSkill("acrobata", "Acróbata", 40)
+        {
+            Suite = new(ElementKind.Suite, false, [Ability.DES], "d6", 6, ["Todas"], [new(ElementKind.Skill, "saltar", "Saltar")]),
+        };
+        var first = NewSync();
+        await first.InitializeAsync();
+        await first.WhenIdleAsync();
+        first.Dispose();
+        if (inCloud)
+        {
+            SeedSheet(Pj("c1", "En la nube") with { Advanced = Advanced });
+        }
+
+        // El estado estropeado deja todo lo de aquí pendiente sin saber qué hay en la nube.
+        await _browser.SetAsync("hackmaster.sync", "roto");
+        await _indexed.SetAsync(LocalDocs.CharactersKey, StoredData.Write(CharactersFile.Empty with { Characters = [Pj("c1", "Aquí", At.AddMinutes(5)) with { Skills = [suite] }] }));
+
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        await sync.WhenIdleAsync();
+
+        Assert.Equal(StoredData.CharactersVersion, _api.Docs["character:c1"]["schemaVersion"]!.GetValue<int>());
+        Assert.Equal(suite, Assert.Single(Uploaded("c1").Skills));
+        Assert.Equal(inCloud ? Advanced : null, Uploaded("c1").Advanced);
+        Assert.Empty((await StateAsync()).Pending);
     }
 
     [Theory]

@@ -260,15 +260,42 @@ public static class LocalDocs
     /// <summary>Primer formato de las fichas con apartados avanzados (F020).</summary>
     private const int AdvancedVersion = 4;
 
+    /// <summary>Primer formato de las fichas con conjuntos de habilidades (F011).</summary>
+    private const int SheetSuitesVersion = 5;
+
     /// <summary>
-    /// El documento que se queda, con los apartados avanzados del otro si viene de un formato que no los
-    /// conocía (F020, FR-009); si no, el mismo documento.
+    /// El documento que se queda, con los apartados avanzados (F020, FR-009) y los conjuntos (F011, FR-005) del otro
+    /// si viene de un formato que no los conocía; si no, el mismo documento.
     /// </summary>
-    public static SyncDoc KeepAdvanced(SyncDoc winner, SyncDoc other) =>
-        winner.SchemaVersion < AdvancedVersion && other.SchemaVersion >= AdvancedVersion
-        && ReadCharacter(winner) is { } mine && ReadCharacter(other) is { } theirs
-            ? winner with { SchemaVersion = StoredData.CharactersVersion, Payload = Serialize(mine with { Advanced = theirs.Advanced }) }
-            : winner;
+    public static SyncDoc KeepAdvanced(SyncDoc winner, SyncDoc other)
+    {
+        if (winner.SchemaVersion >= StoredData.CharactersVersion || other.SchemaVersion < AdvancedVersion || other.SchemaVersion <= winner.SchemaVersion
+            || ReadCharacter(winner) is not { } mine || ReadCharacter(other) is not { } theirs)
+        {
+            return winner;
+        }
+
+        var kept = winner.SchemaVersion < AdvancedVersion ? mine with { Advanced = theirs.Advanced } : mine;
+        kept = WithSuitesOf(kept, theirs);
+        return winner with { SchemaVersion = HasSuites(kept) ? SheetSuitesVersion : other.SchemaVersion, Payload = Serialize(kept) };
+    }
+
+    private static bool HasSuites(Character character) => character.Skills.Any(skill => skill.Suite is not null);
+
+    /// <summary>
+    /// El documento como se manda a la nube: una ficha con conjuntos va siempre en el formato que los tiene, porque
+    /// una aplicación sin actualizar aceptaría uno anterior y los borraría (F011, FR-005). En la cola puede ir como
+    /// anterior (<see cref="UnawareOfNewer"/>) hasta que se lee la nube.
+    /// </summary>
+    public static SyncDoc ToSend(SyncDoc doc) =>
+        doc.SchemaVersion < SheetSuitesVersion && ReadCharacter(doc) is { } character && HasSuites(character) ? doc with { SchemaVersion = SheetSuitesVersion } : doc;
+
+    /// <summary>La ficha con los conjuntos de la otra que le falten, al final de sus habilidades.</summary>
+    private static Character WithSuitesOf(Character character, Character other)
+    {
+        var missing = other.Skills.Where(theirs => theirs.Suite is not null && !character.Skills.Any(mine => mine.IsSame(theirs.Kind, theirs.Slug))).ToList();
+        return missing.Count == 0 ? character : character with { Skills = [.. character.Skills, .. missing] };
+    }
 
     /// <summary>
     /// Una ficha de la nube que una versión anterior no supo leer aunque apuntara que la conocía: se queda la más
@@ -292,6 +319,7 @@ public static class LocalDocs
             Advanced = local.Advanced ?? theirs.Advanced,
             SharedWithMaster = local.SharedWithMaster || (restoreSharing && theirs.SharedWithMaster),
         };
+        merged = WithSuitesOf(merged, theirs);
         if (local.HasSameData(theirs))
         {
             return null;
@@ -303,11 +331,22 @@ public static class LocalDocs
     }
 
     /// <summary>
-    /// Un cambio hecho antes de releer la nube con esta versión: si no lleva apartados avanzados, no se sabe
-    /// si la nube los tiene, así que se manda como del formato anterior, que nunca los borra (F020, FR-009).
+    /// Un cambio hecho antes de releer la nube con esta versión: si no lleva apartados avanzados o conjuntos, no se
+    /// sabe si la nube los tiene, así que se manda como del formato anterior a ellos, que nunca los borra (F020,
+    /// FR-009; F011, FR-005).
     /// </summary>
-    public static SyncDoc UnawareOfAdvanced(SyncDoc doc) =>
-        doc.SchemaVersion >= AdvancedVersion && ReadCharacter(doc) is { Advanced: null } ? doc with { SchemaVersion = AdvancedVersion - 1 } : doc;
+    /// <param name="advancedRead">Ya se leyó la nube con una versión que conocía los apartados avanzados.</param>
+    public static SyncDoc UnawareOfNewer(SyncDoc doc, bool advancedRead)
+    {
+        if (doc.SchemaVersion < AdvancedVersion || ReadCharacter(doc) is not { } character)
+        {
+            return doc;
+        }
+
+        return character.Advanced is null && !advancedRead ? doc with { SchemaVersion = AdvancedVersion - 1 }
+            : doc.SchemaVersion >= SheetSuitesVersion && !HasSuites(character) ? doc with { SchemaVersion = SheetSuitesVersion - 1 }
+            : doc;
+    }
 
     /// <summary>Un elemento suelto dentro de un archivo de su versión, para leerlo y migrarlo como siempre.</summary>
     private static string Wrap(SyncDoc doc, string listName)
