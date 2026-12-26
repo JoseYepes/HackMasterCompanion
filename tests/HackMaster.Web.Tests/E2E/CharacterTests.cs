@@ -1,3 +1,4 @@
+using HackMaster.Domain;
 using Microsoft.Playwright;
 
 namespace HackMaster.Web.Tests.E2E;
@@ -9,6 +10,14 @@ namespace HackMaster.Web.Tests.E2E;
 [Trait("Category", "E2E")]
 public sealed class CharacterTests(BrowserFixture browser) : IClassFixture<BrowserFixture>
 {
+    private static async Task ShotAsync(IPage page, string name)
+    {
+        if (Environment.GetEnvironmentVariable("HACKMASTER_E2E_SHOTS") is { Length: > 0 } folder)
+        {
+            await page.ScreenshotAsync(new() { Path = Path.Combine(folder, $"{name}.png") });
+        }
+    }
+
     /// <summary>Crea una ficha con varios campos y una habilidad desde el editor y la guarda.</summary>
     private static async Task CreateAsync(IPage page, string name)
     {
@@ -140,6 +149,66 @@ public sealed class CharacterTests(BrowserFixture browser) : IClassFixture<Brows
         await page.Locator("[data-testid=character-row]").First.WaitForAsync();
         await BrowserFixture.GoToAsync(page, "dados");
         await Assertions.Expect(page.Locator(".history-formula").First).ToContainTextAsync("1d100-10");
+    }
+
+    [E2EFact]
+    public async Task With_Forty_Skills_And_Suites_Any_Is_Found_And_Rolled_Without_Overflow__F011_SC001_SC003()
+    {
+        var data = GameData.LoadEmbedded();
+        var skills = data.Skills.Where(skill => skill.Abilities.Count > 0).Take(38).Select(skill => new CharacterSkill(skill.Slug, skill.Name));
+        var suites = new[] { data.FindSuite(SuiteKind.Custom, "acrobata")!, data.FindSuite(SuiteKind.Custom, "superviviente")! }
+            .Select(suite => new CharacterSkill(suite.Slug, suite.Name) { Suite = SheetSuite.From(suite, own: false, data.FindSuite) });
+        var hero = new Character
+        {
+            Id = "cuarenta",
+            Name = "Cuarenta",
+            Abilities = Enum.GetValues<Ability>().Aggregate(CharacterAbilities.Empty, (all, ability) => all.With(ability, new AbilityScore(14))),
+            Skills = [.. skills, .. suites],
+            CreatedAt = DateTimeOffset.UnixEpoch,
+            UpdatedAt = DateTimeOffset.UnixEpoch,
+        };
+        var file = Path.Combine(Path.GetTempPath(), $"cuarenta-{Guid.NewGuid():N}.hackmaster.json");
+        await File.WriteAllTextAsync(file, StoredData.WriteCharacterFile(hero));
+        try
+        {
+            foreach (var viewport in Viewports.All)
+            {
+                var page = await browser.NewPageAsync(viewport);
+                await BrowserFixture.GoToAsync(page, "fichas");
+                await page.Locator("[data-testid=character-import]").SetInputFilesAsync(file);
+                await page.Locator("[data-testid=character-row] a").First.ClickAsync();
+                await Assertions.Expect(page.Locator("[data-testid=character-skill]")).ToHaveCountAsync(40);
+                await AssertFitsAsync(page, "la lista entera");
+                await page.Locator("[data-testid=character-skill]").First.ScrollIntoViewIfNeededAsync();
+                await ShotAsync(page, $"f011-lista-{viewport.Width}");
+
+                await page.Locator("[data-testid=character-skill-filter]").FillAsync("acrobata");
+                var suite = page.Locator("[data-testid=character-skill]");
+                await Assertions.Expect(suite).ToHaveCountAsync(1);
+                // El filtro y el botón caben juntos en la pantalla: no hay que desplazar la lista (SC-001).
+                var filter = await page.Locator("[data-testid=character-skill-filter]").BoundingBoxAsync();
+                var roll = await suite.Locator("[data-testid=character-skill-check]").BoundingBoxAsync();
+                Assert.True(roll!.Y + roll.Height - filter!.Y <= viewport.Height, "Entre el filtro y el botón de tirar hay más de una pantalla.");
+
+                await suite.Locator("[data-testid=character-suite-parts] summary").ClickAsync();
+                await suite.Locator("[data-testid=character-suite-part-check]").First.ClickAsync();
+                await Assertions.Expect(suite.Locator("[data-testid=character-suite-part-result]")).ToContainTextAsync("d100:");
+                await suite.Locator("[data-testid=character-skill-check]").ClickAsync();
+                await Assertions.Expect(suite.Locator("[data-testid=character-skill-check-result]")).ToContainTextAsync("d100:");
+                await AssertFitsAsync(page, "un conjunto desplegado");
+                await ShotAsync(page, $"f011-conjunto-{viewport.Width}");
+            }
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+
+        static async Task AssertFitsAsync(IPage page, string what)
+        {
+            var widths = await page.EvaluateAsync<int[]>("() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]");
+            Assert.True(widths[0] <= widths[1], $"Con {what} el contenido mide {widths[0]} px y la pantalla {widths[1]} px.");
+        }
     }
 
     [E2EFact]

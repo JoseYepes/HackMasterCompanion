@@ -34,6 +34,7 @@ public class RolePagesTests : BunitContext
         Services.AddSingleton(_characters);
         Services.AddSingleton(new BrowserStore(JSInterop.JSRuntime));
         Services.AddSingleton<PlayerSuites>();
+        Services.AddSingleton<PlayerSuites>();
         Services.AddSingleton<IRandom>(new SystemRandom());
     }
 

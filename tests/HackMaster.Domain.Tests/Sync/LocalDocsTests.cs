@@ -148,6 +148,52 @@ public class LocalDocsTests
         Assert.Null(LocalDocs.KeyForKind("otro"));
     }
 
+    // F011: no perder los conjuntos por culpa de una aplicación sin actualizar (FR-005).
+    private static readonly CharacterSkill Suited = new("acrobata", "Acróbata", 40)
+    {
+        Suite = new(ElementKind.Suite, true, [Ability.DES], "d6", 6, ["Todas"], [new(ElementKind.Skill, "saltar", "Saltar")]),
+    };
+
+    private static readonly CharacterSkill Jump = new("saltar", "Saltar", 30);
+
+    [Fact]
+    public void A_Doc_Of_Format_4_Takes_The_Suites_Of_The_Newer_And_Nothing_Else__F011_FR005()
+    {
+        var old = PjDoc(Pj("c1", "Vieja") with { Skills = [Jump] }, 4, "e1");
+
+        var kept = LocalDocs.KeepAdvanced(old, PjDoc(Pj("c1", "Nueva") with { Skills = [Suited, new("nadar", "Nadar")], Advanced = Advanced }, 5, "e2"));
+
+        var character = LocalDocs.ReadCharacter(kept)!;
+        Assert.Equal((5, "e1", "Vieja"), (kept.SchemaVersion, kept.ETag, character.Name));
+        Assert.Equal([Jump, Suited], character.Skills);
+        Assert.Null(character.Advanced);
+        var emptied = PjDoc(Pj("c1", "Sin conjuntos"), 5);
+        Assert.Same(emptied, LocalDocs.KeepAdvanced(emptied, PjDoc(Pj("c1", "Nueva") with { Skills = [Suited] }, 5)));
+    }
+
+    [Fact]
+    public void Restoring_Keeps_The_Newest_Data_With_The_Suites__F011_FR005()
+    {
+        var cloud = PjDoc(Pj("c1", "Nube", T0.AddMinutes(5)) with { Skills = [Suited] }, 5, "e2");
+
+        var local = LocalDocs.RestoreAdvanced(cloud, Characters(Pj("c1", "Después", T0.AddMinutes(9)) with { Skills = [Jump] }), restoreSharing: false)!;
+
+        Assert.Equal([Jump, Suited], LocalDocs.ReadCharacter(local)!.Skills);
+    }
+
+    [Fact]
+    public void A_Change_Made_Before_Reading_The_Cloud_Does_Not_Claim_To_Know_The_Suites__F011_FR005()
+    {
+        var plain = PjDoc(Pj("c1", "Ana"), 5);
+        var advanced = PjDoc(Pj("c1", "Ana") with { Advanced = Advanced }, 5);
+        var suited = PjDoc(Pj("c1", "Ana") with { Skills = [Suited], Advanced = Advanced }, 5);
+
+        Assert.Equal(3, LocalDocs.UnawareOfNewer(plain, advancedRead: false).SchemaVersion);
+        Assert.Equal(4, LocalDocs.UnawareOfNewer(plain, advancedRead: true).SchemaVersion);
+        Assert.Equal(4, LocalDocs.UnawareOfNewer(advanced, advancedRead: false).SchemaVersion);
+        Assert.Same(suited, LocalDocs.UnawareOfNewer(suited, advancedRead: false));
+    }
+
     // F020: no perder los apartados avanzados por culpa de una aplicación sin actualizar (FR-009).
     private static readonly AdvancedSheet Advanced = AdvancedSheetTests.Sample();
 
@@ -221,8 +267,8 @@ public class LocalDocsTests
         var advanced = PjDoc(Pj("c1", "Ana") with { Advanced = Advanced }, 4);
         var theme = new SyncDoc("theme:main", SyncKinds.Theme, 1, Now, false, "{}");
 
-        Assert.Equal(plain with { SchemaVersion = 3 }, LocalDocs.UnawareOfAdvanced(plain));
-        Assert.Same(advanced, LocalDocs.UnawareOfAdvanced(advanced));
-        Assert.Same(theme, LocalDocs.UnawareOfAdvanced(theme));
+        Assert.Equal(plain with { SchemaVersion = 3 }, LocalDocs.UnawareOfNewer(plain, advancedRead: false));
+        Assert.Same(advanced, LocalDocs.UnawareOfNewer(advanced, advancedRead: false));
+        Assert.Same(theme, LocalDocs.UnawareOfNewer(theme, advancedRead: false));
     }
 }

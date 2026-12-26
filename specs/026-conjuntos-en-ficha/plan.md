@@ -2,10 +2,10 @@
 
 **Branch**: `026-conjuntos-en-ficha` | **Date**: 2026-12-26 | **Spec**: [spec.md](spec.md) | [research.md](research.md) | [data-model.md](data-model.md)
 
-- **Dominio**: `SheetSuite` y `SheetSuites` (crear la copia, aplanar componentes, mejor maestría); `CharacterSkill.Suite`; formato 5 en `StoredData`;
+- **Dominio**: `SheetSuite` (crear la copia, aplanar componentes) y `SheetMastery` (mejor maestría); `CharacterSkill.Suite`; formato 5 en `StoredData`;
   `LocalDocs` conserva los conjuntos al fusionar con un formato anterior; `CreationRules` cuenta, avisa y termina con conjuntos.
-- **Web**: `SheetSkills` resuelve cada línea con los datos vigentes o con la copia. La fila de una habilidad pasa a un componente propio
-  (`CharacterSkillRow`) con su estado, y la lista a `CharacterSkillList` (buscar, filtrar, ordenar). Cambian la impresión, la ficha avanzada, las
+- **Web**: `SheetSkill` resuelve cada línea con los datos vigentes o con la copia. La lista del editor pasa a un componente propio,
+  `CharacterSkillList` (buscar, filtrar, ordenar, tirar y mejorar). Cambian la impresión, la ficha avanzada, las
   fichas compartidas y el paso de compras.
 - **API**: sin código nuevo; toma la versión de `SyncKinds`. **Azure, paquetes y `data/`**: nada.
 

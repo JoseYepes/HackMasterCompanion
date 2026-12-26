@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace HackMaster.Domain;
 
 /// <summary>Sexo del personaje: cambia los límites de las razas (tabla 2A, MJ p. 23).</summary>
@@ -19,8 +21,20 @@ public sealed record CreationEntry(int Step, string Text, int Points = 0, int Ho
 /// <summary>Peculiaridad o defecto. Los PC solo cuentan si salió en la tabla; elegido, los da la regla (MJ p. 75).</summary>
 public sealed record CreationQuirk(string Name, bool Major, int Points = 0);
 
-/// <summary>Habilidad comprada: una tirada por cada vez que se paga; nula si está pagada y sin tirar.</summary>
-public sealed record CreationSkill(string Slug, string Name, IReadOnlyList<SkillImprovement?> Rolls);
+/// <summary>Habilidad o conjunto comprado: una tirada por cada vez que se paga; nula si está pagada y sin tirar.</summary>
+public sealed record CreationSkill(string Slug, string Name, IReadOnlyList<SkillImprovement?> Rolls)
+{
+    /// <summary>Lo que contiene, si es un conjunto (F011); nulo si es una habilidad.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SheetSuite? Suite { get; init; }
+
+    [JsonIgnore]
+    public ElementKind Kind => Suite?.Kind ?? ElementKind.Skill;
+
+    /// <summary>Distingue una habilidad de un conjunto con el mismo nombre.</summary>
+    [JsonIgnore]
+    public string Key => Suite is null ? Slug : $"{Suite.Kind}:{Slug}";
+}
 
 /// <summary>
 /// Personaje a medio crear (F010): solo lo que decide el jugador. Características, PC, Honor y avisos los

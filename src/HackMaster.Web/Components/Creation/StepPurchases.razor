@@ -1,39 +1,47 @@
 @inherits CreationStep
 @inject GameData Data
+@inject PlayerSuites PlayerSuites
 <h3>Habilidades (@Creation.Skills.Count)</h3>
 <div class="search">
-    <label for="creation-skill-search">Buscar una habilidad</label>
+    <label for="creation-skill-search">Buscar una habilidad o un conjunto</label>
     <input id="creation-skill-search" type="search" autocomplete="off" data-testid="creation-skill-search" value="@_search" @oninput="args => _search = args.Value?.ToString() ?? string.Empty" />
 </div>
-@if (OtherClasses.Count > 0)
-{
-    <p class="section-note" role="status" data-testid="creation-skill-other-class">No son para su clase: @string.Join(", ", OtherClasses.Take(5).Select(skill => $"{skill.Name} ({string.Join(", ", skill.Classes)})"))@(OtherClasses.Count > 5 ? "…" : ".")</p>
+@{
+    var found = Found;
 }
-@if (Found.Count > 0)
+@if (found.Count > 0)
 {
     <ul class="suite-results">
-        @foreach (var skill in Found.Take(MaxResults))
+        @foreach (var item in found.Take(MaxResults))
         {
-            <li data-testid="creation-skill-result" @key="skill.Slug">
+            <li data-testid="creation-skill-result" @key="item.Bought.Key">
                 <span>
-                    @skill.Name · @CostText(skill)
-                    @if (CreationRules.CheckPrerequisite(skill, Bought) != PrerequisiteStatus.Met)
+                    @item.Bought.Name @if (item.Bought.Suite is { } suite) { <span class="result-kind">(@(suite.Kind == ElementKind.OfficialSuite ? "conjunto oficial" : "conjunto"))</span> } · @CostText(item.Bought)
+                    @if (item.Bought.Suite is { Components.Count: > 0 } parts)
                     {
-                        <span class="skill-breakdown">Requisito: <PrerequisiteView Prerequisite="skill.Prerequisite" /></span>
+                        <span class="skill-breakdown">@string.Join(", ", parts.Components.Select(part => part.Name))</span>
+                    }
+                    @if (item.Skill is { } skill && CreationRules.CheckPrerequisite(skill, Owned) is var status && status != PrerequisiteStatus.Met)
+                    {
+                        <span class="skill-breakdown">Requisito: <PrerequisiteView Prerequisite="skill.Prerequisite" />@(status == PrerequisiteStatus.Missing ? ". No lo tiene: hará falta permiso del máster." : null)</span>
+                    }
+                    @if (!item.IsForClass)
+                    {
+                        <span class="skill-breakdown" data-testid="creation-skill-other-class">@(item.Classes.Count == 0 ? "No consta qué clases pueden aprenderlo" : $"No es para su clase ({string.Join(", ", item.Classes)})"): hará falta permiso del máster.</span>
                     }
                 </span>
-                <button type="button" aria-label="Comprar @skill.Name" disabled="@(!CanPay(skill) || CreationRules.CheckPrerequisite(skill, Bought) == PrerequisiteStatus.Missing)" @onclick="() => BuyAsync(skill)">Comprar</button>
+                <button type="button" aria-label="Comprar @item.Bought.Name" disabled="@(!CanPay(item.Bought))" @onclick="() => BuyAsync(item.Bought)">Comprar</button>
             </li>
         }
     </ul>
-    @if (Found.Count > MaxResults)
+    @if (found.Count > MaxResults)
     {
-        <p class="section-note">Hay @(Found.Count - MaxResults) más: escribe algo más del nombre.</p>
+        <p class="section-note">Hay @(found.Count - MaxResults) más: escribe algo más del nombre.</p>
     }
 }
-else if (!string.IsNullOrWhiteSpace(_search) && OtherClasses.Count == 0)
+else if (!string.IsNullOrWhiteSpace(_search))
 {
-    <p class="section-note" role="status">Ninguna habilidad sin comprar cumple la búsqueda.</p>
+    <p class="section-note" role="status">Ninguna habilidad ni conjunto sin comprar cumple la búsqueda.</p>
 }
 
 @if (Creation.Skills.Count > 0)
@@ -41,9 +49,11 @@ else if (!string.IsNullOrWhiteSpace(_search) && OtherClasses.Count == 0)
     <ul class="suite-components creation-skills">
         @foreach (var bought in Creation.Skills)
         {
-            var skill = Data.FindSkill(bought.Slug);
+            var skill = bought.Suite is null ? Data.FindSkill(bought.Slug) : null;
+            var hasMastery = bought.Suite is not null || (skill is not null && !CreationRules.HasNoMastery(skill));
+            var die = bought.Suite is { } own ? own.MasteryDie : skill?.MasteryDie;
             var mastery = Rules.Mastery(bought, Result);
-            <li data-testid="creation-skill" @key="bought.Slug">
+            <li data-testid="creation-skill" @key="bought.Key">
                 <span class="component-name">
                     @if (skill is not null)
                     {
@@ -53,30 +63,34 @@ else if (!string.IsNullOrWhiteSpace(_search) && OtherClasses.Count == 0)
                     {
                         @bought.Name
                     }
+                    @if (bought.Suite is { } suite)
+                    {
+                        <span class="result-kind"> (conjunto@(suite.Components.Count == 0 ? null : $": {string.Join(", ", suite.Components.Select(part => part.Name))}"))</span>
+                    }
                 </span>
                 <span class="skill-mastery" data-testid="creation-skill-mastery">@(skill is not null && CreationRules.HasNoMastery(skill) ? "sin maestría" : mastery is null ? "—" : $"{mastery} %")</span>
-                @if (skill is not null && !CreationRules.HasNoMastery(skill))
+                @if (hasMastery)
                 {
                     <span class="skill-breakdown">
-                        Dado @skill.MasteryDie y Dado de Honor @(Result.HonorDie?.ToString() ?? "—").
+                        Dado @(die ?? "de maestría sin verificar") y Dado de Honor @(Result.HonorDie?.ToString() ?? "—").
                         @string.Join(" · ", bought.Rolls.OfType<SkillImprovement>().Select(roll => $"{roll.Mastery} + {roll.Honor}"))
                     </span>
                     @if (bought.Rolls.Contains(null))
                     {
                         <span class="creation-roll">
-                            <button type="button" class="primary" aria-label="Tirar la maestría de @bought.Name" data-testid="creation-skill-roll" disabled="@(CreationRules.MasteryDieSides(skill) is null || Result.HonorDie is null)" @onclick="() => RollAsync(bought, skill)">Tirar</button>
-                            <label>o escribe el dado <input type="number" inputmode="numeric" min="1" aria-label="Dado de maestría de @bought.Name" data-testid="creation-skill-typed" @onchange="args => _typed[bought.Slug] = _typed.GetValueOrDefault(bought.Slug) with { Mastery = Number(args) }" /></label>
-                            <label>y el de Honor <input type="number" inputmode="numeric" min="1" aria-label="Dado de Honor de @bought.Name" data-testid="creation-skill-typed-honor" @onchange="args => _typed[bought.Slug] = _typed.GetValueOrDefault(bought.Slug) with { Honor = Number(args) }" /></label>
+                            <button type="button" class="primary" aria-label="Tirar la maestría de @bought.Name" data-testid="creation-skill-roll" disabled="@(CreationRules.MasteryDieSides(die) is null || Result.HonorDie is null)" @onclick="() => RollAsync(bought, die)">Tirar</button>
+                            <label>o escribe el dado <input type="number" inputmode="numeric" min="1" aria-label="Dado de maestría de @bought.Name" data-testid="creation-skill-typed" @onchange="args => _typed[bought.Key] = _typed.GetValueOrDefault(bought.Key) with { Mastery = Number(args) }" /></label>
+                            <label>y el de Honor <input type="number" inputmode="numeric" min="1" aria-label="Dado de Honor de @bought.Name" data-testid="creation-skill-typed-honor" @onchange="args => _typed[bought.Key] = _typed.GetValueOrDefault(bought.Key) with { Honor = Number(args) }" /></label>
                             <button type="button" aria-label="Apuntar los dados de @bought.Name" data-testid="creation-skill-write" @onclick="() => WriteAsync(bought)">Apuntar</button>
                         </span>
-                        @if (_unwritten == bought.Slug)
+                        @if (_unwritten == bought.Key)
                         {
                             <span class="dice-error" role="alert" data-testid="creation-skill-unwritten">Escribe los dos dados, con números de 0 a @SkillRules.MaxMastery.</span>
                         }
                     }
                     else
                     {
-                        <button type="button" aria-label="Pagar otra vez @bought.Name" data-testid="creation-skill-again" disabled="@(!CanPay(skill) || mastery >= SkillRules.MaxMastery)" @onclick="() => ReplaceAsync(bought with { Rolls = [.. bought.Rolls, null] })">Pagar otra vez (@CostText(skill))</button>
+                        <button type="button" aria-label="Pagar otra vez @bought.Name" data-testid="creation-skill-again" disabled="@(!CanPay(bought) || mastery >= SkillRules.MaxMastery)" @onclick="() => ReplaceAsync(bought with { Rolls = [.. bought.Rolls, null] })">Pagar otra vez (@CostText(bought))</button>
                     }
                 }
                 <button type="button" aria-label="Quitar @bought.Name" data-testid="creation-skill-remove" @onclick="() => RemoveAsync(bought)">Quitar</button>
@@ -121,40 +135,63 @@ else
     /// <summary>La habilidad que se quiso apuntar sin sus dos dados.</summary>
     private string? _unwritten;
 
-    private HashSet<string> Bought => [.. Creation.Skills.Select(skill => skill.Slug)];
+    /// <summary>Algo que se puede comprar; <see cref="Skill"/> es nula si es un conjunto.</summary>
+    private sealed record Offer(CreationSkill Bought, Skill? Skill, IReadOnlyList<string> Classes, bool IsForClass);
 
-    private IReadOnlyList<Skill> Found => [.. Matches.Where(skill => CreationRules.AllowsClass(skill, Result.Classes))];
+    private IReadOnlySet<string> Owned => CreationRules.OwnedSkills(Creation);
 
-    private IReadOnlyList<Skill> OtherClasses => [.. Matches.Where(skill => !CreationRules.AllowsClass(skill, Result.Classes))];
-
-    /// <summary>Las que cumplen la búsqueda y no están compradas.</summary>
-    private IReadOnlyList<Skill> Matches
+    /// <summary>Lo que cumple la búsqueda y no está comprado: primero lo de su clase, y lo demás con permiso del máster (F011, FR-008).</summary>
+    private List<Offer> Found
     {
         get
         {
             var text = TextNormalizer.Normalize(_search);
-            return text.Length == 0 ? [] : [.. Data.Skills.Where(skill => skill.SearchName.Contains(text, StringComparison.Ordinal) && !Bought.Contains(skill.Slug))];
+            if (text.Length == 0)
+            {
+                return [];
+            }
+
+            var bought = Creation.Skills.Select(item => item.Key).ToHashSet(StringComparer.Ordinal);
+            var skills = Data.Skills
+                .Where(skill => skill.SearchName.Contains(text, StringComparison.Ordinal))
+                .Select(skill => (skill.SearchName, Offer: new Offer(new CreationSkill(skill.Slug, skill.Name, [null]), skill, skill.Classes, CreationRules.AllowsClass(skill, Result.Classes))));
+            var suites = PlayerSuites.AllSuites
+                .Where(suite => suite.SearchName.Contains(text, StringComparison.Ordinal))
+                .Select(suite => (suite.SearchName, Copy: PlayerSuites.ToSheetSuite(suite), suite))
+                .Select(item => (item.SearchName, Offer: new Offer(new CreationSkill(item.suite.Slug, item.suite.Name, [null]) { Suite = item.Copy }, null, item.Copy.Classes, CreationRules.AllowsClass(item.Copy, Result.Classes))));
+            return
+            [
+                .. skills.Concat(suites)
+                    .Where(item => !bought.Contains(item.Offer.Bought.Key))
+                    .OrderBy(item => item.Offer.IsForClass ? 0 : 1)
+                    .ThenBy(item => item.SearchName, StringComparer.Ordinal)
+                    .Select(item => item.Offer),
+            ];
         }
     }
 
-    private string CostText(Skill skill) => Rules.SkillCost(skill, Result) is { } cost ? $"{cost} PC" : "coste pendiente de verificar";
+    protected override Task OnParametersSetAsync() => PlayerSuites.LoadAsync();
 
-    private bool CanPay(Skill skill) => Rules.SkillCost(skill, Result) is not { } cost || cost <= Result.PointsLeft;
+    private int? Cost(CreationSkill item) => Rules.CostOf(item, Result.Race, Result.Classes);
 
-    private Task BuyAsync(Skill skill) => ChangeAsync(Creation with { Skills = [.. Creation.Skills, new CreationSkill(skill.Slug, skill.Name, [null])] });
+    private string CostText(CreationSkill item) => Cost(item) is { } cost ? $"{cost} PC" : "coste pendiente de verificar";
 
-    private Task ReplaceAsync(CreationSkill changed) => ChangeAsync(Creation with { Skills = [.. Creation.Skills.Select(skill => skill.Slug == changed.Slug ? changed : skill)] });
+    private bool CanPay(CreationSkill item) => Cost(item) is not { } cost || cost <= Result.PointsLeft;
+
+    private Task BuyAsync(CreationSkill item) => ChangeAsync(Creation with { Skills = [.. Creation.Skills, item] });
+
+    private Task ReplaceAsync(CreationSkill changed) => ChangeAsync(Creation with { Skills = [.. Creation.Skills.Select(item => item.Key == changed.Key ? changed : item)] });
 
     private Task RemoveAsync(CreationSkill bought)
     {
         Forget(bought);
-        return ChangeAsync(Creation with { Skills = [.. Creation.Skills.Where(other => other.Slug != bought.Slug)] });
+        return ChangeAsync(Creation with { Skills = [.. Creation.Skills.Where(other => other.Key != bought.Key)] });
     }
 
     /// <summary>Olvida lo escrito y sin apuntar: los campos vuelven a salir vacíos.</summary>
     private void Forget(CreationSkill bought)
     {
-        _typed.Remove(bought.Slug);
+        _typed.Remove(bought.Key);
         _unwritten = null;
     }
 
@@ -167,15 +204,15 @@ else
         return ReplaceAsync(bought with { Rolls = rolls });
     }
 
-    private Task RollAsync(CreationSkill bought, Skill skill) =>
-        FillAsync(bought, CreationRules.RollImprovement(CreationRules.MasteryDieSides(skill)!.Value, Result.HonorDie!, Random));
+    private Task RollAsync(CreationSkill bought, string? masteryDie) =>
+        FillAsync(bought, CreationRules.RollImprovement(CreationRules.MasteryDieSides(masteryDie)!.Value, Result.HonorDie!, Random));
 
     private Task WriteAsync(CreationSkill bought)
     {
-        var typed = _typed.GetValueOrDefault(bought.Slug);
+        var typed = _typed.GetValueOrDefault(bought.Key);
         if (typed is not ({ } mastery and >= 0 and <= SkillRules.MaxMastery, { } honor and >= 0 and <= SkillRules.MaxMastery))
         {
-            _unwritten = bought.Slug;
+            _unwritten = bought.Key;
             return Task.CompletedTask;
         }
 

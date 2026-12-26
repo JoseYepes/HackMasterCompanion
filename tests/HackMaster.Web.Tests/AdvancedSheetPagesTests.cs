@@ -26,6 +26,7 @@ public class AdvancedSheetPagesTests : BunitContext
         Services.AddSingleton(_characters);
         Services.AddSingleton(_books);
         Services.AddSingleton(new BrowserStore(JSInterop.JSRuntime));
+        Services.AddSingleton<PlayerSuites>();
         Services.AddSingleton<IRandom>(new SystemRandom());
     }
 

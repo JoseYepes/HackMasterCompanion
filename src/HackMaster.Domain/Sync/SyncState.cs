@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace HackMaster.Domain.Sync;
 
@@ -6,7 +7,7 @@ namespace HackMaster.Domain.Sync;
 /// Lo que el dispositivo sabe de la cuenta (data-model.md de F006): la versión de la nube de cada
 /// documento que ha visto, los cambios que aún no han llegado a la nube, la hora de la nube de la
 /// última lectura, si ya se eligió qué hacer con los datos del dispositivo (US4) y si ya se ha leído todo
-/// con una versión que conoce la marca de compartir (F015), los libros de conjuros (F024) y los apartados avanzados de las fichas (F020).
+/// con una versión que conoce la marca de compartir (F015), los libros de conjuros (F024), los apartados avanzados de las fichas (F020) y sus conjuntos (F011).
 /// </summary>
 public sealed record SyncState(
     int SchemaVersion,
@@ -16,8 +17,13 @@ public sealed record SyncState(
     bool DeviceChoiceMade = false,
     bool SharingRead = false,
     bool BooksRead = false,
-    bool SheetsRead = false)
+    bool SheetsRead = false,
+    bool SheetSuitesRead = false)
 {
+    /// <summary>La nube ya se leyó entera con una versión que entiende todo lo que llevan las fichas.</summary>
+    [JsonIgnore]
+    public bool SheetsUpToDate => SheetsRead && SheetSuitesRead;
+
     public const int CurrentVersion = 1;
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);

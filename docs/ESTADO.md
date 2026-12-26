@@ -15,10 +15,21 @@ añade a esta lista, no solo al historial de «Dónde estamos».
 **Cómo se sigue**: abrir la sesión en la carpeta `HackMasterApp`; si se abre en la de arriba, los comandos `/speckit-…` no
 aparecen. El plan, las tareas y el análisis van antes del código (en F021 se escribieron después).
 
-**Funcionalidades sin empezar**: F011, F012, F025 y F026, en el orden de `docs/PRODUCTO.md`
+**Funcionalidades sin empezar**: F012, F025 y F026, en el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**F010 (creación de PJ), hecha, sin entregar a los usuarios**: `/fichas/crear`, con lo hecho a medias guardado solo en el dispositivo. Decidido
+**F011 (conjuntos y muchas habilidades en la ficha), hecha, sin entregar a los usuarios**: un conjunto es una línea más de la ficha, con una sola
+maestría; se despliega para tirar cada habilidad, siempre con la mejor que tenga el personaje (decisión del usuario). La ficha guarda una copia
+del conjunto: los propios no cambian en ella aunque se cambien o se borren. Con más de 8 habilidades salen un filtro y el orden. Al crear un PJ se
+compran conjuntos y, con permiso del máster, habilidades de otra clase o sin su requisito (decisión del usuario). Las fichas pasan al formato 5.
+Pendiente del usuario:
+1. qué quería «comparar» (petición del 2026-11-20): dejó la pregunta sin contestar y no se ha hecho nada;
+2. el dado de un conjunto: el HJ 4.05 p. 10, ya leído, redondea la media al dado más cercano; la hoja y la aplicación, a la baja, como él
+   confirmó. No se ha cambiado;
+3. comerciante/trueque: el HJ 4.05 p. 10 da INT+SAB y la hoja FUE+SAB (se corrige en la hoja);
+4. si un mago paga más o menos por un conjunto con habilidades de combate o académicas: se suma la diferencia de cada una (interpretación del agente).
+
+**F010 (creación de PJ), fusionada (#72) y comprobada en la web de pruebas, sin entregar a los usuarios**: `/fichas/crear`, con lo hecho a medias guardado solo en el dispositivo. Decidido
 por el usuario: guía con cálculos (trasfondo, peculiaridades y defectos se tiran con el libro); MJ y libros de clase; talentos solo del MJ;
 tablas en un Excel nuevo, `Hackpersonajes.xlsx`, junto a `Hackconjuros.xlsx` (23 razas, 131 clases, 73 talentos; variable
 `HACKMASTER_CHARACTERS_EXCEL`). Falta:

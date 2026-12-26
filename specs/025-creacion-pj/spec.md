@@ -65,7 +65,7 @@ Como jugador, quiero gastar los PC en habilidades y obtener mi ficha hecha, para
 **Acceptance Scenarios**:
 
 1. **Given** PC disponibles, **When** compro una habilidad, **Then** se descuenta su coste, se tiran o se escriben su dado de maestría y el
-   Dado de Honor, y no me deja comprar una sin sus prerrequisitos. Puedo pagarla más veces para tirar de nuevo y sumar, hasta el 125 %.
+   Dado de Honor, y no me deja terminar con una de otra clase o sin sus prerrequisitos si el máster no lo permite (cambiado por el usuario en F011, 2026-12-26). Puedo pagarla más veces para tirar de nuevo y sumar, hasta el 125 %.
 2. **Given** PC sin gastar, **When** termino, **Then** cada uno se convierte en 25 po (errata del MJ p. 80). Los puntos fraccionales, 25 por
    PC, se compran antes, al ajustar las características; al pasar de 100 sube un punto.
 3. **Given** el último paso, **When** confirmo, **Then** se crea una ficha normal con todo lo decidido, que se edita como cualquier otra.
