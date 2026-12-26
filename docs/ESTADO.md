@@ -4,7 +4,7 @@
 > las specs: decisiones tomadas de palabra, hallazgos y lo que queda por decidir. Actualízala al
 > terminar cada sesión.
 
-Última actualización: 2026-12-25
+Última actualización: 2026-12-26
 
 ## Pendiente
 
@@ -18,9 +18,10 @@ aparecen. El plan, las tareas y el análisis van antes del código (en F021 se e
 **Funcionalidades sin empezar**: F010, F011, F012, F025 y F026, en el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**En curso**: F020 (ficha avanzada), en `024-ficha-avanzada`, rama local. Especificada a falta de dos decisiones del usuario:
-- qué hoja sigue: la básica con su ampliación (recomendada) o el libro de registro («Player Character Record Book 3.0»);
-- cómo se descarga: impresión del navegador (recomendada, sin dependencias) o PDF propio (biblioteca nueva).
+**F020 (ficha avanzada), rama `024-ficha-avanzada`**: decidido por el usuario: sigue el libro de registro 3.0; se imprime desde el
+navegador en A4; no se repite lo que ya está en otra parte (el libro de conjuros sale de «Mi grimorio»; compañía, tesoro del grupo y
+testamento quedan para F026); el retrato es un hueco en papel. Las fichas pasan al formato 4: la API rechaza una ficha en un formato
+anterior al que ya tiene (`older-version`), para que una aplicación sin actualizar no borre lo avanzado.
 
 **F021 (buzón de sugerencias), en `develop` (#69) y publicada en pruebas, sin cerrar**: comprobada sin sesión. Falta:
 1. que el usuario cree el repositorio privado (propuesto: `hackmaster-sugerencias`), la clave, la variable

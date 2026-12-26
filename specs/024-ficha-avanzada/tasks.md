@@ -30,8 +30,8 @@ Se comprueba sola: elegir apartados, imprimir a PDF y encontrar en él todo lo e
 
 ## Fase 4: cierre
 
-- [ ] T014 Pruebas de navegador en `tests/HackMaster.Web.Tests/E2E/AdvancedSheetTests.cs`: escribir, recargar, exportar e importar; anchura a 390 y 820 px en los dos modos con todo abierto; PDF en A4 con todo lo escrito (FR-005, FR-007, SC-002, SC-003). Y con cuenta en `Accounts/`, verla en otro dispositivo.
-- [ ] T015 `tests/README.md`, `docs/ESTADO.md`, `docs/PRODUCTO.md` y contrato del archivo de ficha.
+- [X] T014 Pruebas de navegador en `tests/HackMaster.Web.Tests/E2E/AdvancedSheetTests.cs`: escribir, recargar, exportar e importar; anchura a 390 y 820 px en los dos modos con todo abierto; PDF en A4 con todo lo escrito (FR-005, FR-007, SC-002, SC-003). Y con cuenta en `Accounts/`, verla en otro dispositivo.
+- [X] T015 `tests/README.md`, `docs/ESTADO.md`, `docs/PRODUCTO.md` y contrato del archivo de ficha.
 - [ ] T016 Revisión independiente, pull request a `develop`, CI en verde y comprobación en la web de pruebas.
 
 ## Orden

@@ -102,6 +102,7 @@ Como jugador, quiero que la pestaña «Conjuntos» se llame «Conjuntos de habil
 
 #### F020 — Ficha avanzada como la de papel (amplía F004 y F012)
 Como jugador, quiero un tipo de ficha avanzada que se parezca a la ficha original de papel pero editable, donde rellene cada campo, y que se pueda descargar en un archivo imprimible. Sin copiar la ficha oficial tal cual: el diseño se decide al especificarla.
+**Hecha (2026-12-26)**: los apartados del libro de registro en una página plegable, con impresión en A4 desde el navegador (decisiones del usuario). El libro de conjuros sale de «Mi grimorio»; la compañía, el tesoro del grupo y el testamento quedan para F026.
 
 #### F021 — Buzón de sugerencias
 Como usuario, quiero escribir sugerencias de mejora y adjuntar una captura, y que lleguen a un destino fácil de leer para el agente, para automatizar la mejora continua. Al especificarla se decide el destino (por ejemplo, las incidencias de GitHub) y cómo proteger los datos de quien escribe, porque el repositorio es público.

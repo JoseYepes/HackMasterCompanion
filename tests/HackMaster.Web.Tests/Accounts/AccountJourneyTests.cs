@@ -109,6 +109,28 @@ public sealed class AccountJourneyTests(BrowserFixture browser, EmulatorFixture 
     }
 
     [AccountsFact]
+    public async Task The_Advanced_Sheet_Reaches_The_Other_Device__F020_FR005()
+    {
+        var ana = await InvitedAsync("Ana");
+        var phone = await DeviceAsync();
+        await SignedInAsync(phone, ana);
+        await CreateCharacterAsync(phone.Page, "Brunilda");
+        await Character(phone.Page, "Brunilda").Locator("a").First.ClickAsync();
+        await phone.Page.Locator("[data-testid=character-advanced]").ClickAsync();
+        await phone.Page.Locator("[data-testid='sheet-identity.player']").FillAsync("Ana la de Burgos");
+        await phone.Page.Locator("[data-testid=sheet-save]").ClickAsync();
+        await InCloudAsync(ana, "Ana la de Burgos");
+
+        var computer = await DeviceAsync();
+        await SignedInAsync(computer, ana);
+        await OpenCharactersAsync(computer.Page);
+        await Character(computer.Page, "Brunilda").Locator("a").First.ClickAsync();
+        await computer.Page.Locator("[data-testid=character-advanced]").ClickAsync();
+
+        await Assertions.Expect(computer.Page.Locator("[data-testid='sheet-identity.player']")).ToHaveValueAsync("Ana la de Burgos");
+    }
+
+    [AccountsFact]
     public async Task A_Suggestion_Arrives_With_Its_Reduced_Image__F021_US1_1()
     {
         var ana = await InvitedAsync("Ana");
