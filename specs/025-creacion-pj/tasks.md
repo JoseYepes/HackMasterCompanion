@@ -4,11 +4,11 @@
 
 ## Phase 1: Datos del MJ
 
-- [ ] T001 Cotejar los talentos (Apéndice H, MJ p. 336–342, con sus erratas) y los alineamientos de las clases en `specs/025-creacion-pj/research.md`
-- [ ] T002 Crear `Hackpersonajes.xlsx` fuera del repositorio (Razas, Clases, Talentos, Dudas) y avisar al usuario de dónde está
-- [ ] T003 [P] Pruebas del importador en `tests/HackMaster.DataImport.Tests/CreationImporterTests.cs`
-- [ ] T004 Importador en `tools/DataImport/CreationImporter.cs` y orden `personajes` en `tools/DataImport/Cli.cs`; modelos en `src/HackMaster.Domain/CreationData.cs`
-- [ ] T005 Generar `data/creation.json` y `docs/dudas-personajes.md`; prueba de los datos contra las tablas de research.md en `tests/HackMaster.Domain.Tests/CreationDataTests.cs`
+- [X] T001 Cotejar los talentos (Apéndice H, MJ p. 336–342, con sus erratas) y los alineamientos de las clases en `specs/025-creacion-pj/research.md`
+- [X] T002 Crear `Hackpersonajes.xlsx` fuera del repositorio (Razas, Clases, Talentos, Dudas) y avisar al usuario de dónde está
+- [X] T003 [P] Pruebas del importador en `tests/HackMaster.DataImport.Tests/CreationImporterTests.cs`
+- [X] T004 Importador en `tools/DataImport/CreationImporter.cs` y orden `personajes` en `tools/DataImport/Cli.cs`; modelos en `src/HackMaster.Domain/CreationData.cs`
+- [X] T005 Generar `data/creation.json` y `docs/dudas-personajes.md`; prueba de los datos contra las tablas de research.md en `tests/HackMaster.Domain.Tests/CreationDataTests.cs`
 
 ## Phase 2: Características, raza y clase (US1)
 

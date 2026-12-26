@@ -1,0 +1,4197 @@
+{
+  "schemaVersion": 1,
+  "races": [
+    {
+      "slug": "elfo-alto",
+      "name": "Elfo alto",
+      "group": "Elfo",
+      "points": 12,
+      "limits": {
+        "FUE": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 17
+          }
+        },
+        "DES": {
+          "male": {
+            "min": 7,
+            "max": 19
+          },
+          "female": {
+            "min": 7,
+            "max": 19
+          }
+        },
+        "CON": {
+          "male": {
+            "min": 6,
+            "max": 18
+          },
+          "female": {
+            "min": 7,
+            "max": 18
+          }
+        },
+        "INT": {
+          "male": {
+            "min": 8,
+            "max": 18
+          },
+          "female": {
+            "min": 8,
+            "max": 18
+          }
+        },
+        "SAB": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 18
+          }
+        },
+        "CAR": {
+          "male": {
+            "min": 8,
+            "max": 18
+          },
+          "female": {
+            "min": 8,
+            "max": 19
+          }
+        },
+        "ASP": {
+          "male": {
+            "min": 5,
+            "max": 18
+          },
+          "female": {
+            "min": 6,
+            "max": 19
+          }
+        }
+      },
+      "adjustments": {
+        "DES": 1,
+        "CON": -1,
+        "ASP": 2
+      },
+      "classes": [
+        {
+          "class": "guerrero",
+          "maxLevel": 12
+        },
+        {
+          "class": "berserk",
+          "maxLevel": 13
+        },
+        {
+          "class": "caballero",
+          "maxLevel": 13
+        },
+        {
+          "class": "caballero-errante",
+          "maxLevel": 12
+        },
+        {
+          "class": "explorador",
+          "maxLevel": 15
+        },
+        {
+          "class": "clerigo",
+          "maxLevel": 13
+        },
+        {
+          "class": "druida",
+          "maxLevel": 13
+        },
+        {
+          "class": "mago",
+          "maxLevel": 15
+        },
+        {
+          "class": "mago-de-batalla",
+          "maxLevel": 15
+        },
+        {
+          "class": "ladron",
+          "maxLevel": 12
+        },
+        {
+          "class": "asesino",
+          "maxLevel": 10
+        }
+      ],
+      "combinations": [
+        [
+          "guerrero",
+          "mago"
+        ],
+        [
+          "guerrero",
+          "ladron"
+        ],
+        [
+          "guerrero",
+          "mago",
+          "ladron"
+        ],
+        [
+          "mago",
+          "ladron"
+        ]
+      ],
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "25"
+        }
+      ]
+    },
+    {
+      "slug": "elfo-silvano",
+      "name": "Elfo silvano",
+      "group": "Elfo",
+      "points": 12,
+      "limits": {
+        "FUE": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 17
+          }
+        },
+        "DES": {
+          "male": {
+            "min": 7,
+            "max": 19
+          },
+          "female": {
+            "min": 7,
+            "max": 19
+          }
+        },
+        "CON": {
+          "male": {
+            "min": 6,
+            "max": 18
+          },
+          "female": {
+            "min": 7,
+            "max": 18
+          }
+        },
+        "INT": {
+          "male": {
+            "min": 8,
+            "max": 18
+          },
+          "female": {
+            "min": 8,
+            "max": 18
+          }
+        },
+        "SAB": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 18
+          }
+        },
+        "CAR": {
+          "male": {
+            "min": 8,
+            "max": 18
+          },
+          "female": {
+            "min": 8,
+            "max": 19
+          }
+        },
+        "ASP": {
+          "male": {
+            "min": 5,
+            "max": 18
+          },
+          "female": {
+            "min": 6,
+            "max": 19
+          }
+        }
+      },
+      "adjustments": {
+        "FUE": 1,
+        "DES": 1,
+        "CON": -1,
+        "INT": -1,
+        "ASP": 1
+      },
+      "classes": [
+        {
+          "class": "guerrero",
+          "maxLevel": 12
+        },
+        {
+          "class": "barbaro",
+          "maxLevel": 12
+        },
+        {
+          "class": "berserk",
+          "maxLevel": 13
+        },
+        {
+          "class": "caballero",
+          "maxLevel": 13
+        },
+        {
+          "class": "caballero-errante",
+          "maxLevel": 12
+        },
+        {
+          "class": "explorador",
+          "maxLevel": 15
+        },
+        {
+          "class": "clerigo",
+          "maxLevel": 13
+        },
+        {
+          "class": "druida",
+          "maxLevel": 13
+        },
+        {
+          "class": "mago",
+          "maxLevel": 15
+        },
+        {
+          "class": "mago-de-batalla",
+          "maxLevel": 15
+        },
+        {
+          "class": "ladron",
+          "maxLevel": 12
+        },
+        {
+          "class": "asesino",
+          "maxLevel": 10
+        }
+      ],
+      "combinations": [
+        [
+          "guerrero",
+          "mago"
+        ],
+        [
+          "guerrero",
+          "ladron"
+        ],
+        [
+          "guerrero",
+          "mago",
+          "ladron"
+        ],
+        [
+          "mago",
+          "ladron"
+        ]
+      ],
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "25"
+        }
+      ]
+    },
+    {
+      "slug": "elfo-gris",
+      "name": "Elfo gris",
+      "group": "Elfo",
+      "points": 12,
+      "limits": {
+        "FUE": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 17
+          }
+        },
+        "DES": {
+          "male": {
+            "min": 7,
+            "max": 19
+          },
+          "female": {
+            "min": 7,
+            "max": 19
+          }
+        },
+        "CON": {
+          "male": {
+            "min": 6,
+            "max": 18
+          },
+          "female": {
+            "min": 7,
+            "max": 18
+          }
+        },
+        "INT": {
+          "male": {
+            "min": 8,
+            "max": 18
+          },
+          "female": {
+            "min": 8,
+            "max": 18
+          }
+        },
+        "SAB": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 18
+          }
+        },
+        "CAR": {
+          "male": {
+            "min": 8,
+            "max": 18
+          },
+          "female": {
+            "min": 8,
+            "max": 19
+          }
+        },
+        "ASP": {
+          "male": {
+            "min": 5,
+            "max": 18
+          },
+          "female": {
+            "min": 6,
+            "max": 19
+          }
+        }
+      },
+      "adjustments": {
+        "CON": -1,
+        "INT": 1,
+        "ASP": 2
+      },
+      "classes": [
+        {
+          "class": "guerrero",
+          "maxLevel": 12
+        },
+        {
+          "class": "berserk",
+          "maxLevel": 13
+        },
+        {
+          "class": "caballero",
+          "maxLevel": 13
+        },
+        {
+          "class": "caballero-errante",
+          "maxLevel": 12
+        },
+        {
+          "class": "explorador",
+          "maxLevel": 15
+        },
+        {
+          "class": "clerigo",
+          "maxLevel": 13
+        },
+        {
+          "class": "druida",
+          "maxLevel": 13
+        },
+        {
+          "class": "mago",
+          "maxLevel": 15
+        },
+        {
+          "class": "mago-de-batalla",
+          "maxLevel": 15
+        },
+        {
+          "class": "ladron",
+          "maxLevel": 12
+        },
+        {
+          "class": "asesino",
+          "maxLevel": 10
+        }
+      ],
+      "combinations": [
+        [
+          "guerrero",
+          "mago"
+        ],
+        [
+          "guerrero",
+          "ladron"
+        ],
+        [
+          "guerrero",
+          "mago",
+          "ladron"
+        ],
+        [
+          "mago",
+          "ladron"
+        ]
+      ],
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "25"
+        }
+      ]
+    },
+    {
+      "slug": "elfo-grunge-grel",
+      "name": "Elfo grunge (grel)",
+      "group": "Elfo",
+      "points": 13,
+      "limits": {
+        "FUE": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 17
+          }
+        },
+        "DES": {
+          "male": {
+            "min": 7,
+            "max": 19
+          },
+          "female": {
+            "min": 7,
+            "max": 19
+          }
+        },
+        "CON": {
+          "male": {
+            "min": 6,
+            "max": 18
+          },
+          "female": {
+            "min": 7,
+            "max": 18
+          }
+        },
+        "INT": {
+          "male": {
+            "min": 8,
+            "max": 18
+          },
+          "female": {
+            "min": 8,
+            "max": 18
+          }
+        },
+        "SAB": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 18
+          }
+        },
+        "CAR": {
+          "male": {
+            "min": 8,
+            "max": 18
+          },
+          "female": {
+            "min": 8,
+            "max": 19
+          }
+        },
+        "ASP": {
+          "male": {
+            "min": 5,
+            "max": 18
+          },
+          "female": {
+            "min": 6,
+            "max": 19
+          }
+        }
+      },
+      "adjustments": {
+        "DES": 1,
+        "CON": -1,
+        "ASP": -1
+      },
+      "classes": [
+        {
+          "class": "guerrero",
+          "maxLevel": 12
+        },
+        {
+          "class": "barbaro",
+          "maxLevel": 12
+        },
+        {
+          "class": "berserk",
+          "maxLevel": 13
+        },
+        {
+          "class": "caballero-errante",
+          "maxLevel": 12
+        },
+        {
+          "class": "explorador",
+          "maxLevel": 15
+        },
+        {
+          "class": "clerigo",
+          "maxLevel": 13
+        },
+        {
+          "class": "druida",
+          "maxLevel": 13
+        },
+        {
+          "class": "mago",
+          "maxLevel": 15
+        },
+        {
+          "class": "mago-de-batalla",
+          "maxLevel": 15
+        },
+        {
+          "class": "ladron",
+          "maxLevel": 12
+        },
+        {
+          "class": "asesino",
+          "maxLevel": 10
+        }
+      ],
+      "combinations": [
+        [
+          "guerrero",
+          "mago"
+        ],
+        [
+          "guerrero",
+          "ladron"
+        ],
+        [
+          "guerrero",
+          "mago",
+          "ladron"
+        ],
+        [
+          "mago",
+          "ladron"
+        ]
+      ],
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "28"
+        }
+      ]
+    },
+    {
+      "slug": "elfo-oscuro-drow",
+      "name": "Elfo oscuro (drow)",
+      "group": "Elfo",
+      "points": 13,
+      "limits": {
+        "FUE": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 17
+          }
+        },
+        "DES": {
+          "male": {
+            "min": 7,
+            "max": 19
+          },
+          "female": {
+            "min": 7,
+            "max": 19
+          }
+        },
+        "CON": {
+          "male": {
+            "min": 6,
+            "max": 18
+          },
+          "female": {
+            "min": 7,
+            "max": 18
+          }
+        },
+        "INT": {
+          "male": {
+            "min": 8,
+            "max": 18
+          },
+          "female": {
+            "min": 8,
+            "max": 18
+          }
+        },
+        "SAB": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 18
+          }
+        },
+        "CAR": {
+          "male": {
+            "min": 8,
+            "max": 18
+          },
+          "female": {
+            "min": 8,
+            "max": 19
+          }
+        },
+        "ASP": {
+          "male": {
+            "min": 5,
+            "max": 18
+          },
+          "female": {
+            "min": 6,
+            "max": 19
+          }
+        }
+      },
+      "adjustments": {
+        "DES": 1,
+        "CON": -1,
+        "ASP": -2
+      },
+      "classes": [
+        {
+          "class": "guerrero",
+          "maxLevel": 12
+        },
+        {
+          "class": "berserk",
+          "maxLevel": 13
+        },
+        {
+          "class": "caballero-errante",
+          "maxLevel": 12
+        },
+        {
+          "class": "explorador",
+          "maxLevel": 15
+        },
+        {
+          "class": "clerigo",
+          "maxLevel": 13
+        },
+        {
+          "class": "druida",
+          "maxLevel": 13
+        },
+        {
+          "class": "mago",
+          "maxLevel": 15
+        },
+        {
+          "class": "mago-de-batalla",
+          "maxLevel": 15
+        },
+        {
+          "class": "ladron",
+          "maxLevel": 12
+        },
+        {
+          "class": "asesino",
+          "maxLevel": 10
+        }
+      ],
+      "combinations": [
+        [
+          "guerrero",
+          "mago"
+        ],
+        [
+          "guerrero",
+          "ladron"
+        ],
+        [
+          "guerrero",
+          "mago",
+          "ladron"
+        ],
+        [
+          "mago",
+          "ladron"
+        ]
+      ],
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "29"
+        }
+      ]
+    },
+    {
+      "slug": "enano",
+      "name": "Enano",
+      "group": "Enano",
+      "points": 10,
+      "limits": {
+        "FUE": {
+          "male": {
+            "min": 8,
+            "max": 18
+          },
+          "female": {
+            "min": 8,
+            "max": 17
+          }
+        },
+        "DES": {
+          "male": {
+            "min": 3,
+            "max": 17
+          },
+          "female": {
+            "min": 4,
+            "max": 18
+          }
+        },
+        "CON": {
+          "male": {
+            "min": 12,
+            "max": 19
+          },
+          "female": {
+            "min": 12,
+            "max": 19
+          }
+        },
+        "INT": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 18
+          }
+        },
+        "SAB": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 18
+          }
+        },
+        "CAR": {
+          "male": {
+            "min": 3,
+            "max": 16
+          },
+          "female": {
+            "min": 3,
+            "max": 15
+          }
+        },
+        "ASP": {
+          "male": {
+            "min": 3,
+            "max": 15
+          },
+          "female": {
+            "min": 2,
+            "max": 14
+          }
+        }
+      },
+      "adjustments": {
+        "CON": 1,
+        "CAR": -1,
+        "ASP": -1
+      },
+      "classes": [
+        {
+          "class": "guerrero",
+          "maxLevel": 15
+        },
+        {
+          "class": "berserk",
+          "maxLevel": 16
+        },
+        {
+          "class": "caballero-errante",
+          "maxLevel": 15
+        },
+        {
+          "class": "clerigo",
+          "maxLevel": 10
+        },
+        {
+          "class": "mago-de-batalla"
+        },
+        {
+          "class": "ladron"
+        },
+        {
+          "class": "asesino",
+          "maxLevel": 12
+        }
+      ],
+      "combinations": [
+        [
+          "guerrero",
+          "asesino"
+        ],
+        [
+          "clerigo",
+          "asesino"
+        ],
+        [
+          "guerrero",
+          "clerigo"
+        ],
+        [
+          "guerrero",
+          "ladron"
+        ]
+      ],
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "30"
+        }
+      ]
+    },
+    {
+      "slug": "gnomiano",
+      "name": "Gnomiano",
+      "group": "Gnomiano",
+      "points": 10,
+      "limits": {
+        "FUE": {
+          "male": {
+            "min": 6,
+            "max": 17
+          },
+          "female": {
+            "min": 6,
+            "max": 15
+          }
+        },
+        "DES": {
+          "male": {
+            "min": 5,
+            "max": 18
+          },
+          "female": {
+            "min": 5,
+            "max": 18
+          }
+        },
+        "CON": {
+          "male": {
+            "min": 9,
+            "max": 18
+          },
+          "female": {
+            "min": 9,
+            "max": 18
+          }
+        },
+        "INT": {
+          "male": {
+            "min": 6,
+            "max": 18
+          },
+          "female": {
+            "min": 7,
+            "max": 18
+          }
+        },
+        "SAB": {
+          "male": {
+            "min": 3,
+            "max": 17
+          },
+          "female": {
+            "min": 3,
+            "max": 17
+          }
+        },
+        "CAR": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 18
+          }
+        },
+        "ASP": {
+          "male": {
+            "min": 3,
+            "max": 17
+          },
+          "female": {
+            "min": 3,
+            "max": 17
+          }
+        }
+      },
+      "adjustments": {
+        "FUE": -1,
+        "DES": 1,
+        "CON": -1,
+        "INT": 1,
+        "SAB": -1
+      },
+      "classes": [
+        {
+          "class": "guerrero",
+          "maxLevel": 9
+        },
+        {
+          "class": "berserk",
+          "maxLevel": 9
+        },
+        {
+          "class": "caballero-errante",
+          "maxLevel": 9
+        },
+        {
+          "class": "clerigo",
+          "maxLevel": 7
+        },
+        {
+          "class": "druida",
+          "maxLevel": 6
+        },
+        {
+          "class": "ilusionista"
+        },
+        {
+          "class": "ladron"
+        },
+        {
+          "class": "asesino"
+        }
+      ],
+      "combinations": [
+        [
+          "clerigo",
+          "ilusionista"
+        ],
+        [
+          "clerigo",
+          "ladron"
+        ],
+        [
+          "guerrero",
+          "clerigo"
+        ],
+        [
+          "guerrero",
+          "ilusionista"
+        ],
+        [
+          "guerrero",
+          "ladron"
+        ],
+        [
+          "ilusionista",
+          "ladron"
+        ]
+      ],
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "31"
+        }
+      ]
+    },
+    {
+      "slug": "gnomo",
+      "name": "Gnomo",
+      "group": "Gnomo",
+      "points": 10,
+      "limits": {
+        "FUE": {
+          "male": {
+            "min": 6,
+            "max": 18
+          },
+          "female": {
+            "min": 6,
+            "max": 15
+          }
+        },
+        "DES": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 18
+          }
+        },
+        "CON": {
+          "male": {
+            "min": 8,
+            "max": 18
+          },
+          "female": {
+            "min": 8,
+            "max": 18
+          }
+        },
+        "INT": {
+          "male": {
+            "min": 7,
+            "max": 18
+          },
+          "female": {
+            "min": 8,
+            "max": 18
+          }
+        },
+        "SAB": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 18
+          }
+        },
+        "CAR": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 18
+          }
+        },
+        "ASP": {
+          "male": {
+            "min": 3,
+            "max": 17
+          },
+          "female": {
+            "min": 3,
+            "max": 17
+          }
+        }
+      },
+      "adjustments": {
+        "INT": 1,
+        "SAB": -1,
+        "ASP": -1
+      },
+      "classes": [
+        {
+          "class": "guerrero",
+          "maxLevel": 11
+        },
+        {
+          "class": "caballero-errante",
+          "maxLevel": 11
+        },
+        {
+          "class": "clerigo",
+          "maxLevel": 9
+        },
+        {
+          "class": "ilusionista",
+          "maxLevel": 15
+        },
+        {
+          "class": "ladron",
+          "maxLevel": 13
+        },
+        {
+          "class": "asesino",
+          "maxLevel": 8
+        }
+      ],
+      "combinations": [
+        [
+          "clerigo",
+          "ilusionista"
+        ],
+        [
+          "clerigo",
+          "ladron"
+        ],
+        [
+          "guerrero",
+          "clerigo"
+        ],
+        [
+          "guerrero",
+          "ilusionista"
+        ],
+        [
+          "guerrero",
+          "ladron"
+        ],
+        [
+          "ilusionista",
+          "ladron"
+        ]
+      ],
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "33"
+        }
+      ]
+    },
+    {
+      "slug": "gnomo-titan",
+      "name": "Gnomo titán",
+      "group": "Gnomo",
+      "points": 15,
+      "limits": {
+        "FUE": {
+          "male": {
+            "min": 6,
+            "max": 18
+          },
+          "female": {
+            "min": 6,
+            "max": 15
+          }
+        },
+        "DES": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 18
+          }
+        },
+        "CON": {
+          "male": {
+            "min": 8,
+            "max": 18
+          },
+          "female": {
+            "min": 8,
+            "max": 18
+          }
+        },
+        "INT": {
+          "male": {
+            "min": 7,
+            "max": 18
+          },
+          "female": {
+            "min": 8,
+            "max": 18
+          }
+        },
+        "SAB": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 18
+          }
+        },
+        "CAR": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 18
+          }
+        },
+        "ASP": {
+          "male": {
+            "min": 3,
+            "max": 17
+          },
+          "female": {
+            "min": 3,
+            "max": 17
+          }
+        }
+      },
+      "adjustments": {
+        "FUE": 2,
+        "INT": 1,
+        "SAB": -1,
+        "ASP": -1
+      },
+      "classes": [
+        {
+          "class": "guerrero",
+          "maxLevel": 11
+        },
+        {
+          "class": "berserk",
+          "maxLevel": 12
+        },
+        {
+          "class": "caballero-errante",
+          "maxLevel": 11
+        },
+        {
+          "class": "clerigo",
+          "maxLevel": 9
+        },
+        {
+          "class": "ilusionista",
+          "maxLevel": 15
+        },
+        {
+          "class": "mago-de-batalla",
+          "maxLevel": 10
+        },
+        {
+          "class": "ladron",
+          "maxLevel": 13
+        },
+        {
+          "class": "asesino",
+          "maxLevel": 8
+        }
+      ],
+      "combinations": [
+        [
+          "guerrero",
+          "asesino"
+        ],
+        [
+          "guerrero",
+          "clerigo"
+        ],
+        [
+          "guerrero",
+          "ilusionista"
+        ],
+        [
+          "guerrero",
+          "ladron"
+        ]
+      ],
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "33"
+        }
+      ]
+    },
+    {
+      "slug": "hada-duende",
+      "name": "Hada duende",
+      "group": "Hada duende",
+      "points": 14,
+      "limits": {
+        "FUE": {
+          "male": {
+            "min": 1,
+            "max": 14
+          },
+          "female": {
+            "min": 1,
+            "max": 14
+          }
+        },
+        "DES": {
+          "male": {
+            "min": 12,
+            "max": 19
+          },
+          "female": {
+            "min": 12,
+            "max": 19
+          }
+        },
+        "CON": {
+          "male": {
+            "min": 6,
+            "max": 14
+          },
+          "female": {
+            "min": 7,
+            "max": 14
+          }
+        },
+        "INT": {
+          "male": {
+            "min": 8,
+            "max": 19
+          },
+          "female": {
+            "min": 8,
+            "max": 19
+          }
+        },
+        "SAB": {
+          "male": {
+            "min": 3,
+            "max": 19
+          },
+          "female": {
+            "min": 3,
+            "max": 19
+          }
+        },
+        "CAR": {
+          "male": {
+            "min": 8,
+            "max": 19
+          },
+          "female": {
+            "min": 8,
+            "max": 19
+          }
+        },
+        "ASP": {
+          "male": {
+            "min": 8,
+            "max": 19
+          },
+          "female": {
+            "min": 8,
+            "max": 19
+          }
+        }
+      },
+      "adjustments": {
+        "FUE": -6,
+        "DES": 2,
+        "INT": 1,
+        "SAB": 1,
+        "CAR": 2,
+        "ASP": 3
+      },
+      "classes": [
+        {
+          "class": "guerrero",
+          "maxLevel": 9
+        },
+        {
+          "class": "berserk",
+          "maxLevel": 9
+        },
+        {
+          "class": "caballero",
+          "maxLevel": 9
+        },
+        {
+          "class": "caballero-errante",
+          "maxLevel": 9
+        },
+        {
+          "class": "clerigo",
+          "maxLevel": 10
+        },
+        {
+          "class": "mago"
+        },
+        {
+          "class": "ilusionista"
+        },
+        {
+          "class": "ladron",
+          "maxLevel": 15
+        }
+      ],
+      "combinations": [
+        [
+          "guerrero",
+          "mago"
+        ]
+      ],
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "34"
+        }
+      ]
+    },
+    {
+      "slug": "humano",
+      "name": "Humano",
+      "group": "Humano",
+      "points": 10,
+      "limits": {},
+      "adjustments": {},
+      "classes": [
+        {
+          "class": "guerrero"
+        },
+        {
+          "class": "barbaro"
+        },
+        {
+          "class": "berserk"
+        },
+        {
+          "class": "caballero"
+        },
+        {
+          "class": "caballero-errante"
+        },
+        {
+          "class": "caballero-oscuro"
+        },
+        {
+          "class": "explorador"
+        },
+        {
+          "class": "monje"
+        },
+        {
+          "class": "paladin"
+        },
+        {
+          "class": "mago"
+        },
+        {
+          "class": "ilusionista"
+        },
+        {
+          "class": "mago-de-batalla"
+        },
+        {
+          "class": "clerigo"
+        },
+        {
+          "class": "druida"
+        },
+        {
+          "class": "ladron"
+        },
+        {
+          "class": "asesino"
+        },
+        {
+          "class": "bardo"
+        }
+      ],
+      "combinations": [],
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "36"
+        }
+      ]
+    },
+    {
+      "slug": "mediano",
+      "name": "Mediano",
+      "group": "Mediano",
+      "points": 11,
+      "limits": {
+        "FUE": {
+          "male": {
+            "min": 6,
+            "max": 17
+          },
+          "female": {
+            "min": 6,
+            "max": 14
+          }
+        },
+        "DES": {
+          "male": {
+            "min": 7,
+            "max": 18
+          },
+          "female": {
+            "min": 8,
+            "max": 18
+          }
+        },
+        "CON": {
+          "male": {
+            "min": 10,
+            "max": 19
+          },
+          "female": {
+            "min": 10,
+            "max": 19
+          }
+        },
+        "INT": {
+          "male": {
+            "min": 6,
+            "max": 18
+          },
+          "female": {
+            "min": 6,
+            "max": 18
+          }
+        },
+        "SAB": {
+          "male": {
+            "min": 3,
+            "max": 17
+          },
+          "female": {
+            "min": 3,
+            "max": 16
+          }
+        },
+        "CAR": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 18
+          }
+        },
+        "ASP": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 18
+          }
+        }
+      },
+      "adjustments": {
+        "FUE": -1,
+        "DES": 1
+      },
+      "classes": [
+        {
+          "class": "guerrero",
+          "maxLevel": 9
+        },
+        {
+          "class": "barbaro"
+        },
+        {
+          "class": "berserk",
+          "maxLevel": 9
+        },
+        {
+          "class": "caballero-errante",
+          "maxLevel": 9
+        },
+        {
+          "class": "clerigo",
+          "maxLevel": 8
+        },
+        {
+          "class": "druida",
+          "maxLevel": 6
+        },
+        {
+          "class": "ladron"
+        }
+      ],
+      "combinations": [
+        [
+          "guerrero",
+          "ladron"
+        ]
+      ],
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "36"
+        }
+      ]
+    },
+    {
+      "slug": "mediano-farrucon",
+      "name": "Mediano farrucón",
+      "group": "Mediano",
+      "points": 11,
+      "limits": {
+        "FUE": {
+          "male": {
+            "min": 6,
+            "max": 17
+          },
+          "female": {
+            "min": 6,
+            "max": 14
+          }
+        },
+        "DES": {
+          "male": {
+            "min": 7,
+            "max": 18
+          },
+          "female": {
+            "min": 8,
+            "max": 18
+          }
+        },
+        "CON": {
+          "male": {
+            "min": 10,
+            "max": 19
+          },
+          "female": {
+            "min": 10,
+            "max": 19
+          }
+        },
+        "INT": {
+          "male": {
+            "min": 6,
+            "max": 18
+          },
+          "female": {
+            "min": 6,
+            "max": 18
+          }
+        },
+        "SAB": {
+          "male": {
+            "min": 3,
+            "max": 17
+          },
+          "female": {
+            "min": 3,
+            "max": 16
+          }
+        },
+        "CAR": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 18
+          }
+        },
+        "ASP": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 18
+          }
+        }
+      },
+      "adjustments": {
+        "FUE": -1,
+        "DES": 2,
+        "SAB": -1
+      },
+      "classes": [
+        {
+          "class": "guerrero",
+          "maxLevel": 9
+        },
+        {
+          "class": "barbaro"
+        },
+        {
+          "class": "berserk",
+          "maxLevel": 9
+        },
+        {
+          "class": "caballero-errante",
+          "maxLevel": 9
+        },
+        {
+          "class": "clerigo",
+          "maxLevel": 8
+        },
+        {
+          "class": "druida",
+          "maxLevel": 6
+        },
+        {
+          "class": "ladron"
+        },
+        {
+          "class": "asesino",
+          "maxLevel": 10
+        }
+      ],
+      "combinations": [
+        [
+          "guerrero",
+          "ladron"
+        ]
+      ],
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "36"
+        }
+      ]
+    },
+    {
+      "slug": "semielfo",
+      "name": "Semielfo",
+      "group": "Semielfo",
+      "points": 11,
+      "limits": {
+        "FUE": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 17
+          }
+        },
+        "DES": {
+          "male": {
+            "min": 6,
+            "max": 18
+          },
+          "female": {
+            "min": 6,
+            "max": 18
+          }
+        },
+        "CON": {
+          "male": {
+            "min": 6,
+            "max": 18
+          },
+          "female": {
+            "min": 6,
+            "max": 18
+          }
+        },
+        "INT": {
+          "male": {
+            "min": 4,
+            "max": 18
+          },
+          "female": {
+            "min": 6,
+            "max": 18
+          }
+        },
+        "SAB": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 18
+          }
+        },
+        "CAR": {
+          "male": {
+            "min": 3,
+            "max": 18
+          },
+          "female": {
+            "min": 3,
+            "max": 18
+          }
+        },
+        "ASP": {
+          "male": {
+            "min": 5,
+            "max": 17
+          },
+          "female": {
+            "min": 5,
+            "max": 18
+          }
+        }
+      },
+      "adjustments": {
+        "ASP": 1
+      },
+      "classes": [
+        {
+          "class": "guerrero",
+          "maxLevel": 14
+        },
+        {
+          "class": "berserk",
+          "maxLevel": 14
+        },
+        {
+          "class": "caballero-errante",
+          "maxLevel": 14
+        },
+        {
+          "class": "explorador",
+          "maxLevel": 16
+        },
+        {
+          "class": "clerigo",
+          "maxLevel": 14
+        },
+        {
+          "class": "druida",
+          "maxLevel": 14
+        },
+        {
+          "class": "mago",
+          "maxLevel": 12
+        },
+        {
+          "class": "mago-de-batalla",
+          "maxLevel": 10
+        },
+        {
+          "class": "ladron"
+        },
+        {
+          "class": "asesino",
+          "maxLevel": 11
+        },
+        {
+          "class": "bardo"
+        }
+      ],
+      "combinations": [
+        [
+          "clerigo",
+          "guerrero"
+        ],
+        [
+          "druida",
+          "guerrero"
+        ],
+        [
+          "clerigo",
+          "guerrero",
+          "mago"
+        ],
+        [
+          "druida",
+          "guerrero",
+          "mago"
+        ],
+        [
+          "clerigo",
+          "explorador"
+        ],
+        [
+          "druida",
+          "explorador"
+        ],
+        [
+          "clerigo",
+          "mago"
+        ],
+        [
+          "druida",
+          "mago"
+        ],
+        [
+          "guerrero",
+          "mago"
+        ],
+        [
+          "guerrero",
+          "ladron"
+        ],
+        [
+          "guerrero",
+          "mago",
+          "ladron"
+        ],
+        [
+          "mago",
+          "ladron"
+        ]
+      ],
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "37"
+        }
+      ]
+    },
+    {
+      "slug": "semiogro",
+      "name": "Semiogro",
+      "group": "Semiogro",
+      "points": 8,
+      "limits": {
+        "FUE": {
+          "male": {
+            "min": 14,
+            "max": 19
+          },
+          "female": {
+            "min": 14,
+            "max": 19
+          }
+        },
+        "DES": {
+          "male": {
+            "min": 3,
+            "max": 17
+          },
+          "female": {
+            "min": 3,
+            "max": 17
+          }
+        },
+        "CON": {
+          "male": {
+            "min": 14,
+            "max": 19
+          },
+          "female": {
+            "min": 14,
+            "max": 19
+          }
+        },
+        "INT": {
+          "male": {
+            "min": 3,
+            "max": 17
+          },
+          "female": {
+            "min": 3,
+            "max": 17
+          }
+        },
+        "SAB": {
+          "male": {
+            "min": 3,
+            "max": 15
+          },
+          "female": {
+            "min": 3,
+            "max": 15
+          }
+        },
+        "CAR": {
+          "male": {
+            "min": 2,
+            "max": 11
+          },
+          "female": {
+            "min": 2,
+            "max": 11
+          }
+        },
+        "ASP": {
+          "male": {
+            "max": 12
+          },
+          "female": {
+            "max": 12
+          }
+        }
+      },
+      "adjustments": {
+        "FUE": 2,
+        "CON": 2,
+        "INT": -2,
+        "SAB": -1,
+        "CAR": -3,
+        "ASP": -5
+      },
+      "classes": [
+        {
+          "class": "guerrero"
+        },
+        {
+          "class": "barbaro"
+        },
+        {
+          "class": "berserk"
+        },
+        {
+          "class": "caballero-errante"
+        },
+        {
+          "class": "clerigo",
+          "maxLevel": 5
+        },
+        {
+          "class": "ladron",
+          "maxLevel": 7
+        },
+        {
+          "class": "asesino",
+          "maxLevel": 7
+        }
+      ],
+      "combinations": [],
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "38"
+        }
+      ]
+    },
+    {
+      "slug": "semiorco",
+      "name": "Semiorco",
+      "group": "Semiorco",
+      "points": 8,
+      "limits": {
+        "FUE": {
+          "male": {
+            "min": 6,
+            "max": 18
+          },
+          "female": {
+            "min": 6,
+            "max": 19
+          }
+        },
+        "DES": {
+          "male": {
+            "min": 3,
+            "max": 17
+          },
+          "female": {
+            "min": 4,
+            "max": 17
+          }
+        },
+        "CON": {
+          "male": {
+            "min": 13,
+            "max": 19
+          },
+          "female": {
+            "min": 13,
+            "max": 19
+          }
+        },
+        "INT": {
+          "male": {
+            "min": 3,
+            "max": 17
+          },
+          "female": {
+            "min": 3,
+            "max": 17
+          }
+        },
+        "SAB": {
+          "male": {
+            "min": 3,
+            "max": 14
+          },
+          "female": {
+            "min": 3,
+            "max": 14
+          }
+        },
+        "CAR": {
+          "male": {
+            "min": 3,
+            "max": 12
+          },
+          "female": {
+            "min": 3,
+            "max": 12
+          }
+        },
+        "ASP": {
+          "male": {
+            "min": 3,
+            "max": 12
+          },
+          "female": {
+            "min": 2,
+            "max": 11
+          }
+        }
+      },
+      "adjustments": {
+        "FUE": 1,
+        "CON": 1,
+        "CAR": -2,
+        "ASP": -3
+      },
+      "classes": [
+        {
+          "class": "guerrero"
+        },
+        {
+          "class": "barbaro"
+        },
+        {
+          "class": "berserk"
+        },
+        {
+          "class": "caballero-errante"
+        },
+        {
+          "class": "clerigo",
+          "maxLevel": 4
+        },
+        {
+          "class": "ladron",
+          "maxLevel": 8
+        },
+        {
+          "class": "asesino"
+        }
+      ],
+      "combinations": [
+        [
+          "guerrero",
+          "clerigo"
+        ],
+        [
+          "berserk",
+          "clerigo"
+        ],
+        [
+          "guerrero",
+          "ladron"
+        ],
+        [
+          "berserk",
+          "ladron"
+        ],
+        [
+          "guerrero",
+          "asesino"
+        ],
+        [
+          "berserk",
+          "asesino"
+        ]
+      ],
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "38"
+        }
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "slug": "guerrero",
+      "name": "Guerrero",
+      "group": "Warriors",
+      "points": 10,
+      "hitDie": 10,
+      "requirements": {
+        "FUE": {
+          "min": 9
+        }
+      },
+      "alignments": "Cualquiera",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "42"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "slug": "barbaro",
+      "name": "Bárbaro",
+      "group": "Warriors",
+      "points": 7,
+      "hitDie": 12,
+      "requirements": {
+        "FUE": {
+          "min": 15
+        },
+        "DES": {
+          "min": 14
+        },
+        "CON": {
+          "min": 15
+        },
+        "SAB": {
+          "max": 16
+        }
+      },
+      "alignments": "Cualquiera no legal",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "43"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "slug": "berserk",
+      "name": "Berserk",
+      "group": "Warriors",
+      "points": 8,
+      "hitDie": 12,
+      "requirements": {
+        "FUE": {
+          "min": 17
+        },
+        "CON": {
+          "min": 15
+        }
+      },
+      "alignments": "Cualquiera caótico",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "45"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "slug": "caballero",
+      "name": "Caballero",
+      "group": "Warriors",
+      "points": 10,
+      "hitDie": 12,
+      "requirements": {
+        "FUE": {
+          "min": 15
+        },
+        "DES": {
+          "min": 15
+        },
+        "CON": {
+          "min": 15
+        },
+        "INT": {
+          "min": 10
+        },
+        "SAB": {
+          "min": 10
+        },
+        "ASP": {
+          "min": 9
+        }
+      },
+      "alignments": "Cualquiera bueno al empezar",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "47"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "slug": "caballero-errante",
+      "name": "Caballero errante",
+      "group": "Warriors",
+      "points": 5,
+      "hitDie": 10,
+      "requirements": {
+        "FUE": {
+          "min": 14
+        },
+        "CON": {
+          "min": 10
+        },
+        "SAB": {
+          "min": 13
+        },
+        "CAR": {
+          "min": 17
+        },
+        "ASP": {
+          "min": 15
+        }
+      },
+      "alignments": "Cualquiera bueno",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "49"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "slug": "caballero-oscuro",
+      "name": "Caballero oscuro",
+      "group": "Warriors",
+      "points": 12,
+      "hitDie": 10,
+      "requirements": {
+        "FUE": {
+          "min": 12
+        },
+        "CON": {
+          "min": 12
+        },
+        "SAB": {
+          "min": 13
+        },
+        "CAR": {
+          "min": 17
+        }
+      },
+      "alignments": "Caótico malvado",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "51"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "slug": "explorador",
+      "name": "Explorador",
+      "group": "Warriors",
+      "points": 10,
+      "hitDie": 8,
+      "requirements": {
+        "FUE": {
+          "min": 13
+        },
+        "DES": {
+          "min": 13
+        },
+        "CON": {
+          "min": 14
+        },
+        "SAB": {
+          "min": 14
+        }
+      },
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "52"
+        }
+      ],
+      "pending": [
+        "alignments"
+      ]
+    },
+    {
+      "slug": "monje",
+      "name": "Monje",
+      "group": "Warriors",
+      "points": 12,
+      "hitDie": 6,
+      "requirements": {
+        "FUE": {
+          "min": 12
+        },
+        "DES": {
+          "min": 15
+        },
+        "CON": {
+          "min": 11
+        },
+        "INT": {
+          "min": 12
+        },
+        "SAB": {
+          "min": 15
+        }
+      },
+      "alignments": "Cualquiera legal",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "54"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "slug": "paladin",
+      "name": "Paladín",
+      "group": "Warriors",
+      "points": 12,
+      "hitDie": 10,
+      "requirements": {
+        "FUE": {
+          "min": 12
+        },
+        "CON": {
+          "min": 9
+        },
+        "SAB": {
+          "min": 13
+        },
+        "CAR": {
+          "min": 17
+        }
+      },
+      "alignments": "Legal bueno",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "57"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "slug": "mago",
+      "name": "Mago",
+      "group": "Mages",
+      "points": 9,
+      "hitDie": 4,
+      "requirements": {
+        "INT": {
+          "min": 9
+        }
+      },
+      "alignments": "Cualquiera",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "60"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "slug": "ilusionista",
+      "name": "Ilusionista",
+      "group": "Mages",
+      "points": 9,
+      "hitDie": 4,
+      "requirements": {
+        "DES": {
+          "min": 16
+        },
+        "INT": {
+          "min": 9
+        }
+      },
+      "alignments": "Cualquiera",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "60"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "slug": "mago-de-batalla",
+      "name": "Mago de batalla",
+      "group": "Mages",
+      "points": 8,
+      "hitDie": 4,
+      "requirements": {
+        "FUE": {
+          "min": 12
+        },
+        "DES": {
+          "min": 12
+        },
+        "CON": {
+          "min": 12
+        },
+        "INT": {
+          "min": 9
+        }
+      },
+      "alignments": "Cualquiera",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "61"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "slug": "clerigo",
+      "name": "Clérigo",
+      "group": "Clerics",
+      "points": 10,
+      "hitDie": 8,
+      "requirements": {
+        "SAB": {
+          "min": 9
+        }
+      },
+      "alignments": "El de su dios",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "62"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "slug": "druida",
+      "name": "Druida",
+      "group": "Clerics",
+      "points": 10,
+      "hitDie": 8,
+      "requirements": {
+        "SAB": {
+          "min": 12
+        },
+        "CAR": {
+          "min": 15
+        }
+      },
+      "alignments": "Neutral auténtico",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "64"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "slug": "ladron",
+      "name": "Ladrón",
+      "group": "Thieves",
+      "points": 12,
+      "hitDie": 6,
+      "requirements": {
+        "DES": {
+          "min": 9
+        }
+      },
+      "alignments": "Cualquiera",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "67"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "slug": "asesino",
+      "name": "Asesino",
+      "group": "Thieves",
+      "points": 9,
+      "hitDie": 6,
+      "requirements": {
+        "FUE": {
+          "min": 12
+        },
+        "DES": {
+          "min": 12
+        },
+        "INT": {
+          "min": 11
+        }
+      },
+      "alignments": "Cualquiera malvado",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "70"
+        }
+      ],
+      "pending": []
+    },
+    {
+      "slug": "bardo",
+      "name": "Bardo",
+      "group": "Thieves",
+      "points": 8,
+      "hitDie": 6,
+      "requirements": {
+        "DES": {
+          "min": 12
+        },
+        "INT": {
+          "min": 13
+        },
+        "CAR": {
+          "min": 15
+        },
+        "ASP": {
+          "min": 12
+        }
+      },
+      "alignments": "Cualquiera neutral",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "71"
+        }
+      ],
+      "pending": []
+    }
+  ],
+  "talents": [
+    {
+      "slug": "aguante",
+      "name": "Aguante",
+      "cost": 5,
+      "races": [
+        "enano",
+        "humano",
+        "semiogro",
+        "semiorco"
+      ],
+      "freeFor": [],
+      "summary": "Soporta el doble de tiempo un esfuerzo físico agotador antes de cansarse.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "337"
+        }
+      ]
+    },
+    {
+      "slug": "alerta-aguda",
+      "name": "Alerta aguda",
+      "cost": 5,
+      "races": [
+        "elfo-alto",
+        "elfo-silvano",
+        "elfo-gris",
+        "elfo-grunge-grel",
+        "elfo-oscuro-drow",
+        "enano",
+        "gnomiano",
+        "gnomo",
+        "gnomo-titan",
+        "hada-duende",
+        "humano",
+        "mediano",
+        "mediano-farrucon",
+        "semielfo",
+        "semiorco"
+      ],
+      "freeFor": [],
+      "summary": "Solo le sorprenden 1 de cada 10 veces, y dormido suele notar que algo va mal.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "337"
+        }
+      ]
+    },
+    {
+      "slug": "ambidiestro",
+      "name": "Ambidiestro",
+      "cost": 5,
+      "races": [
+        "enano",
+        "gnomiano",
+        "gnomo",
+        "gnomo-titan",
+        "hada-duende",
+        "humano",
+        "mediano",
+        "mediano-farrucon",
+        "semielfo",
+        "semiogro",
+        "semiorco"
+      ],
+      "freeFor": [
+        "elfo-alto",
+        "elfo-silvano",
+        "elfo-gris",
+        "elfo-grunge-grel",
+        "elfo-oscuro-drow"
+      ],
+      "summary": "Usa igual las dos manos y ataca con dos armas sin penalización.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "337"
+        }
+      ]
+    },
+    {
+      "slug": "amistad-animal",
+      "name": "Amistad animal",
+      "cost": 10,
+      "races": [
+        "gnomiano",
+        "gnomo",
+        "gnomo-titan"
+      ],
+      "freeFor": [],
+      "summary": "Una vez al día, efecto del conjuro druídico homónimo sobre animales cavadores.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "337"
+        }
+      ]
+    },
+    {
+      "slug": "artes-marciales-feericas",
+      "name": "Artes marciales feéricas",
+      "cost": 5,
+      "races": [
+        "hada-duende"
+      ],
+      "freeFor": [],
+      "summary": "+2 a impactar y al daño con el estilo de lucha de las hadas.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "337"
+        }
+      ]
+    },
+    {
+      "slug": "bonificador-a-la-experiencia",
+      "name": "Bonificador a la experiencia",
+      "cost": 10,
+      "races": [
+        "gnomiano",
+        "humano"
+      ],
+      "freeFor": [],
+      "summary": "+5 % a la experiencia ganada, acumulable con el de la clase.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "337"
+        }
+      ]
+    },
+    {
+      "slug": "bonificador-a-la-ingenieria",
+      "name": "Bonificador a la ingeniería",
+      "cost": 5,
+      "races": [
+        "gnomiano",
+        "gnomo",
+        "gnomo-titan"
+      ],
+      "freeFor": [],
+      "summary": "+10 en las pruebas de Ingeniería, si tiene la habilidad.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "337"
+        }
+      ]
+    },
+    {
+      "slug": "bonificador-a-la-reaccion",
+      "name": "Bonificador a la reacción",
+      "cost": 5,
+      "races": [
+        "mediano",
+        "mediano-farrucon"
+      ],
+      "freeFor": [],
+      "summary": "+1 a las reacciones de otras razas hacia el personaje.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "337"
+        }
+      ]
+    },
+    {
+      "slug": "bonificador-a-los-puntos-de-golpe",
+      "name": "Bonificador a los puntos de golpe",
+      "cost": 10,
+      "races": [
+        "enano",
+        "hada-duende",
+        "humano"
+      ],
+      "freeFor": [],
+      "summary": "+1 punto de golpe cada vez que tira un Dado de Golpe.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "337"
+        }
+      ]
+    },
+    {
+      "slug": "bonificador-al-dano",
+      "name": "Bonificador al daño",
+      "cost": 5,
+      "races": [
+        "semiogro",
+        "semiorco"
+      ],
+      "freeFor": [],
+      "summary": "+1 al daño con un arma a elección.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "337"
+        }
+      ]
+    },
+    {
+      "slug": "bonificador-al-equilibrio",
+      "name": "Bonificador al equilibrio",
+      "cost": 10,
+      "races": [
+        "mediano",
+        "mediano-farrucon",
+        "humano",
+        "semielfo"
+      ],
+      "freeFor": [],
+      "summary": "+5 % en pruebas de equilibrio, como trepar o la cuerda floja.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "337"
+        }
+      ]
+    },
+    {
+      "slug": "bonificador-con-arco",
+      "name": "Bonificador con arco",
+      "cost": 5,
+      "races": [
+        "elfo-alto",
+        "elfo-silvano",
+        "elfo-gris",
+        "elfo-grunge-grel",
+        "elfo-oscuro-drow",
+        "semielfo"
+      ],
+      "freeFor": [],
+      "summary": "+1 a impactar con arcos.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "337"
+        }
+      ]
+    },
+    {
+      "slug": "bonificador-con-ballesta",
+      "name": "Bonificador con ballesta",
+      "cost": 5,
+      "races": [
+        "enano"
+      ],
+      "freeFor": [],
+      "summary": "+1 a impactar con cualquier ballesta.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "337"
+        }
+      ]
+    },
+    {
+      "slug": "bonificador-con-daga",
+      "name": "Bonificador con daga",
+      "cost": 5,
+      "races": [
+        "elfo-alto",
+        "elfo-silvano",
+        "elfo-gris",
+        "elfo-grunge-grel",
+        "elfo-oscuro-drow",
+        "gnomiano",
+        "gnomo",
+        "gnomo-titan",
+        "mediano",
+        "mediano-farrucon"
+      ],
+      "freeFor": [],
+      "summary": "+1 a impactar con dagas.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "337"
+        }
+      ]
+    },
+    {
+      "slug": "bonificador-con-dardo",
+      "name": "Bonificador con dardo",
+      "cost": 5,
+      "races": [
+        "gnomiano",
+        "gnomo",
+        "gnomo-titan"
+      ],
+      "freeFor": [],
+      "summary": "+1 a impactar con dardos.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "337"
+        }
+      ]
+    },
+    {
+      "slug": "bonificador-con-espada",
+      "name": "Bonificador con espada",
+      "cost": 5,
+      "races": [
+        "semielfo"
+      ],
+      "freeFor": [],
+      "summary": "+1 a impactar con espadas largas y cortas.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "337"
+        }
+      ]
+    },
+    {
+      "slug": "bonificador-con-espada-corta",
+      "name": "Bonificador con espada corta",
+      "cost": 5,
+      "races": [
+        "enano",
+        "gnomo",
+        "gnomo-titan"
+      ],
+      "freeFor": [],
+      "summary": "+1 a impactar con la espada corta.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "338"
+        }
+      ]
+    },
+    {
+      "slug": "bonificador-con-hacha",
+      "name": "Bonificador con hacha",
+      "cost": 5,
+      "races": [
+        "enano"
+      ],
+      "freeFor": [],
+      "summary": "+1 a impactar con hachas de mano y de batalla.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "338"
+        }
+      ]
+    },
+    {
+      "slug": "bonificador-con-honda",
+      "name": "Bonificador con honda",
+      "cost": 5,
+      "races": [
+        "gnomiano",
+        "gnomo",
+        "gnomo-titan"
+      ],
+      "freeFor": [],
+      "summary": "+1 a impactar con hondas.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "338"
+        }
+      ]
+    },
+    {
+      "slug": "bonificador-con-jabalina",
+      "name": "Bonificador con jabalina",
+      "cost": 5,
+      "races": [
+        "elfo-alto",
+        "elfo-silvano",
+        "elfo-gris",
+        "elfo-grunge-grel",
+        "elfo-oscuro-drow"
+      ],
+      "freeFor": [],
+      "summary": "+1 a impactar con jabalinas.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "338"
+        }
+      ]
+    },
+    {
+      "slug": "bonificador-con-lanza",
+      "name": "Bonificador con lanza",
+      "cost": 5,
+      "races": [
+        "elfo-alto",
+        "elfo-silvano",
+        "elfo-gris",
+        "elfo-grunge-grel",
+        "elfo-oscuro-drow"
+      ],
+      "freeFor": [],
+      "summary": "+1 a impactar con lanzas.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "338"
+        }
+      ]
+    },
+    {
+      "slug": "bonificador-con-martillo-de-guerra",
+      "name": "Bonificador con martillo de guerra",
+      "cost": 5,
+      "races": [
+        "enano"
+      ],
+      "freeFor": [],
+      "summary": "+1 a impactar con martillos de guerra.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "338"
+        }
+      ]
+    },
+    {
+      "slug": "bonificador-con-maza",
+      "name": "Bonificador con maza",
+      "cost": 5,
+      "races": [
+        "enano",
+        "semiogro",
+        "semiorco"
+      ],
+      "freeFor": [],
+      "summary": "+1 a impactar con la maza de infante.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "338"
+        }
+      ]
+    },
+    {
+      "slug": "bonificador-con-pico",
+      "name": "Bonificador con pico",
+      "cost": 5,
+      "races": [
+        "enano"
+      ],
+      "freeFor": [],
+      "summary": "+1 a impactar con picos militares.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "338"
+        }
+      ]
+    },
+    {
+      "slug": "bonificador-con-tridente",
+      "name": "Bonificador con tridente",
+      "cost": 5,
+      "races": [
+        "elfo-alto",
+        "elfo-silvano",
+        "elfo-gris",
+        "elfo-grunge-grel",
+        "elfo-oscuro-drow"
+      ],
+      "freeFor": [],
+      "summary": "+1 a impactar con tridentes.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "338"
+        }
+      ]
+    },
+    {
+      "slug": "bonificador-de-ataque",
+      "name": "Bonificador de ataque",
+      "cost": 5,
+      "races": [
+        "hada-duende",
+        "humano",
+        "semiorco"
+      ],
+      "freeFor": [],
+      "summary": "+1 a impactar con un arma a elección.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "338"
+        }
+      ]
+    },
+    {
+      "slug": "bonificador-de-constitucion-salud",
+      "name": "Bonificador de Constitución/salud",
+      "cost": 10,
+      "races": [
+        "elfo-oscuro-drow",
+        "enano"
+      ],
+      "freeFor": [],
+      "summary": "+1 a Constitución mientras está bajo tierra.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "338"
+        }
+      ]
+    },
+    {
+      "slug": "bonificador-defensivo",
+      "name": "Bonificador defensivo",
+      "cost": 5,
+      "races": [
+        "gnomiano",
+        "gnomo",
+        "gnomo-titan"
+      ],
+      "freeFor": [],
+      "summary": "+1 a la Clase de Armadura en su entorno subterráneo.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "338"
+        }
+      ]
+    },
+    {
+      "slug": "bonificador-magico",
+      "name": "Bonificador mágico",
+      "cost": 5,
+      "races": [
+        "hada-duende"
+      ],
+      "freeFor": [],
+      "summary": "+1 a las salvaciones contra conjuros y efectos mágicos.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "338"
+        }
+      ]
+    },
+    {
+      "slug": "companero-animal",
+      "name": "Compañero animal",
+      "cost": 10,
+      "races": [
+        "elfo-alto",
+        "elfo-silvano",
+        "elfo-gris",
+        "elfo-grunge-grel",
+        "elfo-oscuro-drow"
+      ],
+      "freeFor": [],
+      "summary": "Le acompaña un leal perro de guerra élfico.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "338"
+        }
+      ]
+    },
+    {
+      "slug": "conjunto-de-habilidades-acrobaticas",
+      "name": "Conjunto de habilidades acrobáticas",
+      "cost": 5,
+      "races": [
+        "elfo-alto",
+        "elfo-silvano",
+        "elfo-gris",
+        "elfo-grunge-grel",
+        "elfo-oscuro-drow",
+        "hada-duende",
+        "humano",
+        "semielfo"
+      ],
+      "freeFor": [],
+      "summary": "+1 a la CA en cuerpo a cuerpo y 5 puntos menos de daño al caer.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "338"
+        }
+      ]
+    },
+    {
+      "slug": "destilar",
+      "name": "Destilar",
+      "cost": 5,
+      "races": [
+        "enano",
+        "gnomo",
+        "gnomo-titan",
+        "mediano",
+        "mediano-farrucon"
+      ],
+      "freeFor": [],
+      "summary": "+10 en las pruebas de Destilar, si tiene la habilidad.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "338"
+        }
+      ]
+    },
+    {
+      "slug": "detectar-el-mal",
+      "name": "Detectar el mal",
+      "cost": 5,
+      "races": [
+        "enano",
+        "mediano",
+        "mediano-farrucon"
+      ],
+      "freeFor": [],
+      "summary": "Una vez al día, detecta el mal en criaturas.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "338"
+        }
+      ]
+    },
+    {
+      "slug": "detectar-puertas-secretas",
+      "name": "Detectar puertas secretas",
+      "cost": 5,
+      "races": [
+        "humano"
+      ],
+      "freeFor": [],
+      "summary": "Puede notar puertas ocultas al pasar cerca y encuentra mejor las secretas si las busca.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "338"
+        }
+      ]
+    },
+    {
+      "slug": "detectar-venenos",
+      "name": "Detectar venenos",
+      "cost": 5,
+      "races": [
+        "enano"
+      ],
+      "freeFor": [],
+      "summary": "Oliendo comida o bebida, descubre si está envenenada con 1-4 en d6.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "338"
+        }
+      ]
+    },
+    {
+      "slug": "determinar-antiguedad",
+      "name": "Determinar antigüedad",
+      "cost": 5,
+      "races": [
+        "enano"
+      ],
+      "freeFor": [],
+      "summary": "Calcula la edad de un edificio o ruina con 1-5 en d6.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "338"
+        }
+      ]
+    },
+    {
+      "slug": "determinar-estabilidad",
+      "name": "Determinar estabilidad",
+      "cost": 5,
+      "races": [
+        "enano"
+      ],
+      "freeFor": [],
+      "summary": "Tras un asalto, prevé temblores y derrumbes con 1-4 en d6.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "338"
+        }
+      ]
+    },
+    {
+      "slug": "elegancia-aun-bajo-presion",
+      "name": "Elegancia aún bajo presión",
+      "cost": 5,
+      "races": [
+        "elfo-alto",
+        "elfo-silvano",
+        "elfo-gris",
+        "elfo-grunge-grel",
+        "elfo-oscuro-drow",
+        "humano"
+      ],
+      "freeFor": [],
+      "summary": "60 % de no ceder al miedo en combate ni a la tortura.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "338"
+        }
+      ]
+    },
+    {
+      "slug": "empatia-fraterna",
+      "name": "Empatía fraterna",
+      "cost": 10,
+      "races": [
+        "elfo-alto",
+        "elfo-silvano",
+        "elfo-gris",
+        "elfo-grunge-grel",
+        "elfo-oscuro-drow",
+        "enano",
+        "gnomiano",
+        "gnomo",
+        "gnomo-titan",
+        "hada-duende",
+        "humano",
+        "mediano",
+        "mediano-farrucon",
+        "semielfo",
+        "semiogro",
+        "semiorco"
+      ],
+      "freeFor": [],
+      "summary": "Vínculo a cualquier distancia con las emociones de un hermano.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "339"
+        }
+      ]
+    },
+    {
+      "slug": "evaluar-gemas",
+      "name": "Evaluar gemas",
+      "cost": 5,
+      "races": [
+        "enano"
+      ],
+      "freeFor": [],
+      "summary": "En unos minutos tasa una gema con un error del 10 %.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "339"
+        }
+      ]
+    },
+    {
+      "slug": "fundirse-con-la-piedra",
+      "name": "Fundirse con la piedra",
+      "cost": 10,
+      "races": [
+        "enano"
+      ],
+      "freeFor": [],
+      "summary": "Una vez al día, efecto del conjuro clerical homónimo.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "339"
+        }
+      ]
+    },
+    {
+      "slug": "gusto-agudo",
+      "name": "Gusto agudo",
+      "cost": 5,
+      "races": [],
+      "freeFor": [
+        "semiorco"
+      ],
+      "summary": "+2 a las salvaciones contra venenos ingeridos.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "339"
+        }
+      ]
+    },
+    {
+      "slug": "habilidades-conjuradoras",
+      "name": "Habilidades conjuradoras",
+      "cost": 15,
+      "races": [
+        "elfo-alto",
+        "elfo-silvano",
+        "elfo-gris",
+        "elfo-grunge-grel"
+      ],
+      "freeFor": [
+        "elfo-oscuro-drow"
+      ],
+      "summary": "Una vez al día lanza ciertos conjuros menores; más desde el nivel 4.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "339"
+        }
+      ]
+    },
+    {
+      "slug": "hablar-con-la-piedra",
+      "name": "Hablar con la piedra",
+      "cost": 10,
+      "races": [
+        "enano"
+      ],
+      "freeFor": [],
+      "summary": "Una vez al día, efecto del conjuro clerical homónimo.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "339"
+        }
+      ]
+    },
+    {
+      "slug": "hablar-con-las-plantas",
+      "name": "Hablar con las plantas",
+      "cost": 10,
+      "races": [
+        "elfo-alto",
+        "elfo-silvano",
+        "elfo-gris",
+        "elfo-grunge-grel",
+        "elfo-oscuro-drow"
+      ],
+      "freeFor": [],
+      "summary": "Una vez al día, efecto del conjuro druídico homónimo.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "339"
+        }
+      ]
+    },
+    {
+      "slug": "helarse",
+      "name": "Helarse",
+      "cost": 5,
+      "races": [
+        "gnomo",
+        "gnomo-titan"
+      ],
+      "freeFor": [],
+      "summary": "Quieto en un entorno subterráneo, 60 % de pasar inadvertido.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "339"
+        }
+      ]
+    },
+    {
+      "slug": "identificacion-de-pociones",
+      "name": "Identificación de pociones",
+      "cost": 5,
+      "races": [
+        "gnomiano",
+        "gnomo",
+        "gnomo-titan"
+      ],
+      "freeFor": [],
+      "summary": "Identifica una poción con un porcentaje igual a su Sabiduría.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "339"
+        }
+      ]
+    },
+    {
+      "slug": "identificacion-magica",
+      "name": "Identificación mágica",
+      "cost": 10,
+      "races": [
+        "elfo-alto",
+        "elfo-silvano",
+        "elfo-gris",
+        "elfo-grunge-grel",
+        "elfo-oscuro-drow"
+      ],
+      "freeFor": [],
+      "summary": "5 % por nivel de saber para qué sirve un objeto mágico.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "339"
+        }
+      ]
+    },
+    {
+      "slug": "memoria-fotografica",
+      "name": "Memoria fotográfica",
+      "cost": 5,
+      "races": [
+        "elfo-alto",
+        "elfo-silvano",
+        "elfo-gris",
+        "elfo-grunge-grel",
+        "elfo-oscuro-drow",
+        "humano",
+        "semielfo"
+      ],
+      "freeFor": [],
+      "summary": "Recuerda lo que lee; magos y bardos memorizan un conjuro más por nivel de conjuro.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "339"
+        }
+      ]
+    },
+    {
+      "slug": "menos-sueno",
+      "name": "Menos sueño",
+      "cost": 5,
+      "races": [
+        "elfo-alto",
+        "elfo-silvano",
+        "elfo-gris",
+        "elfo-grunge-grel",
+        "elfo-oscuro-drow",
+        "humano",
+        "semielfo"
+      ],
+      "freeFor": [],
+      "summary": "Le bastan cuatro horas de sueño.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "339"
+        }
+      ]
+    },
+    {
+      "slug": "movimiento-por-el-bosque",
+      "name": "Movimiento por el bosque",
+      "cost": 10,
+      "races": [
+        "elfo-alto",
+        "elfo-silvano",
+        "elfo-gris",
+        "elfo-grunge-grel",
+        "elfo-oscuro-drow",
+        "gnomo",
+        "gnomo-titan",
+        "gnomiano"
+      ],
+      "freeFor": [],
+      "summary": "Cruza sus bosques nativos sin dejar rastro.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "339"
+        }
+      ]
+    },
+    {
+      "slug": "observador-agudo",
+      "name": "Observador agudo",
+      "cost": 5,
+      "races": [
+        "elfo-alto",
+        "elfo-silvano",
+        "elfo-gris",
+        "elfo-grunge-grel",
+        "elfo-oscuro-drow",
+        "enano",
+        "gnomiano",
+        "gnomo",
+        "gnomo-titan",
+        "hada-duende",
+        "humano",
+        "mediano",
+        "mediano-farrucon",
+        "semielfo"
+      ],
+      "freeFor": [],
+      "summary": "Solo le sorprenden 1 de cada 10 veces y capta detalles que otros no ven.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "339"
+        }
+      ]
+    },
+    {
+      "slug": "ocultarse",
+      "name": "Ocultarse",
+      "cost": 10,
+      "races": [
+        "gnomiano",
+        "gnomo",
+        "gnomo-titan",
+        "mediano",
+        "mediano-farrucon"
+      ],
+      "freeFor": [],
+      "summary": "Se esconde en su entorno natural como un bárbaro de su nivel.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "339"
+        }
+      ]
+    },
+    {
+      "slug": "ojo-para-la-mineria",
+      "name": "Ojo para la minería",
+      "cost": 5,
+      "races": [
+        "elfo-oscuro-drow",
+        "enano",
+        "gnomiano",
+        "gnomo",
+        "gnomo-titan"
+      ],
+      "freeFor": [],
+      "summary": "Bajo tierra detecta pendientes, obras nuevas, trampas de piedra y profundidad.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "339"
+        }
+      ]
+    },
+    {
+      "slug": "olfato-activo",
+      "name": "Olfato activo",
+      "cost": 5,
+      "races": [
+        "semiogro"
+      ],
+      "freeFor": [
+        "semiorco"
+      ],
+      "summary": "+1 en las tiradas de sorpresa.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "339"
+        }
+      ]
+    },
+    {
+      "slug": "oportunista",
+      "name": "Oportunista",
+      "cost": 5,
+      "races": [
+        "gnomo",
+        "gnomo-titan",
+        "humano",
+        "mediano",
+        "mediano-farrucon"
+      ],
+      "freeFor": [],
+      "summary": "Ajusta en 5, a su favor, sus tiradas de porcentaje.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "339"
+        }
+      ]
+    },
+    {
+      "slug": "pelea-a-ciegas",
+      "name": "Pelea a ciegas",
+      "cost": 10,
+      "races": [
+        "elfo-alto",
+        "elfo-silvano",
+        "elfo-gris",
+        "elfo-grunge-grel",
+        "elfo-oscuro-drow",
+        "enano",
+        "gnomiano",
+        "gnomo",
+        "gnomo-titan",
+        "hada-duende",
+        "humano",
+        "mediano",
+        "mediano-farrucon",
+        "semielfo",
+        "semiogro",
+        "semiorco"
+      ],
+      "freeFor": [],
+      "summary": "Lucha a oscuras con la mitad de penalización.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "339"
+        }
+      ]
+    },
+    {
+      "slug": "piel-dura",
+      "name": "Piel dura",
+      "cost": 10,
+      "races": [
+        "humano"
+      ],
+      "freeFor": [
+        "semiogro"
+      ],
+      "summary": "Clase de Armadura natural 8, o +1 si su armadura es peor.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "340"
+        }
+      ]
+    },
+    {
+      "slug": "piel-gruesa",
+      "name": "Piel gruesa",
+      "cost": 10,
+      "races": [
+        "enano",
+        "semiogro",
+        "semiorco"
+      ],
+      "freeFor": [],
+      "summary": "Las armas contundentes le hacen la mitad de daño.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "340"
+        }
+      ]
+    },
+    {
+      "slug": "presa-exploradora",
+      "name": "Presa exploradora",
+      "cost": 5,
+      "races": [
+        "elfo-alto",
+        "elfo-silvano",
+        "elfo-gris",
+        "elfo-grunge-grel",
+        "elfo-oscuro-drow",
+        "humano"
+      ],
+      "freeFor": [],
+      "summary": "Una vez al día implanta una sugestión sencilla, si falla su salvación.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "340"
+        }
+      ]
+    },
+    {
+      "slug": "provocar",
+      "name": "Provocar",
+      "cost": 5,
+      "races": [
+        "mediano",
+        "mediano-farrucon"
+      ],
+      "freeFor": [],
+      "summary": "Una vez al día, efecto del conjuro de mago homónimo.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "340"
+        }
+      ]
+    },
+    {
+      "slug": "rastrear-caza",
+      "name": "Rastrear caza",
+      "cost": 5,
+      "races": [
+        "elfo-grunge-grel"
+      ],
+      "freeFor": [],
+      "summary": "+10 a Rastrear caza y a identificar huellas de animales, si tiene las habilidades.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "340"
+        }
+      ]
+    },
+    {
+      "slug": "regateador-experto",
+      "name": "Regateador experto",
+      "cost": 5,
+      "races": [
+        "enano",
+        "mediano",
+        "mediano-farrucon"
+      ],
+      "freeFor": [],
+      "summary": "Compra un 10 % más barato sin necesidad de prueba.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "340"
+        }
+      ]
+    },
+    {
+      "slug": "resistencia",
+      "name": "Resistencia",
+      "cost": 5,
+      "races": [
+        "enano",
+        "humano",
+        "semielfo"
+      ],
+      "freeFor": [],
+      "summary": "30 % de resistencia a los conjuros de sueño y de hechizo.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "340"
+        }
+      ]
+    },
+    {
+      "slug": "resistencia-al-calor",
+      "name": "Resistencia al calor",
+      "cost": 5,
+      "races": [
+        "elfo-alto",
+        "elfo-silvano",
+        "elfo-gris",
+        "elfo-grunge-grel",
+        "elfo-oscuro-drow",
+        "semielfo"
+      ],
+      "freeFor": [],
+      "summary": "+1 a las salvaciones contra calor y fuego.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "340"
+        }
+      ]
+    },
+    {
+      "slug": "resistencia-al-frio",
+      "name": "Resistencia al frío",
+      "cost": 5,
+      "races": [
+        "elfo-alto",
+        "elfo-silvano",
+        "elfo-gris",
+        "elfo-grunge-grel",
+        "elfo-oscuro-drow",
+        "semielfo"
+      ],
+      "freeFor": [],
+      "summary": "+1 a las salvaciones contra frío y hielo.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "340"
+        }
+      ]
+    },
+    {
+      "slug": "resistente-a-las-ilusiones",
+      "name": "Resistente a las ilusiones",
+      "cost": 5,
+      "races": [
+        "enano"
+      ],
+      "freeFor": [],
+      "summary": "+2 a descreer ilusiones.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "340"
+        }
+      ]
+    },
+    {
+      "slug": "revolotear",
+      "name": "Revolotear",
+      "cost": 2,
+      "races": [
+        "hada-duende"
+      ],
+      "freeFor": [],
+      "summary": "Puede moverse en silencio mientras vuela.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "340"
+        }
+      ]
+    },
+    {
+      "slug": "sexto-sentido",
+      "name": "Sexto sentido",
+      "cost": 5,
+      "races": [
+        "elfo-alto",
+        "elfo-silvano",
+        "elfo-gris",
+        "elfo-grunge-grel",
+        "elfo-oscuro-drow",
+        "enano",
+        "gnomiano",
+        "gnomo",
+        "gnomo-titan",
+        "humano",
+        "mediano",
+        "mediano-farrucon",
+        "semielfo"
+      ],
+      "freeFor": [],
+      "summary": "A 20 pies, 50 % de percibir algo invisible u oculto que tenga delante.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "340"
+        }
+      ]
+    },
+    {
+      "slug": "sigilo",
+      "name": "Sigilo",
+      "cost": 10,
+      "races": [
+        "enano",
+        "gnomiano",
+        "gnomo",
+        "gnomo-titan"
+      ],
+      "freeFor": [],
+      "summary": "Sin armadura metálica, sorprende mejor y es más difícil sorprenderle.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "340"
+        }
+      ]
+    },
+    {
+      "slug": "tocado-por-yurgain",
+      "name": "Tocado por Yurgain",
+      "cost": 0,
+      "races": [
+        "enano"
+      ],
+      "freeFor": [],
+      "summary": "Permite ser mago de batalla, a cambio de renunciar a ser guerrero o multiclase y a varias ventajas enanas.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "340"
+        }
+      ]
+    },
+    {
+      "slug": "unido-a-la-tierra",
+      "name": "Unido a la tierra",
+      "cost": 5,
+      "races": [
+        "enano",
+        "gnomo",
+        "gnomo-titan"
+      ],
+      "freeFor": [],
+      "summary": "Se cura el doble de rápido bajo tierra.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "340"
+        }
+      ]
+    },
+    {
+      "slug": "vista-aguda",
+      "name": "Vista aguda",
+      "cost": 5,
+      "races": [
+        "elfo-alto",
+        "elfo-silvano",
+        "elfo-gris",
+        "elfo-grunge-grel",
+        "elfo-oscuro-drow",
+        "hada-duende",
+        "humano",
+        "semielfo"
+      ],
+      "freeFor": [],
+      "summary": "+1 a impactar a distancia y ve un 25 % más lejos.",
+      "books": [
+        {
+          "acronym": "MJ",
+          "page": "340"
+        }
+      ]
+    }
+  ],
+  "doubts": [
+    {
+      "subject": "Honor inicial",
+      "source": "MJ 22; Guía de creación",
+      "question": "El MJ redondea la media al entero más cercano; la guía, hacia abajo.",
+      "provisional": "El MJ: al más cercano."
+    },
+    {
+      "subject": "Honor inicial",
+      "source": "MJ 20 a 22",
+      "question": "No dice si el Aspecto entra en la media antes o después de su ajuste por Carisma.",
+      "provisional": "Después: se usan las características definitivas."
+    },
+    {
+      "subject": "PC que sobran",
+      "source": "MJ 80; erratas p. 80",
+      "question": "El MJ deja cambiarlos por oro o por puntos fraccionales; la errata, solo por oro, porque las características ya no cambian.",
+      "provisional": "La errata. Los puntos fraccionales se compran antes."
+    },
+    {
+      "subject": "Mitades de coste",
+      "source": "MJ 33 y 100",
+      "question": "No dice cómo redondear la mitad de un coste impar (académicas para magos, combate para gnomos titanes).",
+      "provisional": "Hacia arriba."
+    },
+    {
+      "subject": "Habilidades de combate",
+      "source": "MJ 33 y 100",
+      "question": "No dice qué tipos de habilidad cuentan como de combate.",
+      "provisional": "Procedimientos de combate y artes marciales."
+    },
+    {
+      "subject": "Elfo oscuro (drow)",
+      "source": "MJ 24 y 29",
+      "question": "El recuadro da DES +1; la tabla 2B no lo nombra entre los elfos con ese ajuste.",
+      "provisional": "DES +1."
+    },
+    {
+      "subject": "Mediano",
+      "source": "MJ 24, 36 y 37",
+      "question": "La tabla 2C y el recuadro admiten berserk a todos; el texto de la p. 37, solo a los farrucones.",
+      "provisional": "Todos."
+    },
+    {
+      "subject": "Mediano farrucón",
+      "source": "MJ 24 y 36",
+      "question": "No está claro si DES +2 se suma al +1 de los medianos.",
+      "provisional": "En lugar del +1: DES +2."
+    },
+    {
+      "subject": "Enano",
+      "source": "MJ 24, 30 y 31",
+      "question": "El recuadro olvida al guerrero; la tabla 2C y el texto lo admiten.",
+      "provisional": "Se admite."
+    },
+    {
+      "subject": "Semiorco",
+      "source": "MJ 23; erratas p. 23",
+      "question": "La tabla pide FUE 8 a las mujeres; la errata, 6.",
+      "provisional": "6."
+    },
+    {
+      "subject": "Caballero oscuro",
+      "source": "MJ 41 y 51",
+      "question": "La tabla 3D pide CON 12; el recuadro, CON 9.",
+      "provisional": "12."
+    },
+    {
+      "subject": "Explorador",
+      "source": "MJ 52",
+      "question": "Alineamientos permitidos: no se leen con seguridad.",
+      "provisional": "Pendiente de verificar."
+    },
+    {
+      "subject": "Druida",
+      "source": "MJ 64; erratas p. 65",
+      "question": "El recuadro admite cualquier alineamiento; la errata, solo neutral auténtico.",
+      "provisional": "Neutral auténtico."
+    },
+    {
+      "subject": "Bonificador con arco-X",
+      "source": "MJ 337",
+      "question": "Parece el mismo talento que «Bonificador con ballesta», traducido dos veces.",
+      "provisional": "No se incluye."
+    },
+    {
+      "subject": "Talentos por raza",
+      "source": "MJ 25 a 38 y 337 a 340; erratas",
+      "question": "El apéndice, los recuadros de las razas y las erratas no coinciden en algunos talentos.",
+      "provisional": "La lista de las erratas; «Todas» del apéndice se respeta."
+    },
+    {
+      "subject": "Gusto agudo y Olfato activo",
+      "source": "MJ 38 y 339",
+      "question": "El recuadro del semiorco los da gratis; la errata los pone entre los que puede comprar.",
+      "provisional": "Gratis para el semiorco."
+    }
+  ]
+}

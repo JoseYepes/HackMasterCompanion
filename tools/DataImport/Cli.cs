@@ -11,15 +11,24 @@ public static class Cli
 
     private const string DefaultDoubtsDocument = "docs/dudas.md";
     private const string DefaultSpellDoubtsDocument = "docs/dudas-conjuros.md";
+    private const string DefaultCreationDoubtsDocument = "docs/dudas-personajes.md";
 
     /// <summary>Primer argumento que pide importar los conjuros (F009) en vez de las habilidades.</summary>
     public const string SpellsCommand = "conjuros";
+
+    /// <summary>Primer argumento que pide importar razas, clases y talentos (F010).</summary>
+    public const string CreationCommand = "personajes";
 
     public static int Run(string[] args, TextWriter output, TextWriter error)
     {
         if (args.Length > 0 && args[0] == SpellsCommand)
         {
             return RunSpells(args, output, error);
+        }
+
+        if (args.Length > 0 && args[0] == CreationCommand)
+        {
+            return RunCreation(args, output, error);
         }
 
         if (args.Length is < 2 or > 3)
@@ -170,6 +179,60 @@ public static class Cli
         }
 
         return Success;
+    }
+
+    /// <summary>
+    /// <c>DataImport personajes &lt;Hackpersonajes.xlsx&gt; &lt;carpeta-datos&gt;</c>: escribe solo
+    /// <c>creation.json</c> y su listado de dudas.
+    /// </summary>
+    private static int RunCreation(string[] args, TextWriter output, TextWriter error)
+    {
+        if (args.Length is < 3 or > 4)
+        {
+            error.WriteLine("Uso: DataImport personajes <Hackpersonajes.xlsx> <carpeta-datos> [<archivo-dudas>]");
+            error.WriteLine("Ejemplo (PowerShell): dotnet run --project tools/DataImport -- personajes \"$env:HACKMASTER_CHARACTERS_EXCEL\" data/");
+            return UsageError;
+        }
+
+        if (!File.Exists(args[1]))
+        {
+            error.WriteLine($"No se encuentra la hoja de personajes: {args[1]}");
+            error.WriteLine("Lo habitual es guardar su ruta en la variable de entorno HACKMASTER_CHARACTERS_EXCEL.");
+            return UsageError;
+        }
+
+        try
+        {
+            using var stream = new FileStream(args[1], FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            var (rows, readErrors) = CreationImporter.Read(stream);
+            if (rows is null)
+            {
+                error.WriteLine($"La hoja de personajes no tiene la estructura esperada: {Count(readErrors.Count, "error", "errores")}. No se ha modificado ningún archivo.");
+                WriteMessages(error, readErrors);
+                return UsageError;
+            }
+
+            var result = CreationImporter.Import(rows.Races, rows.Classes, rows.Talents, rows.Doubts);
+            if (result.File is null)
+            {
+                error.WriteLine($"La importación de personajes ha fallado: {Count(result.Errors.Count, "error", "errores")}. No se ha modificado ningún archivo.");
+                WriteMessages(error, result.Errors);
+                return DataErrors;
+            }
+
+            CreationImporter.Write(result.File, args[2], args.Length == 4 ? args[3] : DefaultCreationDoubtsDocument);
+            output.WriteLine("Importación de personajes correcta.");
+            output.WriteLine($"  Razas: {result.File.Races.Count}");
+            output.WriteLine($"  Clases: {result.File.Classes.Count}");
+            output.WriteLine($"  Talentos: {result.File.Talents.Count}");
+            output.WriteLine($"  Dudas: {result.File.Doubts.Count}");
+            return Success;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException or FormatException)
+        {
+            error.WriteLine($"No se puede leer la hoja de personajes o escribir sus datos: {exception.Message}");
+            return UsageError;
+        }
     }
 
     private static void WriteMessages(TextWriter writer, IEnumerable<ImportMessage> messages)
