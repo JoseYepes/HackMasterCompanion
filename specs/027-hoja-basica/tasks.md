@@ -1,0 +1,8 @@
+# Tasks: Hoja básica (F012)
+
+- [ ] T001 [US1] Pruebas en `tests/HackMaster.Web.Tests/BasicSheetTests.cs`: elegir hoja, datos en su sitio, huecos, filas de más (FR-001 a FR-004)
+- [ ] T002 [US1] `src/HackMaster.Web/Components/BasicSheetView.razor`, `Pages/SheetPrint.razor` y `wwwroot/css/app.css`
+- [ ] T003 [US1] Prueba de navegador en `tests/HackMaster.Web.Tests/E2E/AdvancedSheetTests.cs`: dos páginas A4, letra, color y anchura (SC-001 a SC-003)
+- [ ] T004 `docs/ESTADO.md` y `docs/PRODUCTO.md`; revisión independiente; pull request a `develop`
+
+**Dependencias**: en orden.
