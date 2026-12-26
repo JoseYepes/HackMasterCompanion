@@ -59,6 +59,17 @@ public sealed record BooksFile(int SchemaVersion, IReadOnlyList<SpellBook> Books
     public static BooksFile Empty { get; } = new(StoredData.BooksVersion, []);
 }
 
+/// <summary>
+/// Personaje a medio crear (clave <c>hackmaster.creation</c>, IndexedDB; F010); nulo si no hay ninguno. Es del
+/// dispositivo: no se lleva a la cuenta.
+/// </summary>
+public sealed record PendingCreationFile(int SchemaVersion, CharacterCreation? Creation)
+{
+    public const string StorageKey = "hackmaster.creation";
+
+    public static PendingCreationFile Empty { get; } = new(StoredData.CreationVersion, null);
+}
+
 /// <summary>Resultado de leer algo guardado: el valor, o el motivo por el que no se pudo leer.</summary>
 public sealed record StoredRead<T>(T? Value, string? Error)
     where T : class;
@@ -128,6 +139,26 @@ public static class StoredData
             book is not null && !string.IsNullOrWhiteSpace(book.Id) && !string.IsNullOrWhiteSpace(book.Name)
             && book.Spells is not null && book.Spells.All(spell => spell is not null && spell.Slug is not null && spell.Name is not null)
             && (book.Making is null || (book.Making.Features is not null && book.Making.Features.All(feature => feature is not null))));
+
+    /// <summary>Versión del formato del personaje a medio crear (F010).</summary>
+    public const int CreationVersion = 1;
+
+    public static StoredRead<PendingCreationFile> ReadCreation(string? json) =>
+        Read(json, PendingCreationFile.Empty, IsComplete, CreationVersion, (root, _) => root);
+
+    public static string Write(PendingCreationFile file) => JsonSerializer.Serialize(file with { SchemaVersion = CreationVersion }, GameDataJson.Options);
+
+    private static bool IsComplete(PendingCreationFile file) => file.Creation is not { } creation
+        || (!string.IsNullOrWhiteSpace(creation.Id)
+            && creation.Rolls is not null && Enum.GetValues<Ability>().All(ability => creation.Rolls[ability] is not null)
+            && creation.Trades is not null && creation.Trades.All(trade => trade is not null)
+            && creation.Sacrifices is not null && creation.Lowered is not null && creation.Fractions is not null
+            && creation.Classes is not null && creation.Classes.All(slug => slug is not null)
+            && creation.Entries is not null && creation.Entries.All(entry => entry is { Text: not null })
+            && creation.Quirks is not null && creation.Quirks.All(quirk => quirk is { Name: not null })
+            && creation.Skills is not null && creation.Skills.All(skill => skill is { Slug: not null, Name: not null, Rolls: not null })
+            && creation.Talents is not null && creation.Talents.All(slug => slug is not null)
+            && creation.Allowed is not null && creation.Allowed.All(key => key is not null));
 
     /// <summary>Lee un archivo de ficha importado; si no es una ficha o no se entiende, da el motivo (FR-009).</summary>
     public static StoredRead<CharacterFile> ReadCharacterFile(string? json)

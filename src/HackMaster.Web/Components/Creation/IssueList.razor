@@ -1,0 +1,37 @@
+@inherits CreationStep
+@* Lo que no cumple las reglas, con la opción de que el máster lo permita (F010, FR-007). *@
+@if (Issues.Count > 0)
+{
+    <ul class="creation-issues" data-testid="creation-issues">
+        @foreach (var issue in Issues)
+        {
+            <li class="doubt-notice" data-testid="creation-issue" @key="issue.Key">
+                <span>@issue.Text</span>
+                @if (ShowStep && issue.Step != CharacterCreation.SummaryStep)
+                {
+                    <button type="button" @onclick="() => ChangeAsync(Creation with { Step = issue.Step })">Ir al paso @issue.Step</button>
+                }
+                @if (issue.CanAllow)
+                {
+                    <label class="sheet-check">
+                        <input type="checkbox" data-testid="creation-allow" checked="@Creation.Allowed.Contains(issue.Key)" @onchange="args => AllowAsync(issue.Key, args.Value is true)" />
+                        Mi máster lo permite
+                    </label>
+                }
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<CreationIssue> Issues { get; set; } = [];
+
+    [Parameter]
+    public bool ShowStep { get; set; }
+
+    private Task AllowAsync(string key, bool allowed) => ChangeAsync(Creation with
+    {
+        Allowed = [.. Creation.Allowed.Where(other => other != key), .. allowed ? new[] { key } : []],
+    });
+}

@@ -1,0 +1,58 @@
+@typeparam T
+@* Razas o clases para elegir una: primero las que cumple el personaje; las demás, plegadas y con lo que falta. *@
+<fieldset class="creation-options">
+    <legend>@Legend</legend>
+    @if (!Options.Any(option => option.IsAvailable))
+    {
+        <p class="section-note">El personaje no cumple ninguna. Mira abajo qué le falta.</p>
+    }
+    @foreach (var option in Options.Where(option => option.IsAvailable))
+    {
+        @Row(option)
+    }
+    @if (Options.Any(option => !option.IsAvailable))
+    {
+        <details open="@Options.Any(option => !option.IsAvailable && Key(option.Value) == Selected)" data-testid="@($"{TestId}-unavailable")">
+            <summary>No las cumple (@Options.Count(option => !option.IsAvailable))</summary>
+            @foreach (var option in Options.Where(option => !option.IsAvailable))
+            {
+                @Row(option)
+            }
+        </details>
+    }
+</fieldset>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Legend { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public string TestId { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<CreationOption<T>> Options { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public Func<T, string> Key { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public RenderFragment<T> Description { get; set; } = default!;
+
+    [Parameter]
+    public string? Selected { get; set; }
+
+    [Parameter]
+    public EventCallback<string> SelectedChanged { get; set; }
+
+    private RenderFragment Row(CreationOption<T> option) =>
+        @<label class="creation-option" @key="Key(option.Value)">
+            <input type="radio" name="@TestId" value="@Key(option.Value)" data-testid="@($"{TestId}-{Key(option.Value)}")" checked="@(Key(option.Value) == Selected)" @onchange="() => SelectedChanged.InvokeAsync(Key(option.Value))" />
+            <span>
+                @Description(option.Value)
+                @if (!option.IsAvailable)
+                {
+                    <span class="pending-reason">@string.Join(" · ", option.Problems)</span>
+                }
+            </span>
+        </label>;
+}

@@ -2,6 +2,7 @@
 @implements IDisposable
 @using Microsoft.AspNetCore.Components.Forms
 @inject PlayerCharacters PlayerCharacters
+@inject PendingCreation Pending
 @inject IndexedStore Store
 
 <PageTitle>Fichas · @AppInfo.Name</PageTitle>
@@ -9,10 +10,11 @@
 <h1>Fichas</h1>
 
 <CharacterStorageNotice />
-<AccountDataRefresh OnChanged="PlayerCharacters.LoadAsync" />
+<AccountDataRefresh OnChanged="LoadAsync" />
 
 <p class="suite-actions">
     <a class="button-link primary" href="fichas/nueva" data-testid="character-new">Nueva ficha</a>
+    <a class="button-link" href="fichas/crear" data-testid="character-create">@(Pending.Current is null ? "Crear paso a paso" : $"Seguir creando{(string.IsNullOrWhiteSpace(Pending.Current.Name) ? null : $" a {Pending.Current.Name}")} (paso {Pending.Current.Step})")</a>
     <RoleOnly Role="AccountRole.Master"><a class="button-link" href="fichas/compartidas">Fichas compartidas</a></RoleOnly>
 </p>
 
@@ -76,8 +78,14 @@ else
     protected override async Task OnInitializedAsync()
     {
         Store.AvailabilityChanged += OnAvailabilityChanged;
-        await PlayerCharacters.LoadAsync();
+        await LoadAsync();
         _loaded = true;
+    }
+
+    private async Task LoadAsync()
+    {
+        await PlayerCharacters.LoadAsync();
+        await Pending.LoadAsync();
     }
 
     private async Task ImportAsync(InputFileChangeEventArgs args)

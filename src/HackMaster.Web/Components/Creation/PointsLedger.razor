@@ -1,0 +1,27 @@
+@* La cuenta de los PC, a la vista en todos los pasos (F010, FR-004). *@
+<details class="points-ledger" data-testid="points-ledger">
+    <summary>
+        <span role="status">PC: <strong data-testid="points-left" class="@(Result.PointsLeft < 0 ? "points-short" : null)">@Text(Result.PointsLeft)</strong></span>
+        <span class="character-summary">ver la cuenta</span>
+    </summary>
+    @if (Result.Movements.Count == 0)
+    {
+        <p class="section-note">Todavía no hay PC: los dan los sacrificios, la raza y la clase.</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var movement in Result.Movements)
+            {
+                <li data-testid="points-movement"><span>@movement.Step. @movement.Text</span> <span>@movement.Points.ToString("+0;−0;0", System.Globalization.CultureInfo.InvariantCulture)</span></li>
+            }
+        </ul>
+    }
+</details>
+
+@code {
+    [Parameter, EditorRequired]
+    public CreationResult Result { get; set; } = default!;
+
+    private static string Text(int points) => points.ToString("0;−0", System.Globalization.CultureInfo.InvariantCulture);
+}

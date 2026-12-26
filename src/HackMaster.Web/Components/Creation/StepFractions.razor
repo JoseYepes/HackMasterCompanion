@@ -1,0 +1,15 @@
+@inherits CreationStep
+<p class="section-note">
+    Cada PC da @CreationRules.FractionPerPoint puntos fraccionales; al pasar de 100, la característica sube un punto (MJ 80). Es el último momento: después,
+    los PC que sobren solo se cambian por oro.
+</p>
+<ul class="creation-steppers">
+    @foreach (var ability in Abilities)
+    {
+        <li @key="ability">
+            <span><strong>@ability</strong> <span data-testid="final-@ability">@Score(Result.Final[ability])</span></span>
+            <Stepper Label="@($"PC en {ability}")" TestId="@($"fraction-points-{ability}")" Value="@Creation.Fractions.GetValueOrDefault(ability)" CanAdd="@(Result.PointsLeft > 0)"
+                     ValueChanged="value => ChangeAsync(Creation with { Fractions = With(Creation.Fractions, ability, value) })" />
+        </li>
+    }
+</ul>

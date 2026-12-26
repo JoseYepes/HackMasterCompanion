@@ -5,8 +5,8 @@ namespace HackMaster.Domain;
 /// <summary>Una entrada (positiva) o un gasto (negativo) de Puntos de Construcción.</summary>
 public sealed record PointMovement(int Step, string Text, int Points);
 
-/// <summary>Algo que no cumple las reglas. Con permiso del máster se puede seguir si <see cref="CanAllow"/> (FR-007).</summary>
-public sealed record CreationIssue(int Step, string Key, string Text, bool CanAllow = true);
+/// <summary>Algo que no cumple las reglas. Con permiso del máster se puede seguir si <see cref="CanAllow"/> (FR-007). Con <see cref="IsMissing"/>, solo es algo por hacer.</summary>
+public sealed record CreationIssue(int Step, string Key, string Text, bool CanAllow = true, bool IsMissing = false);
 
 /// <summary>Una raza o una clase y lo que le falta al personaje para elegirla; vacío si puede.</summary>
 public sealed record CreationOption<T>(T Value, IReadOnlyList<string> Problems)
@@ -488,7 +488,7 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
             var roll = creation.Rolls[ability];
             if (roll.Score is null)
             {
-                yield return new(CharacterCreation.AbilitiesStep, $"roll:{ability}", $"Falta la tirada de {ability}.", CanAllow: false);
+                yield return new(CharacterCreation.AbilitiesStep, $"roll:{ability}", $"Falta la tirada de {ability}.", CanAllow: false, IsMissing: true);
             }
             else if (roll.Score is < 3 or > 18)
             {
@@ -520,13 +520,13 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
 
         if (result.Race is null)
         {
-            yield return new(CharacterCreation.RaceStep, "race:none", "Falta elegir la raza.", CanAllow: false);
+            yield return new(CharacterCreation.RaceStep, "race:none", "Falta elegir la raza.", CanAllow: false, IsMissing: true);
         }
         else
         {
             if (creation.Sex is null)
             {
-                yield return new(CharacterCreation.RaceStep, "sex:none", "Falta elegir el sexo, que cambia los límites de la raza.", CanAllow: false);
+                yield return new(CharacterCreation.RaceStep, "sex:none", "Falta elegir el sexo, que cambia los límites de la raza.", CanAllow: false, IsMissing: true);
             }
 
             foreach (var problem in RaceProblems(result.Race, creation.Sex, result.BeforeRace))
@@ -545,7 +545,7 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
 
         if (result.Classes.Count == 0)
         {
-            yield return new(CharacterCreation.ClassStep, "class:none", "Falta elegir la clase.", CanAllow: false);
+            yield return new(CharacterCreation.ClassStep, "class:none", "Falta elegir la clase.", CanAllow: false, IsMissing: true);
         }
 
         foreach (var item in result.Classes)
@@ -573,7 +573,7 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
 
         if (string.IsNullOrWhiteSpace(creation.Name))
         {
-            yield return new(CharacterCreation.SummaryStep, "name", "Escribe el nombre del personaje.", CanAllow: false);
+            yield return new(CharacterCreation.SummaryStep, "name", "Escribe el nombre del personaje.", CanAllow: false, IsMissing: true);
         }
 
         if (result.PointsLeft < 0)
@@ -650,7 +650,7 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
             {
                 yield return HasNoMastery(skill)
                     ? new(step, $"skill:{item.Slug}:once", $"{item.Name}: no tiene maestría, así que basta pagarla una vez.")
-                    : new(step, $"skill:{item.Slug}:roll", $"{item.Name}: falta tirar su maestría.", CanAllow: false);
+                    : new(step, $"skill:{item.Slug}:roll", $"{item.Name}: falta tirar su maestría.", CanAllow: false, IsMissing: true);
             }
 
             // Pagar otra vez cuando ya se llega al 125 % tira los PC.

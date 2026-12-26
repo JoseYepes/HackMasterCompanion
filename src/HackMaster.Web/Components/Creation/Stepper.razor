@@ -1,0 +1,23 @@
+@* Un número que sube y baja con dos botones. *@
+<span class="stepper" role="group" aria-label="@Label">
+    <button type="button" aria-label="Quitar uno: @Label" data-testid="@($"{TestId}-minus")" disabled="@(Value <= 0)" @onclick="() => ValueChanged.InvokeAsync(Value - 1)">−</button>
+    <output aria-live="polite" data-testid="@TestId">@Value</output>
+    <button type="button" aria-label="Añadir uno: @Label" data-testid="@($"{TestId}-plus")" disabled="@(!CanAdd)" @onclick="() => ValueChanged.InvokeAsync(Value + 1)">+</button>
+</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public string TestId { get; set; } = default!;
+
+    [Parameter]
+    public int Value { get; set; }
+
+    [Parameter]
+    public EventCallback<int> ValueChanged { get; set; }
+
+    [Parameter]
+    public bool CanAdd { get; set; } = true;
+}

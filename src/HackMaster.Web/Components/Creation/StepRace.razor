@@ -1,0 +1,37 @@
+@inherits CreationStep
+<fieldset class="creation-options">
+    <legend>Sexo (cambia los límites de cada raza, MJ 23)</legend>
+    <label class="creation-option"><input type="radio" name="sex" data-testid="sex-male" checked="@(Creation.Sex == CharacterSex.Male)" @onchange="() => ChangeAsync(Creation with { Sex = CharacterSex.Male })" /> Masculino</label>
+    <label class="creation-option"><input type="radio" name="sex" data-testid="sex-female" checked="@(Creation.Sex == CharacterSex.Female)" @onchange="() => ChangeAsync(Creation with { Sex = CharacterSex.Female })" /> Femenino</label>
+</fieldset>
+
+<OptionList T="Race" Legend="Raza" TestId="race" Options="Rules.RaceOptions(Creation)" Key="race => race.Slug" Selected="@Creation.Race" SelectedChanged="slug => ChangeAsync(Creation with { Race = slug })">
+    <Description Context="race">
+        <strong>@race.Name</strong> · @race.Points PC · @Display.Books(race.Books)
+        <span class="skill-breakdown">@(race.Adjustments.Count == 0 ? "sin ajustes" : string.Join(", ", race.Adjustments.Select(pair => $"{pair.Key} {Signed(pair.Value)}")))</span>
+    </Description>
+</OptionList>
+
+@if (Lowerable.Count > 0)
+{
+    <h3>Bajar para no pasar del máximo</h3>
+    <p class="section-note">Se puede bajar una característica a propósito, pero esos puntos se pierden y no dan PC (MJ 23).</p>
+    <ul class="creation-steppers">
+        @foreach (var ability in Lowerable)
+        {
+            <li @key="ability">
+                <span><strong>@ability</strong> @Score(Result.BeforeRace[ability])</span>
+                <Stepper Label="@($"puntos de {ability} perdidos")" TestId="@($"lower-{ability}")" Value="@Creation.Lowered.GetValueOrDefault(ability)" CanAdd="IsOver(ability)"
+                         ValueChanged="value => ChangeAsync(Creation with { Lowered = With(Creation.Lowered, ability, value) })" />
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private IReadOnlyList<Ability> Lowerable => [.. Abilities.Where(ability => IsOver(ability) || Creation.Lowered.GetValueOrDefault(ability) > 0)];
+
+    private bool IsOver(Ability ability) =>
+        Result.Race?.Limits.GetValueOrDefault(ability) is { } limits
+        && Result.BeforeRace[ability].Score > (Creation.Sex == CharacterSex.Female ? limits.Female : limits.Male).Max;
+}

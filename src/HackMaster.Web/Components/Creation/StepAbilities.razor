@@ -1,0 +1,29 @@
+@inherits CreationStep
+<p class="section-note">Tira 3d6 y un d100 para cada característica, en orden (MJ 15), o escribe lo que hayas sacado con tus dados.</p>
+<p class="suite-actions">
+    <button type="button" class="primary" data-testid="roll-abilities" disabled="@(!Abilities.Any(IsEmpty))" @onclick="RollAsync">@(Abilities.All(IsEmpty) ? "Tirar las siete" : "Tirar las que faltan")</button>
+</p>
+<div class="creation-grid">
+    @foreach (var ability in Abilities)
+    {
+        var roll = Creation.Rolls[ability];
+        <fieldset class="character-ability" @key="ability">
+            <legend class="visually-hidden">@ability</legend>
+            <label for="roll-@ability">@ability</label>
+            <input id="roll-@ability" type="number" inputmode="numeric" min="3" max="18" data-testid="roll-@ability" value="@roll.Score" @onchange="args => SetAsync(ability, roll with { Score = Number(args) })" />
+            <span aria-hidden="true">/</span>
+            <input type="number" inputmode="numeric" min="1" max="100" aria-label="Fracción de @ability" data-testid="fraction-@ability" value="@roll.Fraction" @onchange="args => SetAsync(ability, roll with { Fraction = Number(args) })" />
+        </fieldset>
+    }
+</div>
+
+@code {
+    private bool IsEmpty(Ability ability) => Creation.Rolls[ability] == AbilityScore.Empty;
+
+    private Task RollAsync() => ChangeAsync(Creation with
+    {
+        Rolls = Abilities.Where(IsEmpty).Aggregate(Creation.Rolls, (rolls, ability) => rolls.With(ability, CreationRules.RollAbility(Random))),
+    });
+
+    private Task SetAsync(Ability ability, AbilityScore score) => ChangeAsync(Creation with { Rolls = Creation.Rolls.With(ability, score) });
+}

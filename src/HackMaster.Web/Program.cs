@@ -27,6 +27,8 @@ builder.Services.AddSingleton<PlayerSuites>();
 builder.Services.AddSingleton<IndexedStore>();
 builder.Services.AddSingleton<PlayerCharacters>();
 builder.Services.AddSingleton<PlayerBooks>();
+builder.Services.AddSingleton<PendingCreation>();
+builder.Services.AddSingleton(services => CreationGameData.LoadEmbedded(services.GetRequiredService<GameData>().Skills));
 
 // Cuentas y sincronización (F006). Los valores de wwwroot/appsettings.json son públicos; sin
 // ellos la aplicación funciona como antes, solo con los datos del dispositivo (FR-012).

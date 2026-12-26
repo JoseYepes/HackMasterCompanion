@@ -1,0 +1,12 @@
+@inherits CreationStep
+<div class="character-fields">
+    <label>Nombre del personaje <input type="text" autocomplete="off" data-testid="creation-name" value="@Creation.Name" @onchange="args => ChangeAsync(Creation with { Name = args.Value?.ToString() })" /></label>
+</div>
+<dl class="book-result" data-testid="creation-summary">
+    <div><dt>Raza y clase</dt><dd>@(Result.Race?.Name ?? "—") · @(Result.Classes.Count == 0 ? "—" : string.Join("/", Result.Classes.Select(item => item.Name)))</dd></div>
+    <div><dt>Características</dt><dd>@string.Join(" · ", Abilities.Select(ability => $"{ability} {Score(Result.Final[ability])}"))</dd></div>
+    <div><dt>Honor</dt><dd>@(Result.Honor?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "—")</dd></div>
+    <div><dt>Habilidades</dt><dd>@(Creation.Skills.Count == 0 ? "ninguna" : string.Join(", ", Creation.Skills.Select(skill => skill.Name)))</dd></div>
+    <div><dt>PC que sobran</dt><dd data-testid="creation-gold">@Math.Max(0, Result.PointsLeft) → @Result.Gold po (@CreationRules.GoldPerPoint por PC, MJ 80)</dd></div>
+</dl>
+<p class="section-note">Al terminar tendrás una ficha normal. Los puntos de golpe, el dinero inicial y el equipo se escriben en ella.</p>

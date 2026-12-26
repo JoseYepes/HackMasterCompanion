@@ -1,0 +1,92 @@
+@inherits CreationStep
+@* Apuntes a mano de un paso: resultados de las tablas, kits, competencias… y tiradas repetidas (F010). *@
+<fieldset class="character-fields">
+    <legend>@Legend</legend>
+    <label>Qué es <input type="text" autocomplete="off" data-testid="entry-text" value="@_text" @oninput="args => _text = args.Value?.ToString() ?? string.Empty" /></label>
+    <label>PC (con − si se gastan) <input type="number" data-testid="entry-points" value="@_points" @oninput="args => _points = args.Value?.ToString()" /></label>
+    @if (ShowHonor)
+    {
+        <label>Honor <input type="number" data-testid="entry-honor" value="@_honor" @oninput="args => _honor = args.Value?.ToString()" /></label>
+    }
+    <div class="suite-actions">
+        <button type="button" data-testid="entry-add" @onclick="AddAsync">Apuntar</button>
+        @if (AllowReroll)
+        {
+            <button type="button" data-testid="entry-reroll" disabled="@(CreationRules.PointsForReroll(Result, StepNumber) < 1)" @onclick="RerollAsync">Repetir una tirada (1 PC)</button>
+        }
+    </div>
+</fieldset>
+
+@if (_problem is not null)
+{
+    <p class="dice-error" role="alert" data-testid="entry-problem">@_problem</p>
+}
+
+@if (Creation.Entries.Any(entry => entry.Step == StepNumber))
+{
+    <ul class="suite-components">
+        @for (var i = 0; i < Creation.Entries.Count; i++)
+        {
+            var index = i;
+            var entry = Creation.Entries[index];
+            if (entry.Step != StepNumber)
+            {
+                continue;
+            }
+
+            <li data-testid="entry">
+                <span class="component-name">@entry.Text</span>
+                <span>@Signed(entry.Points) PC@(entry.Honor == 0 ? null : $" · {Signed(entry.Honor)} de Honor")</span>
+                <button type="button" aria-label="Quitar @entry.Text" data-testid="entry-remove" @onclick="() => ChangeAsync(Creation with { Entries = [.. Creation.Entries.Where((_, other) => other != index)] })">Quitar</button>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private string _text = string.Empty;
+    private string? _points;
+    private string? _honor;
+    private string? _problem;
+
+    [Parameter, EditorRequired]
+    public int StepNumber { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Legend { get; set; } = default!;
+
+    [Parameter]
+    public bool ShowHonor { get; set; }
+
+    [Parameter]
+    public bool AllowReroll { get; set; }
+
+    private async Task AddAsync()
+    {
+        _problem = string.IsNullOrWhiteSpace(_text) ? "Escribe qué es." : null;
+        if (!TryRead(_points, out var points) || !TryRead(_honor, out var honor))
+        {
+            _problem = "Los PC y el Honor son números enteros.";
+        }
+        else if (_problem is null)
+        {
+            var entry = new CreationEntry(StepNumber, _text.Trim(), points, honor);
+            (_text, _points, _honor) = (string.Empty, null, null);
+            await ChangeAsync(Creation with { Entries = [.. Creation.Entries, entry] });
+        }
+    }
+
+    /// <summary>Apunta el PC de repetir, con lo escrito en «Qué es» como nombre de la tirada.</summary>
+    private Task RerollAsync()
+    {
+        var text = string.IsNullOrWhiteSpace(_text) ? "Repetir una tirada" : $"Repetir: {_text.Trim()}";
+        _problem = null;
+        return ChangeAsync(Creation with { Entries = [.. Creation.Entries, new CreationEntry(StepNumber, text, -1, Reroll: true)] });
+    }
+
+    private static bool TryRead(string? text, out int value)
+    {
+        value = 0;
+        return string.IsNullOrWhiteSpace(text) || (int.TryParse(text.Trim(), System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out value) && Math.Abs(value) <= 100);
+    }
+}
