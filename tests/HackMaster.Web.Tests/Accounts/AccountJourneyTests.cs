@@ -108,6 +108,33 @@ public sealed class AccountJourneyTests(BrowserFixture browser, EmulatorFixture 
     }
 
     [AccountsFact]
+    public async Task A_Spell_Book_Reaches_The_Other_Device__F024_US3_2()
+    {
+        var ana = await InvitedAsync("Ana");
+        var phone = await DeviceAsync();
+        await SignedInAsync(phone, ana);
+        await phone.Page.Locator(".site-nav a[href=magia]").ClickAsync();
+        await phone.Page.Locator("[data-testid=grimoire-books-link]").ClickAsync();
+        await phone.Page.Locator("[data-testid=book-new]").ClickAsync();
+        await phone.Page.Locator("[data-testid=book-name]").FillAsync("Tomo rojo");
+        await phone.Page.Locator("[data-testid=book-save]").ClickAsync();
+        await InCloudAsync(ana, "Tomo rojo");
+
+        var computer = await DeviceAsync();
+        await SignedInAsync(computer, ana);
+        await BrowserFixture.GoToAsync(computer.Page, "magia/mi-grimorio");
+
+        var book = computer.Page.Locator("[data-testid=book-row]", new PageLocatorOptions { HasText = "Tomo rojo" });
+        await Assertions.Expect(book).ToBeVisibleAsync();
+
+        // Al recargar la página del libro, sigue ahí.
+        await book.Locator("a").ClickAsync();
+        await Assertions.Expect(computer.Page.Locator("[data-testid=book-name]")).ToHaveValueAsync("Tomo rojo");
+        await computer.Page.ReloadAsync();
+        await Assertions.Expect(computer.Page.Locator("[data-testid=book-name]")).ToHaveValueAsync("Tomo rojo");
+    }
+
+    [AccountsFact]
     public async Task An_Offline_Change_Goes_Up_When_The_Connection_Returns__F017_US1_2_F006_FR005()
     {
         var ana = await InvitedAsync("Ana");

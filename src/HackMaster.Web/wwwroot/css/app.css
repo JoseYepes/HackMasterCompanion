@@ -1764,3 +1764,119 @@ html[data-theme="dark"] .dice-board {
 .shared-text {
   white-space: pre-wrap;
 }
+
+/* Mi grimorio (F024) */
+
+.book-space {
+  margin: 0 0 1rem;
+}
+
+.book-limits {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.875rem;
+  border-left: 4px solid var(--gold);
+  overflow-wrap: anywhere;
+}
+
+.book-limits p {
+  margin: 0.25rem 0;
+}
+
+.grimoire-filters input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  color: var(--ink);
+}
+
+.book-spells .component-name {
+  flex-basis: 100%;
+}
+
+.book-spells label {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--muted);
+}
+
+.book-spells input {
+  width: 4.5rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.375rem;
+  color: var(--ink);
+}
+
+.spell-level {
+  color: var(--muted);
+}
+
+.suite-results button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.book-features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.book-features li {
+  padding: 0.25rem 0 0.5rem;
+}
+
+.book-features label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+}
+
+.book-features .skill-breakdown {
+  display: block;
+}
+
+.book-lock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+}
+
+.book-lock input {
+  width: 6rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.375rem;
+  color: var(--ink);
+}
+
+.book-result {
+  margin: 1rem 0;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.5rem;
+  background: var(--card);
+}
+
+.book-result div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  padding: 0.25rem 0;
+}
+
+.book-result dt {
+  font-weight: 600;
+}
+
+.book-result dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.character-books {
+  margin: 0 0 1.25rem;
+  padding-left: 1.25rem;
+}

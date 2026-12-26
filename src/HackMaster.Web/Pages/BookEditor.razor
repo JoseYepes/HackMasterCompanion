@@ -1,0 +1,493 @@
+@page "/magia/mi-grimorio/nuevo"
+@page "/magia/mi-grimorio/{Id}"
+@using System.Globalization
+@using Microsoft.JSInterop
+@implements IDisposable
+@inject PlayerBooks PlayerBooks
+@inject PlayerCharacters PlayerCharacters
+@inject GrimoireData Data
+@inject IndexedStore Store
+@inject NavigationManager Navigation
+@inject IRandom Random
+@inject IJSRuntime JS
+
+@if (_notFound)
+{
+    @* Al recargar con sesión, el libro no aparece hasta que se sabe qué cuenta es. *@
+    <AccountDataRefresh OnChanged="RetryAsync" />
+    <NotFound />
+}
+else
+{
+    <NavigationLock OnBeforeInternalNavigation="ConfirmLeaveAsync" ConfirmExternalNavigation="@IsDirty" />
+
+    <PageTitle>@Title · @AppInfo.Name</PageTitle>
+
+    <p class="back"><a href="magia/mi-grimorio">← Mi grimorio</a></p>
+
+    <h1>@Title</h1>
+
+    <BookStorageNotice />
+
+    @if (_book is null)
+    {
+        <p>Cargando…</p>
+    }
+    else
+    {
+        var character = _book.CharacterId is { } characterId ? PlayerCharacters.Find(characterId) : null;
+        var others = character is null ? [] : PlayerBooks.Of(character.Id).Where(book => book.Id != _book.Id).ToList();
+
+        <div class="character-form">
+            <fieldset class="character-fields">
+                <legend>Libro</legend>
+                <label>Nombre <input type="text" autocomplete="off" data-testid="book-name" value="@_book.Name" @oninput="args => Change(_book with { Name = args.Value?.ToString() ?? string.Empty })" /></label>
+                <label>Tipo
+                    <select data-testid="book-kind" value="@_book.Kind.ToString()" @onchange="ChangeKind">
+                        @foreach (var kind in Enum.GetValues<BookKind>())
+                        {
+                            <option value="@kind">@BookText.Kind(kind)</option>
+                        }
+                    </select>
+                </label>
+                <label>Páginas <input type="number" inputmode="numeric" min="1" step="@(_book.Kind == BookKind.NonStandard ? 1 : 4)" data-testid="book-pages" @key="_book.Kind" value="@_book.Pages" @oninput='args => Change(_book with { Pages = Number(args, "pages", "Páginas", 1) })' /></label>
+                <label>Personaje
+                    <select data-testid="book-character" value="@(_book.CharacterId ?? string.Empty)" @onchange="args => Change(_book with { CharacterId = args.Value?.ToString() is { Length: > 0 } id ? id : null })">
+                        <option value="">Sin asignar</option>
+                        @if (_book.CharacterId is not null && character is null)
+                        {
+                            <option value="@_book.CharacterId">Uno que no está en este dispositivo</option>
+                        }
+                        @foreach (var option in PlayerCharacters.Characters)
+                        {
+                            <option value="@option.Id">@option.Name</option>
+                        }
+                    </select>
+                </label>
+            </fieldset>
+
+            <p class="book-space" role="status" data-testid="book-space">
+                <strong>@BookText.Pages(_book)</strong>@if (BookRules.CapacityPercent(_book) is { } percent)
+                {
+                    <text> · @percent % del tope de conjuros</text>
+                }
+                @if (BookRules.SpellsWithoutPages(_book) is > 0 and var missing)
+                {
+                    <text> · @BookText.Spells(missing) sin páginas</text>
+                }
+            </p>
+
+            @foreach (var warning in BookRules.Warnings(_book, character, others))
+            {
+                <p class="doubt-notice" data-testid="book-warning" @key="warning">@warning.Text (@warning.Source)</p>
+            }
+
+            @if (character is not null)
+            {
+                <div class="book-limits" data-testid="book-limits">
+                    <p>
+                        <a href="fichas/@Uri.EscapeDataString(character.Id)" data-testid="book-character-link">@character.Name</a>:
+                        @switch (BookRules.LimitsFor(character.Abilities.INT))
+                        {
+                            case null:
+                                <text>su ficha no tiene Inteligencia, así que no se comprueban sus límites.</text>
+                                break;
+                            case { CanCast: false }:
+                                <text>con Inteligencia @character.Abilities.INT no puede aprender conjuros de mago (MJ 18).</text>
+                                break;
+                            case var limits:
+                                <text>con Inteligencia @character.Abilities.INT, @(limits.MaxSpellLevel == 0 ? "solo trucos, y solo si es un gnomo titán" : $"hasta nivel {limits.MaxSpellLevel}"); aprende un conjuro con un @limits.LearnPercent % (MJ 18).</text>
+                                break;
+                        }
+                    </p>
+                    @if (BookRules.LimitsFor(character.Abilities.INT) is { CanCast: true } known && BookRules.KnownPerLevel([_book, .. others]) is { Count: > 0 } counts)
+                    {
+                        <p>
+                            Conoce, entre todos sus libros:
+                            @string.Join(" · ", counts.OrderBy(count => count.Key).Select(count => $"{(count.Key == 0 ? "trucos" : $"nivel {count.Key}")}, {count.Value}{(known.MaxPerLevel is { } max ? $" de {max}" : null)}"))
+                        </p>
+                    }
+                </div>
+            }
+            else if (_book.CharacterId is not null)
+            {
+                <p class="section-note" data-testid="book-character-missing">El personaje de este libro no está en este dispositivo, así que no se comprueban sus límites.</p>
+            }
+
+            <h2>Conjuros (@_book.Spells.Count)</h2>
+            <div class="grimoire-filters">
+                <label>Añadir conjuros de mago <input type="search" autocomplete="off" placeholder="Buscar por nombre" data-testid="book-search" value="@_search" @oninput="args => _search = args.Value?.ToString() ?? string.Empty" /></label>
+                <label>Nivel
+                    <select data-testid="book-search-level" value="@_level" @onchange="args => _level = args.Value?.ToString() ?? string.Empty">
+                        <option value="">Todos</option>
+                        @for (var level = 0; level <= 9; level++)
+                        {
+                            <option value="@level">@(level == 0 ? "Trucos" : level)</option>
+                        }
+                    </select>
+                </label>
+            </div>
+
+            @if (Results is { Count: > 0 } results)
+            {
+                <ul class="suite-results">
+                    @foreach (var spell in results.Take(MaxResults))
+                    {
+                        var added = _book.Spells.Any(existing => existing.Slug == spell.Slug);
+                        <li data-testid="book-result" @key="spell.Slug">
+                            <span>@spell.Name · @BookText.Level(spell.Level)</span>
+                            <button type="button" aria-label="Añadir @spell.Name" disabled="@added" @onclick="() => Add(spell)">@(added ? "Añadido" : "Añadir")</button>
+                        </li>
+                    }
+                </ul>
+                @if (results.Count > MaxResults)
+                {
+                    <p class="section-note">Hay @(results.Count - MaxResults) más: escribe algo más del nombre.</p>
+                }
+            }
+            else if (IsSearching)
+            {
+                <p class="section-note" role="status">Ningún conjuro de mago cumple la búsqueda.</p>
+            }
+
+            @if (_book.Spells.Count == 0)
+            {
+                <p class="section-note">Todavía no hay conjuros: búscalos y añádelos.</p>
+            }
+            else
+            {
+                <ul class="suite-components book-spells">
+                    @foreach (var spell in _book.Spells.OrderBy(spell => spell.Level).ThenBy(spell => TextNormalizer.Normalize(spell.Name), StringComparer.Ordinal))
+                    {
+                        <li data-testid="book-spell" @key="spell.Slug">
+                            <span class="component-name">
+                                @if (Data.Find(SpellClass.Mage, spell.Slug) is not null)
+                                {
+                                    <a href="magia/@SpellClasses.Slug(SpellClass.Mage)/@spell.Slug">@spell.Name</a>
+                                }
+                                else
+                                {
+                                    @spell.Name <span class="pending-reason">(no encontrado en los datos)</span>
+                                }
+                                <span class="spell-level"> · @BookText.Level(spell.Level)</span>
+                            </span>
+                            <label>Páginas <input type="number" inputmode="numeric" min="1" aria-label="Páginas de @spell.Name" data-testid="book-spell-pages" value="@spell.Pages" @oninput='args => SetPages(spell.Slug, Number(args, $"spell-{spell.Slug}", $"Páginas de {spell.Name}", 1), typed: true)' /></label>
+                            <button type="button" aria-label="Tirar las páginas de @spell.Name" title="@RollHelp(spell.Level)" data-testid="book-spell-roll" @onclick="() => Roll(spell)">Tirar</button>
+                            <button type="button" aria-label="Poner el mínimo de páginas a @spell.Name" data-testid="book-spell-minimum" @onclick="() => SetPages(spell.Slug, BookRules.MinimumPages(spell.Level))">Mínimo</button>
+                            <button type="button" aria-label="Quitar @spell.Name" data-testid="book-spell-remove" @onclick="() => Remove(spell.Slug)">Quitar</button>
+                        </li>
+                    }
+                </ul>
+                <p class="section-note">
+                    «Tirar» usa la regla: @(_book.Kind == BookKind.NonStandard ? "nivel + 1d6" : "nivel + 1d6 − 1"), o 1d3 si es un truco (SSG 84). «Mínimo» es para cuando
+                    la tirada de aprender sale entre 01 y 10 (SSG 83).
+                </p>
+            }
+
+            @if (_book.Kind != BookKind.NonStandard)
+            {
+                <h2>Fabricación</h2>
+                <label class="character-share">
+                    <input type="checkbox" data-testid="making-toggle" checked="@(_book.Making is not null)" @onchange="ToggleMaking" />
+                    Calcular lo que cuesta fabricarlo
+                </label>
+                @if (_book.Making is { } making)
+                {
+                    <BookMakingForm Making="making" MakingChanged="value => Change(_book with { Making = value })" Kind="_book.Kind" Pages="_book.Pages" MageLevel="character?.Level" Number="Number" />
+                }
+            }
+        </div>
+
+        @if (_problem is not null)
+        {
+            <p class="dice-error" role="alert" data-testid="book-problem">No se puede guardar: @_problem</p>
+        }
+
+        <p class="suite-actions">
+            <button type="button" class="primary" data-testid="book-save" disabled="@_busy" @onclick="SaveAsync">Guardar</button>
+            @if (Id is not null)
+            {
+                <button type="button" data-testid="book-duplicate" disabled="@_busy" @onclick="DuplicateAsync">Duplicar</button>
+                <button type="button" data-testid="book-delete" disabled="@_busy" @onclick="AskDelete">Borrar</button>
+            }
+        </p>
+
+        @if (_confirmDelete)
+        {
+            <div class="doubt-notice" role="alert">
+                <p>¿Borrar el libro «@(PlayerBooks.Find(Id!)?.Name ?? _book.Name)»? No se puede deshacer.</p>
+                <button type="button" data-testid="book-delete-confirm" @ref="_deleteConfirm" @onclick="DeleteAsync">Sí, borrar</button>
+                <button type="button" @onclick="() => _confirmDelete = false">Cancelar</button>
+            </div>
+        }
+    }
+}
+
+@code {
+    private const int MaxResults = 12;
+
+    /// <summary>Campos con un número que no vale: clave → qué se le pide.</summary>
+    private readonly Dictionary<string, string> _invalid = new(StringComparer.Ordinal);
+
+    private SpellBook? _book;
+    private string? _baseline;
+    private string? _loadedId;
+    private string _search = string.Empty;
+    private string _level = string.Empty;
+    private string? _problem;
+    private bool _allowLeave;
+    private bool _confirmDelete;
+    private bool _focusDelete;
+    private bool _notFound;
+    private bool _busy;
+    private ElementReference _deleteConfirm;
+
+    /// <summary>Libro que se edita; nulo al crear uno.</summary>
+    [Parameter]
+    public string? Id { get; set; }
+
+    private string Title => Id is null ? "Nuevo libro" : PlayerBooks.Find(Id)?.Name ?? "Libro de conjuros";
+
+    private bool IsSearching => !string.IsNullOrWhiteSpace(_search) || _level.Length > 0;
+
+    /// <summary>Conjuros de mago que cumplen la búsqueda, sin acentos ni mayúsculas (FR-003).</summary>
+    private IReadOnlyList<Spell> Results => IsSearching
+        ? SpellQuery.Filter(Data.Spells, new SpellCriteria(_search, SpellClass.Mage, int.TryParse(_level, NumberStyles.None, CultureInfo.InvariantCulture, out var level) ? level : null))
+        : [];
+
+    private bool IsDirty => _book is not null && !_allowLeave && (_invalid.Count > 0 || _baseline != Snapshot(_book));
+
+    protected override void OnInitialized() => Store.AvailabilityChanged += OnAvailabilityChanged;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_book is not null && _loadedId == Id)
+        {
+            return;
+        }
+
+        await PlayerCharacters.LoadAsync();
+        await PlayerBooks.LoadAsync();
+        _loadedId = Id;
+        _search = _level = string.Empty;
+        _problem = null;
+        _confirmDelete = _notFound = _allowLeave = false;
+        _invalid.Clear();
+        if (Id is null)
+        {
+            var now = DateTimeOffset.Now;
+            _book = new SpellBook { Id = Guid.NewGuid().ToString("N"), Name = string.Empty, Pages = BookRules.BasicPages(BookKind.Standard), CreatedAt = now, UpdatedAt = now };
+        }
+        else
+        {
+            _book = PlayerBooks.Find(Id);
+            _notFound = _book is null;
+        }
+
+        _baseline = _book is null ? null : Snapshot(_book);
+    }
+
+    private Task RetryAsync() => _notFound ? OnParametersSetAsync() : Task.CompletedTask;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusDelete && _confirmDelete)
+        {
+            _focusDelete = false;
+            await _deleteConfirm.FocusAsync();
+        }
+    }
+
+    /// <summary>El libro como se guardaría, para saber si ha cambiado.</summary>
+    private static string Snapshot(SpellBook book) => StoredData.Write(BooksFile.Empty with { Books = [book] });
+
+    private async Task ConfirmLeaveAsync(LocationChangingContext context)
+    {
+        if (IsDirty && !await JS.InvokeAsync<bool>("confirm", "Hay cambios sin guardar en el libro. ¿Salir y perderlos?"))
+        {
+            context.PreventNavigation();
+        }
+    }
+
+    private void Change(SpellBook book)
+    {
+        _book = book;
+        _problem = null;
+
+        // Un número mal escrito en un campo que ya no se muestra no debe impedir guardar.
+        var making = book.Kind == BookKind.NonStandard ? null : book.Making;
+        if (making is null || making.Cover == CoverType.Leather)
+        {
+            _invalid.Remove(BookMakingForm.HideCostKey);
+            _invalid.Remove(BookMakingForm.HideArmorClassKey);
+        }
+
+        if (making?.Has(BookFeatures.Lock) != true)
+        {
+            _invalid.Remove(BookMakingForm.LockCostKey);
+        }
+    }
+
+    /// <summary>El número escrito, o nulo si está vacío; si no vale, lo apunta como problema.</summary>
+    private int? Number(ChangeEventArgs args, string key, string label, int min)
+    {
+        var text = args.Value?.ToString()?.Trim();
+        _invalid.Remove(key);
+        if (string.IsNullOrEmpty(text))
+        {
+            return null;
+        }
+
+        if (int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value) && value >= min && value <= BookRules.MaxNumber)
+        {
+            return value;
+        }
+
+        _invalid[key] = $"«{label}» debe ser un número entero de {min} a {BookRules.MaxNumber}.";
+        return null;
+    }
+
+    /// <summary>Al cambiar de tipo, lo que seguía siendo lo básico del tipo anterior pasa a lo básico del nuevo.</summary>
+    private void ChangeKind(ChangeEventArgs args)
+    {
+        if (!Enum.TryParse<BookKind>(args.Value?.ToString(), out var kind))
+        {
+            return;
+        }
+
+        var old = _book!.Kind;
+        var pages = _book.Pages is null || _book.Pages == BookRules.BasicPages(old) ? BookRules.BasicPages(kind) : _book.Pages;
+        var basic = BookMaking.Basic(old);
+        var isBasic = _book.Making is { Features.Count: 0 } current && current with { Features = basic.Features } == basic;
+        var making = isBasic ? BookMaking.Basic(kind) : _book.Making;
+        if (kind != BookKind.Travel && making is not null)
+        {
+            // Un libro normal solo crece a lo alto, y su formulario no tiene dónde quitar el ancho de más.
+            making = making with { PageWidth = 0, CoverWidth = 0 };
+        }
+
+        // El campo de las páginas se crea de nuevo con lo que valga ahora.
+        _invalid.Remove("pages");
+        Change(_book with { Kind = kind, Pages = pages, Making = making });
+    }
+
+    private void ToggleMaking(ChangeEventArgs args) =>
+        Change(_book! with { Making = args.Value is true ? BookMaking.Basic(_book.Kind) : null });
+
+    private void Add(Spell spell)
+    {
+        if (_book!.Spells.All(existing => existing.Slug != spell.Slug))
+        {
+            Change(_book with { Spells = [.. _book.Spells, new BookSpell(spell.Slug, spell.Name, spell.Level)] });
+        }
+    }
+
+    private void Remove(string slug)
+    {
+        _invalid.Remove($"spell-{slug}");
+        Change(_book! with { Spells = [.. _book.Spells.Where(spell => spell.Slug != slug)] });
+    }
+
+    private void SetPages(string slug, int? pages, bool typed = false)
+    {
+        if (!typed)
+        {
+            _invalid.Remove($"spell-{slug}");
+        }
+
+        Change(_book! with { Spells = [.. _book.Spells.Select(spell => spell.Slug == slug ? spell with { Pages = pages } : spell)] });
+    }
+
+    private void Roll(BookSpell spell) =>
+        SetPages(spell.Slug, BookRules.RollPages(_book!.Kind, spell.Level, _book.Kind != BookKind.NonStandard && _book.Making?.Has(BookFeatures.ExtraFineInk) == true, Random));
+
+    private string RollHelp(int level) => level == 0 ? "1d3" : _book!.Kind == BookKind.NonStandard ? $"{level} + 1d6" : $"{level} + 1d6 − 1";
+
+    private void AskDelete()
+    {
+        _confirmDelete = true;
+        _focusDelete = true;
+    }
+
+    private async Task<bool> SaveCurrentAsync()
+    {
+        _problem = _invalid.Values.FirstOrDefault() ?? _book!.Problems().FirstOrDefault();
+        if (_problem is not null)
+        {
+            return false;
+        }
+
+        var book = _book! with
+        {
+            Name = _book.Name.Trim(),
+            Making = _book.Kind == BookKind.NonStandard ? null : _book.Making,
+            UpdatedAt = DateTimeOffset.Now,
+        };
+        _problem = await PlayerBooks.SaveAsync(book, Id is null ? SaveMode.Create : SaveMode.Update);
+        if (_problem is null)
+        {
+            _book = book;
+            _baseline = Snapshot(book);
+        }
+
+        return _problem is null;
+    }
+
+    private Task SaveAsync() => BusyAsync(async () =>
+    {
+        if (await SaveCurrentAsync())
+        {
+            Navigation.NavigateTo("magia/mi-grimorio");
+        }
+    });
+
+    /// <summary>Guarda los cambios de la pantalla y abre la copia.</summary>
+    private Task DuplicateAsync() => BusyAsync(async () =>
+    {
+        if (IsDirty && !await SaveCurrentAsync())
+        {
+            return;
+        }
+
+        var copy = _book!.Duplicate(Guid.NewGuid().ToString("N"), DateTimeOffset.Now);
+        _problem = await PlayerBooks.SaveAsync(copy, SaveMode.Create);
+        if (_problem is null)
+        {
+            Navigation.NavigateTo($"magia/mi-grimorio/{Uri.EscapeDataString(copy.Id)}");
+        }
+    });
+
+    private Task DeleteAsync() => BusyAsync(async () =>
+    {
+        _problem = await PlayerBooks.DeleteAsync(Id!);
+        _confirmDelete = false;
+        if (_problem is null)
+        {
+            _allowLeave = true;
+            Navigation.NavigateTo("magia/mi-grimorio");
+        }
+    });
+
+    /// <summary>Hace la acción con los botones desactivados, para que un doble clic no la repita.</summary>
+    private async Task BusyAsync(Func<Task> action)
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            await action();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void OnAvailabilityChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Store.AvailabilityChanged -= OnAvailabilityChanged;
+}

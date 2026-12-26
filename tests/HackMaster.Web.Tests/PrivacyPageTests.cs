@@ -21,7 +21,7 @@ public partial class PrivacyPageTests : BunitContext
         Assert.Equal("Política de privacidad", cut.Find("h1").TextContent.Trim());
         var date = cut.Find("[data-testid=privacy-updated] time");
         Assert.Equal(Privacy.LastUpdated.ToString("yyyy-MM-dd"), date.GetAttribute("datetime"));
-        Assert.Contains("25 de diciembre de 2026", date.TextContent, StringComparison.Ordinal);
+        Assert.Contains("26 de diciembre de 2026", date.TextContent, StringComparison.Ordinal);
     }
 
     [Theory]

@@ -5,23 +5,31 @@ namespace HackMaster.Domain.Sync;
 
 /// <summary>
 /// Paso entre los archivos que se guardan en el dispositivo y los documentos de la cuenta
-/// (research.md R4): una ficha o un conjunto por documento; el historial y el modo de pantalla,
+/// (research.md R4): una ficha, un conjunto o un libro por documento; el historial y el modo de pantalla,
 /// enteros. Los documentos antiguos se migran con <see cref="StoredData"/> al aplicarlos.
 /// </summary>
 public static class LocalDocs
 {
     public const string CharactersKey = "hackmaster.characters";
     public const string SuitesKey = "hackmaster.suites";
+    public const string BooksKey = "hackmaster.books";
     public const string RollsKey = "hackmaster.rolls";
     public const string ThemeKey = "hackmaster.theme";
 
     /// <summary>Claves del dispositivo que se guardan en la cuenta.</summary>
-    public static IReadOnlyList<string> SyncedKeys { get; } = [CharactersKey, SuitesKey, RollsKey, ThemeKey];
+    public static IReadOnlyList<string> SyncedKeys { get; } = [CharactersKey, SuitesKey, BooksKey, RollsKey, ThemeKey];
+
+    /// <summary>Las que guardan una lista de elementos del jugador, cada uno en su documento.</summary>
+    public static IReadOnlyList<string> ListKeys { get; } = [CharactersKey, SuitesKey, BooksKey];
+
+    /// <summary>Las que se guardan en IndexedDB; el resto, en localStorage.</summary>
+    public static bool IsIndexed(string baseKey) => baseKey is CharactersKey or BooksKey;
 
     public static string? KindForKey(string baseKey) => baseKey switch
     {
         CharactersKey => SyncKinds.Character,
         SuitesKey => SyncKinds.Suite,
+        BooksKey => SyncKinds.Book,
         RollsKey => SyncKinds.Rolls,
         ThemeKey => SyncKinds.Theme,
         _ => null,
@@ -31,6 +39,7 @@ public static class LocalDocs
     {
         SyncKinds.Character => CharactersKey,
         SyncKinds.Suite => SuitesKey,
+        SyncKinds.Book => BooksKey,
         SyncKinds.Rolls => RollsKey,
         SyncKinds.Theme => ThemeKey,
         _ => null,
@@ -61,6 +70,10 @@ public static class LocalDocs
             case SyncKinds.Suite:
                 return StoredData.ReadSuites(json).Value is { } suites
                     ? [.. suites.Suites.Select(s => Doc(kind, s.Slug, StoredData.SuitesVersion, s.UpdatedAt, Serialize(s)))]
+                    : null;
+            case SyncKinds.Book:
+                return StoredData.ReadBooks(json).Value is { } books
+                    ? [.. books.Books.Select(b => Doc(kind, b.Id, StoredData.BooksVersion, b.UpdatedAt, Serialize(b)))]
                     : null;
             case SyncKinds.Rolls:
                 return StoredData.ReadRolls(json).Value is { } rolls
@@ -141,6 +154,23 @@ public static class LocalDocs
                     }
 
                     return StoredData.Write(file with { Suites = items });
+                }
+
+            case SyncKinds.Book:
+                {
+                    if ((string.IsNullOrWhiteSpace(json) ? BooksFile.Empty : StoredData.ReadBooks(json).Value) is not { } file)
+                    {
+                        return json;
+                    }
+
+                    var items = file.Books.ToList();
+                    foreach (var doc in mine)
+                    {
+                        var item = doc.Deleted ? null : StoredData.ReadBooks(Wrap(doc, "books")).Value?.Books.SingleOrDefault();
+                        Merge(items, doc, item, b => b.Id);
+                    }
+
+                    return StoredData.Write(file with { Books = items });
                 }
 
             case SyncKinds.Rolls:

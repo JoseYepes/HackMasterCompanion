@@ -19,6 +19,9 @@ public sealed class FakeApi : HttpMessageHandler
 
     public List<string?> Bodies { get; } = [];
 
+    /// <summary>Como una API anterior a F024: rechaza los libros con un 400.</summary>
+    public bool RejectsBooks { get; set; }
+
     public bool Offline { get; set; }
 
     public bool Down { get; set; }
@@ -112,6 +115,11 @@ public sealed class FakeApi : HttpMessageHandler
         if (request.Method == HttpMethod.Put && path.StartsWith("/api/data/", StringComparison.Ordinal))
         {
             var id = Uri.UnescapeDataString(path["/api/data/".Length..]);
+            if (RejectsBooks && id.StartsWith("book:", StringComparison.Ordinal))
+            {
+                return Json(HttpStatusCode.BadRequest, new JsonObject { ["error"] = "invalid" });
+            }
+
             var doc = JsonNode.Parse(body!)!.AsObject();
             var ifMatch = request.Headers.TryGetValues("If-Match", out var match) ? match.Single() : null;
             var create = request.Headers.TryGetValues("If-None-Match", out var none) && none.Single() == "*";

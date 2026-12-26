@@ -5,8 +5,8 @@ namespace HackMaster.Domain.Sync;
 /// <summary>
 /// Lo que el dispositivo sabe de la cuenta (data-model.md de F006): la versión de la nube de cada
 /// documento que ha visto, los cambios que aún no han llegado a la nube, la hora de la nube de la
-/// última lectura, si ya se eligió qué hacer con los datos del dispositivo (US4) y si ya se han leído
-/// todas las fichas con una versión que conoce la marca de compartir (F015).
+/// última lectura, si ya se eligió qué hacer con los datos del dispositivo (US4) y si ya se ha leído todo
+/// con una versión que conoce la marca de compartir (F015) y los libros de conjuros (F024).
 /// </summary>
 public sealed record SyncState(
     int SchemaVersion,
@@ -14,7 +14,8 @@ public sealed record SyncState(
     IReadOnlyList<SyncDoc> Pending,
     DateTimeOffset? LastSync = null,
     bool DeviceChoiceMade = false,
-    bool SharingRead = false)
+    bool SharingRead = false,
+    bool BooksRead = false)
 {
     public const int CurrentVersion = 1;
 

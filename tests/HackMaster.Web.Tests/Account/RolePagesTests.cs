@@ -29,6 +29,7 @@ public class RolePagesTests : BunitContext
         var store = new IndexedStore(JSInterop.JSRuntime);
         Services.AddSingleton(store);
         _characters = new PlayerCharacters(store);
+        Services.AddSingleton(new PlayerBooks(store));
         Services.AddSingleton(_characters);
         Services.AddSingleton(new BrowserStore(JSInterop.JSRuntime));
         Services.AddSingleton<PlayerSuites>();
