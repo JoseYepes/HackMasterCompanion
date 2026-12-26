@@ -577,8 +577,16 @@ public sealed class AccountSync : IAccountSync, IDisposable
     {
         var asked = AccountId;
         var result = await SendAsync(HttpMethod.Get, "api/chronicle");
-        if (asked is null || AccountId != asked || result.Status == HttpStatusCode.Forbidden)
+        if (asked is null || AccountId != asked)
         {
+            return null;
+        }
+
+        if (result.Status == HttpStatusCode.Forbidden)
+        {
+            // Sin invitación, la crónica del grupo ya no es para esta cuenta: tampoco la copia.
+            await _indexed.SetLocalAsync(ChronicleKey, string.Empty);
+            await AskAccountAsync();
             return null;
         }
 
@@ -609,7 +617,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
         return result.Status switch
         {
             HttpStatusCode.OK => null,
-            HttpStatusCode.Conflict => "Esta entrada ha cambiado en otro dispositivo o ya se había guardado. Copia lo que has escrito y vuelve a abrirla desde la crónica.",
+            HttpStatusCode.Conflict => "Esta entrada se ha cambiado o borrado desde otro sitio. Copia lo que has escrito y vuelve a abrirla desde la crónica.",
             HttpStatusCode.BadRequest => "El servicio no ha aceptado la entrada. Revisa los datos y los adjuntos.",
             _ => ChronicleProblem(result.Status),
         };

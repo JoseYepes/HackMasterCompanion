@@ -2,6 +2,7 @@ using System.Text.Json;
 using HackMaster.Api.Auth;
 using HackMaster.Api.Storage;
 using HackMaster.Domain;
+using Microsoft.Azure.Cosmos;
 
 namespace HackMaster.Api;
 
@@ -48,11 +49,23 @@ public sealed partial class DataApi
                 return Error(403, "not-author");
             }
 
+            // Repetir un guardado cuya respuesta se perdió no es un conflicto.
+            var repeated = current is not null && current.Payload == entry.Write();
+            if (!repeated && (create ? current is not null : current?.ETag != ifMatch))
+            {
+                return Error(409, "conflict");
+            }
+
             var stored = await store.ListChronicleFilesAsync(id, ct);
             var mine = stored.Where(file => file.AuthorId == account.AccountId).Select(file => file.Id).ToHashSet(StringComparer.Ordinal);
             if (entry.Files.Any(file => !mine.Contains(FileDocId(file.Id))))
             {
                 return Error(400, "missing-file");
+            }
+
+            if (repeated)
+            {
+                return Ok(EntryDto(current!, account));
             }
 
             var now = _time.GetUtcNow();
@@ -78,9 +91,16 @@ public sealed partial class DataApi
             }
 
             // Los adjuntos que la entrada ya no cita no los puede abrir nadie.
-            foreach (var unused in mine.Except(entry.Files.Select(file => FileDocId(file.Id)), StringComparer.Ordinal))
+            try
             {
-                await store.DeleteChronicleDocAsync(unused, ct);
+                foreach (var unused in mine.Except(entry.Files.Select(file => FileDocId(file.Id)), StringComparer.Ordinal))
+                {
+                    await store.DeleteChronicleDocAsync(unused, ct);
+                }
+            }
+            catch (CosmosException)
+            {
+                // La entrada ya está guardada: los que queden se borran la próxima vez que se guarde.
             }
 
             return Ok(EntryDto(saved!, account));

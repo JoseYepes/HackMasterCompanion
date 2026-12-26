@@ -104,6 +104,10 @@ public class ChroniclePagesTests : BunitContext
         Assert.Contains("Texto de La cripta", cut.Markup, StringComparison.Ordinal);
         Assert.Empty(cut.FindAll("[data-testid=chronicle-new], [data-testid=chronicle-edit], [data-testid=chronicle-delete]"));
         Assert.NotNull(Editor(Id(1)).Find("[data-testid=chronicle-unavailable]"));
+
+        Has(Item(1, "La cripta", 10, mine: true));
+        cut.Find("[data-testid=chronicle-retry]").Click();
+        Assert.NotNull(cut.Find("[data-testid=chronicle-edit]"));
     }
 
     [Fact]
@@ -183,16 +187,17 @@ public class ChroniclePagesTests : BunitContext
         cut.Find("[data-testid=chronicle-title]").Input(" La cripta ");
         cut.Find("[data-testid=chronicle-world]").Input("3 de Marpenoth");
         cut.Find("[data-testid=chronicle-text]").Input("Entramos.");
-        Choose(cut, ("mapa.final.png", "image/png", [1]), ("tesoro.xlsx", "", Xlsx));
+        // La foto, sin tipo: algunos selectores no lo dicen, y tampoco puede subirse tal cual.
+        Choose(cut, ("mapa.final.png", "image/png", [1]), ("tesoro.xlsx", "", Xlsx), ("foto.JPG", "", [0xFF, 0xD8, 0xFF, 9, 9]));
 
         cut.Find("[data-testid=chronicle-save]").Click();
 
-        Assert.Equal(["subir mapa.final.jpg", "subir tesoro.xlsx", "guardar"], _sync.ChronicleCalls);
+        Assert.Equal(["subir mapa.final.jpg", "subir tesoro.xlsx", "subir foto.jpg", "guardar"], _sync.ChronicleCalls);
         var (entry, etag) = Assert.Single(_sync.SavedEntries);
         Assert.Null(etag);
         Assert.Null(entry.Problem());
         Assert.Equal(("La cripta", new DateOnly(2026, 12, 20), "3 de Marpenoth", "Entramos."), (entry.Title, entry.PlayedOn, entry.WorldDate, entry.Text));
-        Assert.Equal([Jpeg, Xlsx], entry.Files.Select(file => _sync.ChronicleFiles[file.Id]));
+        Assert.Equal([Jpeg, Xlsx, Jpeg], entry.Files.Select(file => _sync.ChronicleFiles[file.Id]));
         Assert.EndsWith("/cronica", Navigation.Uri, StringComparison.Ordinal);
     }
 
@@ -240,6 +245,20 @@ public class ChroniclePagesTests : BunitContext
 
         Assert.NotNull(cut.Find("[data-testid=chronicle-unavailable]"));
         Assert.Empty(cut.FindAll("[data-testid=chronicle-save]"));
+    }
+
+    [Fact]
+    public void A_Draft_Is_Not_Published_With_Another_Account__F025_FR003()
+    {
+        _sync.AccountId = "cuenta-a";
+        var cut = Editor();
+        cut.Find("[data-testid=chronicle-text]").Input("De Ana.");
+
+        _sync.AccountId = "cuenta-b";
+        _sync.RaiseChanged();
+
+        cut.WaitForAssertion(() => Assert.NotNull(cut.Find("[data-testid=chronicle-unavailable]")));
+        Assert.DoesNotContain("De Ana.", cut.Markup, StringComparison.Ordinal);
     }
 
     [Fact]

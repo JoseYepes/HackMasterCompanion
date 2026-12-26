@@ -36,6 +36,10 @@ Al guardar se suben primero los adjuntos nuevos y después la entrada. El servic
 - **Adjuntos bajo demanda**: las imágenes se piden al abrir la entrada; el Excel, al descargarlo.
 - **`.xlsm` no**: lleva macros. Los archivos solo se descargan, nunca se abren en la aplicación.
 
+- **Límite conocido**: los adjuntos subidos para una entrada que no llega a guardarse se quedan en la base de datos, sin que nadie los vea, hasta que se
+  guarde esa entrada o se borre la cuenta. Hay un tope de 20 por entrada, no por cuenta; solo pueden subir las cuentas invitadas.
+- **Repetir un guardado** idéntico al que ya está responde bien, por si la primera respuesta se perdió.
+
 ## Constitution Check
 
 I y II: no hay datos de manuales. III: reglas en el dominio, sin capas nuevas. IV: pruebas antes. V: lo local sigue igual; la crónica es común y pide

@@ -25,10 +25,14 @@
     {
         @if (_list.FromDevice)
         {
-            <p class="section-note" role="status" data-testid="chronicle-offline">Sin conexión con el servicio: esta es la última copia guardada en el dispositivo. Para escribir o abrir adjuntos hace falta conexión.</p>
+            <p class="section-note" role="status" data-testid="chronicle-offline">El servicio no responde: esta es la última copia guardada en el dispositivo. Para escribir o abrir adjuntos hace falta conexión.</p>
         }
         <p class="suite-actions">
-            @if (!_list.FromDevice)
+            @if (_list.FromDevice)
+            {
+                <button type="button" data-testid="chronicle-retry" @onclick="() => LoadAsync(again: true)">Reintentar</button>
+            }
+            else
             {
                 <a class="button-link primary" href="cronica/nueva" data-testid="chronicle-new">Añadir entrada</a>
             }

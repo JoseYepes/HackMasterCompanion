@@ -85,6 +85,24 @@ public class AccountSyncTests
     }
 
     [Theory]
+    [InlineData(System.Net.HttpStatusCode.Unauthorized, true)]
+    [InlineData(System.Net.HttpStatusCode.NotFound, true)]
+    [InlineData(System.Net.HttpStatusCode.ServiceUnavailable, true)]
+    [InlineData(System.Net.HttpStatusCode.Forbidden, false)]
+    public async Task The_Copy_Is_Kept_Unless_The_Invitation_Is_Gone__F025_FR001(System.Net.HttpStatusCode answer, bool kept)
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        await sync.ListChronicleAsync();
+
+        _api.ChronicleAnswer = answer;
+        Assert.Equal(kept, await sync.ListChronicleAsync() is { FromDevice: true });
+
+        _api.Offline = true;
+        Assert.Equal(kept, await sync.ListChronicleAsync() is not null);
+    }
+
+    [Theory]
     [InlineData(null, "If-None-Match", "*")]
     [InlineData("\"e1\"", "If-Match", "\"e1\"")]
     public async Task Saving_An_Entry_Says_What_It_Is_Based_On__F025_FR007(string? etag, string header, string value)
@@ -100,7 +118,7 @@ public class AccountSyncTests
         Assert.Contains("\"schemaVersion\":1", _api.Bodies[^1], StringComparison.Ordinal);
 
         _api.ChronicleAnswer = System.Net.HttpStatusCode.Conflict;
-        Assert.Contains("otro dispositivo", await sync.SaveChronicleAsync(Entry(), etag), StringComparison.Ordinal);
+        Assert.Contains("desde otro sitio", await sync.SaveChronicleAsync(Entry(), etag), StringComparison.Ordinal);
         _api.Offline = true;
         Assert.Contains("conexión", await sync.SaveChronicleAsync(Entry(), etag), StringComparison.Ordinal);
     }

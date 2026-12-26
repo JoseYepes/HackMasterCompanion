@@ -120,7 +120,7 @@ public sealed class FakeApi : HttpMessageHandler
                 var serverTime = found.Select(d => (long)d["ts"]!).DefaultIfEmpty(since).Max();
                 return Json(HttpStatusCode.OK, new JsonObject { ["items"] = new JsonArray([.. found.Select(Public)]), ["serverTime"] = serverTime });
             case ("GET", "/api/chronicle"):
-                return Json(HttpStatusCode.OK, Chronicle.DeepClone());
+                return ChronicleAnswer != HttpStatusCode.OK ? new HttpResponseMessage(ChronicleAnswer) : Json(HttpStatusCode.OK, Chronicle.DeepClone());
             case ("GET", "/api/export"):
                 return Json(HttpStatusCode.OK, new JsonObject { ["schemaVersion"] = 1, ["items"] = new JsonArray([.. Docs.Values.Select(Public)]) });
             case ("DELETE", "/api/account"):

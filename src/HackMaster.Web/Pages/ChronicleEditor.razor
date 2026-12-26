@@ -103,6 +103,8 @@
     private bool _reading;
     private bool _busy;
     private bool _saved;
+    private bool _disposed;
+    private string? _account;
     private int _inputKey;
     private string? _problem;
     private string? _unavailable;
@@ -139,6 +141,7 @@
         }
 
         _started = true;
+        _account = _sync.AccountId;
         if (Id is null)
         {
             _playedOn = Date(DateOnly.FromDateTime(DateTime.Today));
@@ -223,8 +226,11 @@
     /// <summary>Añade el archivo a la entrada, o dice por qué no se puede.</summary>
     private async Task<string?> ReadAsync(IBrowserFile file)
     {
-        var isImage = file.ContentType.StartsWith("image/", StringComparison.Ordinal);
-        if (!isImage && file.Size > ChronicleUpload.MaxBytes)
+        // Por la extensión: algunos selectores no dicen el tipo, y una imagen nunca se sube sin reducir.
+        var extension = Path.GetExtension(file.Name).ToLowerInvariant();
+        var isExcel = extension is ".xlsx" or ".xls";
+        var isImage = !isExcel && (extension is ".jpg" or ".jpeg" || file.ContentType.StartsWith("image/", StringComparison.Ordinal));
+        if (isExcel && file.Size > ChronicleUpload.MaxBytes)
         {
             return "El archivo pasa de 1 MB.";
         }
@@ -299,7 +305,7 @@
             _busy = false;
         }
 
-        if (_saved)
+        if (_saved && !_disposed)
         {
             Navigation.NavigateTo("cronica");
         }
@@ -316,11 +322,19 @@
     private void OnChanged() => InvokeAsync(async () =>
     {
         await StartAsync();
+        if (_started && _sync!.State == AccountState.SignedIn && _sync.AccountId != _account)
+        {
+            // Lo escrito es de la otra cuenta: ni se enseña ni se publica con el nombre de esta.
+            _ready = false;
+            _unavailable = "Has cambiado de cuenta. Vuelve a la crónica para escribir con esta.";
+        }
+
         StateHasChanged();
     });
 
     public void Dispose()
     {
+        _disposed = true;
         if (_sync is not null)
         {
             _sync.Changed -= OnChanged;

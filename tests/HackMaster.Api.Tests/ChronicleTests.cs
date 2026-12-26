@@ -155,6 +155,45 @@ public class ChronicleTests(EmulatorFixture fixture)
     }
 
     [EmulatorFact]
+    public async Task Repeating_A_Save_Is_Fine_And_An_Old_Version_Is_A_Conflict_Even_Without_Its_Files__F025_FR007_EdgeCases()
+    {
+        var api = fixture.Api();
+        var ana = await AccountAsync();
+        var file = new ChronicleFile(ChronicleEntry.NewId(), "tesoro.xlsx");
+        var entry = New(files: file);
+        await api.PutChronicleFileAsync(ana, file.Id, Json(new ChronicleUpload(entry.Id, file.Name, Xlsx)));
+        var first = Body(await api.PutChronicleAsync(ana, entry.Id, null, "*", Json(entry))).GetProperty("etag").GetString();
+        var again = await api.PutChronicleAsync(ana, entry.Id, null, "*", Json(entry));
+        Assert.Equal((200, first), (again.Status, Body(again).GetProperty("etag").GetString()));
+        await api.PutChronicleAsync(ana, entry.Id, first, null, Json(entry with { Files = [] }));
+
+        // Otro dispositivo, con la versión de antes, cita el adjunto que ya no está.
+        Assert.Equal("conflict", Error(await api.PutChronicleAsync(ana, entry.Id, first, null, Json(entry with { Text = "Otro texto" }))));
+
+        await api.DeleteChronicleAsync(ana, entry.Id);
+        Assert.Equal("conflict", Error(await api.PutChronicleAsync(ana, entry.Id, first, null, Json(entry))));
+    }
+
+    [EmulatorFact]
+    public async Task The_Longest_Text_Fits_And_Files_Have_A_Limit__F025_FR002_FR006()
+    {
+        var api = fixture.Api();
+        var ana = await AccountAsync();
+        // En JSON, cada una de estas letras ocupa seis caracteres.
+        var entry = New() with { Text = new string('ñ', ChronicleEntry.MaxTextLength) };
+        Assert.Equal(200, (await api.PutChronicleAsync(ana, entry.Id, null, "*", Json(entry))).Status);
+        Assert.Equal(413, (await api.PutChronicleAsync(ana, entry.Id, null, "*", new string(' ', DataApi.MaxEntryChars + 1))).Status);
+
+        var upload = Json(new ChronicleUpload(entry.Id, "t.xlsx", Xlsx));
+        for (var i = 0; i < 2 * ChronicleEntry.MaxFiles; i++)
+        {
+            Assert.Equal(204, (await api.PutChronicleFileAsync(ana, ChronicleEntry.NewId(), upload)).Status);
+        }
+
+        Assert.Equal("too-many-files", Error(await api.PutChronicleFileAsync(ana, ChronicleEntry.NewId(), upload)));
+    }
+
+    [EmulatorFact]
     public async Task What_Is_Not_Valid_Is_Rejected__F025_FR006()
     {
         var api = fixture.Api();
