@@ -9,6 +9,6 @@
 - [x] T007 [US2] Adjuntos en el editor y en la lista: pruebas y código (US2, FR-006)
 - [x] T008 `Pages/Privacy.razor` y su prueba (FR-008)
 - [x] T009 [US2] Recorrido con dos cuentas en `tests/HackMaster.Web.Tests/Accounts/AccountJourneyTests.cs` y anchura en `E2E/ChronicleTests.cs` (SC-001 a SC-004)
-- [ ] T010 `docs/ESTADO.md`, `docs/PRODUCTO.md` y `tests/README.md`; revisión independiente; pull request a `develop`
+- [x] T010 `docs/ESTADO.md`, `docs/PRODUCTO.md` y `tests/README.md`; revisión independiente; pull request a `develop`
 
 **Dependencias**: en orden.

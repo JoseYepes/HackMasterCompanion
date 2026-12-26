@@ -18,16 +18,17 @@ aparecen. El plan, las tareas y el análisis van antes del código (en F021 se e
 **Funcionalidades sin empezar**: F026, según el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**F025 (crónica de las aventuras), terminada en la rama `028-cronica`, sin entregar a los usuarios**: `/cronica`, una sola para todas las cuentas
+**F025 (crónica de las aventuras), entregada (#75 y #76)**: `/cronica`, una sola para todas las cuentas
 invitadas (decisión del usuario); cada una cambia y borra lo suyo y el administrador puede borrar cualquiera. Lleva imágenes reducidas y Excel de
 hasta 1 MB, que se descargan tal cual. Por fecha de juego. Se guarda en la base de datos que ya había, en una partición propia (`_chronicle`); nada nuevo
-en Azure. Los textos se leen sin conexión. La política de privacidad tiene un apartado nuevo: pendiente de que el usuario lo lea.
+en Azure. Los textos se leen sin conexión. La política de privacidad tiene un apartado nuevo: pendiente de que el usuario lo lea. Límite conocido: los adjuntos de una entrada que no llega a guardarse se quedan en la base
+de datos hasta que se guarde o se borre la cuenta (`specs/028-cronica/plan.md`). Falta que el usuario la pruebe con su cuenta.
 
-**F012 (hoja básica para imprimir), fusionada (#74), pendiente de comprobar en la web de pruebas y sin entregar a los usuarios**: en «Imprimir» se elige entre los apartados
+**F012 (hoja básica para imprimir), entregada (#74 y #76)**: en «Imprimir» se elige entre los apartados
 de la ficha avanzada y una hoja básica de dos caras A4, con los apartados de la «Hoja de pejota» y diseño propio (decisión del usuario; sin
 bibliotecas nuevas). Lo que la aplicación no guarda sale con hueco; si hay más armas, equipo o habilidades de los que caben, sigue en otra página.
 
-**F011 (conjuntos y muchas habilidades en la ficha), fusionada (#73) y comprobada en la web de pruebas, sin entregar a los usuarios**: un conjunto es una línea más de la ficha, con una sola
+**F011 (conjuntos y muchas habilidades en la ficha), entregada (#73 y #76)**: un conjunto es una línea más de la ficha, con una sola
 maestría; se despliega para tirar cada habilidad, siempre con la mejor que tenga el personaje (decisión del usuario). La ficha guarda una copia
 del conjunto: los propios no cambian en ella aunque se cambien o se borren. Con más de 8 habilidades salen un filtro y el orden. Al crear un PJ se
 compran conjuntos y, con permiso del máster, habilidades de otra clase o sin su requisito (decisión del usuario). Las fichas pasan al formato 5.
@@ -35,7 +36,7 @@ Decidido por el usuario el 2026-12-26: «compararse» era «comprarse» (hecho);
 media a la baja al dado que exista, aunque el HJ 4.05 p. 10 diga al más cercano. Pendiente de él: comerciante/trueque (el HJ 4.05 p. 10 da INT+SAB
 y la hoja FUE+SAB; se corrige en la hoja).
 
-**F010 (creación de PJ), fusionada (#72) y comprobada en la web de pruebas, sin entregar a los usuarios**: `/fichas/crear`, con lo hecho a medias guardado solo en el dispositivo. Decidido
+**F010 (creación de PJ), entregada (#72 y #76)**: `/fichas/crear`, con lo hecho a medias guardado solo en el dispositivo. Decidido
 por el usuario: guía con cálculos (trasfondo, peculiaridades y defectos se tiran con el libro); MJ y libros de clase; talentos solo del MJ;
 tablas en un Excel nuevo, `Hackpersonajes.xlsx`, junto a `Hackconjuros.xlsx` (23 razas, 131 clases, 73 talentos; variable
 `HACKMASTER_CHARACTERS_EXCEL`). Falta:
@@ -60,8 +61,8 @@ anterior al que ya tiene (`older-version`), para que una aplicación sin actuali
 el administrador, #67), F024 (Mi grimorio, #68) y F020. Tampoco ha confirmado que los avisos de duda de las fichas los vea solo el
 administrador (recomendación del agente).
 
-**Última entrega a los usuarios**: 2026-12-26 (#71), con F015, F016, F024, F021 y F020; comprobada sin sesión en la web de los usuarios. La
-anterior, el 2026-12-25 (#66), con F027, F019, F022, F018 y F023 («Magia» y los 111 conjuros de druida
+**Última entrega a los usuarios**: 2026-12-26 (#76), con F010, F011, F012 y F025. Las anteriores: el mismo día (#71), con F015, F016, F024,
+F021 y F020, y el 2026-12-25 (#66), con F027, F019, F022, F018 y F023 («Magia» y los 111 conjuros de druida
 del MJ). La hoja `Hackconjuros.xlsx` tiene copia de antes (`Hackconjuros.copia-2026-12-25.xlsx`).
 
 **Del usuario:**
