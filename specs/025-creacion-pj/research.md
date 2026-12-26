@@ -55,7 +55,7 @@ Mínimo–máximo; masculino / femenino cuando cambia. El humano no tiene límit
 | Mediano | 6–17 / 6–14 | 7–18 / 8–18 | 10–19 | 6–18 | 3–17 / 3–16 | 3–18 | 3–18 |
 | Semielfo | 3–18 / 3–17 | 6–18 | 6–18 | 4–18 / 6–18 | 3–18 | 3–18 | 5–17 / 5–18 |
 | Semiogro | 14–19 | 3–17 | 14–19 | 3–17 | 3–15 | 2–11 | sin mínimo–12 |
-| Semiorco | 6–18 / 8–19 | 3–17 / 4–17 | 13–19 | 3–17 | 3–14 | 3–12 | 3–12 / 2–11 |
+| Semiorco | 6–18 / 6–19 | 3–17 / 4–17 | 13–19 | 3–17 | 3–14 | 3–12 | 3–12 / 2–11 |
 
 ## Ajustes de las razas (tabla 2B, MJ p. 24)
 
@@ -168,6 +168,15 @@ Van a la pestaña de dudas de la hoja nueva, con la decisión provisional. El us
 | Listas de talentos de cada raza, corregidas | 25 a 37 |
 | Talentos: bonificador a la experiencia solo humanos y gnomianos; piel gruesa, 10 PC; faltaban Revolotear (2) y Bonificador mágico (5), de hada, y Rastrear caza (5), de grunge | 312 a 340 |
 
+## Decidido al escribir las reglas
+
+- Dado de Honor (tabla 5C, MJ p. 85), columna del nivel 1: menos de 10, un 1 fijo; hasta 15, d3; hasta 20, d4; hasta 30, d3; más, un 1 fijo.
+  Multiclase, columna del nivel 2 (guía de creación): 1, d3, d4, d4+1 (25), d6 (30), d4+1 (35), d4 (40), d3 (hasta 50) y 1.
+- Los dados de maestría y de Honor penetran al subir una habilidad (errata general, con ejemplo). El editor de fichas (F005) no lo hace:
+  queda como propuesta aparte.
+- Requisitos de habilidad: se resuelven los que son solo «y» o solo «o»; los que mezclan las dos cosas o piden otra condición los confirma el jugador.
+- Talentos y alineamientos cotejados: están en la hoja, con su página.
+
 ## Falta por cotejar
 
-Honor de cada clase (cap. 3), alineamientos, talentos (Apéndice H) y clases de los libros de clase (escaneados, sin texto: hay que leerlos en imagen).
+Honor de cada clase (cap. 3), alineamientos del explorador y clases de los libros de clase (escaneados, sin texto: hay que leerlos en imagen).

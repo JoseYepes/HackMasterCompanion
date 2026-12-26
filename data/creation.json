@@ -4192,6 +4192,36 @@
       "source": "MJ 38 y 339",
       "question": "El recuadro del semiorco los da gratis; la errata los pone entre los que puede comprar.",
       "provisional": "Gratis para el semiorco."
+    },
+    {
+      "subject": "Dado de Honor",
+      "source": "MJ 85",
+      "question": "La tabla 5C salta de 5 en 5 y no dice a qué fila va un Honor intermedio, como 12.",
+      "provisional": "Cada fila vale hasta su número: de 10 a 15, d3; de 16 a 20, d4."
+    },
+    {
+      "subject": "Dado de Honor multiclase",
+      "source": "MJ 85; Guía de creación",
+      "question": "El MJ no dice qué columna usa un multiclase recién creado; la guía, la del nivel 2.",
+      "provisional": "La del nivel 2."
+    },
+    {
+      "subject": "Dados de maestría y de Honor",
+      "source": "MJ 101; erratas generales",
+      "question": "El MJ no dice que penetren al subir una habilidad; la errata, sí, con un ejemplo.",
+      "provisional": "Penetran al crear el personaje."
+    },
+    {
+      "subject": "Coste de habilidades para magos multiclase",
+      "source": "MJ 73 y 100",
+      "question": "No dice si un guerrero/mago paga el doble por las habilidades de combate y la mitad por las académicas.",
+      "provisional": "No paga el doble; sí la mitad."
+    },
+    {
+      "subject": "Características muy bajas",
+      "source": "MJ 16 y 24",
+      "question": "No dice qué pasa si los ajustes de la raza dejan una característica por debajo de 1 (Fuerza de un hada duende).",
+      "provisional": "Se queda en 1."
     }
   ]
 }

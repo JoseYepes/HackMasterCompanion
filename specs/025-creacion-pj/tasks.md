@@ -12,20 +12,20 @@
 
 ## Phase 2: Características, raza y clase (US1)
 
-- [ ] T006 [P] [US1] Pruebas por regla en `tests/HackMaster.Domain.Tests/CreationAbilityTests.cs`: tiradas, 2 por 1, sacrificio, mínimos, límites antes de ajustes, Aspecto por Carisma
-- [ ] T007 [P] [US1] Pruebas de raza, clase y multiclase en `tests/HackMaster.Domain.Tests/CreationChoiceTests.cs`
-- [ ] T008 [US1] `src/HackMaster.Domain/CharacterCreation.cs` y `src/HackMaster.Domain/CreationRules.cs`
+- [X] T006 [P] [US1] Pruebas por regla en `tests/HackMaster.Domain.Tests/CreationAbilityTests.cs`: tiradas, 2 por 1, sacrificio, mínimos, límites antes de ajustes, Aspecto por Carisma
+- [X] T007 [P] [US1] Pruebas de raza, clase y multiclase en `tests/HackMaster.Domain.Tests/CreationChoiceTests.cs`
+- [X] T008 [US1] `src/HackMaster.Domain/CharacterCreation.cs` y `src/HackMaster.Domain/CreationRules.cs`
 - [ ] T009 [US1] Pruebas bUnit y página `src/HackMaster.Web/Pages/CharacterCreation.razor` con los pasos 1, 2, 3 y 5
 
 ## Phase 3: Cuenta de PC (US2)
 
-- [ ] T010 [P] [US2] Pruebas de la cuenta, tabla 1H, peculiaridades, repeticiones y Honor inicial en `tests/HackMaster.Domain.Tests/CreationPointsTests.cs`
-- [ ] T011 [US2] Cálculo de la cuenta y del Honor en `src/HackMaster.Domain/CreationRules.cs`
+- [X] T010 [P] [US2] Pruebas de la cuenta, tabla 1H, peculiaridades, repeticiones y Honor inicial en `tests/HackMaster.Domain.Tests/CreationPointsTests.cs`
+- [X] T011 [US2] Cálculo de la cuenta y del Honor en `src/HackMaster.Domain/CreationRules.cs`
 - [ ] T012 [US2] Cuenta siempre visible en `src/HackMaster.Web/Components/PointsLedger.razor` y pasos 4, 6, 7 y 8, con pruebas bUnit
 
 ## Phase 4: Habilidades y terminar (US3)
 
-- [ ] T013 [P] [US3] Pruebas de costes, prerrequisitos, pagos repetidos, tope de 125 %, oro y ficha final en `tests/HackMaster.Domain.Tests/CreationFinishTests.cs`
+- [X] T013 [P] [US3] Pruebas de costes, prerrequisitos, pagos repetidos, tope de 125 %, oro y ficha final en `tests/HackMaster.Domain.Tests/CreationFinishTests.cs`
 - [ ] T014 [US3] Compras y `Finish` en `src/HackMaster.Domain/CreationRules.cs`; pasos 9 y 10 con pruebas bUnit
 
 ## Phase 5: Dejarlo a medias (US4)

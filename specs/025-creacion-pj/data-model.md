@@ -15,12 +15,11 @@
 - `rolls`: puntuación (3–18) y fraccional (1–100) de cada característica.
 - `trades`: de qué característica salen 2 puntos y a cuál va 1. `sacrifices`: puntos cambiados por PC en cada una. `lowered`: puntos bajados
   a propósito por el máximo de la raza.
-- `sex`, `raceSlug`, `classSlugs`, `overrides` (requisitos que el máster permite saltarse).
-- `entries`: apuntes a mano (`step`, `text`, `points`, `honor`): trasfondo, repeticiones, kits, escuelas.
-- `quirks`: `mode` (elegidos o tirados), `declared` (0–9) y lista (`name`, `major`, `points`).
+- `sex`, `race`, `classes`, `allowed` (avisos que el máster permite saltarse).
+- `entries`: apuntes a mano (`step`, `text`, `points`, `honor`, `reroll`): trasfondo, repeticiones, kits, escuelas, competencias y talentos de otros libros.
 - `fractions`: PC gastados en cada característica.
-- `skills`: `slug` y una tirada (`mastery`, `honor`) por cada vez que se paga. `talents`: `slug`, o nombre y coste a mano.
-- `step`, `name`, `updatedAt`.
+- `skills`: `slug` y una tirada (`mastery`, `honor`) por cada vez que se paga. `talents`: `slug`.
+- `step`, `name`, `alignment`, `startedAt`, `updatedAt`.
 
 ## Se calcula, no se guarda
 
