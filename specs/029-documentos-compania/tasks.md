@@ -10,6 +10,10 @@
 - [x] T008 [US4] `Pages/CompanyPrint.razor` y su prueba (FR-006)
 - [x] T009 `Pages/Privacy.razor` y su prueba (FR-008)
 - [x] T010 Recorrido con dos cuentas en `Accounts/AccountJourneyTests.cs` y anchura en `E2E/CompanyTests.cs` (SC-001 a SC-004)
-- [ ] T011 `docs/ESTADO.md`, `docs/PRODUCTO.md` y `tests/README.md`; revisión independiente; pull request a `develop`
+- [x] T011 `docs/ESTADO.md`, `docs/PRODUCTO.md` y `tests/README.md`; revisión independiente; pull request a `develop`
 
 **Dependencias**: en orden.
+
+## Phase 1: Convergence
+
+- [x] T012 Si se pierde la respuesta de un guardado que sí llegó y se sigue escribiendo, dejar reintentar sin avisar de que «alguien» ha cambiado el documento, en `src/HackMaster.Web/Pages/CompanyEditor.razor` y `src/HackMaster.Web/Account/AccountSync.cs`, con su prueba antes per Edge Cases: «Falla al guardar» (partial)
