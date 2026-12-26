@@ -21,7 +21,7 @@ aparecen. El plan, las tareas y el análisis van antes del código (en F021 se e
 el tesoro común (decisiones del usuario: los cuatro documentos básicos de los once del MJ 142-143; los cambia todo el grupo; por apartados; el tesoro, en una
 tabla). El testamento es un apartado más de la ficha avanzada y se ve como ella. Si dos cambian lo mismo a la vez, el segundo recibe un aviso y no se
 pisa nada. Partición propia (`_company`) en la base de datos que ya había; nada nuevo en Azure. No hay historial de versiones. Contrastada con su especificación (`/speckit-converge`): salió un caso, el aviso de
-que «alguien» lo ha cambiado cuando se perdió la respuesta de un guardado propio; arreglado en `develop`, sin entregar. Falta que el usuario la
+que «alguien» lo ha cambiado cuando se perdió la respuesta de un guardado propio; arreglado en #81, sin entregar. Falta que el usuario la
 pruebe con su cuenta y lea el apartado nuevo de la política de privacidad.
 
 **F025 (crónica de las aventuras), entregada (#75 y #76)**: `/cronica`, una sola para todas las cuentas

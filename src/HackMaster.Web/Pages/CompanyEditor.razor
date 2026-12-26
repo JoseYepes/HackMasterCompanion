@@ -158,7 +158,7 @@
         {
             var request = _request;
             await FindOwnSaveAsync();
-            if (_disposed || _original is null || _request != request)
+            if (_disposed || _original is null || _request != request || _sync!.AccountId != _account)
             {
                 // Mientras se miraba se ha salido o se ha cambiado de documento o de cuenta.
                 return;
