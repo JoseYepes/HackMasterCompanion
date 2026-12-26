@@ -78,7 +78,8 @@ Como jugador, quiero cerrar la aplicación y seguir después, porque crear un pe
 
 ### Edge Cases
 
-- Una característica que baja de los mínimos por un ajuste posterior: se avisa y no se puede terminar hasta resolverlo.
+- Una característica que sale de los límites de la raza por sus propios ajustes: es válida (MJ p. 23).
+- Una característica por encima del máximo de la raza: se puede bajar a propósito, y esos puntos se pierden sin dar PC (MJ p. 23).
 - Los PC quedan en negativo por un Honor inicial bajo: se avisa y hay que compensarlos antes de terminar.
 - Algo de un libro que no está en la aplicación (un kit, una escuela): se apunta a mano como entrada o gasto de PC, con su nombre.
 - Un máster que permite otra cosa: se puede seguir aunque no se cumpla un requisito, y queda dicho en el resumen final.
