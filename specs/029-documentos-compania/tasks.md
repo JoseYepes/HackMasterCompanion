@@ -13,3 +13,7 @@
 - [ ] T011 `docs/ESTADO.md`, `docs/PRODUCTO.md` y `tests/README.md`; revisión independiente; pull request a `develop`
 
 **Dependencias**: en orden.
+
+## Phase 1: Convergence
+
+- [ ] T012 Si se pierde la respuesta de un guardado que sí llegó y se sigue escribiendo, dejar reintentar sin avisar de que «alguien» ha cambiado el documento, en `src/HackMaster.Web/Pages/CompanyEditor.razor` y `src/HackMaster.Web/Account/AccountSync.cs`, con su prueba antes per Edge Cases: «Falla al guardar» (partial)
