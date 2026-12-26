@@ -183,7 +183,10 @@ public sealed class AccountSync : IAccountSync, IDisposable
     private readonly Func<DateTimeOffset> _now;
     private readonly Dictionary<string, string?> _snapshot = new(StringComparer.Ordinal);
 
-    /// <summary>Lo guardado con la cuenta ya fijada pero antes de haber leído lo que había en el dispositivo.</summary>
+    /// <summary>
+    /// Tiradas o modo de pantalla guardados con la cuenta ya fijada pero antes de haber leído lo que había en el
+    /// dispositivo. Las fichas, los conjuntos y los libros no llegan aquí: esperan su turno.
+    /// </summary>
     private readonly Dictionary<string, string> _early = new(StringComparer.Ordinal);
 
     private SyncState _state = SyncState.Empty;
@@ -277,15 +280,12 @@ public sealed class AccountSync : IAccountSync, IDisposable
         {
             Role = AccountRole.Player;
             RoleKnown = false;
-            _early.Clear();
         }
 
         AccountId = user.AccountId;
-        _session.SetAccount(user.AccountId);
-        RaiseChanged();
 
         // Antes de preguntar: así lo que se guarde mientras tanto queda pendiente y sube al conectar.
-        await Enqueue(LoadLocalAsync);
+        await Enqueue(() => EnterAccountAsync(user.AccountId));
         if (AccountId != user.AccountId)
         {
             return;
@@ -702,7 +702,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
             return Task.CompletedTask;
         }
 
-        if (_loadedFor != AccountId)
+        if (_loadedFor != _session.AccountId)
         {
             _early[key] = json;
             return Task.CompletedTask;
@@ -726,33 +726,54 @@ public sealed class AccountSync : IAccountSync, IDisposable
         _snapshot[key] = json;
     }
 
-    private async Task LoadLocalAsync()
+    /// <summary>Pasa a los datos de la cuenta y lee lo que ya había de ella en el dispositivo.</summary>
+    /// <remarks>
+    /// Todo con el turno tomado: ninguna ficha, conjunto o libro se lee con las claves de antes y se
+    /// guarda con las de la cuenta, ni se guarda a mitad de la lectura.
+    /// </remarks>
+    private async Task EnterAccountAsync(string account)
     {
-        var account = AccountId;
-        if (_loadedFor == account)
-        {
-            // Se vuelve a conectar con la misma cuenta: lo que hay en memoria es lo último.
-            return;
-        }
-
-        // Con el turno, ninguna ficha, conjunto o libro se guarda a mitad de la lectura.
         await _session.DataGate.WaitAsync();
         try
         {
+            if (AccountId != account)
+            {
+                // Entretanto se ha cambiado de cuenta o cerrado la sesión.
+                return;
+            }
+
+            var loaded = _loadedFor == account;
+            if (!loaded)
+            {
+                _loadedFor = null;
+                _early.Clear();
+            }
+
+            _session.SetAccount(account);
+            RaiseChanged();
+            if (loaded)
+            {
+                // Se vuelve a conectar con la misma cuenta: lo que hay en memoria es lo último.
+                return;
+            }
+
             await ReadDeviceStateAsync();
+            if (AccountId != account)
+            {
+                return;
+            }
+
+            _loadedFor = account;
+            await AddEarlyAsync();
         }
         finally
         {
             _session.DataGate.Release();
         }
+    }
 
-        if (AccountId != account)
-        {
-            // Entretanto se ha cambiado de cuenta: su lectura viene detrás.
-            return;
-        }
-
-        _loadedFor = account;
+    private async Task AddEarlyAsync()
+    {
         if (_early.Count == 0)
         {
             return;
@@ -766,11 +787,10 @@ public sealed class AccountSync : IAccountSync, IDisposable
                 continue;
             }
 
-            // Se guardó antes de leerlo y no se sabe qué había: sube entero, cada elemento con su propia hora
-            // para no pasar por encima de algo más reciente de la nube.
+            // Se guardó antes de leerlo y no se sabe qué había: sube entero.
             foreach (var doc in LocalDocs.Split(key, json, _now()) ?? [])
             {
-                _state = _state.WithPending(LocalDocs.UnawareOfNewer(doc, advancedRead: false));
+                _state = _state.WithPending(doc);
             }
         }
 
