@@ -53,7 +53,7 @@ Como jugador, quiero instalar la aplicación en el móvil o el ordenador y usarl
 
 ### F011 — Conjuntos y muchas habilidades en la ficha
 Como jugador, quiero añadir a la ficha conjuntos de habilidades como si fueran una habilidad más (ese es el objetivo de un conjunto) y manejar con comodidad fichas con muchas habilidades. Pedida por el usuario el 2026-11-20; se especificará más adelante.
-**Hecha (2026-12-26)**: un conjunto es una línea más, con una sola maestría, y se despliega para tirar cada habilidad (decisión del usuario); filtro y orden con más de 8 habilidades; al crear un PJ también se compran conjuntos. «Comparar» queda fuera hasta que el usuario diga qué quería comparar.
+**Hecha (2026-12-26)**: un conjunto es una línea más, con una sola maestría, y se despliega para tirar cada habilidad (decisión del usuario); filtro y orden con más de 8 habilidades; al crear un PJ también se compran conjuntos. Un conjunto cuesta lo mismo a todas las clases y razas (decisión del usuario).
 
 ### F012 — Descargar la ficha en PDF (sin orden todavía)
 Como jugador, quiero descargar mi ficha en las hojas de PJ que ya usamos: la hoja básica («HackMaster - Hoja De Personaje») y el «Player Character Record Book 3.0» en castellano, en PDF. Pedida por el usuario el 2026-11-20; necesitará una biblioteca de PDF (dependencia nueva, a consultar).

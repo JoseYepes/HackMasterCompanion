@@ -19,14 +19,14 @@ public sealed class CreationSuiteTests
         Assert.Equal(-12, Paid(Creation() with { Skills = [Suite(6, ["colocar-trampas"], new(1, 1), new(2, 2))] }));
 
     [Fact]
-    public void A_Mage_Pays_The_Difference_Of_Each_Skill__FR007()
+    public void A_Suite_Costs_A_Mage_The_Same_As_Anyone__FR007()
     {
         var combat = Skills.First(skill => skill.Type == "Procedimiento de combate" && skill.Cost > 0);
         var academic = Skills.First(skill => skill.Type == "Académicas" && skill.Cost > 1);
         var suite = Suite(combat.Cost + academic.Cost - 1, [combat.Slug, academic.Slug], new SkillImprovement(1, 1));
 
         Assert.Equal(
-            -((combat.Cost * 2) + ((academic.Cost + 1) / 2) - 1),
+            -(combat.Cost + academic.Cost - 1),
             Paid(Creation() with { Classes = ["mago"], Skills = [suite] }));
     }
 

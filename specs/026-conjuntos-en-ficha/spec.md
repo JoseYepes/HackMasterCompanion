@@ -18,7 +18,10 @@ conjunto) y manejar con comodidad fichas con muchas habilidades».
 - Q: ¿Se compran conjuntos con PC al crear un personaje (F010)? → A: Sí, los de la aplicación y los propios.
 - Q: Al crear, ¿se puede comprar una habilidad de otra clase, o sin su requisito? → A: Sí, si el máster lo permite: aviso con la casilla «Mi
   máster lo permite», como en la raza y la clase, y queda escrito en las notas.
-- Q: ¿Qué debía poder «compararse» (petición del 2026-11-20)? → Sin respuesta: el usuario dejó la pregunta sin contestar. Queda fuera hasta que lo diga.
+- Q: ¿Qué debía poder «compararse» (petición del 2026-11-20)? → A: Quiso decir «comprarse». Cubierto por la compra al crear el personaje.
+- Q: ¿Cambia el coste de un conjunto para un mago o un gnomo titán? → A: No, coste fijo para todos.
+- Q: El HJ 4.05 p. 10 redondea el dado del conjunto al más cercano; ¿cuál se usa? → A: La media y, si ese dado no existe (d7), el inmediato
+  inferior (d6). Se queda como estaba.
 
 ## User Scenarios & Testing
 
@@ -80,8 +83,8 @@ Como jugador, quiero gastar PC en conjuntos y, con permiso del máster, en habil
   propios, la copia.
 - **FR-005**: Impresión, exportación, fichas compartidas y sincronización DEBEN llevar los conjuntos.
 - **FR-006**: La lista DEBE poder filtrarse y ordenarse, y cada habilidad DEBE ocupar menos que antes: la ayuda del modificador sale una vez.
-- **FR-007**: La creación DEBE permitir comprar conjuntos. Coste: el del conjunto, más lo que cambie el de cada habilidad por la clase o la raza
-  (MJ p. 33 y 100); lo segundo es una interpretación (`research.md`), pendiente de que el usuario la confirme.
+- **FR-007**: La creación DEBE permitir comprar conjuntos. Coste: el del conjunto, igual para todas las
+  clases y razas (decisión del usuario).
 - **FR-008**: La creación DEBE permitir, con permiso del máster, habilidades de otra clase o sin requisito (amplía FR-007 de F010).
 - **FR-009**: Las fichas anteriores DEBEN abrirse igual, sin perder nada.
 
@@ -94,6 +97,4 @@ Como jugador, quiero gastar PC en conjuntos y, con permiso del máster, en habil
 ## Assumptions
 
 - El orden elegido no se guarda: al abrir la ficha vuelve al de añadir.
-- La media del dado de un conjunto propio sigue la regla que confirmó el usuario (a la baja). El HJ 4.05 p. 10 dice «al más cercano»: pendiente de
-  que decida (ver research.md); no se cambia aquí.
-- Comparar conjuntos o personajes queda fuera.
+- La media del dado de un conjunto propio va a la baja, regla del usuario aunque el HJ 4.05 p. 10 diga «al más cercano».

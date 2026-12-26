@@ -18,16 +18,13 @@ aparecen. El plan, las tareas y el análisis van antes del código (en F021 se e
 **Funcionalidades sin empezar**: F012, F025 y F026, en el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**F011 (conjuntos y muchas habilidades en la ficha), hecha, sin entregar a los usuarios**: un conjunto es una línea más de la ficha, con una sola
+**F011 (conjuntos y muchas habilidades en la ficha), fusionada (#73), sin entregar a los usuarios**: un conjunto es una línea más de la ficha, con una sola
 maestría; se despliega para tirar cada habilidad, siempre con la mejor que tenga el personaje (decisión del usuario). La ficha guarda una copia
 del conjunto: los propios no cambian en ella aunque se cambien o se borren. Con más de 8 habilidades salen un filtro y el orden. Al crear un PJ se
 compran conjuntos y, con permiso del máster, habilidades de otra clase o sin su requisito (decisión del usuario). Las fichas pasan al formato 5.
-Pendiente del usuario:
-1. qué quería «comparar» (petición del 2026-11-20): dejó la pregunta sin contestar y no se ha hecho nada;
-2. el dado de un conjunto: el HJ 4.05 p. 10, ya leído, redondea la media al dado más cercano; la hoja y la aplicación, a la baja, como él
-   confirmó. No se ha cambiado;
-3. comerciante/trueque: el HJ 4.05 p. 10 da INT+SAB y la hoja FUE+SAB (se corrige en la hoja);
-4. si un mago paga más o menos por un conjunto con habilidades de combate o académicas: se suma la diferencia de cada una (interpretación del agente).
+Decidido por el usuario el 2026-12-26: «compararse» era «comprarse» (hecho); un conjunto cuesta lo mismo a todas las clases y razas; su dado es la
+media a la baja al dado que exista, aunque el HJ 4.05 p. 10 diga al más cercano. Pendiente de él: comerciante/trueque (el HJ 4.05 p. 10 da INT+SAB
+y la hoja FUE+SAB; se corrige en la hoja).
 
 **F010 (creación de PJ), fusionada (#72) y comprobada en la web de pruebas, sin entregar a los usuarios**: `/fichas/crear`, con lo hecho a medias guardado solo en el dispositivo. Decidido
 por el usuario: guía con cálculos (trasfondo, peculiaridades y defectos se tiran con el libro); MJ y libros de clase; talentos solo del MJ;
@@ -571,7 +568,7 @@ del MJ). La hoja `Hackconjuros.xlsx` tiene copia de antes (`Hackconjuros.copia-2
   se fusione F013 (PR #28) puede ir en sus pruebas del sitio publicado. **Texto aprobado por el usuario el 2026-12-01**; fusionada en el PR #29.
 - **Ideas nuevas del usuario (2026-11-20)**, apuntadas sin orden en `PRODUCTO.md`: F011, conjuntos de
   habilidades en la ficha como una habilidad más y manejar fichas con muchas habilidades (dijo que
-  «deberían poder compararse»; queda por aclarar qué quiere decir); F012, descargar la ficha en sus
+  «deberían poder compararse»; era «comprarse», aclarado el 2026-12-26); F012, descargar la ficha en sus
   hojas de PJ en PDF (la básica y el Record Book 3.0 en castellano, en `Hojas de Pejota`), que
   necesitará una biblioteca de PDF.
 - **Orden acordado (2026-11-18)**: F008 → F004 → F005 → F006. Los números son identificadores, no
