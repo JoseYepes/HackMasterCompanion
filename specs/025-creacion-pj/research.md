@@ -89,8 +89,71 @@ Mínimo–máximo; masculino / femenino cuando cambia. El humano no tiene límit
 | Bardo | no | no | no | no | no | no | ∞ | no | no |
 
 (a) Elfos grunge y del bosque, hasta 12. (b) Gnomo titán, hasta 12. (c) Gnomo titán, hasta 10. (d) Solo farrucones.
-(e) La imagen parece decir «1» o «i»: se toma como sin límite; pendiente de verificar con la descripción de la raza.
+(e) La tabla parece decir «1»; la descripción de la raza (MJ p. 38) la incluye entre sus clases, así que es «i», sin límite.
+
+## PC y multiclase de cada raza (recuadros del cap. 2; combinaciones, también en MJ p. 73)
+
+| Raza | PC | Página | Combinaciones |
+|---|---|---|---|
+| Elfo alto, silvano, gris | 12 | 25 | guerrero/mago, guerrero/ladrón, guerrero/mago/ladrón, mago/ladrón |
+| Elfo grunge (grel) | 13 | 28 | las mismas |
+| Elfo oscuro (drow) | 13 | 29 | las mismas |
+| Enano | 10 | 30 | guerrero/asesino, clérigo/asesino, guerrero/clérigo, guerrero/ladrón |
+| Gnomiano | 10 | 31 | clérigo/ilusionista, clérigo/ladrón, guerrero/clérigo, guerrero/ilusionista, guerrero/ladrón, ilusionista/ladrón |
+| Gnomo | 10 | 33 | las del gnomiano |
+| Gnomo titán | 15 | 33 | guerrero/asesino, guerrero/clérigo, guerrero/ilusionista, guerrero/ladrón |
+| Hada duende | 14 | 34 | guerrero/mago |
+| Humano | 10 | 36 | ninguna |
+| Mediano (también farrucón) | 11 | 36 | guerrero/ladrón |
+| Semielfo | 11 | 37 | clérigo/guerrero, druida/guerrero, clérigo/guerrero/mago, druida/guerrero/mago, clérigo/explorador, druida/explorador, clérigo/mago, druida/mago, guerrero/mago, guerrero/ladrón, guerrero/mago/ladrón, mago/ladrón |
+| Semiogro | 8 | 38 | ninguna |
+| Semiorco | 8 | 38 | guerrero/clérigo, berserk/clérigo, guerrero/ladrón, berserk/ladrón, guerrero/asesino, berserk/asesino |
+
+El gnomo titán paga la mitad de los PC por habilidades militares o de combate, no por talentos, y como mago de batalla le basta INT 8
+(MJ p. 33). Los recuadros listan también los talentos que cada raza puede comprar: se cotejan junto con el Apéndice H.
+
+## Mínimos de cada clase (tabla 3D, MJ p. 41)
+
+| Clase | Mínimos |
+|---|---|
+| Guerrero | FUE 9 |
+| Bárbaro | FUE 15, DES 14, CON 15, SAB menor de 17 |
+| Berserk | FUE 17, CON 15 |
+| Caballero | FUE 15, DES 15, CON 15, INT 10, SAB 10, ASP 9 |
+| Caballero errante | FUE 14, SAB 13, CAR 17, ASP 15 |
+| Caballero oscuro | FUE 12, CON 12, SAB 13, CAR 17 |
+| Explorador | FUE 13, DES 13, CON 14, SAB 14 |
+| Monje | FUE 12, DES 15, CON 11, INT 12, SAB 15 |
+| Paladín | FUE 12, CON 9, SAB 13, CAR 17 |
+| Mago | INT 9 |
+| Ilusionista | DES 16, INT 9 |
+| Mago de batalla | FUE 12, DES 12, CON 12, INT 9 |
+| Clérigo | SAB 9 |
+| Druida | SAB 12, CAR 15 |
+| Ladrón | DES 9 |
+| Asesino | FUE 12, DES 12, INT 11 |
+| Bardo | DES 12, INT 13, CAR 15, ASP 12 |
+
+## Ajustes por Carisma (tabla 1F, MJ p. 20)
+
+- Honor inicial: 1 a 9 → Carisma − 10; 10 y 11 → 0; 12 a 24 → Carisma − 11; 25 → +14.
+- Aspecto: 1 y 2 → −8; 3 → −5; 4 y 5 → −3; 6 a 8 → −1; 9 a 12 → 0; 13 a 15 → +1; 16 y 17 → +2; 18 → +3; 19 y 20 → +4; 21 y 22 → +5;
+  23 → +6; 24 → +7; 25 → +8.
+
+## El manual se contradice
+
+Van a la pestaña de dudas de la hoja nueva, con la decisión provisional. El usuario puede cambiarlas ahí.
+
+| Duda | Provisional |
+|---|---|
+| Honor inicial: el MJ (p. 22) redondea al más cercano; la guía de creación, hacia abajo | El MJ |
+| Drow: su recuadro (p. 29) da DES +1; la tabla 2B (p. 24) no lo nombra | DES +1: lo dicen el recuadro y el texto |
+| Mediano berserk: la tabla 2C (p. 24) lo permite a todos; la p. 37 dice que solo a los farrucones | La tabla |
+| Farrucón: DES +2 «además» o «en lugar» del +1 | En lugar: el recuadro (p. 36) lo pone entre paréntesis |
+| Enano: el recuadro (p. 30) olvida al guerrero; la tabla 2C y el texto (p. 31) lo admiten | Se admite |
+| Caballero errante: el recuadro (p. 49) añade CON 10; la tabla 3D (p. 41) no | La tabla |
+| Caballero oscuro: el recuadro (p. 51) dice CON 9; la tabla 3D, CON 12 | La tabla |
 
 ## Falta por cotejar
 
-PC de cada raza y subraza (MJ cap. 2), mínimos y Honor de cada clase (cap. 3), ajuste al Honor por Carisma (tabla 1F), talentos (Apéndice H) y clases de los libros de clase.
+Honor de cada clase (cap. 3), alineamientos, talentos (Apéndice H), clases de los libros de clase y erratas del MJ.

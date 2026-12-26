@@ -42,7 +42,8 @@ Como jugador, quiero que la aplicación tire las características y me diga qué
 3. **Given** unas características, **When** voy a elegir raza, **Then** veo cuáles cumplo y, de las otras, qué me falta; al elegirla se
    aplican sus ajustes y sus PC.
 4. **Given** una raza, **When** elijo clase, **Then** veo solo como posibles las que admite la raza y cuyos mínimos cumplo, con el motivo en las demás.
-5. **Given** dos o más clases, **When** creo un multiclase, **Then** cuenta el mayor de los PC de sus clases, no la suma.
+5. **Given** dos o más clases, **When** creo un multiclase, **Then** cuenta el mayor de los PC de sus clases, no la suma. Solo se ofrecen las combinaciones de su
+   raza; el humano no puede (MJ p. 73).
 
 ### User Story 2 - La cuenta de los PC (Priority: P1)
 
@@ -96,6 +97,7 @@ Como jugador, quiero cerrar la aplicación y seguir después, porque crear un pe
 - **FR-004**: La cuenta de PC DEBE estar a la vista en todos los pasos, con el origen de cada entrada y de cada gasto.
 - **FR-005**: El Honor inicial DEBE ser la media de las siete características, redondeada al entero más cercano, más el ajuste por Carisma (MJ
   p. 22) y los demás ajustes que apunte el jugador; de él salen los PC de la tabla 1H y el Dado de Honor (F005).
+- **FR-011**: El Aspecto inicial DEBE recibir una sola vez el ajuste por Carisma de la tabla 1F, además del de la raza (MJ p. 20 y 21).
 - **FR-006**: Los talentos DEBEN salir del Apéndice H del MJ. Las habilidades DEBEN salir de las que ya tiene la aplicación (F001), con su coste, su dado y sus prerrequisitos.
 - **FR-007**: Incumplir un requisito DEBE avisarse sin impedir seguir si el jugador confirma que su máster lo permite, salvo gastar PC que no hay.
 - **FR-008**: Al terminar DEBE crearse una ficha normal; la creación a medias no aparece como ficha.
@@ -117,7 +119,7 @@ Como jugador, quiero cerrar la aplicación y seguir después, porque crear un pe
 ## Assumptions
 
 - Los libros mandan sobre la «Guía de Creación de Personajes»: esta redondea el Honor hacia abajo y el MJ (p. 22), al más cercano. La
-  discrepancia se apunta en `docs/dudas.md`.
+  discrepancia se apunta en la pestaña de dudas de la hoja nueva, de la que se genera su documento de dudas.
 - Fuera: tirar las tablas de trasfondo y de peculiaridades, el Método de Reserva Genética, comprar equipo, kits y escuelas con sus tablas.
 - Los talentos de otros libros y las competencias que no estén en los datos se apuntan a mano con su coste.
 - Ningún texto de los libros se copia: solo datos (números, nombres y página).
