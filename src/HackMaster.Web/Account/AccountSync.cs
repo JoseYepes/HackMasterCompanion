@@ -69,6 +69,12 @@ public sealed record ChronicleItem(string Id, string? Author, bool Mine, DateTim
 /// <summary>La crónica traída del servicio o, si no responde, la última que se vio en este dispositivo.</summary>
 public sealed record ChronicleList(IReadOnlyList<ChronicleItem> Items, bool FromDevice);
 
+/// <summary>Un documento de la compañía (F026) y quién lo cambió por última vez; sin documento si no se puede leer.</summary>
+public sealed record CompanyItem(string Id, string? Author, DateTimeOffset UpdatedAt, string? ETag, CompanyDocument? Document);
+
+/// <summary>Los documentos escritos, traídos del servicio o, si no responde, los últimos que se vieron en este dispositivo.</summary>
+public sealed record CompanyList(IReadOnlyList<CompanyItem> Items, bool FromDevice);
+
 /// <summary>Sesión y sincronización con la cuenta (F006; ADR 0001). La usa la interfaz; los tests usan un falso.</summary>
 public interface IAccountSync
 {
@@ -155,6 +161,12 @@ public interface IAccountSync
 
     /// <summary>El contenido de un adjunto, o nulo si no se ha podido traer.</summary>
     Task<byte[]?> ReadChronicleFileAsync(string id);
+
+    /// <summary>Los documentos de la compañía (F026), o nulo si no se han podido traer y tampoco están en el dispositivo.</summary>
+    Task<CompanyList?> ListCompanyAsync();
+
+    /// <summary>Crea el documento, o lo cambia si se da su versión; devuelve qué ha fallado, o nulo.</summary>
+    Task<string?> SaveCompanyAsync(CompanyDocument document, string? etag);
 }
 
 /// <summary>
@@ -166,6 +178,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
 {
     private const string SyncKey = "hackmaster.sync";
     private const string ChronicleKey = "hackmaster.chronicle";
+    private const string CompanyKey = "hackmaster.company";
     private const string Unreachable = "No se ha podido conectar con la cuenta. Inténtalo más tarde.";
 
     /// <summary>Al volver a la aplicación, como mucho una petición cada 10 s (FR-006).</summary>
@@ -329,12 +342,15 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
         if (me.Status == HttpStatusCode.Forbidden)
         {
+            // Las claves se calculan al empezar, antes de dejar la cuenta.
+            var forgotten = ForgetGroupAsync();
             State = AccountState.NotInvited;
             Role = AccountRole.Player;
             RoleKnown = true;
             _loadedFor = null;
             _session.SetAccount(null);
             RaiseChanged();
+            await forgotten;
         }
         else if (me.Status == HttpStatusCode.OK && me.Json is { } info)
         {
@@ -590,10 +606,17 @@ public sealed class AccountSync : IAccountSync, IDisposable
         };
     }
 
-    public async Task<ChronicleList?> ListChronicleAsync()
+    public async Task<ChronicleList?> ListChronicleAsync() =>
+        await ListGroupAsync<ChronicleWire>("api/chronicle", ChronicleKey) is var (items, fromDevice) ? new([.. items.Select(item => item.ToItem())], fromDevice) : null;
+
+    /// <summary>Sin invitación, lo del grupo ya no es para esta cuenta: tampoco las copias del dispositivo.</summary>
+    private Task ForgetGroupAsync() => Task.WhenAll(_indexed.SetLocalAsync(ChronicleKey, string.Empty), _indexed.SetLocalAsync(CompanyKey, string.Empty));
+
+    /// <summary>Lo que comparte todo el grupo, del servicio o de la última copia de esta cuenta en el dispositivo.</summary>
+    private async Task<(List<TWire> Items, bool FromDevice)?> ListGroupAsync<TWire>(string path, string key)
     {
         var asked = AccountId;
-        var result = await SendAsync(HttpMethod.Get, "api/chronicle");
+        var result = await SendAsync(HttpMethod.Get, path);
         if (asked is null || AccountId != asked)
         {
             return null;
@@ -601,25 +624,24 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
         if (result.Status == HttpStatusCode.Forbidden)
         {
-            // Sin invitación, la crónica del grupo ya no es para esta cuenta: tampoco la copia.
-            await _indexed.SetLocalAsync(ChronicleKey, string.Empty);
+            await ForgetGroupAsync();
             await AskAccountAsync();
             return null;
         }
 
         if (result.Status == HttpStatusCode.OK && result.Body is not null)
         {
-            var items = JsonSerializer.Deserialize<List<ChronicleWire>>(result.Body, JsonOptions)!;
+            var items = JsonSerializer.Deserialize<List<TWire>>(result.Body, JsonOptions)!;
             // Para leerla sin conexión. No pasa por la sincronización: es de todo el grupo.
-            await _indexed.SetLocalAsync(ChronicleKey, JsonSerializer.Serialize(new ChronicleCopy(1, items), JsonOptions));
-            return new([.. items.Select(item => item.ToItem())], FromDevice: false);
+            await _indexed.SetLocalAsync(key, JsonSerializer.Serialize(new GroupCopy<TWire>(1, items), JsonOptions));
+            return (items, false);
         }
 
         try
         {
-            return (await _indexed.GetAsync(ChronicleKey)).Value is { } saved && AccountId == asked
-                && JsonSerializer.Deserialize<ChronicleCopy>(saved, JsonOptions) is { SchemaVersion: 1, Items: { } copy }
-                ? new([.. copy.Select(item => item.ToItem())], FromDevice: true)
+            return (await _indexed.GetAsync(key)).Value is { } saved && AccountId == asked
+                && JsonSerializer.Deserialize<GroupCopy<TWire>>(saved, JsonOptions) is { SchemaVersion: 1, Items: { } copy }
+                ? (copy, true)
                 : null;
         }
         catch (JsonException)
@@ -663,6 +685,22 @@ public sealed class AccountSync : IAccountSync, IDisposable
         return result.Status == HttpStatusCode.OK && result.Json is { } json && json.TryGetProperty("content", out var content) && content.TryGetBytesFromBase64(out var bytes) ? bytes : null;
     }
 
+    public async Task<CompanyList?> ListCompanyAsync() =>
+        await ListGroupAsync<CompanyWire>("api/company", CompanyKey) is var (items, fromDevice) ? new([.. items.Select(item => item.ToItem())], fromDevice) : null;
+
+    public async Task<string?> SaveCompanyAsync(CompanyDocument document, string? etag)
+    {
+        var result = await SendAsync(HttpMethod.Put, "api/company/" + document.Id, etag: etag, content: new { schemaVersion = CompanyDocument.CurrentSchemaVersion, content = document.Content }, versioned: true);
+        return result.Status switch
+        {
+            HttpStatusCode.OK => null,
+            HttpStatusCode.Conflict => "Alguien ha cambiado este documento mientras lo escribías. No se ha guardado lo tuyo, para no borrar lo suyo: copia lo que hayas añadido y vuelve a abrirlo desde la compañía.",
+            HttpStatusCode.BadRequest or HttpStatusCode.RequestEntityTooLarge => "El servicio no ha aceptado el documento. Comprueba que la aplicación está actualizada.",
+            HttpStatusCode.Forbidden => "Tu cuenta ya no está invitada, y solo las invitadas pueden cambiarlo.",
+            _ => ChronicleProblem(result.Status),
+        };
+    }
+
     private static string ChronicleProblem(HttpStatusCode? status) => status switch
     {
         HttpStatusCode.Unauthorized => "Tu sesión ha caducado. Copia lo que has escrito y vuelve a iniciar sesión.",
@@ -676,8 +714,14 @@ public sealed class AccountSync : IAccountSync, IDisposable
         public ChronicleItem ToItem() => new(Id, Author, Mine, CreatedAt, ETag, ChronicleEntry.Read(SchemaVersion, Payload));
     }
 
-    /// <summary>La última crónica que se vio, para leerla sin conexión.</summary>
-    private sealed record ChronicleCopy(int SchemaVersion, List<ChronicleWire> Items);
+    /// <summary>Un documento de la compañía tal como lo manda la API.</summary>
+    private sealed record CompanyWire(string Id, string? Author, DateTimeOffset UpdatedAt, [property: JsonPropertyName("etag")] string? ETag, int SchemaVersion, string? Payload)
+    {
+        public CompanyItem ToItem() => new(Id, Author, UpdatedAt, ETag, CompanyDocument.Read(Id, SchemaVersion, Payload));
+    }
+
+    /// <summary>Lo último que se vio del grupo, para leerlo sin conexión.</summary>
+    private sealed record GroupCopy<TWire>(int SchemaVersion, List<TWire> Items);
 
     /// <summary>Una ficha compartida tal como la manda la API.</summary>
     private sealed record SharedWire(string Id, string? Owner, int SchemaVersion, DateTimeOffset UpdatedAt, string? Payload);

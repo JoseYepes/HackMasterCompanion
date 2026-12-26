@@ -6,5 +6,5 @@
 - [X] T004 Pantalla `/sugerencias` y enlace en el pie, con pruebas (FR-001, FR-002, FR-006).
 - [X] T005 Política de privacidad (FR-007).
 - [X] T006 Recorridos de navegador: imagen reducida sin datos ocultos, anchos y modos (FR-009), y envío con cuenta.
-- [ ] T007 El usuario crea el repositorio privado, la clave, la variable y el secreto.
+- [x] T007 El usuario crea el repositorio privado, la clave, la variable y el secreto.
 - [ ] T008 Revisión independiente, pull request a `develop`, CI en verde y envío de prueba desde la web de pruebas.

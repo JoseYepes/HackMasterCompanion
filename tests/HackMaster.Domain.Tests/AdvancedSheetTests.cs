@@ -72,7 +72,7 @@ public class AdvancedSheetTests
     {
         Assert.Equal(
             ["main", "abilities", "movement", "saves", "defense", "combat", "thief", "talents", "supplies", "treasure", "items", "gear", "placement",
-                "notes", "family", "levels", "tally", "books", "spells", "animals", "stronghold", "henchmen", "followers"],
+                "notes", "family", "levels", "tally", "books", "spells", "animals", "stronghold", "henchmen", "followers", "will"],
             SheetLayout.Sections.Select(section => section.Id));
         Assert.All(SheetLayout.Sections, section => Assert.NotEmpty(section.Blocks));
         foreach (var part in Enum.GetValues<SheetCommonPart>())

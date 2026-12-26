@@ -73,6 +73,15 @@ public sealed class HttpFunctions(DataApi api, Cors cors)
                 : await api.GetChronicleFileAsync(Auth(req), id, ct);
         });
 
+    [Function("Company")]
+    public Task<HttpResponseData> Company([HttpTrigger(AuthorizationLevel.Anonymous, "get", "options", Route = "company")] HttpRequestData req) =>
+        HandleAsync(req, () => api.ListCompanyAsync(Auth(req), req.FunctionContext.CancellationToken));
+
+    [Function("CompanyDocument")]
+    public Task<HttpResponseData> CompanyDocument([HttpTrigger(AuthorizationLevel.Anonymous, "put", "options", Route = "company/{id}")] HttpRequestData req, string id) =>
+        HandleAsync(req, () => WithBodyAsync(req, DataApi.MaxCompanyChars, body =>
+            api.PutCompanyAsync(Auth(req), id, Header(req, "If-Match"), Header(req, "If-None-Match"), body, req.FunctionContext.CancellationToken)));
+
     [Function("Invitations")]
     public Task<HttpResponseData> Invitations([HttpTrigger(AuthorizationLevel.Anonymous, "get", "options", Route = "invitations")] HttpRequestData req) =>
         HandleAsync(req, () => api.ListInvitationsAsync(Auth(req), req.FunctionContext.CancellationToken));

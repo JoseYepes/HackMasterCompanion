@@ -85,8 +85,9 @@
     [Parameter]
     public EventCallback<AdvancedSheet> SheetChanged { get; set; }
 
-    [Parameter, EditorRequired]
-    public RenderFragment<SheetCommonPart> Common { get; set; } = null!;
+    /// <summary>Lo común con la ficha normal; los documentos de la compañía no lo tienen.</summary>
+    [Parameter]
+    public RenderFragment<SheetCommonPart> Common { get; set; } = _ => _ => { };
 
     private static Dictionary<string, string> NewRow() => [];
 

@@ -16,7 +16,7 @@
 
 <h1>@Heading</h1>
 
-<ChronicleGate>
+<GroupGate Name="la crónica" TestId="chronicle">
     @if (_unavailable is not null)
     {
         <p role="alert" data-testid="chronicle-unavailable">@_unavailable</p>
@@ -71,7 +71,7 @@
             </p>
         </div>
     }
-</ChronicleGate>
+</GroupGate>
 
 @code {
     /// <summary>Lado mayor de una imagen que a <see cref="ReducedImage.MaxSide"/> sigue pasando del máximo.</summary>

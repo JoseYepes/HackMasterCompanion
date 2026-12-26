@@ -227,6 +227,8 @@ public sealed class TestDevice
             ("DELETE", "chronicle", 2) => await api.DeleteChronicleAsync(token, id),
             ("PUT", "chronicle-files", 2) => await api.PutChronicleFileAsync(token, id, request.PostData),
             ("GET", "chronicle-files", 2) => await api.GetChronicleFileAsync(token, id),
+            ("GET", "company", 1) => await api.ListCompanyAsync(token),
+            ("PUT", "company", 2) => await api.PutCompanyAsync(token, id, await request.HeaderValueAsync("If-Match"), await request.HeaderValueAsync("If-None-Match"), request.PostData),
             ("DELETE", "invitations", 2) => await api.UninviteAsync(token, id),
             _ => new ApiResult(404),
         };

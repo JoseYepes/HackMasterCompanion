@@ -78,6 +78,11 @@ public sealed class FakeApi : HttpMessageHandler
     /// <summary>Lo que se responde al guardar, borrar o subir algo a la crónica.</summary>
     public HttpStatusCode ChronicleAnswer { get; set; } = HttpStatusCode.OK;
 
+    /// <summary>Los documentos de la compañía (F026).</summary>
+    public JsonArray Company { get; } = [];
+
+    public HttpStatusCode CompanyAnswer { get; set; } = HttpStatusCode.OK;
+
     public IEnumerable<HttpRequestMessage> Puts => Requests.Where(r => r.Method == HttpMethod.Put && r.RequestUri!.AbsolutePath.StartsWith("/api/data/", StringComparison.Ordinal));
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
@@ -130,6 +135,8 @@ public sealed class FakeApi : HttpMessageHandler
                 return Json(HttpStatusCode.OK, new JsonObject { ["items"] = new JsonArray([.. found.Select(Public)]), ["serverTime"] = serverTime });
             case ("GET", "/api/chronicle"):
                 return ChronicleAnswer != HttpStatusCode.OK ? new HttpResponseMessage(ChronicleAnswer) : Json(HttpStatusCode.OK, Chronicle.DeepClone());
+            case ("GET", "/api/company"):
+                return CompanyAnswer != HttpStatusCode.OK ? new HttpResponseMessage(CompanyAnswer) : Json(HttpStatusCode.OK, Company.DeepClone());
             case ("GET", "/api/export"):
                 return Json(HttpStatusCode.OK, new JsonObject { ["schemaVersion"] = 1, ["items"] = new JsonArray([.. Docs.Values.Select(Public)]) });
             case ("DELETE", "/api/account"):
@@ -166,6 +173,11 @@ public sealed class FakeApi : HttpMessageHandler
             doc["ts"] = ++ServerTime;
             Docs[id] = doc;
             return Json(HttpStatusCode.OK, Public(doc));
+        }
+
+        if (path.StartsWith("/api/company/", StringComparison.Ordinal))
+        {
+            return new HttpResponseMessage(CompanyAnswer);
         }
 
         if (path.StartsWith("/api/chronicle", StringComparison.Ordinal))

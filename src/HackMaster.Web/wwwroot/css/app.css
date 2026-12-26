@@ -1023,6 +1023,7 @@ button {
 .suite-results button,
 .suite-components button,
 .chronicle-files button,
+.company-form button,
 .doubt-notice button,
 .install-prompt button {
   display: inline-flex;
@@ -2032,6 +2033,22 @@ html[data-theme="dark"] .dice-board {
   height: auto;
   margin: 0.75rem 0;
   border-radius: 0.5rem;
+}
+
+/* Documentos de la compañía (F026) */
+
+.company-form {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* En el móvil la tabla se desplaza dentro de su hueco en vez de partir las palabras. */
+@media screen {
+  .company-paper .print-list {
+    min-width: 42rem;
+  }
 }
 
 /* Ficha avanzada (F020) */

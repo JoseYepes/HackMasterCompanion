@@ -132,6 +132,7 @@ public sealed partial class DataApi(TokenValidator tokens, CosmosStore store, Ap
         WithAccountAsync(authorization, ct, async (account, _) =>
         {
             await store.DeleteChronicleOfAsync(account.AccountId, ct);
+            await ForgetInCompanyAsync(account.AccountId, ct);
             await store.DeleteAllAsync(account.AccountId, ct);
             return new ApiResult(204);
         });

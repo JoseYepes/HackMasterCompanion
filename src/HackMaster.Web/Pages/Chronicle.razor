@@ -11,7 +11,7 @@
 
 <p>Lo que ha pasado en cada sesión. La leéis y la escribís todos los que tenéis una cuenta invitada.</p>
 
-<ChronicleGate>
+<GroupGate Name="la crónica" TestId="chronicle">
     @if (!_loaded)
     {
         <p role="status">Cargando…</p>
@@ -106,7 +106,7 @@
             </details>
         }
     }
-</ChronicleGate>
+</GroupGate>
 
 @code {
     private readonly Dictionary<string, byte[]> _images = new(StringComparer.Ordinal);

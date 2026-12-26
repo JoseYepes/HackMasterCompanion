@@ -1,0 +1,198 @@
+@page "/compania/{Id}/editar"
+@using Microsoft.JSInterop
+@implements IDisposable
+@inject IServiceProvider Services
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+@if (Section is not { } section)
+{
+    <NotFound />
+    return;
+}
+
+<NavigationLock OnBeforeInternalNavigation="ConfirmLeaveAsync" ConfirmExternalNavigation="@IsDirty" />
+
+<PageTitle>@section.Title · @AppInfo.Name</PageTitle>
+
+<p class="back-link"><a href="compania">← Compañía</a></p>
+
+<h1>@section.Title</h1>
+
+<GroupGate Name="los documentos de la compañía" TestId="company">
+    @if (_unavailable is not null)
+    {
+        <p role="alert" data-testid="company-unavailable">@_unavailable</p>
+    }
+    else if (_original is null)
+    {
+        <p role="status">Cargando…</p>
+    }
+    else
+    {
+        <fieldset class="company-form" disabled="@_busy">
+            <SheetSectionEditor Section="section" Sheet="_sheet" SheetChanged="sheet => _sheet = sheet" />
+        </fieldset>
+
+        <p class="section-note">Lo verán y podrán cambiarlo todas las cuentas invitadas, con el nombre de la última que lo cambió. <a href="privacidad">Privacidad</a></p>
+
+        @if (_problem is not null)
+        {
+            <p class="dice-error" role="alert" data-testid="company-problem">@_problem</p>
+        }
+
+        <p class="suite-actions">
+            <button type="button" class="primary" data-testid="company-save" disabled="@_busy" @onclick="SaveAsync">@(_busy ? "Guardando…" : "Guardar")</button>
+        </p>
+    }
+</GroupGate>
+
+@code {
+    private IAccountSync? _sync;
+    private AdvancedSheet _sheet = AdvancedSheet.Empty;
+
+    /// <summary>Lo que había al abrir la página, para saber si se ha cambiado algo; nulo hasta que se trae.</summary>
+    private AdvancedSheet? _original;
+    private string? _etag;
+    private string? _account;
+    private string? _problem;
+    private string? _unavailable;
+
+    /// <summary>La petición del documento que se enseña; la respuesta de otra se descarta. Nula, si aún no se ha pedido.</summary>
+    private object? _request;
+    private string? _loadedId;
+    private bool _busy;
+    private bool _saved;
+    private bool _disposed;
+
+    [Parameter]
+    public string Id { get; set; } = string.Empty;
+
+    private SheetSection? Section => CompanyLayout.Find(Id);
+
+    private bool IsDirty => _original is not null && !_saved && !Clean(_sheet).Equals(Clean(_original));
+
+    private static AdvancedSheet Clean(AdvancedSheet sheet) => sheet.Clean() ?? AdvancedSheet.Empty;
+
+    protected override void OnInitialized()
+    {
+        _sync = Services.GetService(typeof(IAccountSync)) as IAccountSync;
+        if (_sync is not null)
+        {
+            _sync.Changed += OnChanged;
+        }
+    }
+
+    /// <summary>Con el historial se puede pasar de un documento a otro sin cambiar de página: se empieza de nuevo.</summary>
+    protected override Task OnParametersSetAsync()
+    {
+        if (_loadedId != Id)
+        {
+            _loadedId = Id;
+            _request = null;
+            _sheet = AdvancedSheet.Empty;
+            _original = null;
+            _etag = null;
+            _problem = null;
+            _unavailable = null;
+            _saved = false;
+        }
+
+        return StartAsync();
+    }
+
+    /// <summary>Trae el documento una vez, cuando ya se ha entrado en la cuenta; después no se toca lo escrito.</summary>
+    private async Task StartAsync()
+    {
+        if (_request is not null || Section is null || _sync is not { State: AccountState.SignedIn })
+        {
+            return;
+        }
+
+        var request = _request = new object();
+        _account = _sync.AccountId;
+        var list = await _sync.ListCompanyAsync();
+        if (_request != request || _unavailable is not null)
+        {
+            // Mientras llegaba se ha cambiado de documento o de cuenta.
+            return;
+        }
+
+        if (list is not { FromDevice: false })
+        {
+            _unavailable = "No se ha podido traer el documento. Hace falta conexión para cambiarlo.";
+            return;
+        }
+
+        var item = list.Items.FirstOrDefault(item => item.Id == Id);
+        if (item is { Document: null })
+        {
+            _unavailable = "Este documento lo escribió una versión más nueva de la aplicación. Actualízala para cambiarlo.";
+            return;
+        }
+
+        _etag = item?.ETag;
+        _original = _sheet = item?.Document?.Content ?? AdvancedSheet.Empty;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_busy)
+        {
+            return;
+        }
+
+        var document = new CompanyDocument(Id, Clean(_sheet));
+        _problem = document.Problem();
+        if (_problem is not null)
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            _problem = await _sync!.SaveCompanyAsync(document, _etag);
+            _saved = _problem is null;
+        }
+        finally
+        {
+            _busy = false;
+        }
+
+        if (_saved && !_disposed)
+        {
+            Navigation.NavigateTo("compania");
+        }
+    }
+
+    private async Task ConfirmLeaveAsync(LocationChangingContext context)
+    {
+        if (IsDirty && !await JS.InvokeAsync<bool>("confirm", "El documento no se ha guardado. ¿Salir y perder los cambios?"))
+        {
+            context.PreventNavigation();
+        }
+    }
+
+    private void OnChanged() => InvokeAsync(async () =>
+    {
+        await StartAsync();
+        if (_request is not null && _sync!.State == AccountState.SignedIn && _sync.AccountId != _account)
+        {
+            // Lo escrito es de la otra cuenta: ni se enseña ni se guarda con el nombre de esta.
+            _original = null;
+            _unavailable = "Has cambiado de cuenta. Vuelve a la compañía para escribir con esta.";
+        }
+
+        StateHasChanged();
+    });
+
+    public void Dispose()
+    {
+        _disposed = true;
+        if (_sync is not null)
+        {
+            _sync.Changed -= OnChanged;
+        }
+    }
+}
