@@ -4,7 +4,7 @@
 
 @foreach (var block in Section.Blocks)
 {
-    if (!Blanks && (block is SheetCommon || !SheetLayout.HasData(block, Character)))
+    if (!Blanks && (block is SheetCommon || !SheetLayout.HasData(block, Sheet)))
     {
         continue;
     }
@@ -108,8 +108,13 @@
     [Parameter, EditorRequired]
     public SheetSection Section { get; set; } = null!;
 
-    [Parameter, EditorRequired]
+    /// <summary>De quién es la ficha; hace falta para lo común con la ficha normal.</summary>
+    [Parameter]
     public Character Character { get; set; } = null!;
+
+    /// <summary>Lo escrito, si no es una ficha: un documento de la compañía (F026).</summary>
+    [Parameter]
+    public AdvancedSheet? Content { get; set; }
 
     /// <summary>Para imprimir: todos los campos, con hueco los vacíos.</summary>
     [Parameter]
@@ -118,7 +123,7 @@
     [Parameter]
     public IReadOnlyList<SpellBook> Books { get; set; } = [];
 
-    private AdvancedSheet Sheet => Character.Advanced ?? AdvancedSheet.Empty;
+    private AdvancedSheet Sheet => Content ?? Character?.Advanced ?? AdvancedSheet.Empty;
 
     private static bool Written(string? text) => !string.IsNullOrWhiteSpace(text);
 

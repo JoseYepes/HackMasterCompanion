@@ -79,6 +79,11 @@
             tu invitación, tus entradas se quedan.
         </li>
         <li>
+            <strong>Documentos de la compañía.</strong> La carta, el contrato, el manual y el tesoro de la <a href="compania">compañía</a> son de
+            todo el grupo: todas las cuentas invitadas los ven y los cambian. Se guardan en la misma base de datos, con la fecha del último cambio
+            y el nombre y el identificador de la cuenta que lo hizo; nunca tu correo. No se guardan las versiones anteriores. El testamento de un personaje no está ahí: va con su ficha.
+        </li>
+        <li>
             <strong>Sugerencias.</strong> Si envías una desde <a href="sugerencias">Sugerencias</a>, se guardan el
             texto, la captura si la adjuntas, la pantalla desde la que escribes, la versión de la aplicación, la
             fecha y si vienes de la web de siempre o de la de pruebas. Nunca se añade tu correo, y tu nombre solo si
@@ -94,14 +99,15 @@
         </li>
         <li>
             <strong>En el dispositivo.</strong> Mientras la pestaña está abierta, el navegador guarda tu
-            sesión (<code>sessionStorage</code>). También se guarda una copia de tus datos y de los textos de la crónica para cada
+            sesión (<code>sessionStorage</code>). También se guarda una copia de tus datos, de los textos de la crónica y de los documentos de la compañía para cada
             cuenta, para que la aplicación funcione sin conexión. Cerrar sesión no la borra; la aplicación
             no se la muestra a quien use el dispositivo después con otra cuenta o sin sesión, pero no está
             cifrada. El modo de pantalla es del dispositivo, no de cada cuenta.
         </li>
         <li>
-            <strong>Quién puede verlos.</strong> A través de la aplicación, solo tu cuenta puede cambiar tus
-            datos, y solo ella puede leerlos, salvo las fichas que compartas y lo que escribas en la crónica; el servicio lo comprueba en cada
+            <strong>Quién puede verlos.</strong> A través de la aplicación, solo tu cuenta puede leer y cambiar tus
+            datos, con tres excepciones: las fichas que compartas, que el máster y el administrador leen; lo que escribas en la crónica, que lee todo el grupo; y los
+            documentos de la compañía, que todo el grupo lee y cambia. El servicio lo comprueba en cada
             petición. Las conexiones van cifradas
             (HTTPS). El administrador gestiona Azure y Microsoft Entra, así que técnicamente puede ver la
             base de datos, la lista de cuentas y los registros de inicio de sesión de Microsoft Entra.
@@ -114,11 +120,12 @@
         <li>
             <strong>Descargar mis datos</strong> te da un archivo con tus fichas, conjuntos, libros de conjuros, historial y
             modo de pantalla guardados en la cuenta (sin las marcas de borrado), y con tus entradas de la crónica. Las imágenes y los
-            Excel de la crónica se descargan desde ella.
+            Excel de la crónica se descargan desde ella. Los documentos de la compañía no van en él, porque son del grupo.
         </li>
         <li>
             <strong>Borrar mi cuenta</strong> (hay que escribir BORRAR para confirmarlo) borra de la nube
-            todo lo guardado en tu cuenta, también las marcas de borrado, y tus entradas de la crónica con sus adjuntos. Las copias de tus dispositivos
+            todo lo guardado en tu cuenta, también las marcas de borrado, y tus entradas de la crónica con sus adjuntos. Los documentos de la compañía se quedan: se quita tu nombre
+            como última persona que los cambió, pero no lo que haya escrito dentro. Las copias de tus dispositivos
             se quedan. Si tienes la sesión abierta en otro dispositivo, ciérrala allí antes: si no, lo que
             cambies en él puede volver a subirse a la nube.
         </li>
@@ -134,7 +141,7 @@
     <ul>
         <li>No hay publicidad.</li>
         <li>No hay analítica ni seguimiento, y la aplicación no usa cookies propias.</li>
-        <li>No vende tus datos. Las fichas solo las ve el máster si tú las compartes, la crónica solo la ven las cuentas invitadas, y una sugerencia solo sale si tú la envías.</li>
+        <li>No vende tus datos. Las fichas solo las ve el máster si tú las compartes, la crónica y los documentos de la compañía solo los ven las cuentas invitadas, y una sugerencia solo sale si tú la envías.</li>
     </ul>
 
     <h2>Servicios de terceros</h2>

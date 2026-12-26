@@ -130,6 +130,7 @@ Como jugador, quiero una pestaña donde anotar la cronología de nuestras aventu
 
 #### F026 — Documentos de la compañía
 Como jugador, quiero una pestaña con los documentos de la compañía que describe el Manual del Jugador (contrato de la compañía, procedimientos, testamento…). Qué documentos y con qué campos se toma del MJ al especificarla (constitución I).
+**Hecha (2026-12-26)**: carta del grupo, contrato del botín, manual de procedimiento y tesoro común, que cambia todo el grupo; el testamento va con la ficha (decisiones del usuario).
 
 #### F027 — Quitar la nota de origen de las descripciones (cambia F009)
 Como jugador, no quiero ver la nota «Descripción del documento del usuario, con el texto del Manual del Jugador.» en los conjuros (ni en las habilidades futuras); solo queda la nota de los resúmenes del autor. Al especificarla se comprueba que no choca con la excepción 1.1.0 del principio I de la constitución.

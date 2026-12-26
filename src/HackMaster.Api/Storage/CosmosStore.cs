@@ -27,7 +27,7 @@ public sealed class CloudDoc
     /// <summary>Nombre de la cuenta de quien la comparte, para que el máster sepa de quién es.</summary>
     public string? OwnerName { get; set; }
 
-    /// <summary>Cuenta que escribió la entrada de la crónica o subió el adjunto (F025).</summary>
+    /// <summary>Cuenta que escribió la entrada de la crónica o subió el adjunto (F025), o que cambió por última vez el documento de la compañía (F026).</summary>
     public string? AuthorId { get; set; }
 
     /// <summary>Entrada de la crónica a la que pertenece el adjunto.</summary>
@@ -75,6 +75,10 @@ public sealed class CosmosStore(Container userData, Container invitations)
     /// <summary>Partición de la crónica del grupo (F025). El guion bajo no vale en un identificador de cuenta.</summary>
     public const string ChroniclePartition = "_chronicle";
 
+    /// <summary>Partición de los documentos de la compañía (F026); tampoco puede ser una cuenta.</summary>
+    public const string CompanyPartition = "_company";
+
+    public const string CompanyKind = "company-document";
     public const string ChronicleEntryKind = "chronicle-entry";
     public const string ChronicleFileKind = "chronicle-file";
 

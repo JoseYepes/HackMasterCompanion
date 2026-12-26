@@ -1,0 +1,134 @@
+@page "/compania/{Id}/imprimir"
+@using Microsoft.JSInterop
+@implements IDisposable
+@inject IServiceProvider Services
+@inject IJSRuntime JS
+
+@if (CompanyLayout.Find(Id) is not { } section)
+{
+    <NotFound />
+    return;
+}
+
+@* El navegador propone este título como nombre del PDF. *@
+<PageTitle>@section.Title · @AppInfo.Name</PageTitle>
+
+<div class="print-options">
+    <p class="back-link"><a href="compania">← Compañía</a></p>
+
+    <h1>Imprimir: @section.Title</h1>
+</div>
+
+<GroupGate Name="los documentos de la compañía" TestId="company">
+    @if (_unavailable is not null)
+    {
+        <p role="alert" data-testid="company-unavailable">@_unavailable</p>
+    }
+    else if (_content is null)
+    {
+        <p role="status">Cargando…</p>
+    }
+    else
+    {
+        <div class="print-options">
+            <p>En la ventana de impresión puedes mandarlo a la impresora o guardarlo como PDF. Lo que esté vacío sale con hueco para escribir a mano.</p>
+            @if (_fromDevice)
+            {
+                <p class="section-note" role="status" data-testid="company-offline">El servicio no responde: esta es la última copia guardada en el dispositivo.</p>
+            }
+            <p class="suite-actions"><button type="button" class="primary" data-testid="company-print-now" @onclick="PrintAsync">Imprimir</button></p>
+            @if (_problem is not null)
+            {
+                <p class="dice-error" role="alert">@_problem</p>
+            }
+            <h2>Así queda</h2>
+        </div>
+
+        <div class="sheet-print company-paper" data-testid="company-print">
+            <section class="print-section" data-section="@section.Id">
+                <h2>@section.Title</h2>
+                <SheetView Section="section" Content="_content" Blanks="true" />
+            </section>
+        </div>
+    }
+</GroupGate>
+
+@code {
+    private IAccountSync? _sync;
+    private AdvancedSheet? _content;
+    private string? _account;
+
+    /// <summary>La última petición; la respuesta de una anterior se descarta.</summary>
+    private object? _request;
+    private string? _loadedId;
+    private string? _problem;
+    private string? _unavailable;
+    private bool _fromDevice;
+
+    [Parameter]
+    public string Id { get; set; } = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        _sync = Services.GetService(typeof(IAccountSync)) as IAccountSync;
+        if (_sync is not null)
+        {
+            _sync.Changed += OnChanged;
+        }
+    }
+
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        if (_sync is not { State: AccountState.SignedIn } || (_request is not null && _account == _sync.AccountId && _loadedId == Id))
+        {
+            return;
+        }
+
+        var request = _request = new object();
+        _account = _sync.AccountId;
+        _loadedId = Id;
+        _content = null;
+        _unavailable = null;
+        var list = await _sync.ListCompanyAsync();
+        if (request != _request)
+        {
+            return;
+        }
+
+        var item = list?.Items.FirstOrDefault(item => item.Id == Id);
+        _fromDevice = list is { FromDevice: true };
+        _unavailable = list is null ? "No se ha podido traer el documento. Comprueba la conexión y vuelve a abrirlo."
+            : item is { Document: null } ? "Este documento lo escribió una versión más nueva de la aplicación. Actualízala para imprimirlo."
+            : null;
+        _content = _unavailable is null ? item?.Document?.Content ?? AdvancedSheet.Empty : null;
+    }
+
+    private async Task PrintAsync()
+    {
+        try
+        {
+            _problem = null;
+            await JS.InvokeVoidAsync("print");
+        }
+        catch (JSException)
+        {
+            _problem = "El navegador no ha abierto la impresión. Prueba desde su menú.";
+        }
+    }
+
+    private void OnChanged() => InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    public void Dispose()
+    {
+        if (_sync is not null)
+        {
+            _sync.Changed -= OnChanged;
+        }
+    }
+}

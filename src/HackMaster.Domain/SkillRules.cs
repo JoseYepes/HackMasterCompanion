@@ -131,9 +131,31 @@ public static class SkillRules
         _ => "maestro",
     };
 
-    /// <summary>Tira una mejora: el dado de maestría de la habilidad y el Dado de Honor (MJ p. 101).</summary>
+    /// <summary>
+    /// Tira una mejora: el dado de maestría de la habilidad y el Dado de Honor (MJ p. 101). Los dos penetran
+    /// (The Combatant's Guide to Slaughtering Foes, pp. 99-100, y errata general): al sacar el máximo se vuelve
+    /// a tirar y se suma con −1; los dados de menos de tres caras, no.
+    /// </summary>
     public static SkillImprovement RollImprovement(int masteryDieSides, HonorDie honorDie, IRandom random) =>
-        new(random.Next(1, masteryDieSides), honorDie.Roll(random));
+        new(RollPenetrating(masteryDieSides, random), RollPenetrating(honorDie.Sides, random) + honorDie.Bonus);
+
+    private static int RollPenetrating(int sides, IRandom random)
+    {
+        if (sides <= 1)
+        {
+            return 1;
+        }
+
+        var value = random.Next(1, sides);
+        var total = value;
+        while (sides > 2 && value == sides)
+        {
+            value = random.Next(1, sides);
+            total += value - 1;
+        }
+
+        return total;
+    }
 
     /// <summary>
     /// Prueba de habilidad (MJ p. 100 y Glosario, p. 356): la tirada más los modificadores debe ser

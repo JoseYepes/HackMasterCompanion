@@ -1,19 +1,19 @@
 @implements IDisposable
 @inject IServiceProvider Services
 
-@* La crónica es solo para las cuentas invitadas (F025, FR-001): lo comprueba el servicio y aquí se explica. *@
+@* Lo que es de todo el grupo es solo para las cuentas invitadas (F025 y F026, FR-001): lo comprueba el servicio y aquí se explica. *@
 @if (_sync is null or { State: AccountState.NotConfigured })
 {
-    <p class="section-note" data-testid="chronicle-closed">Aquí no se puede iniciar sesión, y hace falta para la crónica.</p>
+    <p class="section-note" data-testid="@TestId-closed">Aquí no se puede iniciar sesión, y hace falta para @Name.</p>
 }
 else if (_sync.State == AccountState.SignedOut)
 {
-    <p data-testid="chronicle-sign-in">Para leer y escribir la crónica tienes que iniciar sesión con una cuenta invitada.</p>
+    <p data-testid="@TestId-sign-in">Para leer y escribir @Name tienes que iniciar sesión con una cuenta invitada.</p>
     <p class="suite-actions"><button type="button" class="primary" @onclick="_sync.SignInAsync">Iniciar sesión</button></p>
 }
 else if (_sync.State == AccountState.NotInvited)
 {
-    <p data-testid="chronicle-not-invited">Tu cuenta no está invitada, y la crónica es solo para las cuentas invitadas.</p>
+    <p data-testid="@TestId-not-invited">Tu cuenta no está invitada, y hace falta una invitación para leer y escribir @Name.</p>
 }
 else if (_sync.State != AccountState.SignedIn)
 {
@@ -26,6 +26,16 @@ else
 
 @code {
     private IAccountSync? _sync;
+
+    /// <summary>De qué se habla, con su artículo: «la crónica».</summary>
+    [Parameter]
+    [EditorRequired]
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>Comienzo de los identificadores de prueba.</summary>
+    [Parameter]
+    [EditorRequired]
+    public string TestId { get; set; } = string.Empty;
 
     [Parameter]
     [EditorRequired]

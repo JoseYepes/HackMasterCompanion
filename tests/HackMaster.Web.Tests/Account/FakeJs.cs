@@ -15,6 +15,9 @@ public sealed class FakeJs : IJSRuntime, IJSObjectReference
 
     public string Theme { get; set; } = "light";
 
+    /// <summary>Se ejecuta antes de leer una clave de IndexedDB, para simular algo que pasa a la vez.</summary>
+    public Action<string>? OnGet { get; set; }
+
     public List<string> Downloads { get; } = [];
 
     public ValueTask<TValue> InvokeAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.PublicProperties)] TValue>(string identifier, object?[]? args) =>
@@ -23,6 +26,11 @@ public sealed class FakeJs : IJSRuntime, IJSObjectReference
     public ValueTask<TValue> InvokeAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.PublicProperties)] TValue>(string identifier, CancellationToken cancellationToken, object?[]? args)
     {
         args ??= [];
+        if (identifier == "get")
+        {
+            OnGet?.Invoke((string)args[0]!);
+        }
+
         object? result = identifier switch
         {
             "localStorage.getItem" => Local.GetValueOrDefault((string)args[0]!),

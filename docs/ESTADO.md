@@ -15,19 +15,25 @@ añade a esta lista, no solo al historial de «Dónde estamos».
 **Cómo se sigue**: abrir la sesión en la carpeta `HackMasterApp`; si se abre en la de arriba, los comandos `/speckit-…` no
 aparecen. El plan, las tareas y el análisis van antes del código (en F021 se escribieron después).
 
-**Funcionalidades sin empezar**: F026, según el orden de `docs/PRODUCTO.md`
-(«Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
+**Funcionalidades sin empezar**: ninguna de la lista de `docs/PRODUCTO.md` («Ideas del usuario del 2026-12-23»).
 
-**F025 (crónica de las aventuras), terminada en la rama `028-cronica`, sin entregar a los usuarios**: `/cronica`, una sola para todas las cuentas
+**F026 (documentos de la compañía), hecha, sin entregar**: `/compania`, con la carta del grupo, el contrato del botín, el manual de procedimiento y
+el tesoro común (decisiones del usuario: los cuatro documentos básicos de los once del MJ 142-143; los cambia todo el grupo; por apartados; el tesoro, en una
+tabla). El testamento es un apartado más de la ficha avanzada y se ve como ella. Si dos cambian lo mismo a la vez, el segundo recibe un aviso y no se
+pisa nada. Partición propia (`_company`) en la base de datos que ya había; nada nuevo en Azure. No hay historial de versiones. Falta que el usuario la
+pruebe con su cuenta y lea el apartado nuevo de la política de privacidad.
+
+**F025 (crónica de las aventuras), entregada (#75 y #76)**: `/cronica`, una sola para todas las cuentas
 invitadas (decisión del usuario); cada una cambia y borra lo suyo y el administrador puede borrar cualquiera. Lleva imágenes reducidas y Excel de
 hasta 1 MB, que se descargan tal cual. Por fecha de juego. Se guarda en la base de datos que ya había, en una partición propia (`_chronicle`); nada nuevo
-en Azure. Los textos se leen sin conexión. La política de privacidad tiene un apartado nuevo: pendiente de que el usuario lo lea.
+en Azure. Los textos se leen sin conexión. La política de privacidad tiene un apartado nuevo: pendiente de que el usuario lo lea. Límite conocido: los adjuntos de una entrada que no llega a guardarse se quedan en la base
+de datos hasta que se guarde o se borre la cuenta (`specs/028-cronica/plan.md`). Falta que el usuario la pruebe con su cuenta.
 
-**F012 (hoja básica para imprimir), fusionada (#74), pendiente de comprobar en la web de pruebas y sin entregar a los usuarios**: en «Imprimir» se elige entre los apartados
+**F012 (hoja básica para imprimir), entregada (#74 y #76)**: en «Imprimir» se elige entre los apartados
 de la ficha avanzada y una hoja básica de dos caras A4, con los apartados de la «Hoja de pejota» y diseño propio (decisión del usuario; sin
 bibliotecas nuevas). Lo que la aplicación no guarda sale con hueco; si hay más armas, equipo o habilidades de los que caben, sigue en otra página.
 
-**F011 (conjuntos y muchas habilidades en la ficha), fusionada (#73) y comprobada en la web de pruebas, sin entregar a los usuarios**: un conjunto es una línea más de la ficha, con una sola
+**F011 (conjuntos y muchas habilidades en la ficha), entregada (#73 y #76)**: un conjunto es una línea más de la ficha, con una sola
 maestría; se despliega para tirar cada habilidad, siempre con la mejor que tenga el personaje (decisión del usuario). La ficha guarda una copia
 del conjunto: los propios no cambian en ella aunque se cambien o se borren. Con más de 8 habilidades salen un filtro y el orden. Al crear un PJ se
 compran conjuntos y, con permiso del máster, habilidades de otra clase o sin su requisito (decisión del usuario). Las fichas pasan al formato 5.
@@ -35,33 +41,32 @@ Decidido por el usuario el 2026-12-26: «compararse» era «comprarse» (hecho);
 media a la baja al dado que exista, aunque el HJ 4.05 p. 10 diga al más cercano. Pendiente de él: comerciante/trueque (el HJ 4.05 p. 10 da INT+SAB
 y la hoja FUE+SAB; se corrige en la hoja).
 
-**F010 (creación de PJ), fusionada (#72) y comprobada en la web de pruebas, sin entregar a los usuarios**: `/fichas/crear`, con lo hecho a medias guardado solo en el dispositivo. Decidido
+**F010 (creación de PJ), entregada (#72 y #76)**: `/fichas/crear`, con lo hecho a medias guardado solo en el dispositivo. Decidido
 por el usuario: guía con cálculos (trasfondo, peculiaridades y defectos se tiran con el libro); MJ y libros de clase; talentos solo del MJ;
 tablas en un Excel nuevo, `Hackpersonajes.xlsx`, junto a `Hackconjuros.xlsx` (23 razas, 131 clases, 73 talentos; variable
 `HACKMASTER_CHARACTERS_EXCEL`). Falta:
 1. que el usuario revise las 47 dudas de `docs/dudas-personajes.md` (se corrigen en la hoja). Las principales: las erratas oficiales mandan sobre
    el MJ y el Honor inicial se redondea al más cercano (su guía, hacia abajo);
 2. un personaje del grupo hecho en papel para comprobar las cuentas (SC-001, T018);
-3. decidir si al subir una habilidad en el editor de fichas (F005) los dados penetran, como dice la errata general. Hoy solo lo hacen al crear.
+3. en la hoja de personajes, pestaña «Dudas», dar por resuelta «Dados de maestría y de Honor»: penetran siempre, también al subir una
+   habilidad en la ficha (guía del combatiente, pp. 99-100; el usuario, 2026-12-26).
 
 **F020 (ficha avanzada), entregada (#70 y #71)**: decidido por el usuario: sigue el libro de registro 3.0; se imprime desde el
 navegador en A4; no se repite lo que ya está en otra parte (el libro de conjuros sale de «Mi grimorio»; compañía, tesoro del grupo y
 testamento quedan para F026); el retrato es un hueco en papel. Las fichas pasan al formato 4: la API rechaza una ficha en un formato
 anterior al que ya tiene (`older-version`), para que una aplicación sin actualizar no borre lo avanzado.
 
-**F021 (buzón de sugerencias), entregada (#69 y #71) pero oculta hasta configurarla, sin cerrar**: comprobada sin sesión. Falta:
-1. que el usuario cree el repositorio privado (propuesto: `hackmaster-sugerencias`), la clave, la variable
-   `SUGGESTIONS_REPOSITORY` y el secreto `SUGGESTIONS_TOKEN` (pasos en infra/README.md; la clave no se escribe en el chat);
-2. volver a ejecutar «Publicar en pruebas», porque la clave solo llega al publicar;
-3. que él envíe una sugerencia con captura y comprobar en GitHub que llega completa y sin su correo;
-4. apuntar aquí cuándo caduca la clave.
+**F021 (buzón de sugerencias), entregada (#69 y #71) y configurada el 2026-12-26**: las sugerencias van al repositorio privado
+`hackmaster-sugerencias`. **La clave caduca el 2027-12-26**: antes, el usuario crea otra (pasos en infra/README.md; no se escribe en el chat), cambia
+el secreto `SUGGESTIONS_TOKEN` y se vuelven a publicar las dos webs, porque la clave solo llega al publicar. Falta que él envíe una sugerencia
+con captura y comprobar en GitHub que llega completa y sin su correo.
 
 **Falta probar con cuenta**: el usuario aún no ha dicho que haya probado con la suya F015 y F016 (roles, fichas compartidas y dudas solo para
 el administrador, #67), F024 (Mi grimorio, #68) y F020. Tampoco ha confirmado que los avisos de duda de las fichas los vea solo el
 administrador (recomendación del agente).
 
-**Última entrega a los usuarios**: 2026-12-26 (#71), con F015, F016, F024, F021 y F020; comprobada sin sesión en la web de los usuarios. La
-anterior, el 2026-12-25 (#66), con F027, F019, F022, F018 y F023 («Magia» y los 111 conjuros de druida
+**Última entrega a los usuarios**: 2026-12-26 (#76), con F010, F011, F012 y F025; comprobada sin sesión en la web de los usuarios. Las anteriores: el mismo día (#71), con F015, F016, F024,
+F021 y F020, y el 2026-12-25 (#66), con F027, F019, F022, F018 y F023 («Magia» y los 111 conjuros de druida
 del MJ). La hoja `Hackconjuros.xlsx` tiene copia de antes (`Hackconjuros.copia-2026-12-25.xlsx`).
 
 **Del usuario:**
@@ -82,8 +87,6 @@ del MJ). La hoja `Hackconjuros.xlsx` tiene copia de antes (`Hackconjuros.copia-2
 - F000, T021: no se comprobó en GitHub que una prueba rota deja el CI en rojo (se vio en local).
 
 **Mejoras menores de código o de Azure:**
-- Lo que se guarda mientras la cabecera dice «Conectando…» se queda en el dispositivo y no se sube hasta que se vuelve a
-  cambiar esa ficha o ese conjunto (hallazgo de la revisión de F015; ya pasaba desde F006).
 - «Borrar mi cuenta» no deja marcas de borrado: otro dispositivo con la sesión abierta puede volver
   a crear los datos, y el reintento de 30 s puede subir pendientes antes de cerrar la sesión
   (hallazgo de F014; la política de privacidad lo avisa).
