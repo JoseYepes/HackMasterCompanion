@@ -69,13 +69,17 @@ else if (!string.IsNullOrWhiteSpace(_search) && OtherClasses.Count == 0)
                             <label>y el de Honor <input type="number" inputmode="numeric" min="1" aria-label="Dado de Honor de @bought.Name" data-testid="creation-skill-typed-honor" @onchange="args => _typed[bought.Slug] = _typed.GetValueOrDefault(bought.Slug) with { Honor = Number(args) }" /></label>
                             <button type="button" aria-label="Apuntar los dados de @bought.Name" data-testid="creation-skill-write" @onclick="() => WriteAsync(bought)">Apuntar</button>
                         </span>
+                        @if (_unwritten == bought.Slug)
+                        {
+                            <span class="dice-error" role="alert" data-testid="creation-skill-unwritten">Escribe los dos dados, con números de 0 a @SkillRules.MaxMastery.</span>
+                        }
                     }
                     else
                     {
                         <button type="button" aria-label="Pagar otra vez @bought.Name" data-testid="creation-skill-again" disabled="@(!CanPay(skill) || mastery >= SkillRules.MaxMastery)" @onclick="() => ReplaceAsync(bought with { Rolls = [.. bought.Rolls, null] })">Pagar otra vez (@CostText(skill))</button>
                     }
                 }
-                <button type="button" aria-label="Quitar @bought.Name" data-testid="creation-skill-remove" @onclick="() => ChangeAsync(Creation with { Skills = [.. Creation.Skills.Where(other => other.Slug != bought.Slug)] })">Quitar</button>
+                <button type="button" aria-label="Quitar @bought.Name" data-testid="creation-skill-remove" @onclick="() => RemoveAsync(bought)">Quitar</button>
             </li>
         }
     </ul>
@@ -114,6 +118,9 @@ else
     private readonly Dictionary<string, (int? Mastery, int? Honor)> _typed = new(StringComparer.Ordinal);
     private string _search = string.Empty;
 
+    /// <summary>La habilidad que se quiso apuntar sin sus dos dados.</summary>
+    private string? _unwritten;
+
     private HashSet<string> Bought => [.. Creation.Skills.Select(skill => skill.Slug)];
 
     private IReadOnlyList<Skill> Found => [.. Matches.Where(skill => CreationRules.AllowsClass(skill, Result.Classes))];
@@ -138,9 +145,23 @@ else
 
     private Task ReplaceAsync(CreationSkill changed) => ChangeAsync(Creation with { Skills = [.. Creation.Skills.Select(skill => skill.Slug == changed.Slug ? changed : skill)] });
 
+    private Task RemoveAsync(CreationSkill bought)
+    {
+        Forget(bought);
+        return ChangeAsync(Creation with { Skills = [.. Creation.Skills.Where(other => other.Slug != bought.Slug)] });
+    }
+
+    /// <summary>Olvida lo escrito y sin apuntar: los campos vuelven a salir vacíos.</summary>
+    private void Forget(CreationSkill bought)
+    {
+        _typed.Remove(bought.Slug);
+        _unwritten = null;
+    }
+
     /// <summary>Rellena el pago que está sin tirar.</summary>
     private Task FillAsync(CreationSkill bought, SkillImprovement roll)
     {
+        Forget(bought);
         var rolls = bought.Rolls.ToList();
         rolls[rolls.IndexOf(null)] = roll;
         return ReplaceAsync(bought with { Rolls = rolls });
@@ -154,10 +175,10 @@ else
         var typed = _typed.GetValueOrDefault(bought.Slug);
         if (typed is not ({ } mastery and >= 0 and <= SkillRules.MaxMastery, { } honor and >= 0 and <= SkillRules.MaxMastery))
         {
+            _unwritten = bought.Slug;
             return Task.CompletedTask;
         }
 
-        _typed.Remove(bought.Slug);
         return FillAsync(bought, new SkillImprovement(mastery, honor));
     }
 

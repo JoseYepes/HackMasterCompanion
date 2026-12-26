@@ -248,3 +248,39 @@
 - **Fuente**: ZG 6
 - **Duda**: Puede ser multiclase o tener doble clase con permiso del máster, con reglas propias.
 - **Decisión provisional**: No se ofrece como multiclase: se apunta a mano.
+
+## Zelote de Kuchooloo
+
+- **Fuente**: ZG 49
+- **Duda**: El tope de ASP 5 no está entre los requisitos, sino en las restricciones.
+- **Decisión provisional**: Se mira como un requisito más.
+
+## Zelote de Yiders
+
+- **Fuente**: ZG 49
+- **Duda**: Solo pueden serlo los hombres.
+- **Decisión provisional**: Lo comprueba el jugador.
+
+## Zelote de Navinger
+
+- **Fuente**: ZG 39
+- **Duda**: Solo pueden serlo los eunucos.
+- **Decisión provisional**: Lo comprueba el jugador.
+
+## Zelote de Thor
+
+- **Fuente**: ZG 41; PFG 9 a 15
+- **Duda**: Excluye a los elfos y no dice si cuentan el elvariel (medio elfo) y el grixie (un grunge transformado).
+- **Decisión provisional**: No cuentan: se admiten.
+
+## Soldado
+
+- **Fuente**: CG 21; PFG 9, 11 y 17
+- **Duda**: La tabla lo admite para el elvariel y el duende brownie, que han de ser caóticos; el soldado ha de ser legal.
+- **Decisión provisional**: Se admite, como dice la tabla; el alineamiento lo decide el máster.
+
+## Nivel máximo de los semihumanos que no son multiclase
+
+- **Fuente**: MJ 24; GrG 6; PFG 16 a 19
+- **Duda**: Las tablas del MJ y de la guía de ladrones suben 2 niveles a quien no es multiclase; las de las hadas no dicen nada.
+- **Decisión provisional**: Se suben 2 solo en las tablas del MJ y de la guía de ladrones.

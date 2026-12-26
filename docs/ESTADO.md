@@ -22,7 +22,7 @@ aparecen. El plan, las tareas y el análisis van antes del código (en F021 se e
 por el usuario: guía con cálculos (trasfondo, peculiaridades y defectos se tiran con el libro); MJ y libros de clase; talentos solo del MJ;
 tablas en un Excel nuevo, `Hackpersonajes.xlsx`, junto a `Hackconjuros.xlsx` (23 razas, 131 clases, 73 talentos; variable
 `HACKMASTER_CHARACTERS_EXCEL`). Falta:
-1. que el usuario revise las 41 dudas de `docs/dudas-personajes.md` (se corrigen en la hoja). Las principales: las erratas oficiales mandan sobre
+1. que el usuario revise las 47 dudas de `docs/dudas-personajes.md` (se corrigen en la hoja). Las principales: las erratas oficiales mandan sobre
    el MJ y el Honor inicial se redondea al más cercano (su guía, hacia abajo);
 2. un personaje del grupo hecho en papel para comprobar las cuentas (SC-001, T018);
 3. decidir si al subir una habilidad en el editor de fichas (F005) los dados penetran, como dice la errata general. Hoy solo lo hacen al crear.

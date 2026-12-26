@@ -11146,6 +11146,9 @@
       "requirements": {
         "SAB": {
           "min": 9
+        },
+        "ASP": {
+          "max": 5
         }
       },
       "alignments": "Caótico malvado",
@@ -13233,6 +13236,42 @@
       "source": "ZG 6",
       "question": "Puede ser multiclase o tener doble clase con permiso del máster, con reglas propias.",
       "provisional": "No se ofrece como multiclase: se apunta a mano."
+    },
+    {
+      "subject": "Zelote de Kuchooloo",
+      "source": "ZG 49",
+      "question": "El tope de ASP 5 no está entre los requisitos, sino en las restricciones.",
+      "provisional": "Se mira como un requisito más."
+    },
+    {
+      "subject": "Zelote de Yiders",
+      "source": "ZG 49",
+      "question": "Solo pueden serlo los hombres.",
+      "provisional": "Lo comprueba el jugador."
+    },
+    {
+      "subject": "Zelote de Navinger",
+      "source": "ZG 39",
+      "question": "Solo pueden serlo los eunucos.",
+      "provisional": "Lo comprueba el jugador."
+    },
+    {
+      "subject": "Zelote de Thor",
+      "source": "ZG 41; PFG 9 a 15",
+      "question": "Excluye a los elfos y no dice si cuentan el elvariel (medio elfo) y el grixie (un grunge transformado).",
+      "provisional": "No cuentan: se admiten."
+    },
+    {
+      "subject": "Soldado",
+      "source": "CG 21; PFG 9, 11 y 17",
+      "question": "La tabla lo admite para el elvariel y el duende brownie, que han de ser caóticos; el soldado ha de ser legal.",
+      "provisional": "Se admite, como dice la tabla; el alineamiento lo decide el máster."
+    },
+    {
+      "subject": "Nivel máximo de los semihumanos que no son multiclase",
+      "source": "MJ 24; GrG 6; PFG 16 a 19",
+      "question": "Las tablas del MJ y de la guía de ladrones suben 2 niveles a quien no es multiclase; las de las hadas no dicen nada.",
+      "provisional": "Se suben 2 solo en las tablas del MJ y de la guía de ladrones."
     }
   ]
 }

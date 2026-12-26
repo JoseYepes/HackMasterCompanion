@@ -70,6 +70,18 @@ public sealed class CreatorTests(BrowserFixture browser) : IClassFixture<Browser
             await CheckAsync(page, 5, size);
             await By(page, "class-search").FillAsync("");
             await By(page, "class-guerrero").CheckAsync();
+
+            // Con las flechas se entra en un grupo abierto y se sale de él sin que se pliegue.
+            await By(page, "class-others").Locator("summary").PressAsync("Enter");
+            await By(page, "class-others").Locator("input").First.FocusAsync();
+            await page.Keyboard.PressAsync("ArrowDown");
+            await page.Keyboard.PressAsync("ArrowUp");
+            await Assertions.Expect(By(page, "class-others").Locator("input").First).ToBeCheckedAsync();
+            await page.Keyboard.PressAsync("ArrowUp");
+            await Assertions.Expect(By(page, "class-others").Locator("input").First).ToBeVisibleAsync();
+            await page.Keyboard.PressAsync("ArrowDown");
+            await Assertions.Expect(By(page, "class-others").Locator("input").First).ToBeCheckedAsync();
+            await By(page, "class-guerrero").CheckAsync();
             await CheckAsync(page, 5, size);
 
             // Se deja a medias: al volver sigue en el mismo paso y con la misma cuenta.
@@ -101,7 +113,6 @@ public sealed class CreatorTests(BrowserFixture browser) : IClassFixture<Browser
 
             await NextAsync(page, "Resumen");
             await By(page, "creation-name").FillAsync("Grimbold");
-            await By(page, "creation-name").PressAsync("Tab");
             await Assertions.Expect(By(page, "creation-finish")).ToBeEnabledAsync();
             await CheckAsync(page, 10, size);
             await By(page, "creation-finish").ClickAsync();

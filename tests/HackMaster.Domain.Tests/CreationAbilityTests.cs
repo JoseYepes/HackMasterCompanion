@@ -94,6 +94,37 @@ public sealed class CreationAbilityTests
     }
 
     [Fact]
+    public void Only_What_Is_Missing_Is_Rolled__FR002()
+    {
+        Assert.Equal(new AbilityScore(12, 40), CreationRules.RollAbility(new SequenceRandom(40), new AbilityScore(12, null)));
+        Assert.Equal(new AbilityScore(9, 70), CreationRules.RollAbility(new SequenceRandom(2, 3, 4), new AbilityScore(null, 70)));
+    }
+
+    [Fact]
+    public void A_Score_Without_Its_Fraction_Is_Pending__MJ15()
+    {
+        var creation = Creation();
+        creation = creation with { Rolls = creation.Rolls with { FUE = new(12, null) } };
+
+        Assert.True(Rules.Evaluate(creation).HasIssue("fraction:FUE"));
+        Assert.Null(Rules.Finish(creation, "b", Now));
+    }
+
+    [Theory]
+    [InlineData(1, false)]
+    [InlineData(2, true)]
+    public void A_Point_Received_In_A_Trade_Can_Be_Sacrificed__MJ16(int sacrificed, bool wrong)
+    {
+        var creation = Creation(str: 3) with
+        {
+            Trades = [new(Ability.DES, Ability.FUE)],
+            Sacrifices = new Dictionary<Ability, int> { [Ability.FUE] = sacrificed },
+        };
+
+        Assert.Equal(wrong, Rules.Evaluate(creation).HasIssue("min:FUE"));
+    }
+
+    [Fact]
     public void Without_A_Roll_Nothing_Is_Calculated_From_It__FR002()
     {
         var creation = Creation();

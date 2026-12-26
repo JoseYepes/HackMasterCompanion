@@ -9,6 +9,8 @@ namespace HackMaster.Web;
 /// </summary>
 public sealed class PendingCreation(IndexedStore store, AccountSession? session = null)
 {
+    private const string ChangedElsewhere = "Este personaje se cambió, se terminó o se descartó en otra pestaña. Recarga la página para seguir con lo último.";
+
     private readonly SemaphoreSlim _gate = new(1, 1);
     private string? _account;
 
@@ -37,7 +39,7 @@ public sealed class PendingCreation(IndexedStore store, AccountSession? session 
 
         if (stored?.Id != known?.Id || stored?.UpdatedAt != known?.UpdatedAt)
         {
-            return "Este personaje se cambió, se terminó o se descartó en otra pestaña. Recarga la página para seguir con lo último.";
+            return ChangedElsewhere;
         }
 
         await store.SetAsync(PendingCreationFile.StorageKey, StoredData.Write(PendingCreationFile.Empty with { Creation = creation }));
@@ -45,9 +47,19 @@ public sealed class PendingCreation(IndexedStore store, AccountSession? session 
         return null;
     });
 
-    /// <summary>Borra el personaje a medias, también si no se podía leer.</summary>
-    public Task DiscardAsync() => LockedAsync<object?>(async () =>
+    /// <summary>
+    /// Borra el personaje a medias, también si no se podía leer. Devuelve el motivo si no se borra: lo guardado ya
+    /// no es lo que el jugador tiene delante.
+    /// </summary>
+    public Task<string?> DiscardAsync() => LockedAsync(async () =>
     {
+        var (known, wasUnreadable) = (Current, LoadError is not null);
+        var (stored, error) = await ReadAsync();
+        if (wasUnreadable != error is not null || (!wasUnreadable && (stored?.Id != known?.Id || stored?.UpdatedAt != known?.UpdatedAt)))
+        {
+            return ChangedElsewhere;
+        }
+
         await store.SetAsync(PendingCreationFile.StorageKey, StoredData.Write(PendingCreationFile.Empty));
         Current = null;
         LoadError = null;

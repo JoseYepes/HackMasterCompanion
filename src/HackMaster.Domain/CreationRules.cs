@@ -93,9 +93,9 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
 
     // ---- Tiradas ----
 
-    /// <summary>3d6 y un d100 fraccional (MJ p. 15).</summary>
-    public static AbilityScore RollAbility(IRandom random) =>
-        new(random.Next(1, 6) + random.Next(1, 6) + random.Next(1, 6), random.Next(1, 100));
+    /// <summary>3d6 y un d100 fraccional (MJ p. 15). Lo que ya esté en <paramref name="known"/> se conserva.</summary>
+    public static AbilityScore RollAbility(IRandom random, AbilityScore? known = null) =>
+        new(known?.Score ?? (random.Next(1, 6) + random.Next(1, 6) + random.Next(1, 6)), known?.Fraction ?? random.Next(1, 100));
 
     /// <summary>
     /// Mejora de una habilidad al crear el personaje: dado de maestría y Dado de Honor, que penetran (errata
@@ -397,6 +397,17 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
         race.Combinations.Any(combination => combination.Count == classes.Count && combination.All(classes.Contains));
 
     /// <summary>
+    /// Nivel máximo de la raza en la clase; nulo si no tiene o no se sabe. Las tablas del MJ (p. 24) y de la guía de
+    /// ladrones (GrG p. 6) suben 2 si el personaje no es multiclase; las de las hadas (PFG) no lo dicen (duda provisional).
+    /// </summary>
+    public static int? MaxLevel(Race race, CharacterClass item, bool multiclass)
+    {
+        var level = race.Classes.FirstOrDefault(allowed => allowed.Class == item.Slug)?.MaxLevel;
+        var isRaised = !multiclass && race.Books[0].Acronym == "MJ" && item.Books[0].Acronym is "MJ" or "GrG";
+        return isRaised ? level + 2 : level;
+    }
+
+    /// <summary>
     /// PC que cuesta una habilidad, o nulo si no se conoce. Los magos, salvo los de batalla, pagan el doble por
     /// las de combate y la mitad por las académicas (MJ p. 100); el gnomo titán, la mitad por las de combate
     /// (MJ p. 33). Las mitades se redondean hacia arriba y a un multiclase no se le dobla el coste (dudas provisionales).
@@ -461,7 +472,17 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
 
     /// <summary>Verdadero si alguna de las clases puede aprender la habilidad.</summary>
     public static bool AllowsClass(Skill skill, IReadOnlyList<CharacterClass> classes) =>
-        skill.Classes.Count == 0 || classes.Count == 0 || skill.Classes.Any(allowed => allowed == "Todas" || classes.Any(item => allowed == $"{item.Name} (clase)" || allowed == GroupName(item.Group)));
+        skill.Classes.Count == 0 || classes.Count == 0 || AllowsPlainly(skill, classes) || ClassCondition(skill, classes) is not null;
+
+    private static bool AllowsPlainly(Skill skill, IReadOnlyList<CharacterClass> classes) =>
+        skill.Classes.Any(allowed => allowed == "Todas" || classes.Any(item => allowed == $"{item.Name} (clase)" || allowed == GroupName(item.Group)));
+
+    /// <summary>
+    /// Lo que pide además la habilidad a quien solo la tiene con una condición, como «Grupo de magos (Sindicato de
+    /// Adivinos)»; nulo si no pide nada. Lo comprueba el jugador.
+    /// </summary>
+    public static string? ClassCondition(Skill skill, IReadOnlyList<CharacterClass> classes) =>
+        AllowsPlainly(skill, classes) ? null : skill.Classes.FirstOrDefault(allowed => classes.Any(item => allowed.StartsWith($"{GroupName(item.Group)} (", StringComparison.Ordinal)));
 
     private static string GroupName(ClassGroup group) => group switch
     {
@@ -501,17 +522,22 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
             }
             else if (roll.Score is < 3 or > 18)
             {
-                yield return new(CharacterCreation.AbilitiesStep, $"roll:{ability}", $"{ability} {roll.Score}: 3d6 da de 3 a 18.");
+                yield return new(CharacterCreation.AbilitiesStep, $"roll:{ability}:{roll.Score}", $"{ability} {roll.Score}: 3d6 da de 3 a 18.");
             }
 
-            if (roll.Fraction is < 1 or > 100)
+            if (roll.Score is not null && roll.Fraction is null)
+            {
+                yield return new(CharacterCreation.AbilitiesStep, $"fraction:{ability}", $"Falta la fracción de {ability}.", CanAllow: false, IsMissing: true);
+            }
+            else if (roll.Fraction is < 1 or > 100)
             {
                 yield return new(CharacterCreation.AbilitiesStep, $"fraction:{ability}", $"La fracción de {ability} va de 1 a 100.", CanAllow: false);
             }
 
             var spent = (2 * creation.Trades.Count(trade => trade.From == ability)) + creation.Sacrifices.GetValueOrDefault(ability);
+            var received = creation.Trades.Count(trade => trade.To == ability);
             var min = ability == Ability.FUE && creation.Race == PixieFairy ? 1 : MinScore;
-            if (spent > 0 && roll.Score - spent < min)
+            if (spent > 0 && roll.Score + received - spent < min)
             {
                 yield return new(CharacterCreation.AdjustmentsStep, $"min:{ability}", $"{ability} no puede bajar de {min} (MJ p. 16).", CanAllow: false);
             }
@@ -541,6 +567,17 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
             foreach (var problem in RaceProblems(result.Race, creation.Sex, result.BeforeRace))
             {
                 yield return new(CharacterCreation.RaceStep, $"race:{result.Race.Slug}:{problem}", $"{result.Race.Name}: {problem}.");
+            }
+
+            // Al cambiar de raza o de sexo, lo que se bajó para la anterior puede sobrar.
+            foreach (var (ability, points) in creation.Lowered.Where(pair => pair.Value > 0 && creation.Sex is not null).OrderBy(pair => pair.Key))
+            {
+                var limits = result.Race.Limits.GetValueOrDefault(ability);
+                var max = (creation.Sex == CharacterSex.Female ? limits?.Female : limits?.Male)?.Max;
+                if (max is null || result.BeforeRace[ability].Score < max)
+                {
+                    yield return new(CharacterCreation.RaceStep, $"lowered:{result.Race.Slug}:{ability}:{points}", $"{ability}: {result.Race.Name} no pide bajarla tanto. Los puntos bajados se pierden; devuélvelos abajo.");
+                }
             }
         }
 
@@ -603,7 +640,7 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
         {
             if (creation.DeclaredQuirks is < 0 or > MaxDeclaredQuirks)
             {
-                yield return new(step, "quirks:declared", $"Se declaran hasta {MaxDeclaredQuirks} tiradas (MJ p. 75).");
+                yield return new(step, $"quirks:declared:{creation.DeclaredQuirks}", $"Se declaran hasta {MaxDeclaredQuirks} tiradas (MJ p. 75).");
             }
 
             if (creation.Quirks.Count != creation.DeclaredQuirks)
@@ -613,14 +650,14 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
         }
         else
         {
-            if (creation.Quirks.Count(quirk => !quirk.Major) > 2)
+            if (creation.Quirks.Count(quirk => !quirk.Major) is > 2 and var minor)
             {
-                yield return new(step, "quirks:minor", "Se eligen hasta dos menores (MJ p. 75).");
+                yield return new(step, $"quirks:minor:{minor}", "Se eligen hasta dos menores (MJ p. 75).");
             }
 
-            if (creation.Quirks.Count(quirk => quirk.Major) > 1)
+            if (creation.Quirks.Count(quirk => quirk.Major) is > 1 and var major)
             {
-                yield return new(step, "quirks:major", "Se elige hasta uno mayor (MJ p. 75).");
+                yield return new(step, $"quirks:major:{major}", "Se elige hasta uno mayor (MJ p. 75).");
             }
         }
     }
@@ -644,7 +681,11 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
 
             if (!AllowsClass(skill, result.Classes))
             {
-                yield return new(step, $"skill:{item.Slug}:class", $"{item.Name}: solo para {string.Join(", ", skill.Classes)}.");
+                yield return new(step, $"skill:{item.Slug}:class:{string.Join('+', creation.Classes)}", $"{item.Name}: solo para {string.Join(", ", skill.Classes)}.");
+            }
+            else if (ClassCondition(skill, result.Classes) is { } condition)
+            {
+                yield return new(step, $"skill:{item.Slug}:condition", $"{item.Name}: comprueba que cumples lo que pide: {condition}.");
             }
 
             var requirement = string.Concat(skill.Prerequisite.Segments.Select(segment => segment.Text));
@@ -744,7 +785,7 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
     private static string Summary(CharacterCreation creation, CreationResult result)
     {
         var lines = new List<string> { "Creación del personaje" };
-        lines.AddRange(creation.Entries.Where(entry => entry.Points == 0).Select(entry => entry.Honor == 0 ? $"- {entry.Text}" : $"- {entry.Text}: {Signed(entry.Honor)} de Honor"));
+        lines.AddRange(creation.Entries.Where(entry => entry.Points == 0 || entry.Honor != 0).Select(entry => entry.Honor == 0 ? $"- {entry.Text}" : $"- {entry.Text}: {Signed(entry.Honor)} de Honor"));
         lines.Add("Puntos de Construcción:");
         lines.AddRange(result.Movements.Select(movement => $"- {movement.Text}: {Signed(movement.Points)}"));
         lines.Add($"- Sobran {result.PointsLeft}: {result.Gold} po");

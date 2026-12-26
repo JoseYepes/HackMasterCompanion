@@ -27,7 +27,20 @@ else if (Pending.LoadError is not null)
 {
     <div class="doubt-notice" role="alert" data-testid="creation-error">
         <p>No se pudo leer el personaje que tenías a medias (@Pending.LoadError).</p>
-        <button type="button" data-testid="creation-reset" @onclick="DiscardAsync">Borrarlo y empezar otro</button>
+        @if (_problem is not null)
+        {
+            <p>@_problem</p>
+        }
+        @if (_confirmDiscard)
+        {
+            <p>¿Borrarlo? Se pierde y no se puede deshacer. Si la aplicación se ha actualizado, prueba antes a recargar la página: puede que entonces se lea.</p>
+            <button type="button" data-testid="creation-discard-confirm" @ref="_discardConfirm" @onclick="DiscardAsync">Sí, borrarlo</button>
+            <button type="button" @onclick="() => _confirmDiscard = false">Cancelar</button>
+        }
+        else
+        {
+            <button type="button" data-testid="creation-reset" @onclick="AskDiscard">Borrarlo y empezar otro</button>
+        }
     </div>
 }
 else if (_creation is null)
@@ -219,9 +232,13 @@ else
 
     private async Task DiscardAsync()
     {
-        await Pending.DiscardAsync();
         _confirmDiscard = false;
-        _problem = null;
+        _problem = await Pending.DiscardAsync();
+        if (_problem is not null)
+        {
+            return;
+        }
+
         _creation = New();
         _focusHeading = true;
     }

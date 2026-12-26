@@ -5,7 +5,7 @@
     <legend>@Legend</legend>
     @if (Options.Count > SearchFrom)
     {
-        <label class="creation-search">Buscar <input type="search" autocomplete="off" data-testid="@($"{TestId}-search")" value="@_search" @oninput="args => _search = args.Value?.ToString()" /></label>
+        <label class="creation-search">Buscar <input type="search" autocomplete="off" data-testid="@($"{TestId}-search")" value="@_search" @oninput="Search" /></label>
     }
     @if (!Options.Any(option => option.IsAvailable))
     {
@@ -19,14 +19,23 @@
     {
         @Row(option)
     }
-    @Folded("others", "De otros libros", [.. Found.Where(option => option.IsAvailable && IsFromOtherBook(option.Value))])
-    @Folded("unavailable", "No las cumple", [.. Found.Where(option => !option.IsAvailable)])
+    @Folded(Others, "De otros libros", [.. Found.Where(option => option.IsAvailable && IsFromOtherBook(option.Value))])
+    @Folded(Unavailable, "No las cumple", [.. Found.Where(option => !option.IsAvailable)])
 </fieldset>
 
 @code {
     private const int SearchFrom = 30;
 
+    private const string Others = "others";
+    private const string Unavailable = "unavailable";
+
+    // Los grupos que ha abierto el jugador, o que se abrieron al elegir algo de ellos: elegir otra cosa no los cierra.
+    private readonly HashSet<string> _open = [];
+
+    // Con una búsqueda salen todos abiertos, salvo los que se cierren.
+    private readonly HashSet<string> _closedInSearch = [];
     private string? _search;
+    private (string? Key, string? Group) _selected;
 
     [Parameter, EditorRequired]
     public string Legend { get; set; } = default!;
@@ -67,9 +76,42 @@
         }
     }
 
+    private bool IsSearching => !string.IsNullOrWhiteSpace(_search);
+
+    private bool IsOpen(string group) => IsSearching ? !_closedInSearch.Contains(group) : _open.Contains(group);
+
+    protected override void OnParametersSet()
+    {
+        var chosen = Options.FirstOrDefault(option => Key(option.Value) == Selected);
+        var group = chosen is null ? null : !chosen.IsAvailable ? Unavailable : IsFromOtherBook(chosen.Value) ? Others : null;
+        if (_selected != (Selected, group))
+        {
+            _selected = (Selected, group);
+            if (group is not null)
+            {
+                _open.Add(group);
+            }
+        }
+    }
+
+    private void Search(ChangeEventArgs args)
+    {
+        _search = args.Value?.ToString();
+        _closedInSearch.Clear();
+    }
+
+    private void Toggle(string group)
+    {
+        var changed = IsSearching ? _closedInSearch : _open;
+        if (!changed.Remove(group))
+        {
+            changed.Add(group);
+        }
+    }
+
     private RenderFragment? Folded(string id, string title, IReadOnlyList<CreationOption<T>> options) => options.Count == 0 ? null :
-        @<details @key="id" open="@(!string.IsNullOrWhiteSpace(_search) || options.Any(option => Key(option.Value) == Selected))" data-testid="@($"{TestId}-{id}")">
-            <summary>@title (@options.Count)</summary>
+        @<details @key="id" open="@IsOpen(id)" data-testid="@($"{TestId}-{id}")">
+            <summary @onclick="() => Toggle(id)" @onclick:preventDefault="true">@title (@options.Count)</summary>
             @foreach (var option in options)
             {
                 @Row(option)

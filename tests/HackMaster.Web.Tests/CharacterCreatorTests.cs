@@ -152,16 +152,33 @@ public sealed class CharacterCreatorTests : BunitContext
         Assert.False(page.Find("[data-testid=class-others]").HasAttribute("open"));
         Assert.DoesNotContain("Guerrero ·", Text(page, "class-others"), StringComparison.Ordinal);
 
-        page.Find("[data-testid=class-search]").Input("KUCHOOLÓO");
+        page.Find("[data-testid=class-search]").Input("PYREMÍUS");
 
         Assert.True(page.Find("[data-testid=class-others]").HasAttribute("open"));
         Assert.Empty(page.FindAll("[data-testid=class-guerrero]"));
-        page.Find("[data-testid=class-zelote-de-kuchooloo]").Change("zelote-de-kuchooloo");
-        Assert.Equal(["zelote-de-kuchooloo"], _pending.Current!.Classes);
+        page.Find("[data-testid=class-zelote-de-pyremius]").Change("zelote-de-pyremius");
+        Assert.Equal(["zelote-de-pyremius"], _pending.Current!.Classes);
 
         page.Find("[data-testid=class-search]").Input("hechicera");
         Assert.NotEmpty(page.FindAll("[data-testid=class-empty]"));
     }
+
+    [Fact]
+    public void Choosing_Something_Else_Does_Not_Close_An_Open_Group__FR010()
+    {
+        var page = Open(Human(CharacterCreation.ClassStep));
+        page.Find("[data-testid=class-others] summary").Click();
+        page.Find("[data-testid=class-zelote-de-pyremius]").Change("zelote-de-pyremius");
+        page.Find("[data-testid=class-guerrero]").Change("guerrero");
+
+        Assert.True(page.Find("[data-testid=class-others]").HasAttribute("open"));
+        page.Find("[data-testid=class-others] summary").Click();
+        Assert.False(page.Find("[data-testid=class-others]").HasAttribute("open"));
+    }
+
+    [Fact]
+    public void The_Highest_Level_Of_A_Single_Class_Is_Shown__MJ24() =>
+        Assert.Contains("hasta nivel 14", Open(Human(CharacterCreation.ClassStep) with { Race = "elfo-gris" }).Find("[data-testid=class-ladron]").ParentElement!.TextContent, StringComparison.Ordinal);
 
     [Fact]
     public void Background_Results_And_Rerolls_Are_Written__US2_2()
@@ -227,6 +244,31 @@ public sealed class CharacterCreatorTests : BunitContext
         Assert.Equal([new SkillImprovement(3, 2), new SkillImprovement(4, 1)], Assert.Single(_pending.Current!.Skills).Rolls);
         Assert.Equal("22 %", Text(page, "creation-skill-mastery"));
         Assert.Equal($"{20 - (2 * cost)}", Text(page, "points-left"));
+    }
+
+    [Fact]
+    public void Dice_Typed_And_Not_Written_Are_Forgotten_When_Rolling__US3_1()
+    {
+        var page = Open(Human(CharacterCreation.PurchasesStep) with { Skills = [new("colocar-trampas", "Colocar trampas", [null])] });
+        page.Find("[data-testid=creation-skill-typed]").Change("5");
+        page.Find("[data-testid=creation-skill-typed-honor]").Change("3");
+        _random.Enqueue(2, 1);
+        Click(page, "creation-skill-roll");
+        Click(page, "creation-skill-again");
+
+        Click(page, "creation-skill-write");
+
+        Assert.Equal([new SkillImprovement(2, 1), null], Assert.Single(_pending.Current!.Skills).Rolls);
+        Assert.NotEmpty(page.FindAll("[data-testid=creation-skill-unwritten]"));
+    }
+
+    [Fact]
+    public void Changing_The_Class_After_Buying_Is_Warned__US2_6()
+    {
+        var thief = Human(CharacterCreation.PurchasesStep) with { Classes = ["ladron"], Skills = [new("colocar-trampas-avanzadas", "Colocar trampas avanzadas", [new SkillImprovement(1, 1)])] };
+
+        Assert.DoesNotContain("solo para", Open(thief).Markup, StringComparison.Ordinal);
+        Assert.Contains("solo para", Open(thief with { Classes = ["guerrero"], UpdatedAt = At.AddMinutes(1) }).Markup, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -297,6 +339,43 @@ public sealed class CharacterCreatorTests : BunitContext
         Assert.Equal(CharacterCreation.QuirksStep, _pending.Current!.Step);
         Assert.Contains("Seguir creando a Grimbold (paso 6)", Render<Characters>().Find("[data-testid=character-create]").TextContent, StringComparison.Ordinal);
         Assert.Empty(_characters.Characters);
+    }
+
+    [Fact]
+    public void The_Name_Counts_While_It_Is_Written__US3_3()
+    {
+        var page = Open(Human(CharacterCreation.SummaryStep) with { Name = null });
+        Assert.True(page.Find("[data-testid=creation-finish]").HasAttribute("disabled"));
+
+        page.Find("[data-testid=creation-name]").Input("Brunilda");
+
+        Assert.False(page.Find("[data-testid=creation-finish]").HasAttribute("disabled"));
+    }
+
+    [Fact]
+    public async Task Finishing_Again_What_Is_Already_A_Sheet_Does_Not_Duplicate_It__FR008()
+    {
+        var creation = Human(CharacterCreation.SummaryStep);
+        Assert.Null(await _characters.SaveAsync(Creations.Rules!.Finish(creation, creation.Id, At)!, SaveMode.Create));
+        var page = Open(creation);
+
+        Click(page, "creation-finish");
+
+        Assert.Single(_characters.Characters);
+        Assert.Null(_pending.Current);
+    }
+
+    [Fact]
+    public void What_Cannot_Be_Read_Is_Not_Deleted_Without_Asking__US4_2()
+    {
+        JSInterop.SetupModule(IndexedStore.ModulePath).Setup<string?>("get", PendingCreationFile.StorageKey).SetResult("{\"schemaVersion\":99}");
+        var page = Render<CharacterCreator>();
+
+        Click(page, "creation-reset");
+        Assert.NotNull(_pending.LoadError);
+        Click(page, "creation-discard-confirm");
+
+        Assert.Null(_pending.LoadError);
     }
 
     [Fact]

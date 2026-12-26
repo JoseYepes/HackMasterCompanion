@@ -99,6 +99,29 @@ public sealed class CreationFinishTests
     }
 
     [Fact]
+    public void A_Skill_For_Some_Mages_Is_Offered_To_Them_And_Checked_By_The_Player__SSG53()
+    {
+        var skill = CreationSample.Skills.Single(item => item.Classes.Any(allowed => allowed.StartsWith("Grupo de magos (", StringComparison.Ordinal)));
+        var creation = Creation() with { Skills = [new(skill.Slug, skill.Name, [new SkillImprovement(1, 1)])] };
+
+        Assert.True(Rules.Evaluate(creation).HasIssue($"skill:{skill.Slug}:class"));
+        var mage = Rules.Evaluate(creation with { Classes = ["mago"] });
+        Assert.False(mage.HasIssue($"skill:{skill.Slug}:class"));
+        Assert.True(mage.HasIssue($"skill:{skill.Slug}:condition"));
+    }
+
+    [Fact]
+    public void Honor_And_Points_Of_The_Same_Entry_Are_Both_In_The_Sheet__FR004()
+    {
+        var creation = Creation() with { Entries = [new(CharacterCreation.BackgroundStep, "Bastardo noble", 2, -3)] };
+
+        var notes = Rules.Finish(creation, "b", Now)!.Notes!;
+
+        Assert.Contains("- Bastardo noble: −3 de Honor", notes, StringComparison.Ordinal);
+        Assert.Contains("- Bastardo noble: +2", notes, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_Skill_Without_Its_Roll_Blocks_The_End__US3_1()
     {
         var creation = Creation() with { Skills = [Bought("colocar-trampas", [null])] };

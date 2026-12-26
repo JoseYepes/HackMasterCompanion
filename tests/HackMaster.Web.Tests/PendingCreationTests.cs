@@ -77,6 +77,30 @@ public sealed class PendingCreationTests : BunitContext
     }
 
     [Fact]
+    public async Task What_Another_Tab_Started_Is_Not_Discarded__US4_2()
+    {
+        var pending = new PendingCreation(new IndexedStore(JSInterop.JSRuntime));
+        await pending.SaveAsync(Creation());
+        Stored(Json(Creation(id: "b")));
+
+        Assert.Contains("otra pestaña", await pending.DiscardAsync(), StringComparison.Ordinal);
+        Assert.Single(_module.Invocations["set"]);
+        Assert.NotNull(pending.Current);
+    }
+
+    [Fact]
+    public async Task What_Can_Be_Read_Again_Is_Not_Discarded_As_Damaged__US4_2()
+    {
+        Stored("{ roto");
+        var pending = new PendingCreation(new IndexedStore(JSInterop.JSRuntime));
+        await pending.LoadAsync();
+        Stored(Json(Creation()));
+
+        Assert.NotNull(await pending.DiscardAsync());
+        Assert.Empty(_module.Invocations["set"]);
+    }
+
+    [Fact]
     public async Task Each_Account_Has_Its_Own_And_It_Is_Not_Synced__FR009()
     {
         var session = new AccountSession();

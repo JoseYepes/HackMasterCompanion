@@ -12,9 +12,9 @@ public sealed class CreationDataTests
     internal static CreationFile Data { get; } = JsonSerializer.Deserialize<CreationFile>(
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "data", "creation.json")), GameDataJson.Options)!;
 
-    private static Race Race(string slug) => Data.Races.Single(race => race.Slug == slug);
+    internal static Race Race(string slug) => Data.Races.Single(race => race.Slug == slug);
 
-    private static CharacterClass Class(string slug) => Data.Classes.Single(item => item.Slug == slug);
+    internal static CharacterClass Class(string slug) => Data.Classes.Single(item => item.Slug == slug);
 
     [Theory]
     [InlineData("elfo-alto", 12)]

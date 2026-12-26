@@ -49,7 +49,7 @@
     }
 
     /// <summary>Los libros de clase no siempre dicen el nivel máximo por raza: ahí solo se escribe si se conoce.</summary>
-    private string? Limits(CharacterClass item) => Result.Race?.Classes.FirstOrDefault(allowed => allowed.Class == item.Slug)?.MaxLevel is { } level ? $" · hasta nivel {level}"
+    private string? Limits(CharacterClass item) => Result.Race is { } race && CreationRules.MaxLevel(race, item, multiclass: false) is { } level ? $" · hasta nivel {level}"
         : IsFromOtherBook(item.Books) ? null
         : " · sin límite de nivel";
 }

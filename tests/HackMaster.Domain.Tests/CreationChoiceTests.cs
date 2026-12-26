@@ -111,6 +111,38 @@ public sealed class CreationChoiceTests
         Assert.False(Rules.Evaluate(Creation() with { Race = "elfo-gris", Classes = ["ladron", "mago", "guerrero"] }).HasIssue("multiclass"));
 
     [Fact]
+    public void Points_Lowered_For_Another_Race_Are_Warned__US2_6()
+    {
+        var lowered = Creation(str: 18) with { Lowered = new Dictionary<Ability, int> { [Ability.FUE] = 1 } };
+
+        Assert.False(Rules.Evaluate(lowered with { Race = "gnomiano" }).HasIssue("lowered:"));
+        Assert.True(Rules.Evaluate(lowered with { Race = "humano" }).HasIssue("lowered:humano:FUE"));
+    }
+
+    [Theory]
+    [InlineData("elfo-gris", "ladron", false, 14)] // tabla 2C: 12
+    [InlineData("elfo-gris", "ladron", true, 12)]
+    [InlineData("elfo-gris", "acrobata-acrobat", false, 12)] // tabla 1A: 10
+    [InlineData("hada-duende", "clerigo", false, 12)]
+    [InlineData("hada-duende", "gladiador-gladiator", false, 10)] // PFG 17: no dice que suba
+    [InlineData("grixie", "ladron", false, 12)]
+    [InlineData("enano", "ladron", false, null)]
+    [InlineData("humano", "ladron", false, null)]
+    public void Demihumans_With_One_Class_Reach_Two_Levels_More__MJ24_GrG6(string race, string characterClass, bool multiclass, int? level) =>
+        Assert.Equal(level, CreationRules.MaxLevel(CreationDataTests.Race(race), CreationDataTests.Class(characterClass), multiclass));
+
+    [Fact]
+    public void The_Permission_Of_The_Master_Is_Only_For_What_Was_Seen__FR007()
+    {
+        var high = Creation(str: 19);
+        var allowed = high with { Allowed = [Rules.Evaluate(high).Issues.Single(issue => issue.Key.StartsWith("roll:FUE", StringComparison.Ordinal)).Key] };
+        var higher = allowed with { Rolls = allowed.Rolls with { FUE = new(60, 50) } };
+
+        Assert.DoesNotContain(CreationRules.Blocking(allowed, Rules.Evaluate(allowed)), issue => issue.Key.StartsWith("roll:", StringComparison.Ordinal));
+        Assert.Contains(CreationRules.Blocking(higher, Rules.Evaluate(higher)), issue => issue.Key.StartsWith("roll:", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void The_Master_Can_Allow_What_The_Rules_Do_Not__FR007()
     {
         var creation = Creation(con: 11) with { Race = "enano" };

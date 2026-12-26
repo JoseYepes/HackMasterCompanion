@@ -1,6 +1,6 @@
 @inherits CreationStep
 <div class="character-fields">
-    <label>Nombre del personaje <input type="text" autocomplete="off" data-testid="creation-name" value="@Creation.Name" @onchange="args => ChangeAsync(Creation with { Name = args.Value?.ToString() })" /></label>
+    <label>Nombre del personaje <input type="text" autocomplete="off" data-testid="creation-name" value="@Creation.Name" @oninput="args => ChangeAsync(Creation with { Name = args.Value?.ToString() })" /></label>
 </div>
 <dl class="book-result" data-testid="creation-summary">
     <div><dt>Raza y clase</dt><dd>@(Result.Race?.Name ?? "—") · @(Result.Classes.Count == 0 ? "—" : string.Join("/", Result.Classes.Select(item => item.Name)))</dd></div>

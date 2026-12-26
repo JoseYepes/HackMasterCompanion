@@ -1,7 +1,7 @@
 @inherits CreationStep
 <p class="section-note">Tira 3d6 y un d100 para cada característica, en orden (MJ 15), o escribe lo que hayas sacado con tus dados.</p>
 <p class="suite-actions">
-    <button type="button" class="primary" data-testid="roll-abilities" disabled="@(!Abilities.Any(IsEmpty))" @onclick="RollAsync">@(Abilities.All(IsEmpty) ? "Tirar las siete" : "Tirar las que faltan")</button>
+    <button type="button" class="primary" data-testid="roll-abilities" disabled="@(!Abilities.Any(IsIncomplete))" @onclick="RollAsync">@(Abilities.All(IsEmpty) ? "Tirar las siete" : "Tirar las que faltan")</button>
 </p>
 <div class="creation-grid">
     @foreach (var ability in Abilities)
@@ -20,9 +20,11 @@
 @code {
     private bool IsEmpty(Ability ability) => Creation.Rolls[ability] == AbilityScore.Empty;
 
+    private bool IsIncomplete(Ability ability) => Creation.Rolls[ability] is { Score: null } or { Fraction: null };
+
     private Task RollAsync() => ChangeAsync(Creation with
     {
-        Rolls = Abilities.Where(IsEmpty).Aggregate(Creation.Rolls, (rolls, ability) => rolls.With(ability, CreationRules.RollAbility(Random))),
+        Rolls = Abilities.Where(IsIncomplete).Aggregate(Creation.Rolls, (rolls, ability) => rolls.With(ability, CreationRules.RollAbility(Random, Creation.Rolls[ability]))),
     });
 
     private Task SetAsync(Ability ability, AbilityScore score) => ChangeAsync(Creation with { Rolls = Creation.Rolls.With(ability, score) });
