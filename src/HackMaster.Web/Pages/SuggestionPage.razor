@@ -42,7 +42,7 @@ else
 {
     <div class="suggestion-form">
         <label for="suggestion-text">Tu sugerencia</label>
-        <textarea id="suggestion-text" rows="7" maxlength="@Suggestion.MaxTextLength" data-testid="suggestion-text" value="@_text" @oninput="args => { _text = args.Value?.ToString() ?? string.Empty; _problem = null; }"></textarea>
+        <textarea id="suggestion-text" rows="7" maxlength="@Suggestion.MaxTextLength" data-testid="suggestion-text" disabled="@_busy" value="@_text" @oninput="args => { _text = args.Value?.ToString() ?? string.Empty; _problem = null; }"></textarea>
 
         <label for="suggestion-image">Captura (opcional)</label>
         <InputFile id="suggestion-image" accept="image/*" data-testid="suggestion-image" disabled="@_busy" OnChange="ChooseImageAsync" @key="_inputKey" />
@@ -56,15 +56,18 @@ else
             <p class="suite-actions"><button type="button" data-testid="suggestion-image-remove" disabled="@_busy" @onclick="RemoveImage">Quitar la captura</button></p>
         }
 
+        @if (HasName)
+        {
         <label class="character-share">
-            <input type="checkbox" data-testid="suggestion-name" checked="@_withName" @onchange="args => _withName = args.Value is true" />
+            <input type="checkbox" data-testid="suggestion-name" disabled="@_busy" checked="@_withName" @onchange="args => _withName = args.Value is true" />
             Decir quién soy (@_sync.Name)
         </label>
+        }
 
         <div class="section-note" data-testid="suggestion-details">
             <p>
                 Se envían el texto, la captura si la adjuntas, la pantalla de la que vienes (@(Screen.Length == 0 ? "inicio" : Screen)), la
-                versión de la aplicación y la fecha. Tu correo no se envía, y tu nombre solo si marcas la casilla.
+                versión de la aplicación y la fecha. Tu correo no se envía@(HasName ? ", y tu nombre solo si marcas la casilla" : ", ni tu nombre").
             </p>
             <p>
                 Llega a un repositorio privado de GitHub. Lo leen el administrador y la inteligencia artificial que le ayuda a desarrollar la
@@ -91,7 +94,9 @@ else
     private static readonly TimeSpan ReadTimeout = TimeSpan.FromSeconds(15);
 
     private IAccountSync? _sync;
-    private string _id = NewId();
+    /// <summary>Lo último que se intentó enviar: si no cambia, el reintento lleva el mismo identificador.</summary>
+    private Suggestion? _last;
+    private string? _accountId;
     private string _text = string.Empty;
     private byte[]? _image;
     private bool _withName;
@@ -108,6 +113,9 @@ else
     /// <summary>Reduce la imagen elegida y la pasa a JPEG, lo que quita sus datos ocultos; las pruebas ponen otra.</summary>
     [Parameter]
     public Func<IBrowserFile, Task<byte[]>> ReadImageAsync { get; set; } = ReadReducedAsync;
+
+    /// <summary>Una cuenta sin nombre se llama como su correo, y el correo no se envía.</summary>
+    private bool HasName => _sync?.Name is { Length: > 0 } name && !name.Contains('@', StringComparison.Ordinal);
 
     private string Screen => Suggestion.ScreenFrom(From);
 
@@ -130,6 +138,7 @@ else
         _sync = Services.GetService(typeof(IAccountSync)) as IAccountSync;
         if (_sync is not null)
         {
+            _accountId = _sync.AccountId;
             _sync.Changed += OnSyncChanged;
         }
     }
@@ -186,13 +195,17 @@ else
             return;
         }
 
-        var suggestion = new Suggestion(_id, _text.Trim(), Screen, AppVersion, _withName, _image);
+        // Con otro contenido es otro envío: si no, llegaría la captura o el texto de antes.
+        var text = _text.Trim();
+        var same = _last is not null && _last.Text == text && _last.WithName == _withName && ReferenceEquals(_last.Image, _image);
+        var suggestion = new Suggestion(same ? _last!.Id : NewId(), text, Screen, AppVersion, _withName && HasName, _image);
         _problem = suggestion.Problem();
         if (_problem is not null)
         {
             return;
         }
 
+        _last = suggestion;
         _busy = true;
         try
         {
@@ -207,7 +220,7 @@ else
 
     private void Restart()
     {
-        _id = NewId();
+        _last = null;
         _text = string.Empty;
         _image = null;
         _withName = false;
@@ -223,7 +236,17 @@ else
         }
     }
 
-    private void OnSyncChanged() => InvokeAsync(StateHasChanged);
+    private void OnSyncChanged() => InvokeAsync(() =>
+    {
+        if (_sync!.AccountId != _accountId)
+        {
+            // El permiso para dar el nombre era de la otra cuenta.
+            _accountId = _sync.AccountId;
+            _withName = false;
+        }
+
+        StateHasChanged();
+    });
 
     public void Dispose()
     {

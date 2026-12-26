@@ -19,6 +19,12 @@ public sealed class FakeGitHub : HttpMessageHandler
 
     public bool Down { get; set; }
 
+    /// <summary>Como el límite temporal de peticiones de GitHub.</summary>
+    public bool RateLimited { get; set; }
+
+    /// <summary>Retiene las respuestas, para ver qué pasa mientras tanto.</summary>
+    public TaskCompletionSource? Held { get; set; }
+
     public SuggestionBox Box() => SuggestionBox.Create(new HttpClient(this), Repository, Token, "pruebas")!;
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
@@ -31,6 +37,17 @@ public sealed class FakeGitHub : HttpMessageHandler
         Raw.Add(request);
         using var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken));
         Requests.Add((request.Method, request.RequestUri!.ToString(), body.RootElement.Clone()));
-        return new HttpResponseMessage(request.Method == HttpMethod.Put ? ImageStatus : IssueStatus);
+        if (Held is { } held)
+        {
+            await held.Task;
+        }
+
+        var response = new HttpResponseMessage(RateLimited ? HttpStatusCode.Forbidden : request.Method == HttpMethod.Put ? ImageStatus : IssueStatus);
+        if (RateLimited)
+        {
+            response.Headers.Add("x-ratelimit-remaining", "0");
+        }
+
+        return response;
     }
 }

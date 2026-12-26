@@ -750,6 +750,9 @@ public class AccountSyncTests
     [InlineData(204, null, null)]
     [InlineData(429, "too-many", "última hora")]
     [InlineData(413, "too-large", "demasiado grande")]
+    [InlineData(409, "in-progress", "sigue en marcha")]
+    [InlineData(401, "unauthorized", "ha caducado")]
+    [InlineData(403, "not-invited", "ya no está invitada")]
     [InlineData(503, "suggestions-closed", "buzón no funciona")]
     [InlineData(503, "unavailable", "No se ha podido enviar")]
     public async Task A_Suggestion_Is_Posted_And_Its_Failure_Explained__F021_FR006(int status, string? error, string? expected)

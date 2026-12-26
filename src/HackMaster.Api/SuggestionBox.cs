@@ -48,26 +48,27 @@ public sealed partial class SuggestionBox
 
     public async Task<SuggestionOutcome> SendAsync(Suggestion suggestion, string? name, CancellationToken ct = default)
     {
-        string? imagePath = null;
+        var imagePath = suggestion.Image is null ? null : $"capturas/{suggestion.Id}.jpg";
+        // Antes de subir nada: así un fallo al prepararla no deja una captura suelta.
+        var issue = new { title = Title(suggestion.Text), body = Body(suggestion, name, imagePath) };
         if (suggestion.Image is { } image)
         {
-            imagePath = $"capturas/{suggestion.Id}.jpg";
-            var status = await SendAsync(HttpMethod.Put, "contents/" + imagePath, new { message = "Captura de una sugerencia", content = Convert.ToBase64String(image) }, ct);
+            var (status, failure) = await SendAsync(HttpMethod.Put, "contents/" + imagePath, new { message = "Captura de una sugerencia", content = Convert.ToBase64String(image) }, ct);
             // 422: ya estaba, de un intento anterior en el que falló la incidencia.
             if (status is not (HttpStatusCode.Created or HttpStatusCode.OK or HttpStatusCode.UnprocessableEntity))
             {
-                return Failure(status);
+                return failure;
             }
         }
 
-        var created = await SendAsync(HttpMethod.Post, "issues", new { title = Title(suggestion.Text), body = Body(suggestion, name, imagePath) }, ct);
-        return created == HttpStatusCode.Created ? SuggestionOutcome.Sent : Failure(created);
+        var (created, problem) = await SendAsync(HttpMethod.Post, "issues", issue, ct);
+        return created == HttpStatusCode.Created ? SuggestionOutcome.Sent : problem;
     }
 
-    /// <summary>La primera línea con texto, recortada.</summary>
+    /// <summary>La primera línea con algo visible, recortada; si no la hay, un título fijo.</summary>
     internal static string Title(string text)
     {
-        var line = text.Split('\n').Select(OneLine).First(l => l.Length > 0);
+        var line = text.Split('\n').Select(OneLine).FirstOrDefault(l => VisibleRegex().IsMatch(l)) ?? "Sugerencia";
         return line.Length <= MaxTitleLength ? line : string.Concat(line.AsSpan(0, char.IsHighSurrogate(line[MaxTitleLength - 2]) ? MaxTitleLength - 2 : MaxTitleLength - 1), "…");
     }
 
@@ -91,12 +92,15 @@ public sealed partial class SuggestionBox
 
     private static string OneLine(string text) => SpacesRegex().Replace(text, " ").Trim();
 
-    private static SuggestionOutcome Failure(HttpStatusCode status) =>
-        status is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden or HttpStatusCode.NotFound or HttpStatusCode.Gone
+    /// <summary>Un 403 también puede ser un límite temporal de GitHub, y ese sí se puede reintentar.</summary>
+    private static SuggestionOutcome Failure(HttpResponseMessage response) =>
+        response.Headers.RetryAfter is null
+            && !(response.Headers.TryGetValues("x-ratelimit-remaining", out var remaining) && remaining.Contains("0"))
+            && response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden or HttpStatusCode.NotFound or HttpStatusCode.Gone
             ? SuggestionOutcome.Closed
             : SuggestionOutcome.Unavailable;
 
-    private async Task<HttpStatusCode> SendAsync(HttpMethod method, string path, object body, CancellationToken ct)
+    private async Task<(HttpStatusCode Status, SuggestionOutcome Failure)> SendAsync(HttpMethod method, string path, object body, CancellationToken ct)
     {
         using var request = new HttpRequestMessage(method, $"https://api.github.com/repos/{_repository}/{path}");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _token);
@@ -105,7 +109,7 @@ public sealed partial class SuggestionBox
         request.Headers.Add("X-GitHub-Api-Version", "2026-03-10");
         request.Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
         using var response = await _http.SendAsync(request, ct);
-        return response.StatusCode;
+        return (response.StatusCode, Failure(response));
     }
 
     [GeneratedRegex(@"\A[A-Za-z0-9-]+/[A-Za-z0-9._-]+\z")]
@@ -114,14 +118,21 @@ public sealed partial class SuggestionBox
     [GeneratedRegex("`+")]
     private static partial Regex BackticksRegex();
 
-    [GeneratedRegex(@"[\s\p{C}]+")]
+    // Sin \p{C}: incluye las mitades de los emojis y los borraría.
+    [GeneratedRegex(@"[\s\p{Cc}]+")]
     private static partial Regex SpacesRegex();
+
+    [GeneratedRegex(@"[^\s\p{Cc}\p{Cf}]")]
+    private static partial Regex VisibleRegex();
 }
 
 /// <summary>Si toca mandar una sugerencia.</summary>
 public enum SuggestionTurn
 {
     Go,
+
+    /// <summary>El mismo envío sigue en marcha: aún no se sabe si llegará.</summary>
+    InProgress,
     AlreadySent,
     TooMany,
 }
@@ -132,8 +143,10 @@ public enum SuggestionTurn
 /// </summary>
 public sealed class SuggestionLimiter(TimeProvider time)
 {
+    private sealed record Entry(string Id, DateTimeOffset At, bool Done);
+
     private readonly Lock _lock = new();
-    private readonly Dictionary<string, List<(string Id, DateTimeOffset At)>> _sent = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, List<Entry>> _sent = new(StringComparer.Ordinal);
 
     public SuggestionTurn TryStart(string accountId, string id)
     {
@@ -142,9 +155,9 @@ public sealed class SuggestionLimiter(TimeProvider time)
             var now = time.GetUtcNow();
             var recent = _sent.TryGetValue(accountId, out var list) ? list : _sent[accountId] = [];
             recent.RemoveAll(sent => now - sent.At >= TimeSpan.FromHours(1));
-            if (recent.Any(sent => sent.Id == id))
+            if (recent.Find(sent => sent.Id == id) is { } same)
             {
-                return SuggestionTurn.AlreadySent;
+                return same.Done ? SuggestionTurn.AlreadySent : SuggestionTurn.InProgress;
             }
 
             if (recent.Count >= Suggestion.MaxPerHour)
@@ -152,19 +165,26 @@ public sealed class SuggestionLimiter(TimeProvider time)
                 return SuggestionTurn.TooMany;
             }
 
-            recent.Add((id, now));
+            recent.Add(new(id, now, Done: false));
             return SuggestionTurn.Go;
         }
     }
 
-    /// <summary>El envío ha fallado: no cuenta y se puede repetir.</summary>
-    public void Release(string accountId, string id)
+    /// <summary>El envío ha terminado. Si ha fallado, no cuenta y se puede repetir.</summary>
+    public void Finish(string accountId, string id, bool sent)
     {
         lock (_lock)
         {
-            if (_sent.TryGetValue(accountId, out var recent))
+            if (_sent.TryGetValue(accountId, out var recent) && recent.FindIndex(entry => entry.Id == id) is >= 0 and var index)
             {
-                recent.RemoveAll(sent => sent.Id == id);
+                if (sent)
+                {
+                    recent[index] = recent[index] with { Done = true };
+                }
+                else
+                {
+                    recent.RemoveAt(index);
+                }
             }
         }
     }

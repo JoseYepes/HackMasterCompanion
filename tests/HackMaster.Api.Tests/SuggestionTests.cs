@@ -85,8 +85,12 @@ public class SuggestionTests
         var title = SuggestionBox.Title(new string('x', 200));
         Assert.Equal(80, title.Length);
         Assert.EndsWith("…", title, StringComparison.Ordinal);
-        // No se parte un emoji por la mitad.
-        Assert.DoesNotContain('\uFFFD', System.Text.Encoding.UTF8.GetString(System.Text.Encoding.UTF8.GetBytes(SuggestionBox.Title(new string('x', 78) + "🎲🎲"))));
+        // Los emojis se conservan y no se parten por la mitad.
+        Assert.Equal("Dado 🎲 roto", SuggestionBox.Title("Dado 🎲 roto"));
+        Assert.Equal("👍", SuggestionBox.Title("👍"));
+        Assert.Equal(new string('x', 78) + "…", SuggestionBox.Title(new string('x', 78) + "🎲🎲"));
+        // Un texto sin nada visible no hace fallar el envío.
+        Assert.Equal("Sugerencia", SuggestionBox.Title("\u200B"));
     }
 
     [Theory]
@@ -136,6 +140,44 @@ public class SuggestionTests
 
         _time.Now += TimeSpan.FromHours(1);
         Assert.Equal(204, (await api.SuggestAsync(Auth(), Json(New()))).Status);
+    }
+
+    [Fact]
+    public async Task Text_With_Only_Symbols_Arrives_And_Counts__F021_FR005()
+    {
+        var api = Api();
+        foreach (var text in new[] { "👍", "\u200B" })
+        {
+            Assert.Equal(204, (await api.SuggestAsync(Auth(), Json(New(text, image: [0xFF, 0xD8, 0xFF])))).Status);
+        }
+
+        Assert.Equal(4, _gitHub.Requests.Count);
+    }
+
+    [Fact]
+    public async Task While_The_First_Try_Is_Running_The_Second_Does_Not_Claim_Success__F021_FR006()
+    {
+        var api = Api();
+        var suggestion = New();
+        _gitHub.Held = new();
+        _gitHub.IssueStatus = HttpStatusCode.BadGateway;
+        var first = api.SuggestAsync(Auth(), Json(suggestion));
+
+        var second = await api.SuggestAsync(Auth(), Json(suggestion));
+        Assert.Equal((409, "in-progress"), (second.Status, Error(second)));
+
+        _gitHub.Held.SetResult();
+        Assert.Equal(503, (await first).Status);
+        _gitHub.IssueStatus = HttpStatusCode.Created;
+        Assert.Equal(204, (await api.SuggestAsync(Auth(), Json(suggestion))).Status);
+    }
+
+    [Fact]
+    public async Task A_Rate_Limit_Is_Not_An_Expired_Key__F021_FR006()
+    {
+        _gitHub.RateLimited = true;
+
+        Assert.Equal("unavailable", Error(await Api().SuggestAsync(Auth(), Json(New()))));
     }
 
     [Fact]

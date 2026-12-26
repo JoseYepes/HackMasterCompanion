@@ -162,6 +162,8 @@ public sealed class DataApi(TokenValidator tokens, CosmosStore store, ApiSetting
 
             switch (_limiter.TryStart(account.AccountId, suggestion.Id))
             {
+                case SuggestionTurn.InProgress:
+                    return Error(409, "in-progress");
                 case SuggestionTurn.AlreadySent:
                     return new ApiResult(204);
                 case SuggestionTurn.TooMany:
@@ -177,10 +179,7 @@ public sealed class DataApi(TokenValidator tokens, CosmosStore store, ApiSetting
             }
             finally
             {
-                if (outcome != SuggestionOutcome.Sent)
-                {
-                    _limiter.Release(account.AccountId, suggestion.Id);
-                }
+                _limiter.Finish(account.AccountId, suggestion.Id, outcome == SuggestionOutcome.Sent);
             }
 
             return outcome switch

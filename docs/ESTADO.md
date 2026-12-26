@@ -15,7 +15,8 @@ añade a esta lista, no solo al historial de «Dónde estamos».
 **Funcionalidades sin empezar**: F010, F011, F012, F020, F025 y F026, en el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**En curso**: F021 (buzón de sugerencias), en `023-buzon-sugerencias`: especificada, a falta de que el usuario elija el destino.
+**En curso**: F021 (buzón de sugerencias), en `023-buzon-sugerencias`: hecha, con destino en un repositorio privado de GitHub
+(decisión del usuario). Falta que él cree el repositorio, la clave, la variable y el secreto (infra/README.md).
 **En `develop`, a falta de entrega a los usuarios**: F024 (Mi grimorio, con la fabricación del libro, #68), comprobada sin sesión en la
 web de pruebas; con cuenta la prueba la CI. Y F015 y F016 (roles, fichas compartidas y dudas solo para el
 administrador, #67), comprobadas sin sesión en la web de pruebas. Falta que el usuario las pruebe con su cuenta y que

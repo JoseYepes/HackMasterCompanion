@@ -87,6 +87,53 @@ public class SuggestionPageTests : BunitContext
     }
 
     [Fact]
+    public void Changing_The_Image_Text_Or_Name_After_A_Failure_Is_Another_Send__F021_FR002()
+    {
+        _sync.SuggestionError = "No se ha podido enviar.";
+        var images = new Queue<byte[]>([Jpeg, [.. Jpeg, 1]]);
+        var cut = Open(_ => Task.FromResult(images.Dequeue()));
+        void Send() => cut.Find("[data-testid=suggestion-send]").Click();
+        cut.Find("[data-testid=suggestion-text]").Input("Idea");
+        Choose(cut);
+        Send();
+        Choose(cut);
+        Send();
+        cut.Find("[data-testid=suggestion-text]").Input("Idea mejor");
+        Send();
+        cut.Find("[data-testid=suggestion-name]").Change(true);
+        Send();
+
+        Assert.Equal(4, _sync.Suggestions.Select(sent => sent.Id).Distinct().Count());
+        Assert.Equal(5, _sync.Suggestions[1].Image!.Length);
+    }
+
+    [Fact]
+    public void Another_Account_Has_To_Choose_Again_To_Give_Its_Name__F021_FR003()
+    {
+        _sync.AccountId = "a";
+        var cut = Open();
+        cut.Find("[data-testid=suggestion-text]").Input("Idea");
+        cut.Find("[data-testid=suggestion-name]").Change(true);
+
+        _sync.AccountId = "b";
+        cut.InvokeAsync(_sync.RaiseChanged);
+        cut.Find("[data-testid=suggestion-send]").Click();
+
+        Assert.False(Assert.Single(_sync.Suggestions).WithName);
+    }
+
+    [Fact]
+    public void An_Account_Named_As_Its_Email_Is_Not_Offered_To_Give_It__F021_FR003()
+    {
+        _sync.Name = "ana@pruebas.example";
+
+        var cut = Open();
+
+        Assert.Empty(cut.FindAll("[data-testid=suggestion-name]"));
+        Assert.DoesNotContain("ana@", cut.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Empty_Text_And_Files_That_Are_Not_Images_Are_Explained__F021_EdgeCases()
     {
         var cut = Open();

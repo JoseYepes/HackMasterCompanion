@@ -41,7 +41,8 @@ var host = new HostBuilder()
             Setting("COSMOS_DATABASE")));
         // Sin repositorio o sin clave no hay buzón de sugerencias, y todo lo demás funciona igual (F021).
         if (SuggestionBox.Create(
-            new HttpClient { Timeout = TimeSpan.FromSeconds(30) },
+            // Son dos llamadas como mucho, y la respuesta tiene que llegar antes de que se corte la petición.
+            new HttpClient { Timeout = TimeSpan.FromSeconds(15) },
             Environment.GetEnvironmentVariable("SUGGESTIONS_REPOSITORY"),
             Environment.GetEnvironmentVariable("SUGGESTIONS_TOKEN"),
             Environment.GetEnvironmentVariable("SUGGESTIONS_ORIGIN")) is { } box)

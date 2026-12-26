@@ -541,6 +541,9 @@ public sealed class AccountSync : IAccountSync, IDisposable
         return (result.Status, error) switch
         {
             (HttpStatusCode.NoContent, _) => null,
+            (HttpStatusCode.Conflict, _) => "El envío anterior sigue en marcha. Espera un momento y prueba otra vez.",
+            (HttpStatusCode.Unauthorized, _) => "Tu sesión ha caducado. Copia el texto, vuelve a iniciar sesión y envíalo de nuevo.",
+            (HttpStatusCode.Forbidden, _) => "Tu cuenta ya no está invitada, así que no puede enviar sugerencias.",
             (HttpStatusCode.TooManyRequests, _) => $"Has enviado {Suggestion.MaxPerHour} sugerencias en la última hora. Prueba más tarde.",
             (HttpStatusCode.RequestEntityTooLarge, _) => "La captura es demasiado grande.",
             (HttpStatusCode.BadRequest, _) => "El servicio no ha aceptado la sugerencia. Revisa el texto y la captura.",
