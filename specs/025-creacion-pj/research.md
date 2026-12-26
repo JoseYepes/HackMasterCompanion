@@ -1,0 +1,94 @@
+# Investigación: Creación de PJ (F010)
+
+Leído en la imagen de cada página del MJ, no en su texto extraído, que sale con errores. Solo datos; ningún texto del libro.
+
+## Reglas cotejadas
+
+| Regla | Fuente |
+|---|---|
+| Siete características a 3d6 y un d100 fraccional para cada una; al pasar de 100 sube un punto y se conserva lo que sobra | MJ p. 15 |
+| 2 puntos de una característica → 1 punto en otra; los dos de la misma; no cambia el fraccional; el Aspecto ni sube ni baja | MJ p. 16 |
+| 1 punto sacrificado → 2 PC; un mismo punto no sirve para las dos opciones | MJ p. 16 |
+| Nunca por debajo de 3 (Fuerza del hada duende: 1); para ganar PC, tampoco del mínimo de raza o clase | MJ p. 16 y 75 |
+| Honor inicial: media de las siete, al entero más cercano, más el ajuste por Carisma; clase y trasfondo pueden cambiarlo | MJ p. 22 |
+| Los límites de la raza se miran antes de sus ajustes; bajar a propósito para cumplir un máximo pierde los puntos | MJ p. 23 |
+| Las clases HackMáster no se pueden elegir al crear el personaje | MJ p. 39 |
+
+PC por Honor inicial (tabla 1H, MJ p. 22): 1 a 9 → Honor − 10; 10 a 13 → 0; 14 a 25 → Honor − 13.
+
+## Clases (tablas 3A y 3B, MJ p. 39 y 40)
+
+| Grupo | Clase | DG | PC |
+|---|---|---|---|
+| Guerreros | Guerrero | d10 | 10 |
+| Guerreros | Bárbaro | d12 | 7 |
+| Guerreros | Berserk | d12 | 8 |
+| Guerreros | Caballero | d12 | 10 |
+| Guerreros | Caballero errante | d10 | 5 |
+| Guerreros | Caballero oscuro | d10 | 12 |
+| Guerreros | Explorador | d8 | 10 |
+| Guerreros | Monje | d6 | 12 |
+| Guerreros | Paladín | d10 | 12 |
+| Magos | Mago | d4 | 9 |
+| Magos | Ilusionista | d4 | 9 |
+| Magos | Mago de batalla | d4 | 8 |
+| Clérigos | Clérigo | d8 | 10 |
+| Clérigos | Druida | d8 | 10 |
+| Ladrones | Ladrón | d6 | 12 |
+| Ladrones | Asesino | d6 | 9 |
+| Ladrones | Bardo | d6 | 8 |
+
+## Límites de las razas (tabla 2A, MJ p. 23)
+
+Mínimo–máximo; masculino / femenino cuando cambia. El humano no tiene límites.
+
+| Raza | FUE | DES | CON | INT | SAB | CAR | ASP |
+|---|---|---|---|---|---|---|---|
+| Elfo | 3–18 / 3–17 | 7–19 | 6–18 / 7–18 | 8–18 | 3–18 | 8–18 / 8–19 | 5–18 / 6–19 |
+| Enano | 8–18 / 8–17 | 3–17 / 4–18 | 12–19 | 3–18 | 3–18 | 3–16 / 3–15 | 3–15 / 2–14 |
+| Gnomiano | 6–17 / 6–15 | 5–18 | 9–18 | 6–18 / 7–18 | 3–17 | 3–18 | 3–17 |
+| Gnomo | 6–18 / 6–15 | 3–18 | 8–18 | 7–18 / 8–18 | 3–18 | 3–18 | 3–17 |
+| Hada duende | 1–14 | 12–19 | 6–14 / 7–14 | 8–19 | 3–19 | 8–19 | 8–19 |
+| Mediano | 6–17 / 6–14 | 7–18 / 8–18 | 10–19 | 6–18 | 3–17 / 3–16 | 3–18 | 3–18 |
+| Semielfo | 3–18 / 3–17 | 6–18 | 6–18 | 4–18 / 6–18 | 3–18 | 3–18 | 5–17 / 5–18 |
+| Semiogro | 14–19 | 3–17 | 14–19 | 3–17 | 3–15 | 2–11 | sin mínimo–12 |
+| Semiorco | 6–18 / 8–19 | 3–17 / 4–17 | 13–19 | 3–17 | 3–14 | 3–12 | 3–12 / 2–11 |
+
+## Ajustes de las razas (tabla 2B, MJ p. 24)
+
+- Elfo: CON −1. Silvano: FUE +1, DES +1, INT −1, ASP +1. Alto: DES +1, ASP +2. Gris: INT +1, ASP +2. Drow: ASP −2. Grel (grunge): DES +1, ASP −1.
+- Enano: CON +1, CAR −1, ASP −1. Gnomiano: FUE −1, DES +1, CON −1, INT +1, SAB −1.
+- Gnomo: INT +1, SAB −1, ASP −1; el titán, además, FUE +2.
+- Hada duende: FUE −6, DES +2, INT +1, SAB +1, CAR +2, ASP +3.
+- Mediano: FUE −1, DES +1. Farrucón: FUE −1, DES +2 («+2 Destreza (sólo farrucones)»: no dice si se suma al +1; pendiente de verificar), SAB −1.
+- Semielfo: ASP +1. Semiogro: FUE +2, CON +2, INT −2, SAB −1, CAR −3, ASP −5. Semiorco: FUE +1, CON +1, CAR −2, ASP −3.
+
+## Clases permitidas y nivel máximo (tabla 2C, MJ p. 24)
+
+«∞» es sin límite. Los números suben 2 si no es multiclase. El humano puede elegir cualquiera, sin límite.
+
+| Clase | Elfo | Enano | Gnomiano | Gnomo | Hada | Mediano | Semielfo | Semiogro | Semiorco |
+|---|---|---|---|---|---|---|---|---|---|
+| Guerrero | 12 | 15 | 9 | 11 | 9 | 9 | 14 | ∞ | ∞ |
+| Bárbaro | no (a) | no | no | no | no | ∞ | no | ∞ | ∞ |
+| Berserk | 13 | 16 | 9 | no (b) | 9 | 9 | 14 | ∞ | ∞ |
+| Caballero | 13 | no | no | no | 9 | no | no | no | no |
+| Caballero errante | 12 | 15 | 9 | 11 | 9 | 9 | 14 | ∞ (e) | ∞ |
+| Caballero oscuro, monje, paladín | no | no | no | no | no | no | no | no | no |
+| Explorador | 15 | no | no | no | no | no | 16 | no | no |
+| Clérigo | 13 | 10 | 7 | 9 | 10 | 8 | 14 | 5 | 4 |
+| Druida | 13 | no | 6 | no | no | 6 | 14 | no | no |
+| Mago | 15 | no | no | no | ∞ | no | 12 | no | no |
+| Ilusionista | no | no | ∞ | 15 | ∞ | no | no | no | no |
+| Mago de batalla | 15 | ∞ | no | no (c) | no | no | 10 | no | no |
+| Ladrón | 12 | ∞ | ∞ | 13 | 15 | ∞ | ∞ | 7 | 8 |
+| Asesino | 10 | 12 | ∞ | 8 | no | 10 (d) | 11 | 7 | ∞ |
+| Bardo | no | no | no | no | no | no | ∞ | no | no |
+
+(a) Elfos grunge y del bosque, hasta 12. (b) Gnomo titán, hasta 12. (c) Gnomo titán, hasta 10. (d) Solo farrucones.
+(e) La imagen parece decir «1» o «i»: se toma como sin límite; pendiente de verificar con la descripción de la raza.
+
+## Falta por cotejar
+
+PC de cada raza y subraza (MJ cap. 2), mínimos y Honor de cada clase (cap. 3), ajuste al Honor por Carisma (tabla 1F),
+precio de repetir tiradas y conversión de los PC que sobran (p. 75 y 80), talentos (Apéndice H) y clases de los libros de clase.
