@@ -27,7 +27,7 @@ public sealed partial class DataApi
                 return Asked(existing);
             }
 
-            if ((await store.ListAsync(CosmosStore.AccessPartition, null, ct)).Count(request => !request.Deleted) >= MaxAccessRequests)
+            if ((await store.ListAccessRequestsAsync(ct)).Count >= MaxAccessRequests)
             {
                 return Error(429, "too-many");
             }
@@ -40,7 +40,7 @@ public sealed partial class DataApi
                     Kind = CosmosStore.AccessKind,
                     SchemaVersion = 1,
                     UpdatedAt = _time.GetUtcNow(),
-                    OwnerName = account.Name.Length <= MaxNameLength ? account.Name : account.Name[..MaxNameLength],
+                    OwnerName = Shorten(account.Name),
                     Payload = account.Email,
                 },
                 null,
@@ -59,9 +59,10 @@ public sealed partial class DataApi
     public Task<ApiResult> WithdrawAccessAsync(string? authorization, CancellationToken ct = default) =>
         WithAccountAsync(authorization, ct, AlreadyInvited, async account =>
         {
-            if (await store.GetAsync(CosmosStore.AccessPartition, account.AccountId, ct) is { Deleted: false })
+            if (await store.GetAsync(CosmosStore.AccessPartition, account.AccountId, ct) is { Deleted: false } request)
             {
-                await store.DeleteAccessRequestAsync(account.AccountId, ct);
+                // Con la versión leída: si la rechazan a la vez, el rechazo se queda.
+                await store.DeleteAccessRequestAsync(account.AccountId, ct, request.ETag);
             }
 
             return new ApiResult(204);
@@ -99,6 +100,7 @@ public sealed partial class DataApi
                 request.Deleted = true;
                 request.OwnerName = null;
                 request.Payload = null;
+                request.UpdatedAt = default;
                 var (outcome, current) = await store.SaveAsync(request, request.ETag, ct);
                 if (outcome != SaveOutcome.Saved && current is { Deleted: false })
                 {
@@ -112,7 +114,7 @@ public sealed partial class DataApi
     /// <summary>Las pendientes, de la más antigua a la más nueva. Las de quien ya está invitado sobran y se borran.</summary>
     private async Task<IReadOnlyList<CloudDoc>> PendingRequestsAsync(CancellationToken ct)
     {
-        var requests = (await store.ListAsync(CosmosStore.AccessPartition, null, ct)).Where(request => !request.Deleted).ToList();
+        var requests = await store.ListAccessRequestsAsync(ct);
         if (requests.Count == 0)
         {
             return requests;
@@ -157,6 +159,10 @@ public sealed partial class DataApi
             _limiter.Finish(everyone, id, sent);
         }
     }
+
+    /// <summary>Recorta un nombre muy largo sin partir un emoji por la mitad.</summary>
+    internal static string Shorten(string name) =>
+        name.Length <= MaxNameLength ? name : name[..(char.IsHighSurrogate(name[MaxNameLength - 1]) ? MaxNameLength - 1 : MaxNameLength)];
 
     private static ApiResult Asked(CloudDoc request) => request.Deleted ? Error(403, "rejected") : new ApiResult(204);
 

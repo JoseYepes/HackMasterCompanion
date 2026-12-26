@@ -8,7 +8,7 @@
   pendientes» o «No se puede sincronizar») y, si no está todo sincronizado, una franja de aviso
   bajo la cabecera. Los conflictos se avisan en otra franja, con «Cerrar»: «Se ha quedado la
   versión más reciente de «{nombre}».».
-- **Sin invitación**: «Esta cuenta no está invitada. Pide acceso a quien administra la aplicación.»
+- **Sin invitación**: «Esta cuenta no está invitada. Pide acceso a quien administra la aplicación.» Desde F029, con botón para pedirlo\n  (`specs/030-solicitudes-acceso/spec.md`).
   y se cierra la sesión.
 - **Primera sesión con datos en el dispositivo** (US4): una franja bajo la cabecera con «Subir a mi cuenta» y
   «Dejarlos solo en este dispositivo». Si la cuenta ya tiene datos, el texto lo dice y «Subir»

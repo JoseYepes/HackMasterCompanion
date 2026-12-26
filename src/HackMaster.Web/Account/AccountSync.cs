@@ -463,8 +463,11 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
         if (State == AccountState.NotInvited && Access == AccessState.Pending)
         {
-            _lastReturnSync = now;
-            await AskAccessAsync(enter: false);
+            if (await AskAccessAsync(enter: false) is null)
+            {
+                _lastReturnSync = now;
+            }
+
             return;
         }
 
@@ -504,6 +507,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
             if (RoleKnown)
             {
                 RaiseChanged();
+                await CountAccessRequestsAsync();
             }
         }
 
@@ -687,7 +691,8 @@ public sealed class AccountSync : IAccountSync, IDisposable
             return null;
         }
 
-        return result.Status == HttpStatusCode.Conflict ? await CheckAccessAsync() : AccessProblem(result.Status);
+        // Si ya la habían aceptado, se dice, pero no se entra: ha pedido lo contrario.
+        return result.Status == HttpStatusCode.Conflict ? await AskAccessAsync(enter: false) : AccessProblem(result.Status);
     }
 
     public Task<string?> CheckAccessAsync() => AskAccessAsync(enter: true);

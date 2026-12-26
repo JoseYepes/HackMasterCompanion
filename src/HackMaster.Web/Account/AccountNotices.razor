@@ -9,8 +9,8 @@
 {
     @if (_sync.State == AccountState.NotInvited)
     {
-        <div class="storage-warning account-notice" role="alert" data-testid="not-invited">
-            <p>
+        <div class="storage-warning account-notice" data-testid="not-invited">
+            <p role="alert" tabindex="-1" @ref="_accessNotice">
                 @AccessText
                 @if (_sync.AccountId is not null)
                 {
@@ -92,6 +92,8 @@
     private bool _disposed;
     private bool _busy;
     private string? _accessMessage;
+    private ElementReference _accessNotice;
+    private (AccountState, AccessState, string?) _shown;
 
     /// <summary>Qué puede hacer una cuenta sin invitación (F029).</summary>
     private string AccessText => _sync!.Access switch
@@ -107,8 +109,15 @@
     {
         _busy = true;
         _accessMessage = null;
+        var before = _sync!.Access;
         _accessMessage = await action();
         _busy = false;
+        if (_sync.State == AccountState.NotInvited && _sync.Access != before)
+        {
+            // El botón pulsado ya no está: el foco pasa al aviso, que dice cómo ha quedado.
+            StateHasChanged();
+            await _accessNotice.FocusAsync();
+        }
     }
 
     private async Task CheckAsync()
@@ -165,7 +174,17 @@
     [JSInvokable]
     public Task OnReturned() => _sync?.SyncOnReturnAsync() ?? Task.CompletedTask;
 
-    private void OnChanged() => InvokeAsync(StateHasChanged);
+    private void OnChanged() => InvokeAsync(() =>
+    {
+        // Lo que se dijo antes ya no vale si ha cambiado la solicitud o la cuenta.
+        var now = (_sync!.State, _sync.Access, _sync.AccountId);
+        if (_shown != now)
+        {
+            (_shown, _accessMessage) = (now, null);
+        }
+
+        StateHasChanged();
+    });
 
     private void OnWarning(string text) => InvokeAsync(() =>
     {

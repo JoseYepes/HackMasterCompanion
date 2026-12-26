@@ -106,6 +106,35 @@ public class AccessRequestPagesTests : BunitContext
     }
 
     [Fact]
+    public void A_Request_That_Arrives_With_The_Page_Open_Is_Shown__F029_US2_1()
+    {
+        AsAdmin();
+        var cut = Render<Invitations>();
+        Assert.Empty(cut.FindAll("[data-testid=request]"));
+
+        _sync.AccessRequests.Add(Request("eva"));
+        _sync.RaiseChanged();
+
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll("[data-testid=request]")));
+    }
+
+    [Fact]
+    public void What_Was_Said_Goes_Away_When_The_Request_Changes__F029_US1_3()
+    {
+        _sync.Access = AccessState.Pending;
+        var cut = Render<AccountNotices>();
+        _sync.RaiseChanged();
+        cut.Find("[data-testid=access-check]").Click();
+        Assert.Single(cut.FindAll("[data-testid=access-message]"));
+
+        _sync.Access = AccessState.Accepted;
+        _sync.RaiseChanged();
+
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll("[data-testid=access-enter]")));
+        Assert.Empty(cut.FindAll("[data-testid=access-message]"));
+    }
+
+    [Fact]
     public void A_Failed_Decision_Keeps_The_Request__F029_US2_2()
     {
         AsAdmin();

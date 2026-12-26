@@ -138,6 +138,8 @@ public sealed partial class DataApi(TokenValidator tokens, CosmosStore store, Ap
             await store.DeleteChronicleOfAsync(account.AccountId, ct);
             await ForgetInCompanyAsync(account.AccountId, ct);
             await store.DeleteAllAsync(account.AccountId, ct);
+            // Lo que quede de cuando pidió acceso (F029). Está invitada: no le sirve para saltarse un rechazo.
+            await store.DeleteAccessRequestAsync(account.AccountId, ct);
             return new ApiResult(204);
         });
 

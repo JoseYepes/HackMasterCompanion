@@ -28,6 +28,10 @@
 - **Al volver a la aplicación no se entra solo**: si ya le han aceptado, sale «Entrar». Cambiar de cuenta a mitad de una ficha la guardaría en otro sitio.
 - **El tope de avisos** reutiliza `SuggestionLimiter` con una clave común: vive en memoria y basta.
 
+- **Los topes son aproximados**: varias peticiones a la vez pueden pasar de 50, y quien pide y retira gasta avisos de la hora. Las solicitudes se ven
+  igual en la aplicación.
+- **Si se retira justo mientras se acepta**, gana aceptar: queda invitada una persona que lo había pedido, y se puede quitar.
+
 ## Constitution Check
 
 III: sin capas nuevas; se reutilizan almacén y buzón. IV: pruebas antes. V: sin cuenta todo sigue igual. VII: sin recursos nuevos; permisos en el servicio.

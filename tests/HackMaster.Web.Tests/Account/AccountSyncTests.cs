@@ -389,6 +389,60 @@ public class AccountSyncTests
     }
 
     [Fact]
+    public async Task Withdrawing_Once_Accepted_Does_Not_Enter__F029_US1_3()
+    {
+        var sync = NotInvited("pending");
+        await sync.InitializeAsync();
+        (_api.Invited, _api.AccessAnswer) = (true, System.Net.HttpStatusCode.Conflict);
+
+        Assert.Null(await sync.WithdrawAccessAsync());
+
+        Assert.Equal((AccountState.NotInvited, AccessState.Accepted), (sync.State, sync.Access));
+        Assert.Null(_session.AccountId);
+    }
+
+    [Fact]
+    public async Task Coming_Back_Without_Connection_Does_Not_Delay_The_Next_Check__F029_EdgeCases()
+    {
+        var sync = NotInvited("pending");
+        await sync.InitializeAsync();
+        (_api.Offline, _clock) = (true, At.AddMinutes(1));
+        await sync.SyncOnReturnAsync();
+        (_api.Offline, _api.Invited, _clock) = (false, true, At.AddMinutes(1).AddSeconds(1));
+
+        await sync.SyncOnReturnAsync();
+
+        Assert.Equal(AccessState.Accepted, sync.Access);
+    }
+
+    [Fact]
+    public async Task An_Answer_For_Another_Account_Is_Ignored__F029_FR001()
+    {
+        var sync = NotInvited("none");
+        await sync.InitializeAsync();
+        _api.DuringMe = () => sync.SignOutAsync();
+
+        Assert.Null(await sync.CheckAccessAsync());
+
+        Assert.Equal((AccountState.SignedOut, null), (sync.State, sync.AccountId));
+    }
+
+    [Fact]
+    public async Task The_Requests_Are_Counted_When_The_Service_Comes_Back__F029_US2_1()
+    {
+        _api.IsAdmin = true;
+        _api.AccessRequests.Add(new System.Text.Json.Nodes.JsonObject { ["id"] = "cuenta-e", ["name"] = "Eva", ["email"] = "eva@pruebas.example", ["requestedAt"] = "2026-12-26T10:00:00+00:00" });
+        _api.Down = true;
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        _api.Down = false;
+
+        await sync.SyncNowAsync();
+
+        Assert.Equal(1, sync.PendingAccessRequests);
+    }
+
+    [Fact]
     public async Task The_Admin_Counts_And_Decides_The_Requests__F029_US2()
     {
         _api.IsAdmin = true;

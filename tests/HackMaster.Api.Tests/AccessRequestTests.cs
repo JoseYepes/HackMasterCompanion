@@ -99,7 +99,7 @@ public class AccessRequestTests(EmulatorFixture fixture)
         Assert.Equal("rejected", await StateAsync(eva));
         Assert.Null(await ListedAsync(eva));
         var left = (await fixture.Store.GetAsync(CosmosStore.AccessPartition, eva.Oid))!;
-        Assert.Equal((null, null), (left.OwnerName, left.Payload));
+        Assert.Equal((null, null, default(DateTimeOffset)), (left.OwnerName, left.Payload, left.UpdatedAt));
         Assert.Equal((403, "rejected"), (await api.RequestAccessAsync(eva.Auth)) is var again ? (again.Status, Error(again)) : default);
         // Retirarla no borra el rechazo, ni aceptarla después lo salta.
         await api.WithdrawAccessAsync(eva.Auth);
@@ -108,6 +108,43 @@ public class AccessRequestTests(EmulatorFixture fixture)
         // Cambiar de idea: se invita el correo a mano.
         await api.InviteAsync(admin, eva.Email);
         Assert.Equal(200, (await api.MeAsync(eva.Auth)).Status);
+    }
+
+    [EmulatorFact]
+    public async Task Deleting_The_Account_Also_Forgets_The_Request__F029_FR008()
+    {
+        var (eva, api, admin) = (New(), fixture.Api(), fixture.AdminBearer());
+        await api.RequestAccessAsync(eva.Auth);
+        await api.RejectAccessAsync(admin, eva.Oid);
+        await api.InviteAsync(admin, eva.Email);
+
+        Assert.Equal(204, (await api.DeleteAccountAsync(eva.Auth)).Status);
+
+        Assert.Null(await fixture.Store.GetAsync(CosmosStore.AccessPartition, eva.Oid));
+    }
+
+    [EmulatorFact]
+    public async Task An_Old_Withdrawal_Does_Not_Delete_A_Rejection__F029_FR004()
+    {
+        var (eva, api) = (New(), fixture.Api());
+        await api.RequestAccessAsync(eva.Auth);
+        var read = (await fixture.Store.GetAsync(CosmosStore.AccessPartition, eva.Oid))!;
+        await api.RejectAccessAsync(fixture.AdminBearer(), eva.Oid);
+
+        await fixture.Store.DeleteAccessRequestAsync(eva.Oid, ifMatch: read.ETag);
+
+        Assert.Equal("rejected", await StateAsync(eva));
+    }
+
+    [EmulatorTheory]
+    [InlineData("_requests")]
+    [InlineData("../invitations")]
+    [InlineData("")]
+    [InlineData("no-existe")]
+    public async Task Strange_Ids_Find_Nothing__F029_FR002(string id)
+    {
+        Assert.Equal(404, (await fixture.Api().AcceptAccessAsync(fixture.AdminBearer(), id)).Status);
+        Assert.Equal(204, (await fixture.Api().RejectAccessAsync(fixture.AdminBearer(), id)).Status);
     }
 
     [EmulatorFact]
@@ -192,6 +229,7 @@ public class AccessRequestTests(EmulatorFixture fixture)
             while (result.Status == 204 && asked.Count <= DataApi.MaxAccessRequests);
 
             Assert.Equal((429, "too-many"), (result.Status, Error(result)));
+            Assert.Equal(DataApi.MaxAccessRequests, (await fixture.Store.ListAccessRequestsAsync()).Count);
             Assert.Equal("none", await StateAsync(asked[^1]));
             Assert.Equal(DataApi.MaxAccessNoticesPerHour, _gitHub.Requests.Count);
         }
@@ -208,6 +246,14 @@ public class AccessRequestTests(EmulatorFixture fixture)
 /// <summary>El aviso de GitHub de una solicitud (F029); no necesita el emulador.</summary>
 public class AccessNoticeTests
 {
+    [Fact]
+    public void The_Partition_Cannot_Be_An_Account_And_Names_Are_Cut_Whole__F029()
+    {
+        Assert.False(HackMaster.Domain.Sync.AccountKeys.IsValidAccountId(CosmosStore.AccessPartition));
+        Assert.Equal(new string('x', 100), DataApi.Shorten(new string('x', 130)));
+        Assert.Equal(new string('x', 99), DataApi.Shorten(new string('x', 99) + "🎲🎲"));
+    }
+
     [Fact]
     public async Task The_Notice_Says_Nothing_Of_Who_Asks__F029_US3_1_FR006()
     {

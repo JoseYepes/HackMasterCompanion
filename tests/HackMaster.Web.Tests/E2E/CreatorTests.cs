@@ -18,6 +18,22 @@ public sealed class CreatorTests(BrowserFixture browser) : IClassFixture<Browser
         }
     }
 
+    /// <summary>Espera a que la clase elegida, y ninguna otra, sea la guardada en el navegador.</summary>
+    private static async Task SavedAsync(IPage page, string slug)
+    {
+        for (var tries = 0; tries < 100; tries++)
+        {
+            if (await page.EvaluateAsync<string?>("async () => { const text = await (await import('./js/characters.js')).get('hackmaster.creation'); return JSON.parse(text ?? '{}').creation?.classes?.join('+') ?? null; }") == slug)
+            {
+                return;
+            }
+
+            await Task.Delay(100);
+        }
+
+        Assert.Fail($"No se ha guardado la clase {slug}.");
+    }
+
     private static async Task NextAsync(IPage page, string title)
     {
         await By(page, "creation-next").ClickAsync();
@@ -84,7 +100,9 @@ public sealed class CreatorTests(BrowserFixture browser) : IClassFixture<Browser
             await By(page, "class-guerrero").CheckAsync();
             await CheckAsync(page, 5, size);
 
-            // Se deja a medias: al volver sigue en el mismo paso y con la misma cuenta.
+            // Se deja a medias: al volver sigue en el mismo paso y con la misma cuenta. Antes se espera a que el último
+            // cambio esté guardado: recargar en el mismo instante de elegir puede ir por delante del guardado.
+            await SavedAsync(page, "guerrero");
             var points = await By(page, "points-left").TextContentAsync();
             await page.ReloadAsync();
             await Assertions.Expect(By(page, "creation-title")).ToHaveTextAsync("Clase");

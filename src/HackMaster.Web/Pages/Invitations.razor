@@ -192,6 +192,11 @@ else
         {
             await LoadAsync();
         }
+        else if (!_busy && _sync is { State: AccountState.SignedIn, IsAdmin: true } && _sync.PendingAccessRequests != (_requests?.Count ?? 0))
+        {
+            // Ha llegado una con la página abierta.
+            _requests = await _sync.ListAccessRequestsAsync() ?? _requests;
+        }
 
         StateHasChanged();
     });

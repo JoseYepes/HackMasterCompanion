@@ -60,7 +60,7 @@ public partial class PrivacyPageTests : BunitContext
     [InlineData("Puedes dejar de compartirla cuando quieras")]
     // F029: qué se guarda al pedir acceso y cuándo se borra.
     [InlineData("Si pulsas «Pedir acceso», se guardan en la nube el identificador de tu cuenta, tu nombre, tu correo y la fecha")]
-    [InlineData("se borran tu nombre y tu correo, y queda el identificador")]
+    [InlineData("se borran tu nombre, tu correo y la fecha, y queda el identificador")]
     [InlineData("puedes retirarla, y se borra entera")]
     [InlineData("solo dice que alguien ha pedido acceso")]
     // F025: la crónica la ve todo el grupo.
