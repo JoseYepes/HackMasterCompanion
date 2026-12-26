@@ -1032,6 +1032,7 @@ export function shownDice(element) {
 export function dispose(element) {
   const board = boards.get(element);
   if (!board) return;
+  board.stopShake?.();
   finish(element);
   clear(board);
   board.observer.disconnect();
@@ -1041,6 +1042,115 @@ export function dispose(element) {
   board.renderer.forceContextLoss();
   board.renderer.domElement.remove();
   boards.delete(element);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Retirar los dados con el botón o al agitar el teléfono (F030)
+// ---------------------------------------------------------------------------------------------
+
+/** Quita los dados de la mesa. */
+export function retire(element) {
+  const board = boards.get(element);
+  if (!board) return;
+  finish(element);
+  clear(board);
+  board.renderer.render(board.scene, board.camera);
+}
+
+const JOLT = 12;            // m/s²: andar se queda por debajo
+const JOLTS = 3;            // tirones, cada uno en sentido contrario al anterior
+const SHAKE_WINDOW = 1000;  // ms en los que tienen que caber
+
+/** Devuelve una función que recibe la aceleración, sin la gravedad, y dice si el teléfono se ha agitado. */
+export function shakeDetector() {
+  let jolts = [];
+  let quietUntil = 0;
+  return (a, now) => {
+    if (a?.x == null || a.y == null || a.z == null || now < quietUntil) return false;
+    if (Math.hypot(a.x, a.y, a.z) < JOLT) return false;
+    const last = jolts.at(-1);
+    if (last && now - last.now <= SHAKE_WINDOW && last.x * a.x + last.y * a.y + last.z * a.z >= 0) return false;
+    jolts = [...jolts.filter(jolt => now - jolt.now <= SHAKE_WINDOW), { x: a.x, y: a.y, z: a.z, now }];
+    if (jolts.length < JOLTS) return false;
+    jolts = [];
+    quietUntil = now + SHAKE_WINDOW;
+    return true;
+  };
+}
+
+/** La aceleración sin la gravedad. Los teléfonos sin giroscopio solo la dan junta: se le resta la media. */
+function withoutGravity() {
+  let gravity = null;
+  return event => {
+    if (event.acceleration?.x != null) return event.acceleration;
+    const all = event.accelerationIncludingGravity;
+    if (all?.x == null) return null;
+    gravity ??= { x: all.x, y: all.y, z: all.z };
+    for (const axis of ['x', 'y', 'z']) gravity[axis] = gravity[axis] * 0.9 + all[axis] * 0.1;
+    return { x: all.x - gravity.x, y: all.y - gravity.y, z: all.z - gravity.z };
+  };
+}
+
+const SENSOR_WAIT = 1000; // ms que se espera al primer dato del sensor
+
+/**
+ * Avisa a la página cuando se agita el teléfono, mientras exista la mesa. Responde "on" si el sensor manda
+ * datos, "ask" si no los manda y se puede pedir permiso (iPhone) o "none". Se mira si llegan datos y no el
+ * navegador: Chrome también tiene requestPermission, pero no lo necesita. Si el primer dato llega después de
+ * responder, avisa con OnShakeReady. Un ordenador nunca se agita, aunque tenga sensor.
+ */
+export function watchShake(element, page) {
+  const board = boards.get(element);
+  if (!board || !('DeviceMotionEvent' in window) || !window.matchMedia('(pointer: coarse)').matches) return 'none';
+  board.stopShake?.();
+  const read = withoutGravity();
+  let shaken = shakeDetector();
+  let quietUntil = 0;
+  let ready = false;
+  let late = false;
+  return new Promise(resolve => {
+    const timer = setTimeout(() => {
+      late = true;
+      resolve(DeviceMotionEvent.requestPermission ? 'ask' : 'none');
+    }, SENSOR_WAIT);
+    const onMotion = event => {
+      const acceleration = read(event);
+      if (!acceleration) return;
+      if (!ready) {
+        ready = true;
+        clearTimeout(timer);
+        resolve('on');
+        if (late) page.invokeMethodAsync('OnShakeReady');
+      }
+      const now = performance.now();
+      if (board.playing || board.meshes.length === 0) {
+        // Agitar mientras ruedan no cuenta, ni justo al pararse: si no, se irían sin haberlos visto.
+        shaken = shakeDetector();
+        quietUntil = now + SHAKE_WINDOW;
+      } else if (now >= quietUntil && shaken(acceleration, now)) {
+        page.invokeMethodAsync('OnShaken');
+      }
+    };
+    window.addEventListener('devicemotion', onMotion);
+    board.stopShake = () => {
+      clearTimeout(timer);
+      window.removeEventListener('devicemotion', onMotion);
+      resolve('none');
+    };
+  });
+}
+
+/** iPhone solo deja pedir el permiso dentro del propio toque, así que el botón se escucha aquí y no en .NET. */
+export function askShakeOnClick(button, page) {
+  button?.addEventListener('click', async () => {
+    let allowed = false;
+    try {
+      allowed = await DeviceMotionEvent.requestPermission() === 'granted';
+    } catch {
+      // Sin permiso queda el botón «Retirar dados».
+    }
+    await page.invokeMethodAsync('OnShakeAnswered', allowed);
+  });
 }
 
 // ---------------------------------------------------------------------------------------------
