@@ -85,10 +85,21 @@ public sealed record CharacterSkill(string Slug, string Name, int? Mastery = nul
     /// <summary>Tiradas del dado de maestría y del Dado de Honor sumadas a la maestría (MJ p. 100–101).</summary>
     public IReadOnlyList<SkillImprovement> Improvements { get; init; } = NoImprovements;
 
+    /// <summary>Lo que contiene, si es un conjunto de habilidades (F011); nulo si es una habilidad.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SheetSuite? Suite { get; init; }
+
+    /// <summary>Habilidad o tipo de conjunto.</summary>
+    [JsonIgnore]
+    public ElementKind Kind => Suite?.Kind ?? ElementKind.Skill;
+
+    /// <summary>Verdadero si es ese elemento: una habilidad y un conjunto pueden llamarse igual.</summary>
+    public bool IsSame(ElementKind kind, string slug) => Kind == kind && Slug == slug;
+
     /// <summary>Compara también las mejoras una a una (la igualdad del registro compararía la lista como objeto).</summary>
     public bool Equals(CharacterSkill? other) =>
         other is not null && Slug == other.Slug && Name == other.Name && Mastery == other.Mastery && Points == other.Points
-        && Improvements.SequenceEqual(other.Improvements);
+        && Improvements.SequenceEqual(other.Improvements) && Equals(Suite, other.Suite);
 
     public override int GetHashCode() => HashCode.Combine(Slug, Name, Mastery, Points, Improvements.Count);
 }

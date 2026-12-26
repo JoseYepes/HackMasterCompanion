@@ -38,6 +38,16 @@ public sealed class PlayerSuites(GameData data, BrowserStore store, AccountSessi
             .Concat(_file.Suites.Select(ToSkillSuite))
             .OrderBy(suite => suite.SearchName, StringComparer.Ordinal)];
 
+    /// <summary>Todos los conjuntos: oficiales, de la hoja y del jugador, por nombre.</summary>
+    public IReadOnlyList<SkillSuite> AllSuites =>
+        [.. data.Suites.Where(suite => suite.Kind == SuiteKind.Official).Concat(CustomSuites).OrderBy(suite => suite.SearchName, StringComparer.Ordinal)];
+
+    /// <summary>Copia de un conjunto para la ficha (F011).</summary>
+    public SheetSuite ToSheetSuite(SkillSuite suite) => SheetSuite.From(
+        suite,
+        own: suite.Kind == SuiteKind.Custom && IsPlayerSuite(suite.Slug),
+        (kind, slug) => kind == ElementKind.OfficialSuite ? data.FindSuite(kind, slug) : FindCustomSuite(slug));
+
     /// <summary>Lee los conjuntos guardados la primera vez; las siguientes no hace nada.</summary>
     public async Task LoadAsync()
     {

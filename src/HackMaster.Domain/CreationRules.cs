@@ -123,8 +123,11 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
     }
 
     /// <summary>Caras del dado de maestría, o nulo si la habilidad no lleva un dado normal.</summary>
-    public static int? MasteryDieSides(Skill skill) =>
-        skill.MasteryDie is { Length: > 1 } die && die[0] == 'd'
+    public static int? MasteryDieSides(Skill skill) => MasteryDieSides(skill.MasteryDie);
+
+    /// <summary>Caras de un dado de maestría («d8» → 8), o nulo si no es un dado.</summary>
+    public static int? MasteryDieSides(string? masteryDie) =>
+        masteryDie is { Length: > 1 } die && die[0] == 'd'
         && int.TryParse(die.AsSpan(1), NumberStyles.None, CultureInfo.InvariantCulture, out var sides) && sides >= 2
             ? sides
             : null;
@@ -288,7 +291,7 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
 
         foreach (var bought in creation.Skills)
         {
-            if (_skills.TryGetValue(bought.Slug, out var skill) && SkillCost(skill, race, classes) is { } cost)
+            if (CostOf(bought, race, classes) is { } cost)
             {
                 movements.Add(new(CharacterCreation.PurchasesStep, bought.Rolls.Count > 1 ? $"{bought.Name} (×{bought.Rolls.Count})" : bought.Name, -cost * bought.Rolls.Count));
             }
@@ -435,6 +438,29 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
     public int? SkillCost(Skill skill, CreationResult result) => SkillCost(skill, result.Race, result.Classes);
 
     /// <summary>
+    /// Lo que cuesta un conjunto al personaje: su coste más lo que cambie el de cada habilidad por la clase o la raza
+    /// (duda provisional: HJ 4.05 p. 10 no lo dice). Nulo si no se conoce.
+    /// </summary>
+    public int? SuiteCost(SheetSuite suite, Race? race, IReadOnlyList<CharacterClass> classes) =>
+        suite.Cost + suite.Components
+            .Where(part => part.Kind == ElementKind.Skill)
+            .Select(part => _skills.GetValueOrDefault(part.Slug))
+            .OfType<Skill>()
+            .Sum(skill => SkillCost(skill, race, classes) - skill.Cost ?? 0);
+
+    /// <summary>Lo que cuesta cada pago de una habilidad o de un conjunto comprado; nulo si no se conoce.</summary>
+    public int? CostOf(CreationSkill bought, Race? race, IReadOnlyList<CharacterClass> classes) =>
+        bought.Suite is { } suite ? SuiteCost(suite, race, classes)
+        : _skills.TryGetValue(bought.Slug, out var skill) ? SkillCost(skill, race, classes)
+        : null;
+
+    /// <summary>Slugs de las habilidades que se tienen, sueltas o dentro de un conjunto (HJ 4.05 p. 10).</summary>
+    public static IReadOnlySet<string> OwnedSkills(CharacterCreation creation) =>
+        creation.Skills
+            .SelectMany(bought => bought.Suite is { } suite ? suite.Components.Where(part => part.Kind == ElementKind.Skill).Select(part => part.Slug) : [bought.Slug])
+            .ToHashSet(StringComparer.Ordinal);
+
+    /// <summary>
     /// Si las habilidades compradas cumplen el requisito. Solo se resuelve lo que no admite dudas: todas con
     /// «,» o «y», o una cualquiera con «o». Lo demás lo comprueba el jugador.
     /// </summary>
@@ -472,17 +498,28 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
 
     /// <summary>Verdadero si alguna de las clases puede aprender la habilidad.</summary>
     public static bool AllowsClass(Skill skill, IReadOnlyList<CharacterClass> classes) =>
-        skill.Classes.Count == 0 || classes.Count == 0 || AllowsPlainly(skill, classes) || ClassCondition(skill, classes) is not null;
+        skill.Classes.Count == 0 || AllowsClass(skill.Classes, classes);
 
-    private static bool AllowsPlainly(Skill skill, IReadOnlyList<CharacterClass> classes) =>
-        skill.Classes.Any(allowed => allowed == "Todas" || classes.Any(item => allowed == $"{item.Name} (clase)" || allowed == GroupName(item.Group)));
+    /// <summary>
+    /// Verdadero si alguna de las clases puede aprender el conjunto. Sin clases, sus habilidades no tienen ninguna en
+    /// común o no se sabe: decide el Máster (HJ 4.05 p. 10).
+    /// </summary>
+    public static bool AllowsClass(SheetSuite suite, IReadOnlyList<CharacterClass> classes) => AllowsClass(suite.Classes, classes);
+
+    private static bool AllowsClass(IReadOnlyList<string> allowed, IReadOnlyList<CharacterClass> classes) =>
+        classes.Count == 0 || AllowsPlainly(allowed, classes) || ClassCondition(allowed, classes) is not null;
+
+    private static bool AllowsPlainly(IReadOnlyList<string> names, IReadOnlyList<CharacterClass> classes) =>
+        names.Any(allowed => allowed == "Todas" || classes.Any(item => allowed == $"{item.Name} (clase)" || allowed == GroupName(item.Group)));
 
     /// <summary>
     /// Lo que pide además la habilidad a quien solo la tiene con una condición, como «Grupo de magos (Sindicato de
     /// Adivinos)»; nulo si no pide nada. Lo comprueba el jugador.
     /// </summary>
-    public static string? ClassCondition(Skill skill, IReadOnlyList<CharacterClass> classes) =>
-        AllowsPlainly(skill, classes) ? null : skill.Classes.FirstOrDefault(allowed => classes.Any(item => allowed.StartsWith($"{GroupName(item.Group)} (", StringComparison.Ordinal)));
+    public static string? ClassCondition(Skill skill, IReadOnlyList<CharacterClass> classes) => ClassCondition(skill.Classes, classes);
+
+    private static string? ClassCondition(IReadOnlyList<string> names, IReadOnlyList<CharacterClass> classes) =>
+        AllowsPlainly(names, classes) ? null : names.FirstOrDefault(allowed => classes.Any(item => allowed.StartsWith($"{GroupName(item.Group)} (", StringComparison.Ordinal)));
 
     private static string GroupName(ClassGroup group) => group switch
     {
@@ -492,9 +529,11 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
         _ => "Grupo de ladrones",
     };
 
-    /// <summary>Maestría de una habilidad comprada, con su tope de 125 %; nula si no la tiene o falta algo.</summary>
+    /// <summary>Maestría de una habilidad o de un conjunto comprado, con su tope de 125 %; nula si no la tiene o falta algo.</summary>
     public int? Mastery(CreationSkill bought, CreationResult result) =>
-        _skills.TryGetValue(bought.Slug, out var skill) && !HasNoMastery(skill)
+        bought.Suite is { } suite
+            ? SkillRules.Mastery(suite.Abilities, result.Final, [.. bought.Rolls.OfType<SkillImprovement>()])
+            : _skills.TryGetValue(bought.Slug, out var skill) && !HasNoMastery(skill)
             ? SkillRules.Mastery(skill.Abilities, result.Final, [.. bought.Rolls.OfType<SkillImprovement>()])
             : null;
 
@@ -665,9 +704,19 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
     private IEnumerable<CreationIssue> PurchaseIssues(CharacterCreation creation, CreationResult result)
     {
         const int step = CharacterCreation.PurchasesStep;
-        var bought = creation.Skills.Select(skill => skill.Slug).ToHashSet(StringComparer.Ordinal);
+        var bought = OwnedSkills(creation);
         foreach (var item in creation.Skills)
         {
+            if (item.Suite is not null)
+            {
+                foreach (var issue in SuiteIssues(creation, item, item.Suite, result))
+                {
+                    yield return issue;
+                }
+
+                continue;
+            }
+
             if (!_skills.TryGetValue(item.Slug, out var skill))
             {
                 yield return new(step, $"skill:{item.Slug}:gone", $"{item.Name}: ya no está en los datos; quítala o apúntala a mano.", CanAllow: false);
@@ -728,6 +777,37 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
         }
     }
 
+    /// <summary>Avisos de un conjunto. No se piden los requisitos de sus habilidades (HJ 4.05 p. 10).</summary>
+    private IEnumerable<CreationIssue> SuiteIssues(CharacterCreation creation, CreationSkill item, SheetSuite suite, CreationResult result)
+    {
+        const int step = CharacterCreation.PurchasesStep;
+        if (suite.Cost is null)
+        {
+            yield return new(step, $"skill:{item.Key}:cost", $"{item.Name}: su coste está pendiente de verificar; apúntalo a mano.");
+        }
+
+        if (!AllowsClass(suite, result.Classes))
+        {
+            yield return new(step, $"skill:{item.Key}:class:{string.Join('+', creation.Classes)}", suite.Classes.Count == 0
+                ? $"{item.Name}: no consta qué clases pueden aprender el conjunto entero."
+                : $"{item.Name}: solo para {string.Join(", ", suite.Classes)}.");
+        }
+        else if (ClassCondition(suite.Classes, result.Classes) is { } condition)
+        {
+            yield return new(step, $"skill:{item.Key}:condition", $"{item.Name}: comprueba que cumples lo que pide: {condition}.");
+        }
+
+        if (item.Rolls.Any(roll => roll is null))
+        {
+            yield return new(step, $"skill:{item.Key}:roll", $"{item.Name}: falta tirar su maestría.", CanAllow: false, IsMissing: true);
+        }
+
+        if (item.Rolls.Count > 1 && Mastery(item with { Rolls = [.. item.Rolls.SkipLast(1)] }, result) == SkillRules.MaxMastery)
+        {
+            yield return new(step, $"skill:{item.Key}:max", $"{item.Name}: ya estaba en {SkillRules.MaxMastery} %; el último pago no sirve (MJ p. 101).");
+        }
+    }
+
     /// <summary>Avisos que impiden terminar: los que el máster no ha permitido o no se pueden permitir.</summary>
     public static IReadOnlyList<CreationIssue> Blocking(CharacterCreation creation, CreationResult result) =>
         [.. result.Issues.Where(issue => !issue.CanAllow || !creation.Allowed.Contains(issue.Key))];
@@ -777,8 +857,9 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
     private static AbilityScore ForSheet(AbilityScore score) => score.Fraction == 100 ? score with { Fraction = 0 } : score;
 
     private CharacterSkill ToSheet(CreationSkill bought, CreationResult result) =>
-        new(bought.Slug, bought.Name, Points: _skills.TryGetValue(bought.Slug, out var skill) ? SkillCost(skill, result) * bought.Rolls.Count : null)
+        new(bought.Slug, bought.Name, Points: CostOf(bought, result.Race, result.Classes) * bought.Rolls.Count)
         {
+            Suite = bought.Suite,
             Improvements = [.. bought.Rolls.OfType<SkillImprovement>()],
         };
 

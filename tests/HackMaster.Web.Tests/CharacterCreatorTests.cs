@@ -28,6 +28,7 @@ public sealed class CharacterCreatorTests : BunitContext
         Services.AddSingleton(_pending);
         Services.AddSingleton(_characters);
         Services.AddSingleton(Game);
+        Services.AddSingleton(new PlayerSuites(Game, new BrowserStore(JSInterop.JSRuntime)));
         Services.AddSingleton(Creations);
         Services.AddSingleton<IRandom>(_random);
     }
@@ -272,24 +273,55 @@ public sealed class CharacterCreatorTests : BunitContext
     }
 
     [Fact]
-    public void A_Skill_Without_Its_Prerequisite_Cannot_Be_Bought__US3_1()
+    public void A_Skill_Without_Its_Prerequisite_Is_Bought_Only_With_The_Master__F011_FR008()
     {
         var page = Open(Human(CharacterCreation.PurchasesStep) with { Classes = ["ladron"] });
 
         page.Find("[data-testid=creation-skill-search]").Input("colocar trampas avanzadas");
 
-        Assert.True(page.Find("[data-testid=creation-skill-result] button").HasAttribute("disabled"));
+        Assert.Contains("hará falta permiso del máster", Text(page, "creation-skill-result"), StringComparison.Ordinal);
+        page.Find("[data-testid=creation-skill-result] button").Click();
+        AssertNeedsTheMaster(page, "skill:colocar-trampas-avanzadas:missing");
     }
 
     [Fact]
-    public void A_Skill_Of_Another_Class_Is_Not_Offered_And_Says_Why__US3_1()
+    public void A_Skill_Of_Another_Class_Says_So_And_Is_Bought_Only_With_The_Master__F011_FR008()
     {
         var page = Open(Human(CharacterCreation.PurchasesStep));
 
         page.Find("[data-testid=creation-skill-search]").Input("colocar trampas avanzadas");
 
-        Assert.Empty(page.FindAll("[data-testid=creation-skill-result]"));
-        Assert.Contains("Colocar trampas avanzadas", Text(page, "creation-skill-other-class"), StringComparison.Ordinal);
+        Assert.Contains("No es para su clase", Text(page, "creation-skill-other-class"), StringComparison.Ordinal);
+        page.Find("[data-testid=creation-skill-result] button").Click();
+        AssertNeedsTheMaster(page, "skill:colocar-trampas-avanzadas:class:guerrero");
+    }
+
+    /// <summary>El aviso impide terminar hasta marcar «Mi máster lo permite».</summary>
+    private void AssertNeedsTheMaster(IRenderedComponent<CharacterCreator> page, string key)
+    {
+        bool Blocks() => CreationRules.Blocking(_pending.Current!, Creations.Rules!.Evaluate(_pending.Current!)).Any(issue => issue.Key == key);
+        Assert.True(Blocks());
+        var text = Creations.Rules!.Evaluate(_pending.Current!).Issues.Single(issue => issue.Key == key).Text;
+        page.FindAll("[data-testid=creation-issue]").Single(issue => issue.TextContent.Contains(text, StringComparison.Ordinal)).QuerySelector("input")!.Change(true);
+        Assert.False(Blocks());
+    }
+
+    [Fact]
+    public void A_Suite_Is_Bought_And_Rolled_And_Ends_In_The_Sheet__F011_US3_1()
+    {
+        var page = Open(Human(CharacterCreation.PurchasesStep));
+        var suite = Game.FindSuite(SuiteKind.Custom, "acrobata")!;
+
+        page.Find("[data-testid=creation-skill-search]").Input("acrobata");
+        page.Find($"[aria-label='Comprar {suite.Name} (conjunto)']").Click();
+        Assert.Equal($"{20 - suite.Cost}", Text(page, "points-left"));
+        _random.Enqueue(3, 2);
+        Click(page, "creation-skill-roll");
+
+        var bought = Assert.Single(_pending.Current!.Skills);
+        Assert.Equal((ElementKind.Suite, 5), (bought.Kind, bought.Suite!.Components.Count));
+        Assert.Equal([new SkillImprovement(3, 2)], bought.Rolls);
+        Assert.Equal("17 %", Text(page, "creation-skill-mastery"));
     }
 
     [Fact]

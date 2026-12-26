@@ -165,9 +165,9 @@ else
                 @if (_character!.Skills.Count > 0)
                 {
                     <ul>
-                        @foreach (var skill in _character.Skills)
+                        @foreach (var skill in SheetSkill.All(_character, Data))
                         {
-                            <li>@skill.Name: @SkillMastery.Of(_character.Abilities, skill, Data.FindSkill(skill.Slug)).Text</li>
+                            <li>@skill.Summary</li>
                         }
                     </ul>
                 }

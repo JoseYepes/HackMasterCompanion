@@ -577,8 +577,8 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
         foreach (var change in LocalDocs.Changes(key, _snapshot.GetValueOrDefault(key), json, _now()))
         {
-            // Hasta releer la nube no se sabe si la ficha tiene allí apartados avanzados (F020).
-            _state = _state.WithPending(_state.SheetsRead ? change : LocalDocs.UnawareOfAdvanced(change));
+            // Hasta releer la nube no se sabe si la ficha tiene allí apartados avanzados (F020) o conjuntos (F011).
+            _state = _state.WithPending(_state.SheetsUpToDate ? change : LocalDocs.UnawareOfNewer(change, _state.SheetsRead));
         }
 
         _snapshot[key] = json;
@@ -608,7 +608,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
             {
                 foreach (var doc in LocalDocs.Split(key, _snapshot[key], _now()) ?? [])
                 {
-                    _state = _state.WithPending(LocalDocs.UnawareOfAdvanced(doc));
+                    _state = _state.WithPending(LocalDocs.UnawareOfNewer(doc, advancedRead: false));
                 }
             }
 
@@ -619,8 +619,8 @@ public sealed class AccountSync : IAccountSync, IDisposable
     private async Task PullAsync()
     {
         // Una versión anterior a F015 pudo guardar aquí fichas compartidas sin su marca, y una anterior a F024
-        // se saltó los libros de conjuros, y una anterior a F020 las fichas con apartados avanzados: se lee todo una vez.
-        var upToDate = _state is { SharingRead: true, BooksRead: true, SheetsRead: true };
+        // se saltó los libros de conjuros, y una anterior a F020 o a F011 las fichas con apartados avanzados o conjuntos: se lee todo una vez.
+        var upToDate = _state is { SharingRead: true, BooksRead: true, SheetsUpToDate: true };
         var since = upToDate ? _state.LastSync?.ToUnixTimeSeconds() : null;
         var result = await SendAsync(HttpMethod.Get, since is null ? "api/data" : $"api/data?since={since}");
         if (result.Status != HttpStatusCode.OK || result.Json is not { } body)
@@ -641,7 +641,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
         }
 
         var merge = SyncMerge.ApplyIncoming(incoming, _state);
-        _state = merge.State with { LastSync = DateTimeOffset.FromUnixTimeSeconds(body.GetProperty("serverTime").GetInt64()), SharingRead = true, BooksRead = true, SheetsRead = true };
+        _state = merge.State with { LastSync = DateTimeOffset.FromUnixTimeSeconds(body.GetProperty("serverTime").GetInt64()), SharingRead = true, BooksRead = true, SheetsRead = true, SheetSuitesRead = true };
         foreach (var doc in recovered)
         {
             _state = _state.WithPending(doc);
@@ -665,7 +665,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
         SyncDoc? Recover(SyncDoc doc)
         {
             var characters = _snapshot.GetValueOrDefault(LocalDocs.CharactersKey);
-            if (!_state.SheetsRead)
+            if (!_state.SheetsUpToDate)
             {
                 if (_state.Pending.Any(p => p.Id == doc.Id))
                 {
@@ -699,7 +699,20 @@ public sealed class AccountSync : IAccountSync, IDisposable
         var postponed = new HashSet<string>(StringComparer.Ordinal);
         while (_state.Pending.FirstOrDefault(p => !postponed.Contains(p.Id)) is { } change && attempts++ < 3 * (_state.Pending.Count + 1))
         {
-            var result = await SendAsync(HttpMethod.Put, "api/data/" + Uri.EscapeDataString(change.Id), DocWire.From(change), change.ETag);
+            var sent = LocalDocs.ToSend(change);
+            if (sent != change && change.ETag is not null && !_state.SheetsUpToDate)
+            {
+                // Lleva conjuntos y va a sustituir una ficha de la nube: antes se lee, para no borrar sus apartados avanzados (F011, FR-005).
+                await PullAsync();
+                if (!_state.SheetsUpToDate)
+                {
+                    return;
+                }
+
+                continue;
+            }
+
+            var result = await SendAsync(HttpMethod.Put, "api/data/" + Uri.EscapeDataString(change.Id), DocWire.From(sent), change.ETag);
             if (result.Status == HttpStatusCode.OK && result.Json is { } saved)
             {
                 _state = _state.Sent(saved.Deserialize<DocWire>(JsonOptions)!.ToDoc());
@@ -713,12 +726,12 @@ public sealed class AccountSync : IAccountSync, IDisposable
                 // Una API anterior a F024 no conoce los libros: el cambio espera a que se actualice.
                 postponed.Add(change.Id);
             }
-            else if (result.Status == HttpStatusCode.BadRequest && !_state.SheetsRead
+            else if (result.Status == HttpStatusCode.BadRequest && !_state.SheetsUpToDate
                 && result.Json is { } reason && reason.TryGetProperty("error", out var error) && error.GetString() == "older-version")
             {
                 // Aún no se ha releído la nube, que ya tiene la ficha en el formato nuevo: al leerla se completa el cambio (F020).
                 await PullAsync();
-                if (!_state.SheetsRead)
+                if (!_state.SheetsUpToDate)
                 {
                     return;
                 }
@@ -794,7 +807,10 @@ public sealed class AccountSync : IAccountSync, IDisposable
             }
         }
 
-        _suites.Invalidate();
+        if (docs.Count > 0)
+        {
+            _suites.Invalidate();
+        }
     }
 
     private async Task ApplyKeyAsync(string key, IEnumerable<SyncDoc> docs)

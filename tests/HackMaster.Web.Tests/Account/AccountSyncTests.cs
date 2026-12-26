@@ -862,6 +862,67 @@ public class AccountSyncTests
     [Theory]
     [InlineData(-5, "En la nube")]
     [InlineData(5, "Solo aquí")]
+    public async Task After_Updating_The_App_The_Suites_Of_A_Sheet_Are_Recovered__F011_FR005(int minutes, string expected)
+    {
+        var suite = new CharacterSkill("acrobata", "Acróbata", 40)
+        {
+            Suite = new(ElementKind.Suite, false, [Ability.DES], "d6", 6, ["Todas"], [new(ElementKind.Skill, "saltar", "Saltar")]),
+        };
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        SeedSheet(Pj("c1", "En la nube") with { Skills = [suite] });
+        await sync.SyncNowAsync();
+        sync.Dispose();
+        // La versión anterior ya conocía lo avanzado, pero no los conjuntos.
+        await _browser.SetAsync("hackmaster.sync", SyncState.Write(await StateAsync() with { SheetSuitesRead = false }));
+        await _indexed.SetAsync(LocalDocs.CharactersKey, StoredData.Write(CharactersFile.Empty with { Characters = [Pj("c1", "Solo aquí", At.AddMinutes(minutes))] }));
+
+        var updated = NewSync();
+        await updated.InitializeAsync();
+        await updated.WhenIdleAsync();
+
+        await _characters.LoadAsync();
+        Assert.Equal((expected, suite), (_characters.Find("c1")!.Name, Assert.Single(_characters.Find("c1")!.Skills)));
+        Assert.Equal((expected, suite), (Uploaded("c1").Name, Assert.Single(Uploaded("c1").Skills)));
+        Assert.True((await StateAsync()).SheetSuitesRead);
+        Assert.Empty((await StateAsync()).Pending);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_Suite_Added_Before_Reading_The_Cloud_Is_Stored_In_The_Format_That_Has_It__F011_FR005(bool inCloud)
+    {
+        var suite = new CharacterSkill("acrobata", "Acróbata", 40)
+        {
+            Suite = new(ElementKind.Suite, false, [Ability.DES], "d6", 6, ["Todas"], [new(ElementKind.Skill, "saltar", "Saltar")]),
+        };
+        var first = NewSync();
+        await first.InitializeAsync();
+        await first.WhenIdleAsync();
+        first.Dispose();
+        if (inCloud)
+        {
+            SeedSheet(Pj("c1", "En la nube") with { Advanced = Advanced });
+        }
+
+        // El estado estropeado deja todo lo de aquí pendiente sin saber qué hay en la nube.
+        await _browser.SetAsync("hackmaster.sync", "roto");
+        await _indexed.SetAsync(LocalDocs.CharactersKey, StoredData.Write(CharactersFile.Empty with { Characters = [Pj("c1", "Aquí", At.AddMinutes(5)) with { Skills = [suite] }] }));
+
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        await sync.WhenIdleAsync();
+
+        Assert.Equal(StoredData.CharactersVersion, _api.Docs["character:c1"]["schemaVersion"]!.GetValue<int>());
+        Assert.Equal(suite, Assert.Single(Uploaded("c1").Skills));
+        Assert.Equal(inCloud ? Advanced : null, Uploaded("c1").Advanced);
+        Assert.Empty((await StateAsync()).Pending);
+    }
+
+    [Theory]
+    [InlineData(-5, "En la nube")]
+    [InlineData(5, "Solo aquí")]
     public async Task After_Updating_The_App_A_Sheet_Without_Advanced_Data_Is_Not_Left_Behind__F020_FR009(int minutes, string expected)
     {
         var sync = NewSync();

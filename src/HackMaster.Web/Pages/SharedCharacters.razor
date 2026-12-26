@@ -57,9 +57,9 @@
                     {
                         <h2>Habilidades (@character.Skills.Count)</h2>
                         <ul class="shared-skills">
-                            @foreach (var skill in character.Skills)
+                            @foreach (var skill in SheetSkill.All(character, Data))
                             {
-                                <li>@skill.Name: @SkillMastery.Of(character.Abilities, skill, Data.FindSkill(skill.Slug)).Text</li>
+                                <li>@skill.Summary</li>
                             }
                         </ul>
                     }

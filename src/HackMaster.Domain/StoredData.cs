@@ -119,7 +119,7 @@ public static class StoredData
     /// la del borrador de PRODUCTO.md B3 (seis características); la 2 añade Aspecto (F004); la 3 añade
     /// el Dado de Honor y las mejoras de cada habilidad (F005); la 4 añade los apartados avanzados (F020).
     /// </summary>
-    public const int CharactersVersion = 4;
+    public const int CharactersVersion = 5;
 
     public static StoredRead<CharactersFile> ReadCharacters(string? json) =>
         Read(json, CharactersFile.Empty, IsComplete, CharactersVersion, MigrateCharacters);
@@ -156,7 +156,7 @@ public static class StoredData
             && creation.Classes is not null && creation.Classes.All(slug => slug is not null)
             && creation.Entries is not null && creation.Entries.All(entry => entry is { Text: not null })
             && creation.Quirks is not null && creation.Quirks.All(quirk => quirk is { Name: not null })
-            && creation.Skills is not null && creation.Skills.All(skill => skill is { Slug: not null, Name: not null, Rolls: not null })
+            && creation.Skills is not null && creation.Skills.All(skill => skill is { Slug: not null, Name: not null, Rolls: not null } && skill.Suite?.IsComplete != false)
             && creation.Talents is not null && creation.Talents.All(slug => slug is not null)
             && creation.Allowed is not null && creation.Allowed.All(key => key is not null));
 
@@ -197,7 +197,8 @@ public static class StoredData
         !string.IsNullOrWhiteSpace(character.Id) && !string.IsNullOrWhiteSpace(character.Name)
         && character.Abilities is not null && character.Skills is not null
         && character.Skills.All(skill => skill is not null && skill.Slug is not null && skill.Name is not null
-            && skill.Improvements is not null && skill.Improvements.All(improvement => improvement is not null))
+            && skill.Improvements is not null && skill.Improvements.All(improvement => improvement is not null)
+            && skill.Suite?.IsComplete != false)
         && character.Advanced?.IsComplete != false;
 
     private static JsonElement MigrateCharacters(JsonElement root, int version)
@@ -247,6 +248,9 @@ public static class StoredData
                     break;
                 case 3:
                     // 3 → 4 (F020): sin apartados avanzados.
+                    break;
+                case 4:
+                    // 4 → 5 (F011): sin conjuntos entre las habilidades.
                     break;
                 default:
                     throw new JsonException($"No se sabe migrar la versión {version} del formato de las fichas.");
