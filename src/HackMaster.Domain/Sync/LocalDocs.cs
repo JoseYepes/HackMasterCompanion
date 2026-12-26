@@ -276,8 +276,19 @@ public static class LocalDocs
         }
 
         var kept = winner.SchemaVersion < AdvancedVersion ? mine with { Advanced = theirs.Advanced } : mine;
-        return winner with { SchemaVersion = other.SchemaVersion, Payload = Serialize(WithSuitesOf(kept, theirs)) };
+        kept = WithSuitesOf(kept, theirs);
+        return winner with { SchemaVersion = HasSuites(kept) ? SheetSuitesVersion : other.SchemaVersion, Payload = Serialize(kept) };
     }
+
+    private static bool HasSuites(Character character) => character.Skills.Any(skill => skill.Suite is not null);
+
+    /// <summary>
+    /// El documento como se manda a la nube: una ficha con conjuntos va siempre en el formato que los tiene, porque
+    /// una aplicación sin actualizar aceptaría uno anterior y los borraría (F011, FR-005). En la cola puede ir como
+    /// anterior (<see cref="UnawareOfNewer"/>) hasta que se lee la nube.
+    /// </summary>
+    public static SyncDoc ToSend(SyncDoc doc) =>
+        doc.SchemaVersion < SheetSuitesVersion && ReadCharacter(doc) is { } character && HasSuites(character) ? doc with { SchemaVersion = SheetSuitesVersion } : doc;
 
     /// <summary>La ficha con los conjuntos de la otra que le falten, al final de sus habilidades.</summary>
     private static Character WithSuitesOf(Character character, Character other)
@@ -333,7 +344,7 @@ public static class LocalDocs
         }
 
         return character.Advanced is null && !advancedRead ? doc with { SchemaVersion = AdvancedVersion - 1 }
-            : doc.SchemaVersion >= SheetSuitesVersion && character.Skills.All(skill => skill.Suite is null) ? doc with { SchemaVersion = SheetSuitesVersion - 1 }
+            : doc.SchemaVersion >= SheetSuitesVersion && !HasSuites(character) ? doc with { SchemaVersion = SheetSuitesVersion - 1 }
             : doc;
     }
 

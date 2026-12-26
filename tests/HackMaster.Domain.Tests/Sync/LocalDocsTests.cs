@@ -172,6 +172,19 @@ public class LocalDocsTests
     }
 
     [Fact]
+    public void A_Sheet_With_Suites_Is_Never_Sent_As_An_Older_Format__F011_FR005()
+    {
+        var marked = LocalDocs.UnawareOfNewer(PjDoc(Pj("c1", "Nueva", T0) with { Skills = [Suited] }, 5), advancedRead: false);
+        Assert.Equal((3, 5), (marked.SchemaVersion, LocalDocs.ToSend(marked).SchemaVersion));
+
+        var kept = LocalDocs.KeepAdvanced(marked, PjDoc(Pj("c1", "Vieja") with { Advanced = Advanced }, 4, "e2"));
+        Assert.Equal((5, Advanced), (kept.SchemaVersion, LocalDocs.ReadCharacter(kept)!.Advanced));
+
+        var plain = PjDoc(Pj("c1", "Sin conjuntos"), 4);
+        Assert.Same(plain, LocalDocs.ToSend(plain));
+    }
+
+    [Fact]
     public void Restoring_Keeps_The_Newest_Data_With_The_Suites__F011_FR005()
     {
         var cloud = PjDoc(Pj("c1", "Nube", T0.AddMinutes(5)) with { Skills = [Suited] }, 5, "e2");

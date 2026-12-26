@@ -81,7 +81,7 @@ Como jugador, quiero gastar PC en conjuntos y, con permiso del máster, en habil
 - **FR-005**: Impresión, exportación, fichas compartidas y sincronización DEBEN llevar los conjuntos.
 - **FR-006**: La lista DEBE poder filtrarse y ordenarse, y cada habilidad DEBE ocupar menos que antes: la ayuda del modificador sale una vez.
 - **FR-007**: La creación DEBE permitir comprar conjuntos. Coste: el del conjunto, más lo que cambie el de cada habilidad por la clase o la raza
-  (MJ p. 33 y 100); lo segundo es una interpretación, registrada como duda.
+  (MJ p. 33 y 100); lo segundo es una interpretación (`research.md`), pendiente de que el usuario la confirme.
 - **FR-008**: La creación DEBE permitir, con permiso del máster, habilidades de otra clase o sin requisito (amplía FR-007 de F010).
 - **FR-009**: Las fichas anteriores DEBEN abrirse igual, sin perder nada.
 

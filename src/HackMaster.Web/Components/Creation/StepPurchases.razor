@@ -4,7 +4,7 @@
 <h3>Habilidades (@Creation.Skills.Count)</h3>
 <div class="search">
     <label for="creation-skill-search">Buscar una habilidad o un conjunto</label>
-    <input id="creation-skill-search" type="search" autocomplete="off" data-testid="creation-skill-search" value="@_search" @oninput="args => _search = args.Value?.ToString() ?? string.Empty" />
+    <input id="creation-skill-search" type="search" autocomplete="off" data-testid="creation-skill-search" value="@_search" @oninput="SearchAsync" />
 </div>
 @{
     var found = Found;
@@ -30,7 +30,7 @@
                         <span class="skill-breakdown" data-testid="creation-skill-other-class">@(item.Classes.Count == 0 ? "No consta qué clases pueden aprenderlo" : $"No es para su clase ({string.Join(", ", item.Classes)})"): hará falta permiso del máster.</span>
                     }
                 </span>
-                <button type="button" aria-label="Comprar @item.Bought.Name" disabled="@(!CanPay(item.Bought))" @onclick="() => BuyAsync(item.Bought)">Comprar</button>
+                <button type="button" aria-label="Comprar @LabelOf(item.Bought)" disabled="@(!CanPay(item.Bought))" @onclick="() => BuyAsync(item.Bought)">Comprar</button>
             </li>
         }
     </ul>
@@ -78,10 +78,10 @@ else if (!string.IsNullOrWhiteSpace(_search))
                     @if (bought.Rolls.Contains(null))
                     {
                         <span class="creation-roll">
-                            <button type="button" class="primary" aria-label="Tirar la maestría de @bought.Name" data-testid="creation-skill-roll" disabled="@(CreationRules.MasteryDieSides(die) is null || Result.HonorDie is null)" @onclick="() => RollAsync(bought, die)">Tirar</button>
-                            <label>o escribe el dado <input type="number" inputmode="numeric" min="1" aria-label="Dado de maestría de @bought.Name" data-testid="creation-skill-typed" @onchange="args => _typed[bought.Key] = _typed.GetValueOrDefault(bought.Key) with { Mastery = Number(args) }" /></label>
-                            <label>y el de Honor <input type="number" inputmode="numeric" min="1" aria-label="Dado de Honor de @bought.Name" data-testid="creation-skill-typed-honor" @onchange="args => _typed[bought.Key] = _typed.GetValueOrDefault(bought.Key) with { Honor = Number(args) }" /></label>
-                            <button type="button" aria-label="Apuntar los dados de @bought.Name" data-testid="creation-skill-write" @onclick="() => WriteAsync(bought)">Apuntar</button>
+                            <button type="button" class="primary" aria-label="Tirar la maestría de @LabelOf(bought)" data-testid="creation-skill-roll" disabled="@(CreationRules.MasteryDieSides(die) is null || Result.HonorDie is null)" @onclick="() => RollAsync(bought, die)">Tirar</button>
+                            <label>o escribe el dado <input type="number" inputmode="numeric" min="1" aria-label="Dado de maestría de @LabelOf(bought)" data-testid="creation-skill-typed" @onchange="args => _typed[bought.Key] = _typed.GetValueOrDefault(bought.Key) with { Mastery = Number(args) }" /></label>
+                            <label>y el de Honor <input type="number" inputmode="numeric" min="1" aria-label="Dado de Honor de @LabelOf(bought)" data-testid="creation-skill-typed-honor" @onchange="args => _typed[bought.Key] = _typed.GetValueOrDefault(bought.Key) with { Honor = Number(args) }" /></label>
+                            <button type="button" aria-label="Apuntar los dados de @LabelOf(bought)" data-testid="creation-skill-write" @onclick="() => WriteAsync(bought)">Apuntar</button>
                         </span>
                         @if (_unwritten == bought.Key)
                         {
@@ -90,10 +90,10 @@ else if (!string.IsNullOrWhiteSpace(_search))
                     }
                     else
                     {
-                        <button type="button" aria-label="Pagar otra vez @bought.Name" data-testid="creation-skill-again" disabled="@(!CanPay(bought) || mastery >= SkillRules.MaxMastery)" @onclick="() => ReplaceAsync(bought with { Rolls = [.. bought.Rolls, null] })">Pagar otra vez (@CostText(bought))</button>
+                        <button type="button" aria-label="Pagar otra vez @LabelOf(bought)" data-testid="creation-skill-again" disabled="@(!CanPay(bought) || mastery >= SkillRules.MaxMastery)" @onclick="() => ReplaceAsync(bought with { Rolls = [.. bought.Rolls, null] })">Pagar otra vez (@CostText(bought))</button>
                     }
                 }
-                <button type="button" aria-label="Quitar @bought.Name" data-testid="creation-skill-remove" @onclick="() => RemoveAsync(bought)">Quitar</button>
+                <button type="button" aria-label="Quitar @LabelOf(bought)" data-testid="creation-skill-remove" @onclick="() => RemoveAsync(bought)">Quitar</button>
             </li>
         }
     </ul>
@@ -178,7 +178,36 @@ else
 
     private bool CanPay(CreationSkill item) => Cost(item) is not { } cost || cost <= Result.PointsLeft;
 
-    private Task BuyAsync(CreationSkill item) => ChangeAsync(Creation with { Skills = [.. Creation.Skills, item] });
+    private Task SearchAsync(ChangeEventArgs args)
+    {
+        _search = args.Value?.ToString() ?? string.Empty;
+        return PlayerSuites.LoadAsync();
+    }
+
+    /// <summary>El nombre para quien no ve la pantalla: puede haber un conjunto y otro oficial que se llamen igual.</summary>
+    private static string LabelOf(CreationSkill item) => item.Kind switch
+    {
+        ElementKind.Skill => item.Name,
+        ElementKind.OfficialSuite => $"{item.Name} (conjunto oficial)",
+        _ => $"{item.Name} (conjunto)",
+    };
+
+    private async Task BuyAsync(CreationSkill item)
+    {
+        if (item.Suite is not null)
+        {
+            // Entre buscarlo y comprarlo puede haber llegado algo de la cuenta: se copia el conjunto de ahora.
+            await PlayerSuites.LoadAsync();
+            if (PlayerSuites.AllSuites.FirstOrDefault(suite => SheetSuite.KindOf(suite) == item.Kind && suite.Slug == item.Slug) is not { } current)
+            {
+                return;
+            }
+
+            item = item with { Suite = PlayerSuites.ToSheetSuite(current) };
+        }
+
+        await ChangeAsync(Creation with { Skills = [.. Creation.Skills, item] });
+    }
 
     private Task ReplaceAsync(CreationSkill changed) => ChangeAsync(Creation with { Skills = [.. Creation.Skills.Select(item => item.Key == changed.Key ? changed : item)] });
 

@@ -204,6 +204,52 @@ public sealed class CharacterSuiteTests : BunitContext
     }
 
     [Fact]
+    public async Task An_Own_Suite_Is_Found_And_Copied_Whole_After_The_Account_Reads_Again__F011_Review()
+    {
+        var components = new[] { new SuiteComponentRef(ElementKind.Skill, "rastrear"), new SuiteComponentRef(ElementKind.Skill, "zoologia") };
+        Assert.Null((await _suites.SaveAsync("Batidor", components, [Ability.SAB], null, At)).Problem);
+        JSInterop.Setup<string?>(invocation => invocation.Arguments.Contains("hackmaster.suites")).SetResult(StoredData.Write(new PlayerSuitesFile(StoredData.SuitesVersion, _suites.Suites)));
+        var page = Edit(Hero());
+
+        _suites.Invalidate();
+        page.Find("[data-testid=character-skill-search]").Input("batidor");
+        var add = page.Find("[data-testid=character-skill-result] button");
+        _suites.Invalidate();
+        add.Click();
+
+        Assert.Contains("conjunto propio", Text(page, "character-skill-kind"), StringComparison.Ordinal);
+        Assert.Equal(2, page.FindAll("[data-testid=character-suite-part]").Count);
+    }
+
+    [Fact]
+    public void A_Line_With_A_Wrong_Number_Is_Never_Hidden_By_The_Filter__F011_Review()
+    {
+        var page = Edit(Crowd());
+        page.Find("[data-testid=character-skill-mastery]").Input("12.5");
+
+        page.Find("[data-testid=character-skill-filter]").Input("algebra");
+
+        Assert.Collection(
+            Names(page),
+            name => Assert.StartsWith("Habilidad 1", name, StringComparison.Ordinal),
+            name => Assert.StartsWith("Álgebra", name, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Lines_Do_Not_Jump_While_A_Mastery_Is_Written__F011_Review()
+    {
+        var page = Edit(Crowd());
+        page.Find("[data-testid=character-skill-order]").Change("Mastery");
+        var before = Names(page);
+
+        page.FindAll("[data-testid=character-skill-mastery]")[^1].Input("95");
+        Assert.Equal(before, Names(page));
+
+        page.Find("[data-testid=character-skill-order]").Change("Mastery");
+        Assert.Equal(before[^1], Names(page)[0]);
+    }
+
+    [Fact]
     public void What_Is_Done_In_A_Filtered_List_Goes_To_That_Skill__US2_3()
     {
         var page = Edit(Crowd());

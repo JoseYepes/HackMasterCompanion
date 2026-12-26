@@ -699,7 +699,20 @@ public sealed class AccountSync : IAccountSync, IDisposable
         var postponed = new HashSet<string>(StringComparer.Ordinal);
         while (_state.Pending.FirstOrDefault(p => !postponed.Contains(p.Id)) is { } change && attempts++ < 3 * (_state.Pending.Count + 1))
         {
-            var result = await SendAsync(HttpMethod.Put, "api/data/" + Uri.EscapeDataString(change.Id), DocWire.From(change), change.ETag);
+            var sent = LocalDocs.ToSend(change);
+            if (sent != change && change.ETag is not null && !_state.SheetsUpToDate)
+            {
+                // Lleva conjuntos y va a sustituir una ficha de la nube: antes se lee, para no borrar sus apartados avanzados (F011, FR-005).
+                await PullAsync();
+                if (!_state.SheetsUpToDate)
+                {
+                    return;
+                }
+
+                continue;
+            }
+
+            var result = await SendAsync(HttpMethod.Put, "api/data/" + Uri.EscapeDataString(change.Id), DocWire.From(sent), change.ETag);
             if (result.Status == HttpStatusCode.OK && result.Json is { } saved)
             {
                 _state = _state.Sent(saved.Deserialize<DocWire>(JsonOptions)!.ToDoc());
@@ -794,7 +807,10 @@ public sealed class AccountSync : IAccountSync, IDisposable
             }
         }
 
-        _suites.Invalidate();
+        if (docs.Count > 0)
+        {
+            _suites.Invalidate();
+        }
     }
 
     private async Task ApplyKeyAsync(string key, IEnumerable<SyncDoc> docs)

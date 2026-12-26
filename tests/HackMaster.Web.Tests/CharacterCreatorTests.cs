@@ -313,7 +313,7 @@ public sealed class CharacterCreatorTests : BunitContext
         var suite = Game.FindSuite(SuiteKind.Custom, "acrobata")!;
 
         page.Find("[data-testid=creation-skill-search]").Input("acrobata");
-        page.Find($"[aria-label='Comprar {suite.Name}']").Click();
+        page.Find($"[aria-label='Comprar {suite.Name} (conjunto)']").Click();
         Assert.Equal($"{20 - suite.Cost}", Text(page, "points-left"));
         _random.Enqueue(3, 2);
         Click(page, "creation-skill-roll");

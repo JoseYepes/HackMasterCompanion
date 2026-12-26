@@ -27,5 +27,6 @@
 
 - [X] T010 Prueba de navegador con 40 habilidades y conjuntos a 390 y 820 px (SC-001, SC-003) en `tests/HackMaster.Web.Tests/E2E/CharacterTests.cs`
 - [ ] T011 `docs/ESTADO.md` y `docs/PRODUCTO.md`; revisión independiente; pull request a `develop`
+- [ ] T012 Usuario: apuntar en la pestaña «Dudas» de su hoja, o resolver, el dado de los conjuntos, comerciante/trueque y el coste para magos (`research.md`); después, reimportar para que salgan en `docs/dudas.md`
 
 **Dependencias**: 1 → 2 → 3; la 4 solo necesita la 1.
