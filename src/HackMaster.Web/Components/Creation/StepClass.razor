@@ -1,0 +1,55 @@
+@inherits CreationStep
+<OptionList T="ClassChoice" Legend="Clase" TestId="class" Options="Choices()" Key="choice => choice.Key" Name="choice => choice.Name" IsFromOtherBook="choice => choice.Classes.Any(item => IsFromOtherBook(item.Books))"
+            Selected="@string.Join('+', Creation.Classes.Order(StringComparer.Ordinal))"
+            SelectedChanged="key => ChangeAsync(Creation with { Classes = key.Split('+') })">
+    <Description Context="choice">
+        <strong>@choice.Name</strong> · @choice.Classes.Max(item => item.Points) PC
+        <span class="skill-breakdown">
+            @if (choice.Classes.Count == 1)
+            {
+                <text>d@(choice.Classes[0].HitDie)@Limits(choice.Classes[0]) · @Display.Books(choice.Classes[0].Books)</text>
+            }
+            else
+            {
+                <text>multiclase (MJ 73)</text>
+            }
+        </span>
+    </Description>
+</OptionList>
+
+<div class="character-fields">
+    <label>Alineamiento <input type="text" autocomplete="off" data-testid="creation-alignment" value="@Creation.Alignment" @onchange="args => ChangeAsync(Creation with { Alignment = args.Value?.ToString() })" /></label>
+</div>
+@foreach (var item in Result.Classes)
+{
+    <p class="section-note" data-testid="class-alignments">@item.Name: @(item.Alignments is { } text ? $"alineamiento {char.ToLowerInvariant(text[0])}{text[1..]}" : "alineamientos pendientes de verificar") (@Display.Books(item.Books)).</p>
+}
+
+<EntryList StepNumber="CharacterCreation.ClassStep" Legend="Kit u otros de los libros de clase" ShowHonor="true" AllowReroll="true" Creation="Creation" Result="Result" Rules="Rules" Changed="Changed" />
+
+@code {
+    /// <summary>Una clase, o las de una combinación multiclase.</summary>
+    private sealed record ClassChoice(IReadOnlyList<CharacterClass> Classes)
+    {
+        public string Name => string.Join('/', Classes.Select(item => item.Name));
+
+        public string Key => string.Join('+', Classes.Select(item => item.Slug).Order(StringComparer.Ordinal));
+    }
+
+    private IReadOnlyList<CreationOption<ClassChoice>> Choices()
+    {
+        var single = Rules.ClassOptions(Creation);
+        var bySlug = single.ToDictionary(option => option.Value.Slug, StringComparer.Ordinal);
+        var combined = (Result.Race?.Combinations ?? []).Select(combination =>
+        {
+            var parts = combination.Select(slug => bySlug[slug]).ToList();
+            return new CreationOption<ClassChoice>(new ClassChoice([.. parts.Select(part => part.Value)]), [.. parts.SelectMany(part => part.Problems).Distinct()]);
+        });
+        return [.. single.Select(option => new CreationOption<ClassChoice>(new ClassChoice([option.Value]), option.Problems)), .. combined];
+    }
+
+    /// <summary>Los libros de clase no siempre dicen el nivel máximo por raza: ahí solo se escribe si se conoce.</summary>
+    private string? Limits(CharacterClass item) => Result.Race is { } race && CreationRules.MaxLevel(race, item, multiclass: false) is { } level ? $" · hasta nivel {level}"
+        : IsFromOtherBook(item.Books) ? null
+        : " · sin límite de nivel";
+}

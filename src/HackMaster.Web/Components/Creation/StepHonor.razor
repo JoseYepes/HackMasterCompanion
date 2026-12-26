@@ -1,0 +1,20 @@
+@inherits CreationStep
+@if (Result is { Honor: { } honor, HonorDie: { } die })
+{
+    var adjustment = CreationRules.HonorByCharisma(Result.Final.CAR.Score!.Value);
+    var written = Creation.Entries.Sum(entry => entry.Honor);
+    <dl class="book-result">
+        <div><dt>Media de las siete, redondeada</dt><dd>@(honor - adjustment - written)</dd></div>
+        <div><dt>Por el Carisma</dt><dd>@Signed(adjustment)</dd></div>
+        <div><dt>Por tus apuntes</dt><dd>@Signed(written)</dd></div>
+        <div><dt>Honor inicial</dt><dd><strong data-testid="creation-honor">@honor</strong> (MJ 22)</dd></div>
+        <div><dt>PC</dt><dd data-testid="creation-honor-points">@Signed(CreationRules.PointsByHonor(honor))</dd></div>
+        <div><dt>Dado de Honor</dt><dd data-testid="creation-honor-die">@(die.Sides == 1 ? "un 1 fijo" : die) (MJ 85)</dd></div>
+    </dl>
+}
+else
+{
+    <p class="section-note">Faltan características para calcular el Honor.</p>
+}
+
+<EntryList StepNumber="CharacterCreation.HonorStep" Legend="Otros ajustes al Honor (clase, trasfondo…)" ShowHonor="true" Creation="Creation" Result="Result" Rules="Rules" Changed="Changed" />

@@ -19,7 +19,7 @@
 
     <h2>Sin iniciar sesión</h2>
     <p>
-        Puedes usar toda la aplicación sin cuenta. Tus fichas, tus conjuntos, tus libros de conjuros, el historial de tiradas,
+        Puedes usar toda la aplicación sin cuenta. Tus fichas, tus conjuntos, tus libros de conjuros, el personaje que tengas a medio crear, el historial de tiradas,
         el aspecto de los dados y el modo de pantalla se guardan solo en este dispositivo, en el
         almacenamiento del navegador (<code>localStorage</code> e IndexedDB). No se envían a ningún
         sitio. Para borrarlos, borra los datos de este sitio en los ajustes del navegador.
@@ -56,7 +56,7 @@
             tus conjuntos, tus libros de conjuros, el historial de tiradas con el aspecto de los dados, el modo de pantalla y la
             fecha de cada cambio. Cuando borras una ficha, un conjunto o un libro, queda una marca de borrado con su
             identificador (en los conjuntos, sacado del nombre) y la fecha, sin el contenido, para que tus
-            otros dispositivos también lo borren. Todo se guarda en Azure Cosmos DB, un servicio de
+            otros dispositivos también lo borren. Un personaje a medio crear no se lleva a la nube: se queda en el dispositivo hasta que lo terminas. Todo se guarda en Azure Cosmos DB, un servicio de
             Microsoft, en la región Centro de Suecia (Suecia). La parte de la aplicación que recibe y
             entrega esos datos (la API) funciona en la región Este de Estados Unidos 2: tus datos pasan por
             allí al sincronizarse, pero no se guardan allí. Tu correo no se guarda con tus datos: solo está en

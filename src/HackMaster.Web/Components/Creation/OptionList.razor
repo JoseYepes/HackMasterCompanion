@@ -1,0 +1,132 @@
+@typeparam T
+@* Razas o clases para elegir una: primero las del manual que cumple el personaje; luego, plegadas, las de
+   otros libros y las que no cumple, con lo que falta. Con muchas hay un buscador por el nombre. *@
+<fieldset class="creation-options">
+    <legend>@Legend</legend>
+    @if (Options.Count > SearchFrom)
+    {
+        <label class="creation-search">Buscar <input type="search" autocomplete="off" data-testid="@($"{TestId}-search")" value="@_search" @oninput="Search" /></label>
+    }
+    @if (!Options.Any(option => option.IsAvailable))
+    {
+        <p class="section-note">El personaje no cumple ninguna. Mira abajo qué le falta.</p>
+    }
+    else if (Found.Count == 0)
+    {
+        <p class="section-note" data-testid="@($"{TestId}-empty")">Nada con ese nombre.</p>
+    }
+    @foreach (var option in Found.Where(option => option.IsAvailable && !IsFromOtherBook(option.Value)))
+    {
+        @Row(option)
+    }
+    @Folded(Others, "De otros libros", [.. Found.Where(option => option.IsAvailable && IsFromOtherBook(option.Value))])
+    @Folded(Unavailable, "No las cumple", [.. Found.Where(option => !option.IsAvailable)])
+</fieldset>
+
+@code {
+    private const int SearchFrom = 30;
+
+    private const string Others = "others";
+    private const string Unavailable = "unavailable";
+
+    // Los grupos que ha abierto el jugador, o que se abrieron al elegir algo de ellos: elegir otra cosa no los cierra.
+    private readonly HashSet<string> _open = [];
+
+    // Con una búsqueda salen todos abiertos, salvo los que se cierren.
+    private readonly HashSet<string> _closedInSearch = [];
+    private string? _search;
+    private (string? Key, string? Group) _selected;
+
+    [Parameter, EditorRequired]
+    public string Legend { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public string TestId { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<CreationOption<T>> Options { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public Func<T, string> Key { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public Func<T, string> Name { get; set; } = default!;
+
+    /// <summary>Verdadero para lo que no sale en el Manual del Jugador.</summary>
+    [Parameter, EditorRequired]
+    public Func<T, bool> IsFromOtherBook { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public RenderFragment<T> Description { get; set; } = default!;
+
+    [Parameter]
+    public string? Selected { get; set; }
+
+    [Parameter]
+    public EventCallback<string> SelectedChanged { get; set; }
+
+    private IReadOnlyList<CreationOption<T>> Found
+    {
+        get
+        {
+            var text = TextNormalizer.Normalize(_search ?? string.Empty);
+            return text.Length == 0
+                ? Options
+                : [.. Options.Where(option => TextNormalizer.Normalize(Name(option.Value)).Contains(text, StringComparison.Ordinal))];
+        }
+    }
+
+    private bool IsSearching => !string.IsNullOrWhiteSpace(_search);
+
+    private bool IsOpen(string group) => IsSearching ? !_closedInSearch.Contains(group) : _open.Contains(group);
+
+    protected override void OnParametersSet()
+    {
+        var chosen = Options.FirstOrDefault(option => Key(option.Value) == Selected);
+        var group = chosen is null ? null : !chosen.IsAvailable ? Unavailable : IsFromOtherBook(chosen.Value) ? Others : null;
+        if (_selected != (Selected, group))
+        {
+            _selected = (Selected, group);
+            if (group is not null)
+            {
+                _open.Add(group);
+            }
+        }
+    }
+
+    private void Search(ChangeEventArgs args)
+    {
+        _search = args.Value?.ToString();
+        _closedInSearch.Clear();
+    }
+
+    private void Toggle(string group)
+    {
+        var changed = IsSearching ? _closedInSearch : _open;
+        if (!changed.Remove(group))
+        {
+            changed.Add(group);
+        }
+    }
+
+    private RenderFragment? Folded(string id, string title, IReadOnlyList<CreationOption<T>> options) => options.Count == 0 ? null :
+        @<details @key="id" open="@IsOpen(id)" data-testid="@($"{TestId}-{id}")">
+            <summary @onclick="() => Toggle(id)" @onclick:preventDefault="true">@title (@options.Count)</summary>
+            @foreach (var option in options)
+            {
+                @Row(option)
+            }
+        </details>;
+
+    private RenderFragment Row(CreationOption<T> option) =>
+        @<label class="creation-option" @key="Key(option.Value)">
+            <input type="radio" name="@TestId" value="@Key(option.Value)" data-testid="@($"{TestId}-{Key(option.Value)}")" checked="@(Key(option.Value) == Selected)" @onchange="() => SelectedChanged.InvokeAsync(Key(option.Value))" />
+            <span>
+                @Description(option.Value)
+                @if (!option.IsAvailable)
+                {
+                    <span class="pending-reason">@string.Join(" · ", option.Problems)</span>
+                }
+            </span>
+        </label>;
+}

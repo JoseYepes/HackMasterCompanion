@@ -18,6 +18,7 @@ dotnet build -warnaserror
 dotnet test --no-build
 dotnet format --verify-no-changes
 dotnet run --project tools/DataImport -- "%HACKMASTER_EXCEL%" data/
+dotnet run --project tools/DataImport -- personajes "%HACKMASTER_CHARACTERS_EXCEL%" data/
 dotnet run --project src/HackMaster.Web
 ```
 El Excel fuente (`Hackhabilidades_completo.xlsx`) vive **fuera del repositorio** y nunca se versiona. Su ruta se indica en la variable de entorno `HACKMASTER_EXCEL` de cada equipo; no escribas rutas personales en el repositorio (es público). En PowerShell o bash usa `$env:HACKMASTER_EXCEL` o `"$HACKMASTER_EXCEL"`.

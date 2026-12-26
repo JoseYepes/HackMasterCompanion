@@ -30,6 +30,7 @@ public class RolePagesTests : BunitContext
         Services.AddSingleton(store);
         _characters = new PlayerCharacters(store);
         Services.AddSingleton(new PlayerBooks(store));
+        Services.AddSingleton(new PendingCreation(store));
         Services.AddSingleton(_characters);
         Services.AddSingleton(new BrowserStore(JSInterop.JSRuntime));
         Services.AddSingleton<PlayerSuites>();

@@ -1,0 +1,35 @@
+@* La cuenta de los PC, a la vista en todos los pasos (F010, FR-004). *@
+<details class="points-ledger" data-testid="points-ledger">
+    <summary>
+        <span role="status">PC: <strong data-testid="points-left" class="@(Result.PointsLeft < 0 ? "points-short" : null)">@Text(Result.PointsLeft)</strong>@(Expected == 0 ? null : $" (con {Signed(Expected)} previstos por el Honor)")</span>
+        <span class="character-summary">ver la cuenta</span>
+    </summary>
+    @if (Result.Movements.Count == 0)
+    {
+        <p class="section-note">Todavía no hay PC: los dan los sacrificios, la raza y la clase.</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var movement in Result.Movements)
+            {
+                <li data-testid="points-movement"><span>@movement.Step. @movement.Text</span> <span>@Signed(movement.Points)</span></li>
+            }
+        </ul>
+    }
+</details>
+
+@code {
+    [Parameter, EditorRequired]
+    public CreationResult Result { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public int Step { get; set; }
+
+    /// <summary>PC del Honor que ya se cuentan, pero que no se tienen hasta llegar a su paso.</summary>
+    private int Expected => Step >= CharacterCreation.HonorStep ? 0 : Result.Honor is { } honor ? CreationRules.PointsByHonor(honor) : 0;
+
+    private static string Signed(int points) => points.ToString("+0;−0;0", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string Text(int points) => points.ToString("0;−0", System.Globalization.CultureInfo.InvariantCulture);
+}

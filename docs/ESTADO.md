@@ -15,27 +15,36 @@ añade a esta lista, no solo al historial de «Dónde estamos».
 **Cómo se sigue**: abrir la sesión en la carpeta `HackMasterApp`; si se abre en la de arriba, los comandos `/speckit-…` no
 aparecen. El plan, las tareas y el análisis van antes del código (en F021 se escribieron después).
 
-**Funcionalidades sin empezar**: F010, F011, F012, F025 y F026, en el orden de `docs/PRODUCTO.md`
+**Funcionalidades sin empezar**: F011, F012, F025 y F026, en el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**F020 (ficha avanzada), rama `024-ficha-avanzada`**: decidido por el usuario: sigue el libro de registro 3.0; se imprime desde el
+**F010 (creación de PJ), hecha, sin entregar a los usuarios**: `/fichas/crear`, con lo hecho a medias guardado solo en el dispositivo. Decidido
+por el usuario: guía con cálculos (trasfondo, peculiaridades y defectos se tiran con el libro); MJ y libros de clase; talentos solo del MJ;
+tablas en un Excel nuevo, `Hackpersonajes.xlsx`, junto a `Hackconjuros.xlsx` (23 razas, 131 clases, 73 talentos; variable
+`HACKMASTER_CHARACTERS_EXCEL`). Falta:
+1. que el usuario revise las 47 dudas de `docs/dudas-personajes.md` (se corrigen en la hoja). Las principales: las erratas oficiales mandan sobre
+   el MJ y el Honor inicial se redondea al más cercano (su guía, hacia abajo);
+2. un personaje del grupo hecho en papel para comprobar las cuentas (SC-001, T018);
+3. decidir si al subir una habilidad en el editor de fichas (F005) los dados penetran, como dice la errata general. Hoy solo lo hacen al crear.
+
+**F020 (ficha avanzada), entregada (#70 y #71)**: decidido por el usuario: sigue el libro de registro 3.0; se imprime desde el
 navegador en A4; no se repite lo que ya está en otra parte (el libro de conjuros sale de «Mi grimorio»; compañía, tesoro del grupo y
 testamento quedan para F026); el retrato es un hueco en papel. Las fichas pasan al formato 4: la API rechaza una ficha en un formato
 anterior al que ya tiene (`older-version`), para que una aplicación sin actualizar no borre lo avanzado.
 
-**F021 (buzón de sugerencias), en `develop` (#69) y publicada en pruebas, sin cerrar**: comprobada sin sesión. Falta:
+**F021 (buzón de sugerencias), entregada (#69 y #71) pero oculta hasta configurarla, sin cerrar**: comprobada sin sesión. Falta:
 1. que el usuario cree el repositorio privado (propuesto: `hackmaster-sugerencias`), la clave, la variable
    `SUGGESTIONS_REPOSITORY` y el secreto `SUGGESTIONS_TOKEN` (pasos en infra/README.md; la clave no se escribe en el chat);
 2. volver a ejecutar «Publicar en pruebas», porque la clave solo llega al publicar;
 3. que él envíe una sugerencia con captura y comprobar en GitHub que llega completa y sin su correo;
 4. apuntar aquí cuándo caduca la clave.
 
-**En `develop`, a falta de entrega a los usuarios**: F024 (Mi grimorio, con la fabricación del libro, #68), comprobada sin sesión en la
-web de pruebas; con cuenta la prueba la CI. F021, sin cerrar (arriba). Y F015 y F016 (roles, fichas compartidas y dudas solo para el
-administrador, #67), comprobadas sin sesión en la web de pruebas. Falta que el usuario las pruebe con su cuenta y que
-confirme que los avisos de duda de las fichas los ve solo el administrador (recomendación del agente).
+**Falta probar con cuenta**: el usuario aún no ha dicho que haya probado con la suya F015 y F016 (roles, fichas compartidas y dudas solo para
+el administrador, #67), F024 (Mi grimorio, #68) y F020. Tampoco ha confirmado que los avisos de duda de las fichas los vea solo el
+administrador (recomendación del agente).
 
-**Última entrega a los usuarios**: 2026-12-25 (#66), con F027, F019, F022, F018 y F023 («Magia» y los 111 conjuros de druida
+**Última entrega a los usuarios**: 2026-12-26 (#71), con F015, F016, F024, F021 y F020; comprobada sin sesión en la web de los usuarios. La
+anterior, el 2026-12-25 (#66), con F027, F019, F022, F018 y F023 («Magia» y los 111 conjuros de druida
 del MJ). La hoja `Hackconjuros.xlsx` tiene copia de antes (`Hackconjuros.copia-2026-12-25.xlsx`).
 
 **Del usuario:**
