@@ -105,6 +105,7 @@ Como jugador, quiero un tipo de ficha avanzada que se parezca a la ficha origina
 
 #### F021 — Buzón de sugerencias
 Como usuario, quiero escribir sugerencias de mejora y adjuntar una captura, y que lleguen a un destino fácil de leer para el agente, para automatizar la mejora continua. Al especificarla se decide el destino (por ejemplo, las incidencias de GitHub) y cómo proteger los datos de quien escribe, porque el repositorio es público.
+**Hecha (2026-12-26), sin cerrar**: llegan a un repositorio privado de GitHub (decisión del usuario); falta configurarlo y un envío real.
 
 #### F022 — Pantalla principal con el índice de las pestañas (cambia F000)
 Como jugador, quiero que la pantalla principal muestre un índice con el resto de pestañas (dados, fichas…), para llegar a cada una desde ahí.

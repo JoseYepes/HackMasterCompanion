@@ -12,13 +12,25 @@ Lista única de lo que queda, revisada con el usuario el 2026-12-23. Las funcion
 tienen todas sus tareas cerradas, salvo las pospuestas que se citan aquí. Lo que salga nuevo se
 añade a esta lista, no solo al historial de «Dónde estamos».
 
-**Funcionalidades sin empezar**: F010, F011, F012, F020, F025 y F026, en el orden de `docs/PRODUCTO.md`
+**Cómo se sigue**: abrir la sesión en la carpeta `HackMasterApp`; si se abre en la de arriba, los comandos `/speckit-…` no
+aparecen. El plan, las tareas y el análisis van antes del código (en F021 se escribieron después).
+
+**Funcionalidades sin empezar**: F010, F011, F012, F025 y F026, en el orden de `docs/PRODUCTO.md`
 («Ideas del usuario del 2026-12-23»). Al cerrar una se sigue con la siguiente, con el ciclo completo.
 
-**En curso**: F021 (buzón de sugerencias), en `023-buzon-sugerencias`: hecha, con destino en un repositorio privado de GitHub
-(decisión del usuario). Falta que él cree el repositorio, la clave, la variable y el secreto (infra/README.md).
+**En curso**: F020 (ficha avanzada), en `024-ficha-avanzada`, rama local. Especificada a falta de dos decisiones del usuario:
+- qué hoja sigue: la básica con su ampliación (recomendada) o el libro de registro («Player Character Record Book 3.0»);
+- cómo se descarga: impresión del navegador (recomendada, sin dependencias) o PDF propio (biblioteca nueva).
+
+**F021 (buzón de sugerencias), en `develop` (#69) y publicada en pruebas, sin cerrar**: comprobada sin sesión. Falta:
+1. que el usuario cree el repositorio privado (propuesto: `hackmaster-sugerencias`), la clave, la variable
+   `SUGGESTIONS_REPOSITORY` y el secreto `SUGGESTIONS_TOKEN` (pasos en infra/README.md; la clave no se escribe en el chat);
+2. volver a ejecutar «Publicar en pruebas», porque la clave solo llega al publicar;
+3. que él envíe una sugerencia con captura y comprobar en GitHub que llega completa y sin su correo;
+4. apuntar aquí cuándo caduca la clave.
+
 **En `develop`, a falta de entrega a los usuarios**: F024 (Mi grimorio, con la fabricación del libro, #68), comprobada sin sesión en la
-web de pruebas; con cuenta la prueba la CI. Y F015 y F016 (roles, fichas compartidas y dudas solo para el
+web de pruebas; con cuenta la prueba la CI. F021, sin cerrar (arriba). Y F015 y F016 (roles, fichas compartidas y dudas solo para el
 administrador, #67), comprobadas sin sesión en la web de pruebas. Falta que el usuario las pruebe con su cuenta y que
 confirme que los avisos de duda de las fichas los ve solo el administrador (recomendación del agente).
 
@@ -51,6 +63,8 @@ del MJ). La hoja `Hackconjuros.xlsx` tiene copia de antes (`Hackconjuros.copia-2
 - Al borrar la cuenta se cierra la sesión y se ve «Has cerrado la sesión»: el mensaje «Cuenta borrada» no
   llega a verse (hallazgo de F017).
 - En un equipo muy lento una tirada 3D puede pasar algo de los 4 s de F003 (hallazgo de F017, research R7).
+- Posible, sin reproducir: si se guarda una ficha justo mientras llegan datos de la cuenta (`ApplyLocalAsync`), lo guardado
+  podría quedar tapado (visto al leer el código en F024).
 - El historial de los dados no se refresca solo al llegar datos de la cuenta.
 - Un fallo sin explicar, visto una vez en el navegador del usuario a la vuelta del inicio de sesión
   («Se ha producido un error inesperado»); no se ha repetido.
