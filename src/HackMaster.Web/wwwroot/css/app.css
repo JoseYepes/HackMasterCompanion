@@ -1556,7 +1556,7 @@ html[data-theme="dark"] .dice-board {
 
 .grimoire-filters {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
   gap: 0.75rem;
   margin: 0.75rem 0 1rem;
 }
@@ -1977,7 +1977,7 @@ html[data-theme="dark"] .dice-board {
 
 .sheet-fields {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
   align-items: end;
   gap: 0.75rem;
   margin-bottom: 0.75rem;
@@ -2104,6 +2104,11 @@ html[data-theme="dark"] .dice-board {
   border-bottom: 1px solid var(--line);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+/* Sin texto, la línea queda a la misma altura que las escritas. */
+.print-value:empty::before {
+  content: "\200b";
 }
 
 .print-long {
@@ -2238,6 +2243,7 @@ html[data-theme="dark"] .dice-board {
   }
 
   .print-card,
+  .print-long,
   .print-table tr,
   .print-drawing {
     break-inside: avoid;

@@ -62,18 +62,22 @@ public sealed class PlayerCharacters(IndexedStore store, AccountSession? session
         }
     }
 
-    /// <summary>Guarda una ficha según <paramref name="mode"/>. Devuelve el motivo si no se guarda.</summary>
-    public async Task<string?> SaveAsync(Character character, SaveMode mode = SaveMode.Upsert)
+    /// <summary>
+    /// Guarda una ficha según <paramref name="mode"/>. Devuelve el motivo si no se guarda. Con <paramref name="keep"/>,
+    /// un editor toma de la ficha guardada en ese momento lo que él no cambia, para no pisar al otro editor (F020).
+    /// </summary>
+    public async Task<string?> SaveAsync(Character character, SaveMode mode = SaveMode.Upsert, Func<Character, Character, Character>? keep = null)
     {
         var problem = character.Problems().FirstOrDefault();
         return problem ?? await ChangeAsync(characters =>
         {
-            var exists = characters.Any(other => other.Id == character.Id);
-            return (mode, exists) switch
+            var saved = characters.FirstOrDefault(other => other.Id == character.Id);
+            var written = saved is not null && keep is not null ? keep(character, saved) : character;
+            return (mode, saved is not null) switch
             {
                 (SaveMode.Create, true) => (null, AlreadyExists),
                 (SaveMode.Update, false) => (null, "Esta ficha se borró en otra pestaña o ventana. Si quieres conservarla, expórtala a un archivo e impórtala."),
-                _ => ([.. characters.Where(other => other.Id != character.Id), character], null),
+                _ => ([.. characters.Where(other => other.Id != character.Id), written], null),
             };
         });
     }

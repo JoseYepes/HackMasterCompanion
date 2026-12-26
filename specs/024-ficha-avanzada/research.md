@@ -21,5 +21,5 @@ pendiente de un formato anterior pasa al actual, también con lo avanzado de la 
 `window.print()` y `@page { size: A4 }`, sin biblioteca (decisión del usuario). El nombre del PDF lo toma el navegador del título.
 
 ## R5. Apartados abiertos con botón
-Un botón con `aria-expanded` en vez de `<details>`: la aplicación sabe cuál está abierto y no dibuja los demás. Los textos se apuntan al
-salir de la casilla (`change`), no en cada tecla.
+Un botón con `aria-expanded` en vez de `<details>`: la aplicación sabe cuál está abierto y no dibuja los demás. Los textos se apuntan en
+cada tecla (`input`), como los comunes: al salir de la casilla (`change`) se perdía sin aviso lo último escrito (revisión).

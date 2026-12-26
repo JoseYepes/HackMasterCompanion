@@ -43,7 +43,7 @@
                                 {
                                     var key = grid.CellKey(row, column);
                                     <td><input type="text" autocomplete="off" aria-label="@row.Label, @column.Label" data-testid="sheet-@key" value="@Sheet.Get(key)"
-                                               @onchange="args => ChangeAsync(Sheet.With(key, FormInput.Text(args)))" /></td>
+                                               @oninput="args => ChangeAsync(Sheet.With(key, FormInput.Text(args)))" /></td>
                                 }
                             </tr>
                         }
@@ -114,8 +114,8 @@
         SheetInput.Check =>
             @<label class="sheet-check"><input type="checkbox" data-testid="@testId" checked="@(value is not null)" @onchange="args => change(args.Value is true ? SheetLayout.Checked : null)" /> @field.Label</label>,
         SheetInput.Long =>
-            @<label class="sheet-long">@field.Label <textarea rows="3" data-testid="@testId" value="@value" @onchange="args => change(FormInput.Text(args))"></textarea></label>,
+            @<label class="sheet-long">@field.Label <textarea rows="3" data-testid="@testId" value="@value" @oninput="args => change(FormInput.Text(args))"></textarea></label>,
         _ =>
-            @<label>@field.Label <input type="text" autocomplete="off" data-testid="@testId" value="@value" @onchange="args => change(FormInput.Text(args))" /></label>,
+            @<label>@field.Label <input type="text" autocomplete="off" data-testid="@testId" value="@value" @oninput="args => change(FormInput.Text(args))" /></label>,
     };
 }

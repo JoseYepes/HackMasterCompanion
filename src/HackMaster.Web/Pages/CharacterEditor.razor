@@ -13,6 +13,8 @@
 
 @if (_notFound)
 {
+    @* Al recargar con sesión, la ficha no aparece hasta que se sabe qué cuenta es. *@
+    <AccountDataRefresh OnChanged="RetryAsync" />
     <NotFound />
 }
 else
@@ -280,6 +282,8 @@ else
     /// Carga la ficha cada vez que cambia la dirección (por ejemplo, al abrir la copia recién hecha).
     /// Una ficha nueva recibe aquí su identificador, para que pulsar dos veces «Guardar» no cree dos.
     /// </summary>
+    private Task RetryAsync() => _notFound ? OnParametersSetAsync() : Task.CompletedTask;
+
     protected override async Task OnParametersSetAsync()
     {
         if (_character is not null && _loadedId == Id)
@@ -504,9 +508,11 @@ else
         }
 
         character = character with { UpdatedAt = DateTimeOffset.Now };
-        _problem = await PlayerCharacters.SaveAsync(character, Id is null ? SaveMode.Create : SaveMode.Update);
+        _problem = await PlayerCharacters.SaveAsync(character, Id is null ? SaveMode.Create : SaveMode.Update,
+            (mine, saved) => mine with { Advanced = saved.Advanced });
         if (_problem is null)
         {
+            character = PlayerCharacters.Find(character.Id) ?? character;
             _character = character;
             _baseline = character;
         }

@@ -109,7 +109,7 @@ public sealed class AccountJourneyTests(BrowserFixture browser, EmulatorFixture 
     }
 
     [AccountsFact]
-    public async Task The_Advanced_Sheet_Reaches_The_Other_Device__F020_FR005()
+    public async Task The_Advanced_Sheet_Reaches_The_Other_Device__F020_FR006()
     {
         var ana = await InvitedAsync("Ana");
         var phone = await DeviceAsync();
@@ -127,6 +127,8 @@ public sealed class AccountJourneyTests(BrowserFixture browser, EmulatorFixture 
         await Character(computer.Page, "Brunilda").Locator("a").First.ClickAsync();
         await computer.Page.Locator("[data-testid=character-advanced]").ClickAsync();
 
+        await Assertions.Expect(computer.Page.Locator("[data-testid='sheet-identity.player']")).ToHaveValueAsync("Ana la de Burgos");
+        await computer.Page.ReloadAsync();
         await Assertions.Expect(computer.Page.Locator("[data-testid='sheet-identity.player']")).ToHaveValueAsync("Ana la de Burgos");
     }
 

@@ -271,30 +271,35 @@ public static class LocalDocs
             : winner;
 
     /// <summary>
-    /// La ficha del dispositivo con los apartados avanzados que tiene en la nube y que una versión anterior no
-    /// supo leer: lo más reciente de las dos (F020, FR-009). Nulo si no hay nada que recuperar.
+    /// Una ficha de la nube que una versión anterior no supo leer aunque apuntara que la conocía: se queda la más
+    /// reciente de las dos, con los apartados avanzados de la nube si aquí no hay (F020, FR-009). Nulo si ya son iguales.
     /// </summary>
     public static SyncDoc? RestoreAdvanced(SyncDoc cloud, string? charactersJson, bool restoreSharing)
     {
-        if (cloud.SchemaVersion < AdvancedVersion || ReadCharacter(cloud) is not { Advanced: { } advanced } theirs
-            || StoredData.ReadCharacters(charactersJson).Value is not { } file
-            || file.Characters.FirstOrDefault(c => c.Id == cloud.ItemId) is not { Advanced: null } local)
+        if (cloud.SchemaVersion < AdvancedVersion || ReadCharacter(cloud) is not { } theirs
+            || StoredData.ReadCharacters(charactersJson).Value is not { } file)
         {
             return null;
         }
 
-        if (cloud.UpdatedAt >= local.UpdatedAt)
+        if (file.Characters.FirstOrDefault(c => c.Id == cloud.ItemId) is not { } local)
         {
             return cloud;
         }
 
-        var shared = local.SharedWithMaster || (restoreSharing && theirs.SharedWithMaster);
-        return cloud with
+        var merged = local with
         {
-            SchemaVersion = StoredData.CharactersVersion,
-            UpdatedAt = local.UpdatedAt,
-            Payload = Serialize(local with { Advanced = advanced, SharedWithMaster = shared }),
+            Advanced = local.Advanced ?? theirs.Advanced,
+            SharedWithMaster = local.SharedWithMaster || (restoreSharing && theirs.SharedWithMaster),
         };
+        if (local.HasSameData(theirs))
+        {
+            return null;
+        }
+
+        return cloud.UpdatedAt >= local.UpdatedAt || merged.HasSameData(theirs)
+            ? cloud
+            : cloud with { SchemaVersion = StoredData.CharactersVersion, UpdatedAt = local.UpdatedAt, Payload = Serialize(merged) };
     }
 
     /// <summary>

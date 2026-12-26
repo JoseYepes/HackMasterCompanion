@@ -859,6 +859,51 @@ public class AccountSyncTests
         Assert.Empty(state.Pending);
     }
 
+    [Theory]
+    [InlineData(-5, "En la nube")]
+    [InlineData(5, "Solo aquí")]
+    public async Task After_Updating_The_App_A_Sheet_Without_Advanced_Data_Is_Not_Left_Behind__F020_FR009(int minutes, string expected)
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        SeedSheet(Pj("c1", "En la nube"));
+        await sync.SyncNowAsync();
+        sync.Dispose();
+        await _browser.SetAsync("hackmaster.sync", SyncState.Write(await StateAsync() with { SheetsRead = false }));
+        await _indexed.SetAsync(LocalDocs.CharactersKey, StoredData.Write(CharactersFile.Empty with { Characters = [Pj("c1", "Solo aquí", At.AddMinutes(minutes))] }));
+
+        var updated = NewSync();
+        await updated.InitializeAsync();
+        await updated.WhenIdleAsync();
+
+        await _characters.LoadAsync();
+        Assert.Equal((expected, expected), (_characters.Find("c1")!.Name, Uploaded("c1").Name));
+        Assert.Empty((await StateAsync()).Pending);
+    }
+
+    [Fact]
+    public async Task A_Change_Sent_Before_The_First_Read_After_Updating_Is_Completed_And_Sent__F020_FR009()
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        SeedSheet(Pj("c1", "En la nube"));
+        await sync.SyncNowAsync();
+        sync.Dispose();
+        await _browser.SetAsync("hackmaster.sync", SyncState.Write(await StateAsync() with { SheetsRead = false }));
+        _api.Offline = true;
+        var updated = NewSync();
+        await updated.InitializeAsync();
+
+        // Vuelve la red y el primer aviso es un guardado, no una lectura.
+        _api.Offline = false;
+        _clock = At.AddMinutes(10);
+        await _indexed.SetAsync(LocalDocs.CharactersKey, StoredData.Write(CharactersFile.Empty with { Characters = [Pj("c1", "Al volver", _clock)] }));
+        await updated.WhenIdleAsync();
+
+        Assert.Equal("Al volver", Uploaded("c1").Name);
+        Assert.Empty((await StateAsync()).Pending);
+    }
+
     [Fact]
     public async Task A_Change_Made_Before_The_First_Read_After_Updating_Does_Not_Erase_The_Advanced_Sheet__F020_FR009()
     {

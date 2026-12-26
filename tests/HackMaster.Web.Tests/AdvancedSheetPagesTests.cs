@@ -121,8 +121,8 @@ public class AdvancedSheetPagesTests : BunitContext
         var cut = Edit("saves", "defense");
 
         cut.Find("[data-testid=character-race]").Input("Gnomo");
-        Field(cut, "identity.player").Change("Ana");
-        Field(cut, "saves.spell.target").Change("15");
+        Field(cut, "identity.player").Input("Ana");
+        Field(cut, "saves.spell.target").Input("15");
         Field(cut, "hp.poisoned").Change(true);
         cut.Find("[data-testid=sheet-save]").Click();
 
@@ -147,7 +147,7 @@ public class AdvancedSheetPagesTests : BunitContext
         foreach (var (name, index) in new[] { "Hacha", "Daga", "Maza" }.Select((name, index) => (name, index)))
         {
             cut.Find("[data-testid=sheet-add-weapons]").Click();
-            cut.Find($"[data-testid='sheet-weapons-{index}-name']").Change(name);
+            cut.Find($"[data-testid='sheet-weapons-{index}-name']").Input(name);
         }
 
         cut.Find("[data-testid=sheet-add-weapons]").Click();
@@ -156,6 +156,26 @@ public class AdvancedSheetPagesTests : BunitContext
 
         Assert.Equal(["Hacha", "Maza"], Saved.Advanced!.Rows("weapons").Select(row => row["name"]));
         Assert.Equal(2, cut.FindAll("[data-testid^=sheet-remove-weapons]").Count);
+    }
+
+    [Fact]
+    public void Each_Editor_Keeps_What_The_Other_One_Saved_Meanwhile__F020_FR003()
+    {
+        Save(Grimbold() with { SharedWithMaster = true });
+        var advanced = Edit();
+        var normal = Render<CharacterEditor>(parameters => parameters.Add(page => page.Id, "ficha-1"));
+
+        // En otra pestaña se guarda la avanzada; después, la normal, abierta desde antes.
+        Save(Saved with { Advanced = AdvancedSheet.Empty.With("identity.player", "Ana") });
+        normal.Find("[data-testid=character-hp]").Input("31");
+        normal.Find("[data-testid=character-save]").Click();
+        Assert.Equal((31, "Ana"), (Saved.HitPoints, Saved.Advanced?.Get("identity.player")));
+
+        // Y al revés: se añade una habilidad y se deja de compartir mientras la avanzada está abierta.
+        Save(Saved with { SharedWithMaster = false, Skills = [.. Saved.Skills, new CharacterSkill("actuar", "Actuar")] });
+        Field(advanced, "identity.player").Input("Eva");
+        advanced.Find("[data-testid=sheet-save]").Click();
+        Assert.Equal((false, 2, "Eva"), (Saved.SharedWithMaster, Saved.Skills.Count, Saved.Advanced!.Get("identity.player")));
     }
 
     [Fact]
@@ -179,7 +199,7 @@ public class AdvancedSheetPagesTests : BunitContext
         Save(Grimbold());
         JSInterop.Setup<bool>("confirm", _ => true).SetResult(false);
         var cut = Edit();
-        Field(cut, "identity.player").Change("Ana");
+        Field(cut, "identity.player").Input("Ana");
         if (save)
         {
             cut.Find("[data-testid=sheet-save]").Click();

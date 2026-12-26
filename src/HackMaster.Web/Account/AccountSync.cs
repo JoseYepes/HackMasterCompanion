@@ -713,6 +713,18 @@ public sealed class AccountSync : IAccountSync, IDisposable
                 // Una API anterior a F024 no conoce los libros: el cambio espera a que se actualice.
                 postponed.Add(change.Id);
             }
+            else if (result.Status == HttpStatusCode.BadRequest && !_state.SheetsRead
+                && result.Json is { } reason && reason.TryGetProperty("error", out var error) && error.GetString() == "older-version")
+            {
+                // Aún no se ha releído la nube, que ya tiene la ficha en el formato nuevo: al leerla se completa el cambio (F020).
+                await PullAsync();
+                if (!_state.SheetsRead)
+                {
+                    return;
+                }
+
+                continue;
+            }
             else if (result.Status is HttpStatusCode.BadRequest or HttpStatusCode.RequestEntityTooLarge)
             {
                 RaiseWarning($"No se ha podido guardar «{change.Label}» en la cuenta; sigue en este dispositivo.");

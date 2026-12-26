@@ -193,14 +193,25 @@ public class LocalDocsTests
     }
 
     [Fact]
-    public void Nothing_To_Restore_Without_Advanced_Sheet_In_The_Cloud_Or_With_One_Here__F020_FR009()
+    public void Nothing_To_Restore_When_Both_Are_The_Same_Or_Cannot_Be_Read__F020_FR009()
     {
         var cloud = PjDoc(Pj("c1", "Nube") with { Advanced = Advanced }, 4);
 
-        Assert.Null(LocalDocs.RestoreAdvanced(PjDoc(Pj("c1", "Nube"), 4), Characters(Pj("c1", "Aquí")), restoreSharing: false));
-        Assert.Null(LocalDocs.RestoreAdvanced(cloud, Characters(Pj("c1", "Aquí") with { Advanced = Advanced.With("a.b", "c") }), restoreSharing: false));
-        Assert.Null(LocalDocs.RestoreAdvanced(cloud, Characters(Pj("c2", "Otra")), restoreSharing: false));
+        Assert.Null(LocalDocs.RestoreAdvanced(PjDoc(Pj("c1", "Nube"), 4), Characters(Pj("c1", "Nube")), restoreSharing: false));
+        Assert.Null(LocalDocs.RestoreAdvanced(cloud, Characters(Pj("c1", "Nube") with { Advanced = Advanced }), restoreSharing: false));
         Assert.Null(LocalDocs.RestoreAdvanced(cloud, "basura", restoreSharing: false));
+    }
+
+    [Fact]
+    public void The_Newest_Of_Two_Different_Sheets_Is_Restored_Even_Without_Advanced_Data__F020_FR009()
+    {
+        var cloud = PjDoc(Pj("c1", "Nube"), 4);
+        var own = Advanced.With("a.b", "c");
+
+        Assert.Same(cloud, LocalDocs.RestoreAdvanced(cloud, Characters(Pj("c1", "Antes", T0.AddMinutes(-9))), restoreSharing: false));
+        Assert.Equal("Después", LocalDocs.ReadCharacter(LocalDocs.RestoreAdvanced(cloud, Characters(Pj("c1", "Después", T0.AddMinutes(9))), restoreSharing: false)!)!.Name);
+        Assert.Equal(own, LocalDocs.ReadCharacter(LocalDocs.RestoreAdvanced(cloud, Characters(Pj("c1", "Después", T0.AddMinutes(9)) with { Advanced = own }), restoreSharing: false)!)!.Advanced);
+        Assert.Same(cloud, LocalDocs.RestoreAdvanced(cloud, Characters(Pj("c2", "Otra")), restoreSharing: false));
     }
 
     [Fact]

@@ -145,7 +145,8 @@ public sealed partial class AdvancedSheetTests(BrowserFixture browser) : IClassF
 
         var pdf = System.Text.Encoding.Latin1.GetString(await page.PdfAsync(new PagePdfOptions { PreferCSSPageSize = true, Path = Environment.GetEnvironmentVariable("HACKMASTER_PDF") }));
         var sizes = MediaBox().Matches(pdf);
-        Assert.NotEmpty(sizes);
+        // Una hoja por MediaBox: las filas de más siguen en otra página.
+        Assert.True(sizes.Count > 10, $"Solo hay {sizes.Count} páginas.");
         Assert.All(sizes, size => Assert.Equal((595, 842), (
             (int)Math.Round(double.Parse(size.Groups["w"].Value, System.Globalization.CultureInfo.InvariantCulture)),
             (int)Math.Round(double.Parse(size.Groups["h"].Value, System.Globalization.CultureInfo.InvariantCulture)))));
