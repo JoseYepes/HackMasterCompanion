@@ -1,3 +1,6 @@
+| Repetir una tirada del capítulo 4 cuesta 1 PC; sin PC no se puede | MJ p. 75 |
+| Peculiaridades y defectos elegidos: hasta dos menores (2 PC cada uno) y uno mayor (4 PC); tirados: hasta nueve tiradas declaradas antes, con los PC de su tabla | MJ p. 75 |
+| Cada PC que sobra: 25 po o 25 puntos fraccionales; el que no se convierta se pierde | MJ p. 80 |
 # Investigación: Creación de PJ (F010)
 
 Leído en la imagen de cada página del MJ, no en su texto extraído, que sale con errores. Solo datos; ningún texto del libro.
@@ -90,5 +93,4 @@ Mínimo–máximo; masculino / femenino cuando cambia. El humano no tiene límit
 
 ## Falta por cotejar
 
-PC de cada raza y subraza (MJ cap. 2), mínimos y Honor de cada clase (cap. 3), ajuste al Honor por Carisma (tabla 1F),
-precio de repetir tiradas y conversión de los PC que sobran (p. 75 y 80), talentos (Apéndice H) y clases de los libros de clase.
+PC de cada raza y subraza (MJ cap. 2), mínimos y Honor de cada clase (cap. 3), ajuste al Honor por Carisma (tabla 1F), talentos (Apéndice H) y clases de los libros de clase.

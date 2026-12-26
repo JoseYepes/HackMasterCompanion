@@ -37,7 +37,7 @@ Como jugador, quiero que la aplicación tire las características y me diga qué
 1. **Given** un personaje nuevo, **When** tiro las características, **Then** salen 3d6 y un d100 fraccional para cada una de las siete, y
    puedo escribir en su lugar lo que haya sacado con dados de verdad.
 2. **Given** las características, **When** sacrifico un punto en una, **Then** gano 2 PC; **When** sacrifico dos de la misma, **Then** puedo
-   subir un punto otra. No me deja bajar de 3 (la Fuerza de un hada duende, de 1), y con la opción de subir otra el Aspecto no cambia (MJ p. 16).
+   subir un punto en otra. No me deja bajar de 3 (la Fuerza de un hada duende, de 1), y con la opción de subir otra el Aspecto no cambia (MJ p. 16).
    Los PC no se pueden sacar bajando del mínimo de la raza o la clase (MJ p. 75).
 3. **Given** unas características, **When** voy a elegir raza, **Then** veo cuáles cumplo y, de las otras, qué me falta; al elegirla se
    aplican sus ajustes y sus PC.
