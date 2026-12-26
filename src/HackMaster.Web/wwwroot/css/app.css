@@ -2047,7 +2047,7 @@ html[data-theme="dark"] .dice-board {
 /* En el móvil la tabla se desplaza dentro de su hueco en vez de partir las palabras. */
 @media screen {
   .company-paper .print-list {
-    min-width: 34rem;
+    min-width: 42rem;
   }
 }
 

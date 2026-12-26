@@ -342,12 +342,15 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
         if (me.Status == HttpStatusCode.Forbidden)
         {
+            // Las claves se calculan al empezar, antes de dejar la cuenta.
+            var forgotten = ForgetGroupAsync();
             State = AccountState.NotInvited;
             Role = AccountRole.Player;
             RoleKnown = true;
             _loadedFor = null;
             _session.SetAccount(null);
             RaiseChanged();
+            await forgotten;
         }
         else if (me.Status == HttpStatusCode.OK && me.Json is { } info)
         {
@@ -606,6 +609,9 @@ public sealed class AccountSync : IAccountSync, IDisposable
     public async Task<ChronicleList?> ListChronicleAsync() =>
         await ListGroupAsync<ChronicleWire>("api/chronicle", ChronicleKey) is var (items, fromDevice) ? new([.. items.Select(item => item.ToItem())], fromDevice) : null;
 
+    /// <summary>Sin invitación, lo del grupo ya no es para esta cuenta: tampoco las copias del dispositivo.</summary>
+    private Task ForgetGroupAsync() => Task.WhenAll(_indexed.SetLocalAsync(ChronicleKey, string.Empty), _indexed.SetLocalAsync(CompanyKey, string.Empty));
+
     /// <summary>Lo que comparte todo el grupo, del servicio o de la última copia de esta cuenta en el dispositivo.</summary>
     private async Task<(List<TWire> Items, bool FromDevice)?> ListGroupAsync<TWire>(string path, string key)
     {
@@ -618,9 +624,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
         if (result.Status == HttpStatusCode.Forbidden)
         {
-            // Sin invitación, lo del grupo ya no es para esta cuenta: tampoco las copias.
-            await _indexed.SetLocalAsync(ChronicleKey, string.Empty);
-            await _indexed.SetLocalAsync(CompanyKey, string.Empty);
+            await ForgetGroupAsync();
             await AskAccountAsync();
             return null;
         }

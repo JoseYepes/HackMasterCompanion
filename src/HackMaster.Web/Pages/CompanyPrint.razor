@@ -60,6 +60,7 @@
 
     /// <summary>La última petición; la respuesta de una anterior se descarta.</summary>
     private object? _request;
+    private string? _loadedId;
     private string? _problem;
     private string? _unavailable;
     private bool _fromDevice;
@@ -67,25 +68,27 @@
     [Parameter]
     public string Id { get; set; } = string.Empty;
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
         _sync = Services.GetService(typeof(IAccountSync)) as IAccountSync;
         if (_sync is not null)
         {
             _sync.Changed += OnChanged;
-            await LoadAsync();
         }
     }
 
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
     private async Task LoadAsync()
     {
-        if (_sync is not { State: AccountState.SignedIn } || (_request is not null && _account == _sync.AccountId))
+        if (_sync is not { State: AccountState.SignedIn } || (_request is not null && _account == _sync.AccountId && _loadedId == Id))
         {
             return;
         }
 
         var request = _request = new object();
         _account = _sync.AccountId;
+        _loadedId = Id;
         _content = null;
         _unavailable = null;
         var list = await _sync.ListCompanyAsync();

@@ -59,13 +59,13 @@ Como jugador, quiero dejar escrito quién hereda y cómo se entierra a mi person
 ## Requirements
 
 - **FR-001**: Los documentos y el tesoro DEBEN ser comunes a las cuentas invitadas; el servicio DEBE comprobar en cada petición la sesión y la invitación.
-- **FR-002**: Los apartados DEBEN salir del MJ (pp. 141-146; ver [campos.md](campos.md)). La aplicación no copia el texto del manual ni rellena nada por su cuenta.
+- **FR-002**: Los apartados DEBEN salir del MJ (pp. 142, 143 y 146; ver [campos.md](campos.md)). La aplicación no copia el texto del manual ni rellena nada por su cuenta.
 - **FR-003**: Cada documento DEBE decir quién lo cambió por última vez y cuándo, sin enseñar nunca un correo.
 - **FR-004**: Un cambio basado en una versión anterior DEBE rechazarse sin pisar la guardada. Cada documento se guarda por separado.
 - **FR-005**: El testamento DEBE ser un apartado más de la ficha avanzada, con sus mismas reglas para guardar, compartir, exportar e imprimir.
 - **FR-006**: Todo DEBE poder imprimirse en A4 desde el navegador, con diseño propio.
 - **FR-007**: El servicio DEBE limitar el tamaño de cada documento.
-- **FR-008**: «Borrar mi cuenta» DEBE quitar el nombre de quien la borra. La política de privacidad DEBE contarlo.
+- **FR-008**: «Borrar mi cuenta» DEBE quitar el nombre de quien la borra como autor del último cambio; lo escrito dentro es del grupo y se queda. La política de privacidad DEBE contarlo.
 - **FR-009**: La sección DEBE estar en el menú y en el inicio.
 
 ## Success Criteria

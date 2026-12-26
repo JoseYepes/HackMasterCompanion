@@ -180,6 +180,30 @@ public class AccountSyncTests
         Assert.Null(await sync.ListChronicleAsync());
     }
 
+    [Fact]
+    public async Task Without_Invitation_On_Opening_No_Copy_Of_The_Group_Is_Kept__F026_FR001()
+    {
+        var before = NewSync();
+        await before.InitializeAsync();
+        await before.ListCompanyAsync();
+        await before.ListChronicleAsync();
+        var keys = new[] { "hackmaster.company", "hackmaster.chronicle" }.Select(key => AccountKeys.For(key, "cuenta-a")).ToList();
+        foreach (var key in keys)
+        {
+            Assert.NotEqual(string.Empty, (await _indexed.GetDeviceAsync(key)).Value);
+        }
+
+        _api.Invited = false;
+        var sync = NewSync();
+        await sync.InitializeAsync();
+
+        Assert.Equal(AccountState.NotInvited, sync.State);
+        foreach (var key in keys)
+        {
+            Assert.Equal(string.Empty, (await _indexed.GetDeviceAsync(key)).Value);
+        }
+    }
+
     [Theory]
     [InlineData(null, "If-None-Match", "*")]
     [InlineData("\"e1\"", "If-Match", "\"e1\"")]

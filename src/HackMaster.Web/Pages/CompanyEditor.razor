@@ -57,7 +57,10 @@
     private string? _account;
     private string? _problem;
     private string? _unavailable;
-    private bool _started;
+
+    /// <summary>La petición del documento que se enseña; la respuesta de otra se descarta. Nula, si aún no se ha pedido.</summary>
+    private object? _request;
+    private string? _loadedId;
     private bool _busy;
     private bool _saved;
     private bool _disposed;
@@ -67,32 +70,51 @@
 
     private SheetSection? Section => CompanyLayout.Find(Id);
 
-    private bool IsDirty => _original is not null && !_saved && !_sheet.Equals(_original);
+    private bool IsDirty => _original is not null && !_saved && !Clean(_sheet).Equals(Clean(_original));
 
-    protected override async Task OnInitializedAsync()
+    private static AdvancedSheet Clean(AdvancedSheet sheet) => sheet.Clean() ?? AdvancedSheet.Empty;
+
+    protected override void OnInitialized()
     {
         _sync = Services.GetService(typeof(IAccountSync)) as IAccountSync;
         if (_sync is not null)
         {
             _sync.Changed += OnChanged;
-            await StartAsync();
         }
+    }
+
+    /// <summary>Con el historial se puede pasar de un documento a otro sin cambiar de página: se empieza de nuevo.</summary>
+    protected override Task OnParametersSetAsync()
+    {
+        if (_loadedId != Id)
+        {
+            _loadedId = Id;
+            _request = null;
+            _sheet = AdvancedSheet.Empty;
+            _original = null;
+            _etag = null;
+            _problem = null;
+            _unavailable = null;
+            _saved = false;
+        }
+
+        return StartAsync();
     }
 
     /// <summary>Trae el documento una vez, cuando ya se ha entrado en la cuenta; después no se toca lo escrito.</summary>
     private async Task StartAsync()
     {
-        if (_started || Section is null || _sync is not { State: AccountState.SignedIn })
+        if (_request is not null || Section is null || _sync is not { State: AccountState.SignedIn })
         {
             return;
         }
 
-        _started = true;
+        var request = _request = new object();
         _account = _sync.AccountId;
         var list = await _sync.ListCompanyAsync();
-        if (_unavailable is not null)
+        if (_request != request || _unavailable is not null)
         {
-            // Mientras llegaba se ha cambiado de cuenta.
+            // Mientras llegaba se ha cambiado de documento o de cuenta.
             return;
         }
 
@@ -120,7 +142,7 @@
             return;
         }
 
-        var document = new CompanyDocument(Id, _sheet.Clean() ?? AdvancedSheet.Empty);
+        var document = new CompanyDocument(Id, Clean(_sheet));
         _problem = document.Problem();
         if (_problem is not null)
         {
@@ -155,7 +177,7 @@
     private void OnChanged() => InvokeAsync(async () =>
     {
         await StartAsync();
-        if (_started && _sync!.State == AccountState.SignedIn && _sync.AccountId != _account)
+        if (_request is not null && _sync!.State == AccountState.SignedIn && _sync.AccountId != _account)
         {
             // Lo escrito es de la otra cuenta: ni se enseña ni se guarda con el nombre de esta.
             _original = null;

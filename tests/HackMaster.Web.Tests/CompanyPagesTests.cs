@@ -109,16 +109,59 @@ public class CompanyPagesTests : BunitContext
     [Fact]
     public void An_Answer_For_Another_Account_Is_Dropped__F026_FR001()
     {
-        var held = new TaskCompletionSource<CompanyList?>();
-        _sync.HeldCompany.Enqueue(held);
+        _sync.AccountId = "cuenta-a";
+        var (late, latePrint) = (new TaskCompletionSource<CompanyList?>(), new TaskCompletionSource<CompanyList?>());
+        _sync.HeldCompany.Enqueue(late);
+        _sync.HeldCompany.Enqueue(latePrint);
         var cut = Render<Company>();
-        _sync.State = AccountState.SignedOut;
+        var print = Print();
+        Has(Charter("De B"));
+        _sync.AccountId = "cuenta-b";
         _sync.RaiseChanged();
+        cut.WaitForAssertion(() => Assert.Contains("De B", cut.Markup, StringComparison.Ordinal));
+        print.WaitForAssertion(() => Assert.Contains("De B", print.Markup, StringComparison.Ordinal));
 
-        held.SetResult(new([Charter()], FromDevice: false));
+        late.SetResult(new([Charter()], FromDevice: false));
+        latePrint.SetResult(new([Charter()], FromDevice: false));
+        cut.Render();
+        print.Render();
 
-        cut.WaitForAssertion(() => Assert.NotNull(cut.Find("[data-testid=company-sign-in]")));
-        Assert.DoesNotContain("Lucero", cut.Markup, StringComparison.Ordinal);
+        Assert.All(new[] { cut.Markup, print.Markup }, markup =>
+        {
+            Assert.Contains("De B", markup, StringComparison.Ordinal);
+            Assert.DoesNotContain("Lucero", markup, StringComparison.Ordinal);
+        });
+    }
+
+    [Fact]
+    public void Going_To_Another_Document_Starts_Again__F026_FR004()
+    {
+        Has(Charter(), Item("contract", AdvancedSheet.Empty.With("contract.death", "Para la viuda")));
+        var (editor, print) = (Editor("contract"), Print("contract"));
+        editor.Find("[data-testid='sheet-contract.death']").Input("Otra cosa");
+
+        editor.Render(parameters => parameters.Add(page => page.Id, "charter"));
+        print.Render(parameters => parameters.Add(page => page.Id, "charter"));
+
+        Assert.Contains("Lucero", print.Find("[data-testid=company-print]").TextContent, StringComparison.Ordinal);
+        Assert.Equal("Lucero", editor.Find("[data-testid='sheet-charter.name']").GetAttribute("value"));
+        editor.Find("[data-testid=company-save]").Click();
+        Assert.Equal((Charter().Document, "etag-charter"), Assert.Single(_sync.SavedDocuments));
+    }
+
+    [Fact]
+    public void An_Answer_For_Another_Document_Is_Dropped__F026_FR004()
+    {
+        var late = new TaskCompletionSource<CompanyList?>();
+        _sync.HeldCompany.Enqueue(late);
+        Has(Charter());
+        var cut = Editor("contract");
+        cut.Render(parameters => parameters.Add(page => page.Id, "charter"));
+
+        late.SetResult(new([Item("contract", AdvancedSheet.Empty.With("charter.name", "Del contrato"))], FromDevice: false));
+        cut.Render();
+
+        Assert.Equal("Lucero", cut.Find("[data-testid='sheet-charter.name']").GetAttribute("value"));
     }
 
     [Fact]
@@ -205,6 +248,11 @@ public class CompanyPagesTests : BunitContext
         if (written)
         {
             cut.Find("[data-testid='sheet-charter.name']").Input("Lucero");
+        }
+        else
+        {
+            // Una fila en blanco no es nada que perder.
+            cut.Find("[data-testid=sheet-add-signatures]").Click();
         }
 
         Navigation.NavigateTo("dados");
