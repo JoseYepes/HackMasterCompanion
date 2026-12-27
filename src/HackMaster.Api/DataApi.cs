@@ -211,7 +211,7 @@ public sealed partial class DataApi(TokenValidator tokens, CosmosStore store, Ap
 
     public Task<ApiResult> ListInvitationsAsync(string? authorization, CancellationToken ct = default) =>
         WithAdminAsync(authorization, ct, async _ =>
-            Ok((await store.ListInvitationsAsync(ct)).Select(i => new { email = i.Email, invitedAt = i.InvitedAt, role = AccountRoles.Id(AccountRoles.Parse(i.Role)) })));
+            Ok((await store.ListInvitationsAsync(ct)).Select(i => new { email = i.Email, invitedAt = i.InvitedAt, role = AccountRoles.Id(AccountRoles.Parse(i.Role)), byPassword = i.InvitedBy == InvitedByPassword })));
 
     public Task<ApiResult> InviteAsync(string? authorization, string email, string? role = null, CancellationToken ct = default) =>
         WithAdminAsync(authorization, ct, async admin =>
@@ -228,12 +228,15 @@ public sealed partial class DataApi(TokenValidator tokens, CosmosStore store, Ap
             }
 
             await store.InviteAsync(email, admin.AccountId, role is null ? null : AccountRoles.Parse(role), ct);
+            await store.ForgetRemovedAsync(email, ct);
             return new ApiResult(204);
         });
 
     public Task<ApiResult> UninviteAsync(string? authorization, string email, CancellationToken ct = default) =>
         WithAdminAsync(authorization, ct, async _ =>
         {
+            // Antes de quitarla: así no queda un momento en el que la contraseña le deje volver (F031).
+            await store.MarkRemovedAsync(email, ct);
             await store.UninviteAsync(email, ct);
             return new ApiResult(204);
         });

@@ -222,6 +222,7 @@ public sealed class TestDevice
             ("PUT", "invitations", 2) => await api.InviteAsync(token, id, HttpUtility.ParseQueryString(url.Query)["role"]),
             ("POST", "access-request", 1) => await api.RequestAccessAsync(token),
             ("DELETE", "access-request", 1) => await api.WithdrawAccessAsync(token),
+            ("POST", "access-password", 1) => await api.EnterWithPasswordAsync(token, request.PostData),
             ("GET", "access-requests", 1) => await api.ListAccessRequestsAsync(token),
             ("PUT", "access-requests", 2) => await api.AcceptAccessAsync(token, id),
             ("DELETE", "access-requests", 2) => await api.RejectAccessAsync(token, id),

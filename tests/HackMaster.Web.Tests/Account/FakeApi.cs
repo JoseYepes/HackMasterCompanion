@@ -36,6 +36,12 @@ public sealed class FakeApi : HttpMessageHandler
 
     public JsonArray AccessRequests { get; } = [];
 
+    /// <summary>Pista de la contraseña del grupo (F031); nulo, sin contraseña o como una API anterior.</summary>
+    public string? PasswordHint { get; set; }
+
+    /// <summary>Lo que se responde a la contraseña; con 204 la cuenta queda invitada.</summary>
+    public (HttpStatusCode Status, string? Error) PasswordAnswer { get; set; } = (HttpStatusCode.NoContent, null);
+
     public bool IsAdmin { get; set; }
 
     /// <summary>Rol que dice la API; nulo, como una API anterior a los roles (F015).</summary>
@@ -122,12 +128,23 @@ public sealed class FakeApi : HttpMessageHandler
             return new HttpResponseMessage(AccessAnswer);
         }
 
+        if (path == "/api/access-password")
+        {
+            Invited |= PasswordAnswer.Status == HttpStatusCode.NoContent;
+            return PasswordAnswer.Error is null ? new HttpResponseMessage(PasswordAnswer.Status) : Json(PasswordAnswer.Status, new JsonObject { ["error"] = PasswordAnswer.Error });
+        }
+
         if (!Invited)
         {
             var refusal = new JsonObject { ["error"] = "not-invited" };
             if (AccessRequest is not null)
             {
                 refusal["request"] = AccessRequest;
+            }
+
+            if (PasswordHint is not null)
+            {
+                refusal["passwordHint"] = PasswordHint;
             }
 
             return Json(HttpStatusCode.Forbidden, refusal);

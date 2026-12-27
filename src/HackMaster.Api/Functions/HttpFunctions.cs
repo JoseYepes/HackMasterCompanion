@@ -103,6 +103,10 @@ public sealed class HttpFunctions(DataApi api, Cors cors)
             ? api.RequestAccessAsync(Auth(req), req.FunctionContext.CancellationToken)
             : api.WithdrawAccessAsync(Auth(req), req.FunctionContext.CancellationToken));
 
+    [Function("AccessPassword")]
+    public Task<HttpResponseData> AccessPassword([HttpTrigger(AuthorizationLevel.Anonymous, "post", "options", Route = "access-password")] HttpRequestData req) =>
+        HandleAsync(req, () => WithBodyAsync(req, DataApi.MaxPasswordBodyChars, body => api.EnterWithPasswordAsync(Auth(req), body, req.FunctionContext.CancellationToken)));
+
     [Function("AccessRequests")]
     public Task<HttpResponseData> AccessRequests([HttpTrigger(AuthorizationLevel.Anonymous, "get", "options", Route = "access-requests")] HttpRequestData req) =>
         HandleAsync(req, () => api.ListAccessRequestsAsync(Auth(req), req.FunctionContext.CancellationToken));

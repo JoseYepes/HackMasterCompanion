@@ -4,7 +4,7 @@
 > las specs: decisiones tomadas de palabra, hallazgos y lo que queda por decidir. Actualízala al
 > terminar cada sesión.
 
-Última actualización: 2026-12-26
+Última actualización: 2026-12-27
 
 ## Pendiente
 
@@ -17,12 +17,17 @@ aparecen. El plan, las tareas y el análisis van antes del código (en F021 se e
 
 **Funcionalidades sin empezar**: ninguna de la lista de `docs/PRODUCTO.md`.
 
-**F029 (solicitudes de acceso), sin entregar (#83)**: quien entra sin invitación pulsa «Pedir acceso» y el administrador lo acepta o lo rechaza en
+**F031 (entrada con contraseña del grupo), en la rama `032-entrada-con-contrasena`**: quien entra sin invitación escribe la contraseña una vez y queda
+invitado como jugador; pedir acceso (F029) sigue ahí. Es temporal, por decisión del usuario: se cierra borrando el secreto `ACCESS_PASSWORD` y
+volviendo a desplegar los dos servicios (`infra/README.md`). La contraseña no se escribe nunca en el repositorio. A quien se le quita la invitación no
+puede volver con ella; queda una huella de su correo en `_requests` (no la tiene quien fue quitado antes de F031). Nada nuevo en Azure, solo dos ajustes.
+
+**F029 (solicitudes de acceso), entregada (#83 y #85)**: quien entra sin invitación pulsa «Pedir acceso» y el administrador lo acepta o lo rechaza en
 «Invitaciones», sin escribir nada (decisión del usuario, en vez de una clave del grupo). Aviso en la aplicación, con un número junto a su cuenta, y en
 GitHub, con una nota sin datos en `hackmaster-sugerencias`. Partición propia (`_requests`); nada nuevo en Azure. Falta que el usuario active en
 GitHub los avisos de su propia actividad, porque la nota sale con su cuenta, y que probemos juntos si le llega el correo.
 
-**F030 (retirar los dados 3D), sin entregar**: botón «Retirar dados» y gesto de agitar. En iPhone hay que dar permiso al sensor cada vez que se
+**F030 (retirar los dados 3D), entregada (#84 y #85)**: botón «Retirar dados» y gesto de agitar. En iPhone hay que dar permiso al sensor cada vez que se
 abre la aplicación. La fuerza del gesto (`JOLT` en `dice3d.js`) solo se ha probado con movimientos simulados: falta que el usuario lo pruebe en su teléfono.
 
 **F026 (documentos de la compañía), entregada (#79 y #80)**: `/compania`, con la carta del grupo, el contrato del botín, el manual de procedimiento y
@@ -74,8 +79,8 @@ el secreto `SUGGESTIONS_TOKEN` y se vuelven a publicar las dos webs, porque la c
 el administrador, #67), F024 (Mi grimorio, #68) y F020. Tampoco ha confirmado que los avisos de duda de las fichas los vea solo el
 administrador (recomendación del agente).
 
-**Última entrega a los usuarios**: 2026-12-26 (#82), con el arreglo del aviso falso de cambio en la compañía (#81); comprobada sin sesión. Las
-anteriores: el mismo día, #80, con F026, lo guardado mientras se conecta y los dados de mejora que penetran (#78); comprobada sin
+**Última entrega a los usuarios**: 2026-12-27 (#85), con F029 y F030; comprobada sin sesión en la web de los usuarios. Las anteriores: 2026-12-26 (#82), con el arreglo del aviso falso de cambio en la compañía (#81); comprobada sin sesión;
+el mismo día, #80, con F026, lo guardado mientras se conecta y los dados de mejora que penetran (#78); comprobada sin
 sesión en la web de los usuarios; #76, con F010, F011, F012 y F025, y #71, con F015, F016, F024,
 F021 y F020, y el 2026-12-25 (#66), con F027, F019, F022, F018 y F023 («Magia» y los 111 conjuros de druida
 del MJ). La hoja `Hackconjuros.xlsx` tiene copia de antes (`Hackconjuros.copia-2026-12-25.xlsx`).

@@ -35,6 +35,10 @@ claves). Necesita:
   Para borrar una: se borra la incidencia y el archivo de `capturas/`. El archivo sigue en el historial de git; para que
   desaparezca del todo hay que reescribir el historial o crear el repositorio de nuevo. Puede haber capturas sin incidencia, de
   envíos que fallaron a medias.
+- Contraseña del grupo (F031), opcional: los secretos `ACCESS_PASSWORD` y `ACCESS_HINT`, con la pista (en una variable se vería en los
+  registros, que son públicos). La contraseña la pone el usuario en GitHub y no se escribe en el repositorio. Ninguna puede empezar por `@`, porque
+  la orden de Azure lo tomaría por un archivo, y la contraseña tiene como mucho 200 letras. Para cerrar esta entrada se borra el secreto y se vuelven a
+  desplegar los dos servicios: quien ya entró sigue invitado.
 
 El entorno de pruebas lo despliega `.github/workflows/pruebas.yml` al cambiar `develop`, con las mismas
 variables y secretos. Los 1000 RU/s gratuitos son de toda la cuenta: 600 de los usuarios y 400 de

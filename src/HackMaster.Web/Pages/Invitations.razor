@@ -74,7 +74,13 @@ else
             @foreach (var invitation in _invitations)
             {
                 <li @key="(invitation.Email, _failures)">
-                    <span class="invitation-email">@invitation.Email</span>
+                    <span class="invitation-email">
+                        @invitation.Email
+                        @if (invitation.ByPassword)
+                        {
+                            <small class="section-note" data-testid="by-password">Entró con la contraseña del grupo</small>
+                        }
+                    </span>
                     <select aria-label="Rol de @invitation.Email" data-testid="invitation-role" disabled="@_busy"
                             value="@AccountRoles.Id(invitation.AccountRole)" @onchange="args => ChangeRoleAsync(invitation.Email, args)">
                         @RoleOptions

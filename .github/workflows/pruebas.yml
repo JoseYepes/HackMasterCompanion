@@ -67,11 +67,15 @@ jobs:
           AUTH_AUDIENCE: ${{ vars.AUTH_AUDIENCE }}
           SUGGESTIONS_REPOSITORY: ${{ vars.SUGGESTIONS_REPOSITORY }}
           SUGGESTIONS_TOKEN: ${{ secrets.SUGGESTIONS_TOKEN }}
+          ACCESS_PASSWORD: ${{ secrets.ACCESS_PASSWORD }}
+          # Secreto y no variable: las variables se ven en los registros, que son públicos.
+          ACCESS_HINT: ${{ secrets.ACCESS_HINT }}
         run: |
           az deployment group create --name hackmaster-pruebas --resource-group "$RESOURCE_GROUP" \
             --template-file infra/pruebas.bicep \
             --parameters authAuthority="$AUTH_AUTHORITY" authAudience="$AUTH_AUDIENCE" adminAccountIds="$ADMIN_ACCOUNT_IDS" \
               suggestionsRepository="$SUGGESTIONS_REPOSITORY" suggestionsToken="$SUGGESTIONS_TOKEN" \
+              accessPassword="$ACCESS_PASSWORD" accessHint="$ACCESS_HINT" \
             --output none
           outputs() { az deployment group show --name hackmaster-pruebas --resource-group "$RESOURCE_GROUP" --query "properties.outputs.$1.value" --output tsv; }
           site=$(outputs siteName)

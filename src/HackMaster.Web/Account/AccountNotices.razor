@@ -17,14 +17,30 @@
                     <br /><small>Identificador de tu cuenta: <code>@_sync.AccountId</code></small>
                 }
             </p>
+            @if (CanWritePassword)
+            {
+                <form class="access-password" @onsubmit="EnterWithPasswordAsync">
+                    <label for="access-password">Contraseña del grupo</label>
+                    <input id="access-password" type="text" data-testid="access-password" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false"
+                           aria-describedby="@(_accessMessage is null ? null : "access-message")" @bind="_password" @bind:event="oninput" />
+                    <button type="submit" class="primary" data-testid="access-password-enter" disabled="@(_busy || string.IsNullOrWhiteSpace(_password))">Entrar</button>
+                    @if (_sync.PasswordHint is { Length: > 0 } hint)
+                    {
+                        <details data-testid="access-hint">
+                            <summary>¿Una pista?</summary>
+                            <p>@hint</p>
+                        </details>
+                    }
+                </form>
+            }
             <div class="suite-actions">
                 @if (_sync.Access == AccessState.None)
                 {
-                    <button type="button" class="primary" data-testid="access-request" disabled="@_busy" @onclick="() => DoAsync(_sync.RequestAccessAsync)">Pedir acceso</button>
+                    <button type="button" class="@(CanWritePassword ? "account-button" : "primary")" data-testid="access-request" disabled="@_busy" @onclick="() => DoAsync(_sync.RequestAccessAsync)">Pedir acceso</button>
                 }
                 else if (_sync.Access == AccessState.Pending)
                 {
-                    <button type="button" class="primary" data-testid="access-check" disabled="@_busy" @onclick="CheckAsync">Comprobar ahora</button>
+                    <button type="button" class="@(CanWritePassword ? "account-button" : "primary")" data-testid="access-check" disabled="@_busy" @onclick="CheckAsync">Comprobar ahora</button>
                     <button type="button" class="account-button" data-testid="access-withdraw" disabled="@_busy" @onclick="() => DoAsync(_sync.WithdrawAccessAsync)">Retirar la solicitud</button>
                 }
                 else if (_sync.Access == AccessState.Accepted)
@@ -35,7 +51,7 @@
             </div>
             @if (_accessMessage is not null)
             {
-                <p role="status" data-testid="access-message">@_accessMessage</p>
+                <p role="status" id="access-message" data-testid="access-message">@_accessMessage</p>
             }
         </div>
     }
@@ -92,13 +108,19 @@
     private bool _disposed;
     private bool _busy;
     private string? _accessMessage;
+    private string _password = "";
     private ElementReference _accessNotice;
     private (AccountState, AccessState, string?) _shown;
+
+    /// <summary>Hay contraseña del grupo y a esta cuenta le puede servir (F031).</summary>
+    private bool CanWritePassword => _sync is { PasswordHint: not null, Access: AccessState.None or AccessState.Pending };
 
     /// <summary>Qué puede hacer una cuenta sin invitación (F029).</summary>
     private string AccessText => _sync!.Access switch
     {
+        AccessState.None when CanWritePassword => "Tu cuenta aún no está invitada. Escribe la contraseña del grupo, solo esta vez, o pide acceso: quien administra la aplicación verá tu nombre y tu correo y decidirá. Mientras tanto puedes usar la aplicación sin cuenta.",
         AccessState.None => "Tu cuenta aún no está invitada. Si pides acceso, quien administra la aplicación verá tu nombre y tu correo y decidirá. Mientras tanto puedes usar la aplicación sin cuenta.",
+        AccessState.Pending when CanWritePassword => "Has pedido acceso y tu cuenta aún no está invitada: falta que te acepten. Si sabes la contraseña del grupo, puedes entrar ya. Mientras tanto puedes usar la aplicación sin cuenta.",
         AccessState.Pending => "Has pedido acceso y tu cuenta aún no está invitada: falta que te acepten. Mientras tanto puedes usar la aplicación sin cuenta.",
         AccessState.Rejected => "Tu cuenta no está invitada: no se ha aceptado tu solicitud. Si crees que es un error, habla con quien administra la aplicación.",
         AccessState.Accepted => "Han aceptado tu solicitud. Guarda lo que tengas a medias y entra.",
@@ -109,15 +131,25 @@
     {
         _busy = true;
         _accessMessage = null;
-        var before = _sync!.Access;
+        var before = (_sync!.Access, CanWritePassword);
         _accessMessage = await action();
         _busy = false;
-        if (_sync.State == AccountState.NotInvited && _sync.Access != before)
+        if (_sync.State == AccountState.NotInvited && (_sync.Access, CanWritePassword) != before)
         {
             // El botón pulsado ya no está: el foco pasa al aviso, que dice cómo ha quedado.
             StateHasChanged();
             await _accessNotice.FocusAsync();
         }
+    }
+
+    private async Task EnterWithPasswordAsync()
+    {
+        if (_busy || string.IsNullOrWhiteSpace(_password))
+        {
+            return;
+        }
+
+        await DoAsync(() => _sync!.EnterWithPasswordAsync(_password));
     }
 
     private async Task CheckAsync()
@@ -137,6 +169,7 @@
             return;
         }
 
+        _shown = (_sync.State, _sync.Access, _sync.AccountId);
         _sync.Changed += OnChanged;
         _sync.Warning += OnWarning;
     }
@@ -180,6 +213,12 @@
         var now = (_sync!.State, _sync.Access, _sync.AccountId);
         if (_shown != now)
         {
+            if ((_shown.Item1, _shown.Item3) != (now.State, now.AccountId))
+            {
+                // La contraseña escrita no se queda para otra cuenta (F031).
+                _password = "";
+            }
+
             (_shown, _accessMessage) = (now, null);
         }
 

@@ -93,12 +93,16 @@ jobs:
           ALLOWED_ORIGINS: ${{ vars.ALLOWED_ORIGINS }}
           SUGGESTIONS_REPOSITORY: ${{ vars.SUGGESTIONS_REPOSITORY }}
           SUGGESTIONS_TOKEN: ${{ secrets.SUGGESTIONS_TOKEN }}
+          ACCESS_PASSWORD: ${{ secrets.ACCESS_PASSWORD }}
+          # Secreto y no variable: las variables se ven en los registros, que son públicos.
+          ACCESS_HINT: ${{ secrets.ACCESS_HINT }}
         run: |
           site=$(az deployment group create --name hackmaster --resource-group "$RESOURCE_GROUP" \
             --template-file infra/main.bicep \
             --parameters authAuthority="$AUTH_AUTHORITY" authAudience="$AUTH_AUDIENCE" \
               allowedOrigins="$ALLOWED_ORIGINS" adminAccountIds="$ADMIN_ACCOUNT_IDS" \
               suggestionsRepository="$SUGGESTIONS_REPOSITORY" suggestionsToken="$SUGGESTIONS_TOKEN" \
+              accessPassword="$ACCESS_PASSWORD" accessHint="$ACCESS_HINT" \
             --query properties.outputs.siteName.value --output tsv)
           echo "SITE_NAME=$site" >> "$GITHUB_ENV"
 

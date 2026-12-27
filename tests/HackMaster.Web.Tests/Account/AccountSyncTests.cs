@@ -308,6 +308,42 @@ public class AccountSyncTests
         Assert.Equal((AccountState.NotInvited, expected), (sync.State, sync.Access));
     }
 
+    [Fact]
+    public async Task The_Right_Password_Enters__F031_US1_1()
+    {
+        _api.PasswordHint = "Lo dice Alí";
+        var sync = NotInvited("none");
+        await sync.InitializeAsync();
+        Assert.Equal("Lo dice Alí", sync.PasswordHint);
+
+        Assert.Null(await sync.EnterWithPasswordAsync("ábrete"));
+
+        Assert.Equal(AccountState.SignedIn, sync.State);
+        Assert.Contains(_api.Bodies, body => body?.Contains("password", StringComparison.Ordinal) == true);
+        // Va en el cuerpo: una dirección queda apuntada en muchos sitios.
+        Assert.DoesNotContain(_api.Requests, request => request.RequestUri!.Query.Length > 0 && request.RequestUri.AbsolutePath.Contains("password", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(System.Net.HttpStatusCode.Forbidden, "wrong-password", "Esa no es la contraseña", AccessState.None, true)]
+    [InlineData(System.Net.HttpStatusCode.Forbidden, "removed", "se le quitó el acceso", AccessState.None, true)]
+    [InlineData(System.Net.HttpStatusCode.Forbidden, "rejected", null, AccessState.Rejected, false)]
+    [InlineData(System.Net.HttpStatusCode.TooManyRequests, "too-many", "demasiados intentos", AccessState.None, true)]
+    [InlineData(System.Net.HttpStatusCode.NotFound, "password-closed", "Ya no se puede entrar con contraseña", AccessState.None, false)]
+    [InlineData(System.Net.HttpStatusCode.ServiceUnavailable, "unavailable", "Comprueba la conexión", AccessState.None, true)]
+    public async Task Each_Refusal_Is_Explained__F031_US1_4_EdgeCases(System.Net.HttpStatusCode status, string error, string? said, AccessState access, bool canRetry)
+    {
+        (_api.PasswordHint, _api.PasswordAnswer) = ("", (status, error));
+        var sync = NotInvited("none");
+        await sync.InitializeAsync();
+
+        var problem = await sync.EnterWithPasswordAsync("otra");
+
+        Assert.Equal(said is null, problem is null);
+        Assert.Contains(said ?? "", problem ?? "", StringComparison.Ordinal);
+        Assert.Equal((AccountState.NotInvited, access, canRetry), (sync.State, sync.Access, sync.PasswordHint is not null));
+    }
+
     [Theory]
     [InlineData(System.Net.HttpStatusCode.NoContent, AccessState.Pending, null)]
     [InlineData(System.Net.HttpStatusCode.Forbidden, AccessState.Rejected, null)]

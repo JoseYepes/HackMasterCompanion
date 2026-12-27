@@ -69,7 +69,7 @@ public enum SyncStatus
 }
 
 /// <summary>Una invitación, para la página de administración.</summary>
-public sealed record InvitationInfo(string Email, DateTimeOffset InvitedAt, string? Role = null)
+public sealed record InvitationInfo(string Email, DateTimeOffset InvitedAt, string? Role = null, bool ByPassword = false)
 {
     /// <summary>Rol de la persona invitada; sin él (invitaciones de antes de F015), jugador.</summary>
     [JsonIgnore]
@@ -119,6 +119,9 @@ public interface IAccountSync
 
     /// <summary>Sin invitación, cómo va la solicitud de acceso (F029).</summary>
     AccessState Access { get; }
+
+    /// <summary>Sin invitación, la pista de la contraseña del grupo; vacía si no tiene y nulo si no se puede entrar con contraseña (F031).</summary>
+    string? PasswordHint { get; }
 
     /// <summary>Solicitudes de acceso pendientes la última vez que se miró; solo las ve el administrador (F029).</summary>
     int PendingAccessRequests { get; }
@@ -174,6 +177,9 @@ public interface IAccountSync
 
     /// <summary>Mira si ya han aceptado la solicitud y, si es así, entra.</summary>
     Task<string?> CheckAccessAsync();
+
+    /// <summary>Entra con la contraseña del grupo (F031); devuelve qué ha fallado, o nulo.</summary>
+    Task<string?> EnterWithPasswordAsync(string password);
 
     Task<IReadOnlyList<AccessRequestInfo>?> ListAccessRequestsAsync();
 
@@ -291,6 +297,8 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
     public AccessState Access { get; private set; }
 
+    public string? PasswordHint { get; private set; }
+
     public int PendingAccessRequests { get; private set; }
 
     public bool NeedsDeviceChoice { get; private set; }
@@ -387,6 +395,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
             var forgotten = ForgetGroupAsync();
             State = AccountState.NotInvited;
             Access = ReadAccess(me.Json);
+            PasswordHint = ReadPasswordHint(me.Json);
             Role = AccountRole.Player;
             RoleKnown = true;
             _loadedFor = null;
@@ -695,6 +704,39 @@ public sealed class AccountSync : IAccountSync, IDisposable
         return result.Status == HttpStatusCode.Conflict ? await AskAccessAsync(enter: false) : AccessProblem(result.Status);
     }
 
+    public async Task<string?> EnterWithPasswordAsync(string password)
+    {
+        var asked = AccountId;
+        var result = await SendAsync(HttpMethod.Post, "api/access-password", content: new { password });
+        if (AccountId != asked || State != AccountState.NotInvited)
+        {
+            return null;
+        }
+
+        var error = result.Json is { ValueKind: JsonValueKind.Object } json && json.TryGetProperty("error", out var code) ? code.GetString() : null;
+        switch (result.Status, error)
+        {
+            case (HttpStatusCode.NoContent, _):
+                return await CheckAccessAsync();
+            case (HttpStatusCode.Forbidden, "wrong-password"):
+                return "Esa no es la contraseña. Prueba otra vez.";
+            case (HttpStatusCode.Forbidden, "rejected"):
+                PasswordHint = null;
+                SetAccess(AccessState.Rejected);
+                return null;
+            case (HttpStatusCode.Forbidden, "removed"):
+                return "A esta cuenta se le quitó el acceso, así que no puede entrar con la contraseña. Pide acceso o habla con quien administra la aplicación.";
+            case (HttpStatusCode.TooManyRequests, _):
+                return "Ha habido demasiados intentos. Prueba dentro de una hora o pide acceso.";
+            case (HttpStatusCode.NotFound, _):
+                PasswordHint = null;
+                RaiseChanged();
+                return "Ya no se puede entrar con contraseña. Pide acceso.";
+            default:
+                return AccessProblem(result.Status);
+        }
+    }
+
     public Task<string?> CheckAccessAsync() => AskAccessAsync(enter: true);
 
     /// <summary>
@@ -718,6 +760,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
         if (me.Status is HttpStatusCode.OK or HttpStatusCode.Forbidden)
         {
+            PasswordHint = me.Status == HttpStatusCode.OK ? null : ReadPasswordHint(me.Json);
             SetAccess(me.Status == HttpStatusCode.OK ? AccessState.Accepted : ReadAccess(me.Json));
             return null;
         }
@@ -741,6 +784,11 @@ public sealed class AccountSync : IAccountSync, IDisposable
                 _ => AccessState.Unknown,
             }
             : AccessState.Unknown;
+
+    private static string? ReadPasswordHint(JsonElement? json) =>
+        json is { ValueKind: JsonValueKind.Object } body && body.TryGetProperty("passwordHint", out var hint) && hint.ValueKind == JsonValueKind.String
+            ? hint.GetString()
+            : null;
 
     private static string AccessProblem(HttpStatusCode? status) => status == HttpStatusCode.Unauthorized
         ? "Tu sesión ha caducado. Ciérrala y vuelve a entrar."
