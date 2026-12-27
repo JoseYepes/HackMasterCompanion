@@ -41,6 +41,37 @@ public class IsolationAndInvitationTests(EmulatorFixture fixture)
     }
 
     [EmulatorFact]
+    public async Task A_Device_With_The_Old_Copy_Cannot_Save_After_Deleting__F006_FR011()
+    {
+        var a = await fixture.InvitedAccountAsync();
+        var api = fixture.Api();
+        var old = await GenerationAsync(api, a);
+        Assert.Equal(old, await GenerationAsync(api, a));
+        Assert.Equal(200, (await api.PutAsync(a, "character:c1", null, "*", Doc("character:c1", "De A"), old)).Status);
+        Assert.Single(Items(await api.GetDataAsync(a, null)));
+
+        Assert.Equal(204, (await api.DeleteAccountAsync(a)).Status);
+
+        var refused = await api.PutAsync(a, "character:c2", null, "*", Doc("character:c2", "Otra"), old);
+        Assert.Equal(410, refused.Status);
+        Assert.Contains("account-deleted", refused.Json, StringComparison.Ordinal);
+        var now = await GenerationAsync(api, a);
+        Assert.NotEqual(old, now);
+        Assert.Equal(410, (await api.PutAsync(a, "character:c2", null, "*", Doc("character:c2", "Otra"), old)).Status);
+        Assert.Empty(Items(await api.GetDataAsync(a, null)));
+        // Una aplicación sin actualizar no manda la cabecera; una al día, la copia nueva.
+        Assert.Equal(200, (await api.PutAsync(a, "character:c3", null, "*", Doc("character:c3", "Sin cabecera"))).Status);
+        Assert.Equal(200, (await api.PutAsync(a, "character:c4", null, "*", Doc("character:c4", "Nueva"), now)).Status);
+    }
+
+    [Fact]
+    public void The_Generations_Partition_Cannot_Be_An_Account__F006_FR011() =>
+        Assert.False(HackMaster.Domain.Sync.AccountKeys.IsValidAccountId(HackMaster.Api.Storage.CosmosStore.GenerationPartition));
+
+    private static async Task<string> GenerationAsync(DataApi api, string auth) =>
+        System.Text.Json.JsonDocument.Parse((await api.GetDataAsync(auth, null)).Json!).RootElement.GetProperty("generation").GetString()!;
+
+    [EmulatorFact]
     public async Task Same_Id_In_Another_Account_Does_Not_Touch_The_First__F006_FR008()
     {
         var a = await fixture.InvitedAccountAsync();

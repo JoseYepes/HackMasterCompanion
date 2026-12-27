@@ -52,12 +52,14 @@ public sealed partial class DataApi(TokenValidator tokens, CosmosStore store, Ap
         {
             // La hora se saca de la base de datos (el _ts más reciente) y no del reloj de la función,
             // que puede ir adelantado: así ningún cambio se queda sin traer. Repetir el último es inocuo.
+            // La copia se mira antes que los datos: si la cuenta se borra en medio, la próxima lectura lo nota.
+            var generation = await store.EnsureGenerationAsync(account.AccountId, ct);
             var items = await store.ListAsync(account.AccountId, since, ct);
             var serverTime = items.Select(i => i.Timestamp ?? 0).DefaultIfEmpty(since ?? 0).Max();
-            return Ok(new { items = items.Select(ToDto), serverTime });
+            return Ok(new { items = items.Select(ToDto), serverTime, generation });
         });
 
-    public Task<ApiResult> PutAsync(string? authorization, string id, string? ifMatch, string? ifNoneMatch, string? body, CancellationToken ct = default) =>
+    public Task<ApiResult> PutAsync(string? authorization, string id, string? ifMatch, string? ifNoneMatch, string? body, string? generation = null, CancellationToken ct = default) =>
         WithAccountAsync(authorization, ct, async (account, _) =>
         {
             DocDto? doc;
@@ -108,6 +110,13 @@ public sealed partial class DataApi(TokenValidator tokens, CosmosStore store, Ap
                 return Error(413, "too-large");
             }
 
+            // La cuenta se borró desde otro dispositivo: este no debe volver a subir lo que tenía. Una aplicación
+            // sin actualizar no manda la cabecera y sigue como antes.
+            if (generation is not null && generation != await store.GetGenerationAsync(account.AccountId, ct))
+            {
+                return Error(410, "account-deleted");
+            }
+
             // Una aplicación sin actualizar no conoce todo lo que guarda la nueva y lo borraría (F020, FR-009). Si
             // además su versión es vieja, sigue el camino normal y recibe el conflicto.
             if (!create && !doc.Deleted && doc.SchemaVersion < SyncKinds.CurrentVersion(doc.Kind)
@@ -118,6 +127,13 @@ public sealed partial class DataApi(TokenValidator tokens, CosmosStore store, Ap
             }
 
             var (outcome, saved) = await store.SaveAsync(cloud, create ? null : ifMatch, ct);
+            if (generation is not null && outcome == SaveOutcome.Saved && generation != await store.GetGenerationAsync(account.AccountId, ct))
+            {
+                // Se ha borrado mientras se guardaba.
+                await store.DeleteUserDocAsync(account.AccountId, doc.Id, ct);
+                return Error(410, "account-deleted");
+            }
+
             return outcome == SaveOutcome.Saved
                 ? Ok(ToDto(saved!))
                 : saved is null ? Error(409, "conflict") : new ApiResult(409, Serialize(ToDto(saved)));
@@ -135,6 +151,8 @@ public sealed partial class DataApi(TokenValidator tokens, CosmosStore store, Ap
     public Task<ApiResult> DeleteAccountAsync(string? authorization, CancellationToken ct = default) =>
         WithAccountAsync(authorization, ct, async (account, _) =>
         {
+            // Lo primero: desde aquí ningún dispositivo puede volver a subir lo que tenía.
+            await store.DeleteGenerationAsync(account.AccountId, ct);
             await store.DeleteChronicleOfAsync(account.AccountId, ct);
             await ForgetInCompanyAsync(account.AccountId, ct);
             await store.DeleteAllAsync(account.AccountId, ct);

@@ -83,6 +83,9 @@ public sealed class CosmosStore(Container userData, Container invitations)
 
     public const string AccessKind = "access-request";
     public const string RemovedKind = "access-removed";
+
+    /// <summary>Partición con la copia actual de cada cuenta (<see cref="HackMaster.Domain.Sync.ApiHeaders.Generation"/>).</summary>
+    public const string GenerationPartition = "_generations";
     public const string CompanyKind = "company-document";
     public const string ChronicleEntryKind = "chronicle-entry";
     public const string ChronicleFileKind = "chronicle-file";
@@ -229,6 +232,18 @@ public sealed class CosmosStore(Container userData, Container invitations)
     /// <summary>Con prefijo, para que no se pueda confundir con el identificador de una cuenta.</summary>
     internal static string RemovedId(string email) =>
         "_removed-" + Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(Auth.TokenValidator.NormalizeEmail(email))));
+
+    public async Task<string?> GetGenerationAsync(string accountId, CancellationToken ct = default) =>
+        (await GetAsync(GenerationPartition, accountId, ct))?.Payload;
+
+    /// <summary>La copia actual de la cuenta; si no tiene, se crea. Si dos la crean a la vez, vale la primera.</summary>
+    public async Task<string?> EnsureGenerationAsync(string accountId, CancellationToken ct = default) =>
+        await GetGenerationAsync(accountId, ct)
+        ?? (await SaveAsync(new CloudDoc { Id = accountId, UserId = GenerationPartition, Kind = "generation", SchemaVersion = 1, Payload = Guid.NewGuid().ToString("N") }, null, ct)).Doc?.Payload;
+
+    public Task DeleteGenerationAsync(string accountId, CancellationToken ct = default) => DeleteDocAsync(GenerationPartition, accountId, ct);
+
+    public Task DeleteUserDocAsync(string accountId, string id, CancellationToken ct = default) => DeleteDocAsync(accountId, id, ct);
 
     public Task DeleteChronicleDocAsync(string id, CancellationToken ct = default) => DeleteDocAsync(ChroniclePartition, id, ct);
 

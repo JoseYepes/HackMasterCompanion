@@ -22,7 +22,14 @@ else
         <LogOut><p role="status">Cerrando sesión…</p></LogOut>
         <CompletingLogOut><p role="status">Terminando de cerrar sesión…</p></CompletingLogOut>
         <LogOutFailed><h1>Sesión</h1><p role="alert">No se ha podido cerrar la sesión.</p></LogOutFailed>
-        <LogOutSucceeded><h1>Sesión</h1><p>Has cerrado la sesión. Ves los datos de este dispositivo.</p></LogOutSucceeded>
+        <LogOutSucceeded>
+            <h1>Sesión</h1>
+            @if (_accountDeleted)
+            {
+                <p role="status" data-testid="account-deleted">Cuenta borrada. Lo que había en la nube ya no está y la copia de este dispositivo se queda.</p>
+            }
+            <p>Has cerrado la sesión. Ves los datos de este dispositivo.</p>
+        </LogOutSucceeded>
     </RemoteAuthenticatorView>
 }
 
@@ -30,11 +37,22 @@ else
     [Parameter]
     public string? Action { get; set; }
 
+    private bool _accountDeleted;
+
     private bool IsConfigured =>
         (Services.GetService(typeof(IAccountSync)) as IAccountSync)?.State is not (null or AccountState.NotConfigured);
 
     private bool IsLogoutCallback =>
         string.Equals(Action, RemoteAuthenticationActions.LogOutCallback, StringComparison.Ordinal);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (string.Equals(Action, RemoteAuthenticationActions.LogOutSucceeded, StringComparison.Ordinal)
+            && Services.GetService(typeof(IAccountSync)) is IAccountSync sync && await sync.TakeAccountDeletedAsync())
+        {
+            _accountDeleted = true;
+        }
+    }
 
     protected override void OnParametersSet()
     {

@@ -1077,6 +1077,122 @@ public class AccountSyncTests
         Assert.Single(_characters.Characters);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Another_Device_Does_Not_Upload_A_Deleted_Account__F006_FR011(bool savesFirst)
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        await _characters.SaveAsync(Pj("c1", "Brunilda"));
+        await sync.WhenIdleAsync();
+        _api.DeleteElsewhere();
+
+        if (savesFirst)
+        {
+            // Aún no sabe que se ha borrado: guarda y sube.
+            await _characters.SaveAsync(Pj("c1", "Brunilda II"));
+            await sync.WhenIdleAsync();
+        }
+
+        await sync.SyncNowAsync();
+        await _characters.SaveAsync(Pj("c2", "Cid"));
+        await sync.WhenIdleAsync();
+        await sync.SyncNowAsync();
+
+        Assert.Empty(_api.Docs);
+        Assert.True(sync.AccountWasDeleted);
+        Assert.Equal(SyncStatus.Synced, sync.Status);
+        Assert.Equal(2, _characters.Characters.Count);
+
+        // Al abrir de nuevo sigue igual.
+        var again = NewSync();
+        await again.InitializeAsync();
+        Assert.True(again.AccountWasDeleted);
+        Assert.Empty(_api.Docs);
+    }
+
+    [Fact]
+    public async Task A_Deleted_Account_Can_Be_Used_Again_With_What_The_Device_Has__F006_FR011()
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        await _characters.SaveAsync(Pj("c1", "Brunilda"));
+        await sync.WhenIdleAsync();
+        _api.DeleteElsewhere();
+        await sync.SyncNowAsync();
+        await _characters.SaveAsync(Pj("c2", "Cid"));
+
+        await sync.RestoreAccountAsync();
+        await sync.WhenIdleAsync();
+
+        Assert.False(sync.AccountWasDeleted);
+        Assert.Equal(["character:c1", "character:c2"], _api.Docs.Keys.Order());
+        await _characters.SaveAsync(Pj("c3", "Dora"));
+        await sync.WhenIdleAsync();
+        Assert.Contains("character:c3", _api.Docs.Keys);
+    }
+
+    [Fact]
+    public async Task Deleting_Says_So_Once_And_Uploads_Nothing_When_Coming_Back__F006_FR011()
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        await _characters.SaveAsync(Pj("c1", "Brunilda"));
+        await sync.DeleteAccountAsync();
+
+        Assert.True(await sync.TakeAccountDeletedAsync());
+        Assert.False(await sync.TakeAccountDeletedAsync());
+        await sync.InitializeAsync();
+        await _characters.SaveAsync(Pj("c1", "Brunilda II"));
+        await sync.WhenIdleAsync();
+        Assert.True(sync.AccountWasDeleted);
+        Assert.Empty(_api.Docs);
+    }
+
+    [Fact]
+    public async Task An_Older_Api_Without_Generation_Works_As_Before__F006_FR011()
+    {
+        _api.Generation = null;
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        await _characters.SaveAsync(Pj("c1", "Brunilda"));
+        await sync.SyncNowAsync();
+
+        Assert.Single(_api.Docs);
+        Assert.False(sync.AccountWasDeleted);
+        Assert.All(_api.Puts, put => Assert.False(put.Headers.Contains(ApiHeaders.Generation)));
+    }
+
+    [Theory]
+    [InlineData(1, "De aquí")]
+    [InlineData(-1, "De la nube")]
+    public async Task A_Save_While_Cloud_Data_Waits_Is_Not_Covered__F006_FR007(int hours, string expected)
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        await _characters.SaveAsync(Pj("c1", "Primera"));
+        await sync.WhenIdleAsync();
+        var json = StoredData.Write(new CharactersFile(StoredData.CharactersVersion, [Pj("c1", "De la nube")]));
+        var payload = LocalDocs.Split(LocalDocs.CharactersKey, json, At)!.Single();
+        _api.Seed("character:c1", SyncKinds.Character, payload.SchemaVersion, At.AddHours(5), payload.Payload);
+
+        // Una ficha se está guardando (tiene el turno) cuando llega otra versión de la nube.
+        await _session.DataGate.WaitAsync();
+        var pull = sync.SyncNowAsync();
+        Assert.False(pull.IsCompleted);
+        _clock = At.AddHours(5 + hours);
+        await _indexed.SetAsync(LocalDocs.CharactersKey, StoredData.Write(new CharactersFile(StoredData.CharactersVersion, [Pj("c1", "De aquí")])));
+        _session.DataGate.Release();
+        await pull;
+        await sync.WhenIdleAsync();
+
+        await _characters.LoadAsync();
+        Assert.Equal(expected, Assert.Single(_characters.Characters).Name);
+        Assert.Contains(expected, _api.Docs["character:c1"]["payload"]!.GetValue<string>(), StringComparison.Ordinal);
+        Assert.Empty((await StateAsync()).Pending);
+    }
+
     [Fact]
     public async Task Admin_Manages_Invitations__F006_FR003()
     {

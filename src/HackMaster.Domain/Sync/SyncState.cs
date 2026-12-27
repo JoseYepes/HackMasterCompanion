@@ -8,6 +8,8 @@ namespace HackMaster.Domain.Sync;
 /// documento que ha visto, los cambios que aún no han llegado a la nube, la hora de la nube de la
 /// última lectura, si ya se eligió qué hacer con los datos del dispositivo (US4) y si ya se ha leído todo
 /// con una versión que conoce la marca de compartir (F015), los libros de conjuros (F024), los apartados avanzados de las fichas (F020) y sus conjuntos (F011).
+/// También con qué copia de la cuenta trabaja (<see cref="ApiHeaders.Generation"/>) y si esa cuenta se borró: entonces
+/// no se sube ni se lee nada hasta que el jugador lo pida.
 /// </summary>
 public sealed record SyncState(
     int SchemaVersion,
@@ -18,7 +20,9 @@ public sealed record SyncState(
     bool SharingRead = false,
     bool BooksRead = false,
     bool SheetsRead = false,
-    bool SheetSuitesRead = false)
+    bool SheetSuitesRead = false,
+    string? Generation = null,
+    bool AccountDeleted = false)
 {
     /// <summary>La nube ya se leyó entera con una versión que entiende todo lo que llevan las fichas.</summary>
     [JsonIgnore]
