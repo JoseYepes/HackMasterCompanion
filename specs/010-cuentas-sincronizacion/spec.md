@@ -146,6 +146,8 @@ Como jugador, quiero poder descargar todo lo que hay en mi cuenta y borrar la cu
 - **FR-010**: Primera sesión con datos en el dispositivo: se ofrece subirlos (US4); nunca se borra
   nada sin preguntar.
 - **FR-011**: Descargar todos los datos de la cuenta y borrar la cuenta con confirmación (US5).
+  Al terminar se dice que está borrada. Otro dispositivo con la sesión abierta no vuelve a subir nada: avisa y deja
+  cerrar la sesión o volver a usar la cuenta con lo que hay en él (2026-12-27).
 - **FR-012**: Sin sesión o sin servicio, la aplicación funciona igual que antes de F006.
 - **FR-013**: Solo servicios en la nube gratuitos permanentes o con cuota gratuita, con una alerta
   de presupuesto antes de crear nada (constitución VII).

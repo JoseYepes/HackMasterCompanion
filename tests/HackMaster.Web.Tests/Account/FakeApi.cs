@@ -60,6 +60,16 @@ public sealed class FakeApi : HttpMessageHandler
     /// <summary>Cabecera con el token que manda la aplicación (<see cref="HackMaster.Domain.Sync.ApiHeaders.Token"/>).</summary>
     public string? LastToken { get; private set; }
 
+    /// <summary>Copia actual de la cuenta; nulo, como una API anterior.</summary>
+    public string? Generation { get; set; } = "g1";
+
+    /// <summary>Borra la cuenta como lo haría otro dispositivo.</summary>
+    public void DeleteElsewhere()
+    {
+        Docs.Clear();
+        Generation = "g2";
+    }
+
     /// <summary>Se ejecuta mientras se responde a una lectura de datos, para simular algo que pasa a la vez.</summary>
     public Action? DuringPull { get; set; }
 
@@ -168,7 +178,7 @@ public sealed class FakeApi : HttpMessageHandler
                 var found = Docs.Values.Where(d => (long)d["ts"]! >= since).ToList();
                 // Como la API real (DataApi.GetDataAsync): el _ts más reciente, o el `since` si no hay nada.
                 var serverTime = found.Select(d => (long)d["ts"]!).DefaultIfEmpty(since).Max();
-                return Json(HttpStatusCode.OK, new JsonObject { ["items"] = new JsonArray([.. found.Select(Public)]), ["serverTime"] = serverTime });
+                return Json(HttpStatusCode.OK, new JsonObject { ["items"] = new JsonArray([.. found.Select(Public)]), ["serverTime"] = serverTime, ["generation"] = Generation });
             case ("GET", "/api/chronicle"):
                 return ChronicleAnswer != HttpStatusCode.OK ? new HttpResponseMessage(ChronicleAnswer) : Json(HttpStatusCode.OK, Chronicle.DeepClone());
             case ("GET", "/api/company"):
@@ -176,7 +186,7 @@ public sealed class FakeApi : HttpMessageHandler
             case ("GET", "/api/export"):
                 return Json(HttpStatusCode.OK, new JsonObject { ["schemaVersion"] = 1, ["items"] = new JsonArray([.. Docs.Values.Select(Public)]) });
             case ("DELETE", "/api/account"):
-                Docs.Clear();
+                DeleteElsewhere();
                 return new HttpResponseMessage(HttpStatusCode.NoContent);
             case ("GET", "/api/access-requests"):
                 return Json(HttpStatusCode.OK, AccessRequests.DeepClone());
@@ -187,6 +197,11 @@ public sealed class FakeApi : HttpMessageHandler
         if (request.Method == HttpMethod.Put && path.StartsWith("/api/data/", StringComparison.Ordinal))
         {
             var id = Uri.UnescapeDataString(path["/api/data/".Length..]);
+            if (request.Headers.TryGetValues(HackMaster.Domain.Sync.ApiHeaders.Generation, out var generation) && generation.Single() != Generation)
+            {
+                return Json(HttpStatusCode.Gone, new JsonObject { ["error"] = "account-deleted" });
+            }
+
             if (RejectsBooks && id.StartsWith("book:", StringComparison.Ordinal))
             {
                 return Json(HttpStatusCode.BadRequest, new JsonObject { ["error"] = "invalid" });

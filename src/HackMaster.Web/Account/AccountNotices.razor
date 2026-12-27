@@ -77,7 +77,20 @@
             </div>
         }
 
-        @if (_sync.Status == SyncStatus.Failed)
+        @if (_sync.AccountWasDeleted)
+        {
+            <div class="storage-warning account-notice" role="status" data-testid="account-was-deleted">
+                <p>
+                    Has borrado esta cuenta. Lo que hay en este dispositivo sigue aquí, pero no se sube a la nube. Si quieres
+                    volver a usarla, se subirán las fichas, los conjuntos, los libros y las tiradas de este dispositivo.
+                </p>
+                <div class="suite-actions">
+                    <button type="button" class="primary" data-testid="account-leave" @onclick="_sync.SignOutAsync">Cerrar sesión</button>
+                    <button type="button" class="account-button" data-testid="account-restore" @onclick="_sync.RestoreAccountAsync">Volver a usarla</button>
+                </div>
+            </div>
+        }
+        else if (_sync.Status == SyncStatus.Failed)
         {
             <p class="storage-warning" role="status" data-testid="sync-failed">
                 No se puede sincronizar con tu cuenta. Tus cambios se guardan en este dispositivo y se subirán más tarde.

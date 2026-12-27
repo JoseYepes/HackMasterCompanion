@@ -215,7 +215,7 @@ public sealed class TestDevice
         {
             ("GET", "me", 1) => await api.MeAsync(token),
             ("GET", "data", 1) => await api.GetDataAsync(token, long.TryParse(HttpUtility.ParseQueryString(url.Query)["since"], out var since) ? since : null),
-            ("PUT", "data", 2) => await api.PutAsync(token, id, await request.HeaderValueAsync("If-Match"), await request.HeaderValueAsync("If-None-Match"), request.PostData),
+            ("PUT", "data", 2) => await api.PutAsync(token, id, await request.HeaderValueAsync("If-Match"), await request.HeaderValueAsync("If-None-Match"), request.PostData, await request.HeaderValueAsync(ApiHeaders.Generation)),
             ("GET", "export", 1) => await api.ExportAsync(token),
             ("DELETE", "account", 1) => await api.DeleteAccountAsync(token),
             ("GET", "invitations", 1) => await api.ListInvitationsAsync(token),
@@ -249,7 +249,7 @@ public sealed class TestDevice
         {
             ["Access-Control-Allow-Origin"] = BrowserFixture.BaseUri.GetLeftPart(UriPartial.Authority),
             ["Access-Control-Allow-Methods"] = "GET, PUT, POST, DELETE, OPTIONS",
-            ["Access-Control-Allow-Headers"] = "*, " + ApiHeaders.Token + ", Content-Type, If-Match, If-None-Match",
+            ["Access-Control-Allow-Headers"] = "*, " + ApiHeaders.Token + ", " + ApiHeaders.Generation + ", Content-Type, If-Match, If-None-Match",
         },
         Body = json ?? "",
     });

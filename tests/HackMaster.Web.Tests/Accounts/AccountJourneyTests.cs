@@ -479,7 +479,29 @@ public sealed class AccountJourneyTests(BrowserFixture browser, EmulatorFixture 
         await device.Page.Locator("[data-testid=account-delete]").ClickAsync();
         // Al borrar la cuenta se cierra la sesión; la copia del dispositivo se queda.
         await device.SignedOutAsync();
+        await Assertions.Expect(device.Page.Locator("[data-testid=account-deleted]")).ToContainTextAsync("Cuenta borrada");
         Assert.Empty(await cloud.Store.ListAsync(ana.Oid, null));
+    }
+
+    [AccountsFact]
+    public async Task Another_Open_Device_Does_Not_Bring_A_Deleted_Account_Back__F006_FR011()
+    {
+        var ana = await InvitedAsync("Ana");
+        var phone = await DeviceAsync();
+        await SignedInAsync(phone, ana);
+        await CreateCharacterAsync(phone.Page, "Brunilda");
+        await InCloudAsync(ana, "Brunilda");
+
+        Assert.Equal(204, (await cloud.Api().DeleteAccountAsync(cloud.Tokens.Bearer(ana.Oid, ana.Email))).Status);
+        await CreateCharacterAsync(phone.Page, "Cid");
+
+        await Assertions.Expect(phone.Page.Locator("[data-testid=account-was-deleted]")).ToBeVisibleAsync();
+        await NoOverflowAsync(phone.Page);
+        Assert.Empty(await cloud.Store.ListAsync(ana.Oid, null));
+
+        await phone.Page.Locator("[data-testid=account-restore]").ClickAsync();
+        await InCloudAsync(ana, "Brunilda");
+        await InCloudAsync(ana, "Cid");
     }
 }
 
