@@ -25,6 +25,14 @@ param suggestionsRepository string = ''
 @secure()
 param suggestionsToken string = ''
 
+@description('Contraseña del grupo para entrar sin invitación; vacía, solo se entra invitado (F031). Se pasa al desplegar.')
+@secure()
+param accessPassword string = ''
+
+@description('Pista de esa contraseña, a la vista de quien inicia sesión sin invitación.')
+@secure()
+param accessHint string = ''
+
 var tags = {
   proyecto: 'hackmaster'
 }
@@ -108,7 +116,7 @@ resource siteSettings 'Microsoft.Web/staticSites/config@2024-04-01' = {
     SUGGESTIONS_REPOSITORY: suggestionsRepository
     SUGGESTIONS_TOKEN: suggestionsToken
     SUGGESTIONS_ORIGIN: 'pruebas'
-  })
+  }, empty(accessPassword) ? {} : { ACCESS_PASSWORD: accessPassword }, empty(accessPassword) || empty(accessHint) ? {} : { ACCESS_HINT: accessHint })
 }
 
 output siteName string = site.name

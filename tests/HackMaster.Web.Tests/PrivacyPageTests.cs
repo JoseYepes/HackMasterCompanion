@@ -21,7 +21,7 @@ public partial class PrivacyPageTests : BunitContext
         Assert.Equal("Política de privacidad", cut.Find("h1").TextContent.Trim());
         var date = cut.Find("[data-testid=privacy-updated] time");
         Assert.Equal(Privacy.LastUpdated.ToString("yyyy-MM-dd"), date.GetAttribute("datetime"));
-        Assert.Contains("26 de diciembre de 2026", date.TextContent, StringComparison.Ordinal);
+        Assert.Contains("27 de diciembre de 2026", date.TextContent, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -63,6 +63,11 @@ public partial class PrivacyPageTests : BunitContext
     [InlineData("se borran tu nombre, tu correo y la fecha, y queda el identificador, con la fecha del rechazo")]
     [InlineData("puedes retirarla, y se borra entera")]
     [InlineData("solo dice que alguien ha pedido acceso")]
+    // F031: qué queda al entrar con la contraseña y al quitar la invitación.
+    [InlineData("tu correo pasa a la lista de invitaciones, con la nota de que entraste así")]
+    [InlineData("queda una huella que no lo muestra")]
+    [InlineData("o que entren con la contraseña del grupo")]
+    [InlineData("o al entrar con la contraseña del grupo")]
     // F030: el sensor de movimiento.
     [InlineData("solo se usa para retirar los dados 3D al agitarlo: no se guarda ni se envía nada")]
     // F025: la crónica la ve todo el grupo.

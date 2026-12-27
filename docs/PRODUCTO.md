@@ -146,6 +146,12 @@ Como jugador nuevo, quiero pedir acceso al entrar con mi cuenta, y como administ
 Como jugador, quiero agitar el teléfono, o pulsar un botón, para quitar los dados 3D de la mesa.
 **Hecha (2026-12-26)**: botón y gesto; en iPhone, con permiso para el sensor.
 
+### Ideas del usuario del 2026-12-27
+
+#### F031 — Entrada con contraseña del grupo (cambia F006 y F029)
+Como administrador, quiero que durante un tiempo cualquiera que sepa la contraseña del grupo entre con su cuenta sin que yo le acepte, con una pista para quien no la recuerde.
+La contraseña y la pista se ponen en los ajustes de GitHub, no aquí: el repositorio es público.
+
 ## A5. Dudas abiertas
 Desde F001 la lista viva está en la pestaña "Dudas" de la hoja y se publica en `docs/dudas.md` (generado por `DataImport`); estas son las dudas de partida, ya trasladadas a la hoja.
 

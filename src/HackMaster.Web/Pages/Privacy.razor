@@ -7,7 +7,7 @@
 <article class="privacy">
     <h1>Política de privacidad</h1>
 
-    <p data-testid="privacy-updated">Última actualización: <time datetime="@LastUpdated.ToString("yyyy-MM-dd")">26 de diciembre de 2026</time>.</p>
+    <p data-testid="privacy-updated">Última actualización: <time datetime="@LastUpdated.ToString("yyyy-MM-dd")">27 de diciembre de 2026</time>.</p>
 
     <p>
         @AppInfo.Name es una aplicación gratuita para jugar a HackMaster: consultar habilidades y
@@ -40,8 +40,8 @@
             Entra.
         </li>
         <li>
-            <strong>Acceso por invitación.</strong> Solo las personas que invite o acepte el administrador
-            pueden guardar datos en la nube. Si inicias sesión sin invitación, la aplicación te
+            <strong>Acceso por invitación.</strong> Solo las personas que invite o acepte el administrador, o que entren con
+            la contraseña del grupo mientras esté abierta esa entrada, pueden guardar datos en la nube. Si inicias sesión sin invitación, la aplicación te
             avisa de que no tienes acceso y no guarda nada tuyo en la nube si no pides acceso, pero tu cuenta de acceso sí
             queda creada en Microsoft Entra (más abajo se explica cómo pedir que se borre).
         </li>
@@ -51,6 +51,12 @@
             de invitaciones y la solicitud se borra. Si no, se borran tu nombre, tu correo y la fecha, y queda el identificador, con la fecha del rechazo, para
             que no se repita; para borrarlo también, pídeselo al administrador o abre una incidencia (más abajo). Mientras esté pendiente puedes retirarla, y se borra entera. Para avisar al
             administrador se crea una nota en un repositorio privado de GitHub, que solo dice que alguien ha pedido acceso.
+        </li>
+        <li>
+            <strong>Contraseña del grupo.</strong> Si entras con ella, tu correo pasa a la lista de invitaciones, con la nota de que
+            entraste así. Lo que escribes no se guarda; los fallos se cuentan durante una hora en la memoria del servicio, con el
+            identificador de tu cuenta. Si el administrador te quita la invitación, la tuvieras como la tuvieras, tu correo se borra de la lista y queda una huella que
+            no lo muestra, para que no puedas volver con la contraseña. Para borrarla, pídeselo al administrador o abre una incidencia (más abajo).
         </li>
         <li>
             <strong>Lo que recibe la aplicación.</strong> El identificador de tu cuenta, tu nombre y tu
@@ -67,7 +73,7 @@
             Microsoft, en la región Centro de Suecia (Suecia). La parte de la aplicación que recibe y
             entrega esos datos (la API) funciona en la región Este de Estados Unidos 2: tus datos pasan por
             allí al sincronizarse, pero no se guardan allí. Tu correo no se guarda con tus datos: solo está en
-            tu solicitud de acceso, mientras esté pendiente, y en la lista de invitaciones, donde lo escribe el administrador al invitarte o llega al aceptar tu solicitud, con la fecha y tu rol
+            tu solicitud de acceso, mientras esté pendiente, y en la lista de invitaciones, donde lo escribe el administrador al invitarte o llega al aceptar tu solicitud o al entrar con la contraseña del grupo, con la fecha y tu rol
             (jugador o máster).
         </li>
         <li>
@@ -171,7 +177,7 @@
 
 @code {
     /// <summary>Fecha de la última versión del texto; cámbiala al cambiarlo (también el texto de la página).</summary>
-    public static readonly DateOnly LastUpdated = new(2026, 12, 26);
+    public static readonly DateOnly LastUpdated = new(2026, 12, 27);
 
     public const string RepositoryUrl = "https://github.com/JoseYepes/HackMasterCompanion";
 
