@@ -9,6 +9,10 @@
     <div class="account-menu" data-testid="account-menu">
         @if (_sync.State == AccountState.SignedIn)
         {
+            @if (_sync.IsAdmin && _sync.PendingAccessRequests > 0)
+            {
+                <a class="access-count" href="invitaciones" data-testid="access-count" title="@RequestsText" aria-label="@RequestsText">@_sync.PendingAccessRequests</a>
+            }
             <a class="account-name" href="cuenta" title="@StatusText" data-testid="account-name">
                 <span class="account-status @StatusClass" aria-hidden="true"></span>@_sync.Name
             </a>
@@ -51,6 +55,8 @@
             await _sync.SignInAsync();
         }
     }
+
+    private string RequestsText => _sync?.PendingAccessRequests == 1 ? "1 solicitud de acceso" : $"{_sync?.PendingAccessRequests} solicitudes de acceso";
 
     private string StatusText => _sync?.Status switch
     {

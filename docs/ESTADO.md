@@ -15,13 +15,21 @@ añade a esta lista, no solo al historial de «Dónde estamos».
 **Cómo se sigue**: abrir la sesión en la carpeta `HackMasterApp`; si se abre en la de arriba, los comandos `/speckit-…` no
 aparecen. El plan, las tareas y el análisis van antes del código (en F021 se escribieron después).
 
-**Funcionalidades sin empezar**: ninguna de la lista de `docs/PRODUCTO.md` («Ideas del usuario del 2026-12-23»).
+**Funcionalidades sin empezar**: ninguna de la lista de `docs/PRODUCTO.md`.
+
+**F029 (solicitudes de acceso), sin entregar (#83)**: quien entra sin invitación pulsa «Pedir acceso» y el administrador lo acepta o lo rechaza en
+«Invitaciones», sin escribir nada (decisión del usuario, en vez de una clave del grupo). Aviso en la aplicación, con un número junto a su cuenta, y en
+GitHub, con una nota sin datos en `hackmaster-sugerencias`. Partición propia (`_requests`); nada nuevo en Azure. Falta que el usuario active en
+GitHub los avisos de su propia actividad, porque la nota sale con su cuenta, y que probemos juntos si le llega el correo.
+
+**F030 (retirar los dados 3D), sin entregar**: botón «Retirar dados» y gesto de agitar. En iPhone hay que dar permiso al sensor cada vez que se
+abre la aplicación. La fuerza del gesto (`JOLT` en `dice3d.js`) solo se ha probado con movimientos simulados: falta que el usuario lo pruebe en su teléfono.
 
 **F026 (documentos de la compañía), entregada (#79 y #80)**: `/compania`, con la carta del grupo, el contrato del botín, el manual de procedimiento y
 el tesoro común (decisiones del usuario: los cuatro documentos básicos de los once del MJ 142-143; los cambia todo el grupo; por apartados; el tesoro, en una
 tabla). El testamento es un apartado más de la ficha avanzada y se ve como ella. Si dos cambian lo mismo a la vez, el segundo recibe un aviso y no se
 pisa nada. Partición propia (`_company`) en la base de datos que ya había; nada nuevo en Azure. No hay historial de versiones. Contrastada con su especificación (`/speckit-converge`): salió un caso, el aviso de
-que «alguien» lo ha cambiado cuando se perdió la respuesta de un guardado propio; arreglado en #81, sin entregar. Falta que el usuario la
+que «alguien» lo ha cambiado cuando se perdió la respuesta de un guardado propio; arreglado en #81 y entregado en #82. Falta que el usuario la
 pruebe con su cuenta y lea el apartado nuevo de la política de privacidad.
 
 **F025 (crónica de las aventuras), entregada (#75 y #76)**: `/cronica`, una sola para todas las cuentas
@@ -66,8 +74,9 @@ el secreto `SUGGESTIONS_TOKEN` y se vuelven a publicar las dos webs, porque la c
 el administrador, #67), F024 (Mi grimorio, #68) y F020. Tampoco ha confirmado que los avisos de duda de las fichas los vea solo el
 administrador (recomendación del agente).
 
-**Última entrega a los usuarios**: 2026-12-26 (#80), con F026, lo guardado mientras se conecta y los dados de mejora que penetran (#78); comprobada sin
-sesión en la web de los usuarios. Las anteriores: el mismo día, #76, con F010, F011, F012 y F025, y #71, con F015, F016, F024,
+**Última entrega a los usuarios**: 2026-12-26 (#82), con el arreglo del aviso falso de cambio en la compañía (#81); comprobada sin sesión. Las
+anteriores: el mismo día, #80, con F026, lo guardado mientras se conecta y los dados de mejora que penetran (#78); comprobada sin
+sesión en la web de los usuarios; #76, con F010, F011, F012 y F025, y #71, con F015, F016, F024,
 F021 y F020, y el 2026-12-25 (#66), con F027, F019, F022, F018 y F023 («Magia» y los 111 conjuros de druida
 del MJ). La hoja `Hackconjuros.xlsx` tiene copia de antes (`Hackconjuros.copia-2026-12-25.xlsx`).
 

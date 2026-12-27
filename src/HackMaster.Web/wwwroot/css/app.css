@@ -1135,6 +1135,18 @@ html[data-theme="dark"] .dice-board {
   display: block;
 }
 
+.dice-table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0 0 1rem;
+}
+
+.dice-table-actions button {
+  min-height: 2.75rem;
+}
+
 /* Aspecto de los dados (F008) */
 
 .dice-look {
@@ -1680,6 +1692,22 @@ html[data-theme="dark"] .dice-board {
   color: var(--nav-ink);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* F029: solicitudes de acceso pendientes, junto a la cuenta del administrador. */
+.access-count {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--gold);
+  border-radius: 1.375rem;
+  background: var(--gold);
+  color: var(--nav-bg);
+  font-weight: 700;
+  text-decoration: none;
 }
 
 .account-status {

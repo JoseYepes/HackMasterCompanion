@@ -40,6 +40,22 @@ public enum AccountState
     NotInvited,
 }
 
+/// <summary>Cómo va la solicitud de acceso de una cuenta sin invitación (F029).</summary>
+public enum AccessState
+{
+    /// <summary>El servicio no lo dice: es anterior a las solicitudes.</summary>
+    Unknown,
+    None,
+    Pending,
+    Rejected,
+
+    /// <summary>Aceptada con la aplicación abierta: falta entrar.</summary>
+    Accepted,
+}
+
+/// <summary>Una solicitud de acceso, para la página de administración (F029).</summary>
+public sealed record AccessRequestInfo(string Id, string? Name, string Email, DateTimeOffset RequestedAt);
+
 /// <summary>Estado de la sincronización (contracts/ui.md).</summary>
 public enum SyncStatus
 {
@@ -101,6 +117,12 @@ public interface IAccountSync
     /// <summary>El servicio tiene abierto el buzón de sugerencias (F021).</summary>
     bool CanSuggest { get; }
 
+    /// <summary>Sin invitación, cómo va la solicitud de acceso (F029).</summary>
+    AccessState Access { get; }
+
+    /// <summary>Solicitudes de acceso pendientes la última vez que se miró; solo las ve el administrador (F029).</summary>
+    int PendingAccessRequests { get; }
+
     /// <summary>Primera sesión en este dispositivo con datos sin sesión: hay que preguntar qué hacer (US4).</summary>
     bool NeedsDeviceChoice { get; }
 
@@ -144,6 +166,20 @@ public interface IAccountSync
     Task<string?> InviteAsync(string email, AccountRole role);
 
     Task<string?> UninviteAsync(string email);
+
+    /// <summary>Pide acceso para esta cuenta (F029). Como las demás, devuelve qué ha fallado, o nulo.</summary>
+    Task<string?> RequestAccessAsync();
+
+    Task<string?> WithdrawAccessAsync();
+
+    /// <summary>Mira si ya han aceptado la solicitud y, si es así, entra.</summary>
+    Task<string?> CheckAccessAsync();
+
+    Task<IReadOnlyList<AccessRequestInfo>?> ListAccessRequestsAsync();
+
+    Task<string?> AcceptAccessAsync(string id);
+
+    Task<string?> RejectAccessAsync(string id);
 
     /// <summary>Manda una sugerencia (F021); devuelve qué ha fallado, o nulo si ha llegado.</summary>
     Task<string?> SuggestAsync(Suggestion suggestion);
@@ -253,6 +289,10 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
     public bool CanSuggest { get; private set; }
 
+    public AccessState Access { get; private set; }
+
+    public int PendingAccessRequests { get; private set; }
+
     public bool NeedsDeviceChoice { get; private set; }
 
     public bool AccountHasData { get; private set; }
@@ -324,6 +364,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
         AccountHasData = _state.Known.Count > 0;
         await Enqueue(PushAsync);
         RaiseChanged();
+        await CountAccessRequestsAsync();
     }
 
     /// <summary>
@@ -345,6 +386,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
             // Las claves se calculan al empezar, antes de dejar la cuenta.
             var forgotten = ForgetGroupAsync();
             State = AccountState.NotInvited;
+            Access = ReadAccess(me.Json);
             Role = AccountRole.Player;
             RoleKnown = true;
             _loadedFor = null;
@@ -414,7 +456,22 @@ public sealed class AccountSync : IAccountSync, IDisposable
     public async Task SyncOnReturnAsync()
     {
         var now = _now();
-        if (State != AccountState.SignedIn || now - _lastReturnSync < ReturnInterval)
+        if (now - _lastReturnSync < ReturnInterval)
+        {
+            return;
+        }
+
+        if (State == AccountState.NotInvited && Access == AccessState.Pending)
+        {
+            if (await AskAccessAsync(enter: false) is null)
+            {
+                _lastReturnSync = now;
+            }
+
+            return;
+        }
+
+        if (State != AccountState.SignedIn)
         {
             return;
         }
@@ -427,6 +484,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
         if (_pullsOk != before)
         {
             _lastReturnSync = now;
+            await CountAccessRequestsAsync();
         }
     }
 
@@ -449,6 +507,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
             if (RoleKnown)
             {
                 RaiseChanged();
+                await CountAccessRequestsAsync();
             }
         }
 
@@ -585,6 +644,143 @@ public sealed class AccountSync : IAccountSync, IDisposable
     public async Task<string?> UninviteAsync(string email)
     {
         var result = await SendAsync(HttpMethod.Delete, "api/invitations/" + Uri.EscapeDataString(email));
+        return result.Status == HttpStatusCode.NoContent ? null : Unreachable;
+    }
+
+    public async Task<string?> RequestAccessAsync()
+    {
+        var asked = AccountId;
+        var result = await SendAsync(HttpMethod.Post, "api/access-request");
+        if (AccountId != asked || State != AccountState.NotInvited)
+        {
+            return null;
+        }
+
+        switch (result.Status)
+        {
+            case HttpStatusCode.NoContent:
+                SetAccess(AccessState.Pending);
+                return null;
+            case HttpStatusCode.Forbidden:
+                SetAccess(AccessState.Rejected);
+                return null;
+            case HttpStatusCode.Conflict:
+                // La han invitado mientras tanto.
+                return await CheckAccessAsync();
+            case HttpStatusCode.TooManyRequests:
+                return "Ahora mismo hay demasiadas solicitudes. Prueba otro día o habla con quien administra la aplicación.";
+            default:
+                return AccessProblem(result.Status);
+        }
+    }
+
+    public async Task<string?> WithdrawAccessAsync()
+    {
+        var asked = AccountId;
+        var result = await SendAsync(HttpMethod.Delete, "api/access-request");
+        if (AccountId != asked || State != AccountState.NotInvited)
+        {
+            return null;
+        }
+
+        if (result.Status == HttpStatusCode.NoContent)
+        {
+            // Se vuelve a preguntar: podían haberla rechazado antes.
+            SetAccess(AccessState.None);
+            await AskAccessAsync(enter: false);
+            return null;
+        }
+
+        // Si ya la habían aceptado, se dice, pero no se entra: ha pedido lo contrario.
+        return result.Status == HttpStatusCode.Conflict ? await AskAccessAsync(enter: false) : AccessProblem(result.Status);
+    }
+
+    public Task<string?> CheckAccessAsync() => AskAccessAsync(enter: true);
+
+    /// <summary>
+    /// Pregunta por la solicitud. Al volver a la aplicación no entra sola (<paramref name="enter"/>): cambiaría
+    /// de cuenta a mitad de lo que se esté escribiendo.
+    /// </summary>
+    private async Task<string?> AskAccessAsync(bool enter)
+    {
+        var asked = AccountId;
+        var me = await SendAsync(HttpMethod.Get, "api/me");
+        if (AccountId != asked || State != AccountState.NotInvited)
+        {
+            return null;
+        }
+
+        if (me.Status == HttpStatusCode.OK && enter)
+        {
+            await InitializeAsync();
+            return null;
+        }
+
+        if (me.Status is HttpStatusCode.OK or HttpStatusCode.Forbidden)
+        {
+            SetAccess(me.Status == HttpStatusCode.OK ? AccessState.Accepted : ReadAccess(me.Json));
+            return null;
+        }
+
+        return AccessProblem(me.Status);
+    }
+
+    private void SetAccess(AccessState access)
+    {
+        Access = access;
+        RaiseChanged();
+    }
+
+    private static AccessState ReadAccess(JsonElement? json) =>
+        json is { ValueKind: JsonValueKind.Object } body && body.TryGetProperty("request", out var request) && request.ValueKind == JsonValueKind.String
+            ? request.GetString() switch
+            {
+                "none" => AccessState.None,
+                "pending" => AccessState.Pending,
+                "rejected" => AccessState.Rejected,
+                _ => AccessState.Unknown,
+            }
+            : AccessState.Unknown;
+
+    private static string AccessProblem(HttpStatusCode? status) => status == HttpStatusCode.Unauthorized
+        ? "Tu sesión ha caducado. Ciérrala y vuelve a entrar."
+        : "No se ha podido hacer. Comprueba la conexión y prueba otra vez.";
+
+    public async Task<IReadOnlyList<AccessRequestInfo>?> ListAccessRequestsAsync()
+    {
+        var asked = AccountId;
+        var result = await SendAsync(HttpMethod.Get, "api/access-requests");
+        if (result.Status != HttpStatusCode.OK || result.Body is null)
+        {
+            return null;
+        }
+
+        var requests = JsonSerializer.Deserialize<List<AccessRequestInfo>>(result.Body, JsonOptions)!;
+        if (AccountId == asked && PendingAccessRequests != requests.Count)
+        {
+            PendingAccessRequests = requests.Count;
+            RaiseChanged();
+        }
+
+        return requests;
+    }
+
+    private Task CountAccessRequestsAsync() => State == AccountState.SignedIn && IsAdmin ? ListAccessRequestsAsync() : Task.CompletedTask;
+
+    public async Task<string?> AcceptAccessAsync(string id)
+    {
+        var result = await SendAsync(HttpMethod.Put, "api/access-requests/" + Uri.EscapeDataString(id));
+        return result.Status switch
+        {
+            HttpStatusCode.NoContent => null,
+            HttpStatusCode.NotFound => "Esa solicitud ya no está: la han retirado o ya se había decidido.",
+            _ => Unreachable,
+        };
+    }
+
+    public async Task<string?> RejectAccessAsync(string id)
+    {
+        var result = await SendAsync(HttpMethod.Delete, "api/access-requests/" + Uri.EscapeDataString(id));
         return result.Status == HttpStatusCode.NoContent ? null : Unreachable;
     }
 

@@ -17,9 +17,36 @@
 else
 {
     <p>
-        Solo las personas con un correo invitado pueden crear cuenta e iniciar sesión. El máster ve, además,
-        las fichas que los jugadores compartan con él.
+        Solo las personas invitadas pueden usar la aplicación con su cuenta. El máster ve, además, las fichas que
+        los jugadores compartan con él.
     </p>
+
+    @if (_requests is { Count: > 0 })
+    {
+        <section aria-labelledby="requests-title">
+            <h2 id="requests-title">Solicitudes de acceso</h2>
+            <ul class="invitation-list" data-testid="request-list">
+                @foreach (var request in _requests)
+                {
+                    <li @key="request.Id" data-testid="request">
+                        <span class="invitation-email">
+                            @if (!string.IsNullOrWhiteSpace(request.Name) && !string.Equals(request.Name, request.Email, StringComparison.OrdinalIgnoreCase))
+                            {
+                                <strong>@request.Name</strong><br />
+                            }
+                            @request.Email
+                        </span>
+                        <span class="suite-actions">
+                            <button type="button" class="primary" data-testid="request-accept" aria-label="Aceptar a @request.Email" disabled="@_busy" @onclick="() => AcceptAsync(request)">Aceptar</button>
+                            <button type="button" class="account-button" data-testid="request-reject" aria-label="Rechazar a @request.Email" disabled="@_busy" @onclick="() => RejectAsync(request)">Rechazar</button>
+                        </span>
+                    </li>
+                }
+            </ul>
+            <p class="section-note">Al aceptar entra como jugador. Si rechazas, esa cuenta no puede volver a pedirlo, pero puedes invitar su correo.</p>
+        </section>
+        <h2>Invitar por correo</h2>
+    }
 
     <form class="invite-form" @onsubmit="InviteAsync">
         <label for="invite-email">Correo</label>
@@ -67,6 +94,7 @@ else
 @code {
     private IAccountSync? _sync;
     private IReadOnlyList<InvitationInfo>? _invitations;
+    private IReadOnlyList<AccessRequestInfo>? _requests;
     private string _email = "";
     private string _role = AccountRoles.Id(AccountRole.Player);
     private string? _message;
@@ -100,6 +128,21 @@ else
             _message = "No se ha podido conectar con la cuenta. Inténtalo más tarde.";
             _invitations = [];
         }
+
+        // Sin solicitudes se sigue pudiendo invitar: un servicio anterior a ellas no las conoce.
+        _requests = await _sync.ListAccessRequestsAsync() ?? _requests;
+    }
+
+    private Task AcceptAsync(AccessRequestInfo request) => DecideAsync(_sync!.AcceptAccessAsync, request, $"Aceptado: {request.Email}. Ya puede entrar.");
+
+    private Task RejectAsync(AccessRequestInfo request) => DecideAsync(_sync!.RejectAccessAsync, request, $"Solicitud rechazada: {request.Email}.");
+
+    private async Task DecideAsync(Func<string, Task<string?>> decide, AccessRequestInfo request, string done)
+    {
+        _busy = true;
+        _message = await decide(request.Id) ?? done;
+        await LoadAsync();
+        _busy = false;
     }
 
     private async Task InviteAsync()
@@ -148,6 +191,11 @@ else
         if (_invitations is null)
         {
             await LoadAsync();
+        }
+        else if (!_busy && _sync is { State: AccountState.SignedIn, IsAdmin: true } && _sync.PendingAccessRequests != (_requests?.Count ?? 0))
+        {
+            // Ha llegado una con la página abierta.
+            _requests = await _sync.ListAccessRequestsAsync() ?? _requests;
         }
 
         StateHasChanged();

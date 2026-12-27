@@ -4,13 +4,48 @@
 @implements IAsyncDisposable
 @inject IJSRuntime JS
 
-<div class="dice-board" data-testid="dice-board" title="Toca para terminar la tirada" @ref="_element" @onclick="FinishAsync"></div>
+<div class="dice-board" data-testid="dice-board" title="Toca para terminar la tirada" tabindex="-1" @ref="_element" @onclick="FinishAsync"></div>
+@if (HasDice || _shake == "ask")
+{
+    <div class="dice-table-actions">
+        @if (HasDice)
+        {
+            <button type="button" class="dice-repeat" data-testid="dice-retire" @onclick="RetireByButtonAsync">Retirar dados</button>
+        }
+        @if (_shake == "ask")
+        {
+            <button type="button" class="dice-repeat" data-testid="dice-shake-ask" @ref="_askButton">Retirar al agitar</button>
+            <span class="section-note">Tu teléfono te pedirá permiso para usar el sensor de movimiento.</span>
+        }
+        else if (_shakeDenied)
+        {
+            <span class="section-note" role="status" data-testid="dice-shake-denied">Sin ese permiso no se puede agitar: usa «Retirar dados».</span>
+        }
+        else if (_shake == "on")
+        {
+            <span class="section-note">También puedes agitar el teléfono.</span>
+        }
+    </div>
+}
 
 @code {
     private ElementReference _element;
     private IJSObjectReference? _module;
     private bool _created;
     private bool _disposed;
+    private ElementReference _askButton;
+    private DotNetObjectReference<DiceBoardView>? _self;
+    private string? _shake;
+    private bool _askListening;
+    private bool _shakeDenied;
+
+    /// <summary>Hay dados parados en la mesa, que se pueden retirar (F030).</summary>
+    [Parameter]
+    public bool HasDice { get; set; }
+
+    /// <summary>El jugador ha pulsado «Retirar dados» o ha agitado el teléfono.</summary>
+    [Parameter]
+    public EventCallback OnRetire { get; set; }
 
     /// <summary>
     /// Carga el módulo y crea la mesa. Falso si el navegador no puede mostrar 3D o si el componente
@@ -26,7 +61,79 @@
 
         await _module.InvokeVoidAsync("create", _element);
         _created = true;
+        _ = WatchShakeAsync();
         return true;
+    }
+
+    /// <summary>Empieza a escuchar el sensor (F030). Si falla, los dados siguen igual y queda el botón.</summary>
+    private async Task WatchShakeAsync(bool answered = false)
+    {
+        string? shake;
+        try
+        {
+            _self ??= DotNetObjectReference.Create(this);
+            shake = await _module!.InvokeAsync<string?>("watchShake", _element, _self);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or ObjectDisposedException or TaskCanceledException)
+        {
+            shake = null;
+        }
+
+        if (!_disposed)
+        {
+            // Con el permiso ya dado no se vuelve a pedir, aunque el sensor tarde.
+            _shake = answered && shake == "ask" ? null : shake;
+            StateHasChanged();
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_shake == "ask" && !_askListening && _module is not null)
+        {
+            _askListening = true;
+            await _module.InvokeVoidAsync("askShakeOnClick", _askButton, _self);
+        }
+    }
+
+    /// <summary>El botón desaparece al pulsarlo: el foco pasa a la mesa.</summary>
+    private async Task RetireByButtonAsync()
+    {
+        await OnRetire.InvokeAsync();
+        await _element.FocusAsync(preventScroll: true);
+    }
+
+    /// <summary>El sensor ha tardado en mandar datos, pero funciona.</summary>
+    [JSInvokable]
+    public Task OnShakeReady() => InvokeAsync(() =>
+    {
+        (_shake, _shakeDenied) = ("on", false);
+        StateHasChanged();
+    });
+
+    [JSInvokable]
+    public Task OnShaken() => InvokeAsync(() => HasDice && !_disposed ? OnRetire.InvokeAsync() : Task.CompletedTask);
+
+    [JSInvokable]
+    public Task OnShakeAnswered(bool allowed) => InvokeAsync(async () =>
+    {
+        _shake = null;
+        _shakeDenied = !allowed;
+        StateHasChanged();
+        await _element.FocusAsync(preventScroll: true);
+        if (allowed)
+        {
+            await WatchShakeAsync(answered: true);
+        }
+    });
+
+    /// <summary>Vacía la mesa (F030).</summary>
+    public async Task RetireAsync()
+    {
+        if (_module is not null && _created)
+        {
+            await _module.InvokeVoidAsync("retire", _element);
+        }
     }
 
     /// <summary>
@@ -87,6 +194,10 @@
         catch (JSDisconnectedException)
         {
             // La página se está cerrando: no queda nada que liberar.
+        }
+        finally
+        {
+            _self?.Dispose();
         }
     }
 }

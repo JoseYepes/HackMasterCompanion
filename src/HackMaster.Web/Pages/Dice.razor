@@ -41,7 +41,7 @@
 @if (Use3D)
 {
     <DiceLookPanel Look="@Look" LookChanged="OnLookChanged" />
-    <DiceBoardView @ref="_board" />
+    <DiceBoardView @ref="_board" HasDice="_diceOnTable" OnRetire="RetireAsync" />
 }
 
 @if (_error is not null)
@@ -114,6 +114,9 @@
     private bool _dice3dUnavailable;
     private string? _dice3dWarning;
     private RollResult? _rolling;
+
+    /// <summary>Hay dados parados en la mesa (F030).</summary>
+    private bool _diceOnTable;
 
     /// <summary>Los dados 3D se usan si el jugador los ha activado y el navegador puede mostrarlos.</summary>
     private bool Use3D => _history.Dice3D && !_dice3dUnavailable;
@@ -245,6 +248,7 @@
         if (!dice3d)
         {
             _boardReady = false;
+            _diceOnTable = false;
         }
 
         await UpdateAsync(history => history with { Dice3D = dice3d });
@@ -321,6 +325,7 @@
 
         _last = null;
         _rolling = roll;
+        _diceOnTable = false;
         StateHasChanged();
         try
         {
@@ -337,7 +342,18 @@
             {
                 _rolling = null;
                 _last = roll;
+                _diceOnTable = Use3D && plan.Dice.Count > 0;
             }
+        }
+    }
+
+    /// <summary>Quita los dados de la mesa; el resultado y el historial se quedan (F030).</summary>
+    private async Task RetireAsync()
+    {
+        _diceOnTable = false;
+        if (_board is not null)
+        {
+            await _board.RetireAsync();
         }
     }
 

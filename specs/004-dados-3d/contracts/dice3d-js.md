@@ -14,6 +14,8 @@ desde `wwwroot/lib/`.
 | `simulate(plan, seed)` | `BoardPlan`, semilla | lista de caras de arriba | Sin dibujar. Para la prueba de SC-001. |
 | `dispose(element)` | — | — | Libera la escena al salir de la página. |
 
+**F030** (`specs/031-retirar-dados/plan.md`): `retire(element)`, `shakeDetector()`, `watchShake(element, page)` y `askShakeOnClick(button, page)`.
+
 **Errores**: cualquier excepción del módulo llega a .NET como `JSException`. El componente la
 captura, muestra el resultado en texto y pasa a modo sin 3D con un aviso (FR-011).
 

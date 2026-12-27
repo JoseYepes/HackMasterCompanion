@@ -287,6 +287,192 @@ public class AccountSyncTests
         Assert.Null(_session.AccountId);
     }
 
+    private AccountSync NotInvited(string? request)
+    {
+        (_api.Invited, _api.AccessRequest) = (false, request);
+        return NewSync();
+    }
+
+    [Theory]
+    [InlineData("none", AccessState.None)]
+    [InlineData("pending", AccessState.Pending)]
+    [InlineData("rejected", AccessState.Rejected)]
+    [InlineData("otra", AccessState.Unknown)]
+    [InlineData(null, AccessState.Unknown)]
+    public async Task The_Service_Says_How_The_Request_Goes__F029_US1_EdgeCases(string? request, AccessState expected)
+    {
+        var sync = NotInvited(request);
+
+        await sync.InitializeAsync();
+
+        Assert.Equal((AccountState.NotInvited, expected), (sync.State, sync.Access));
+    }
+
+    [Theory]
+    [InlineData(System.Net.HttpStatusCode.NoContent, AccessState.Pending, null)]
+    [InlineData(System.Net.HttpStatusCode.Forbidden, AccessState.Rejected, null)]
+    [InlineData(System.Net.HttpStatusCode.TooManyRequests, AccessState.None, "demasiadas solicitudes")]
+    [InlineData(System.Net.HttpStatusCode.ServiceUnavailable, AccessState.None, "No se ha podido hacer")]
+    [InlineData(System.Net.HttpStatusCode.Unauthorized, AccessState.None, "sesión ha caducado")]
+    public async Task Asking_For_Access_Says_What_Happened__F029_US1_1_FR007(System.Net.HttpStatusCode answer, AccessState expected, string? problem)
+    {
+        var sync = NotInvited("none");
+        await sync.InitializeAsync();
+        _api.AccessAnswer = answer;
+
+        var said = await sync.RequestAccessAsync();
+
+        Assert.Equal((HttpMethod.Post, "/api/access-request"), (_api.Requests[^1].Method, _api.Requests[^1].RequestUri!.AbsolutePath));
+        Assert.Equal(expected, sync.Access);
+        Assert.Equal(problem is null, said is null);
+        Assert.Contains(problem ?? "", said ?? "", StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Without_Connection_The_Request_Can_Be_Retried__F029_EdgeCases()
+    {
+        var sync = NotInvited("none");
+        await sync.InitializeAsync();
+        _api.Offline = true;
+
+        Assert.Contains("Comprueba la conexión", await sync.RequestAccessAsync(), StringComparison.Ordinal);
+        Assert.Contains("Comprueba la conexión", await sync.CheckAccessAsync(), StringComparison.Ordinal);
+
+        _api.Offline = false;
+        Assert.Null(await sync.RequestAccessAsync());
+        Assert.Equal(AccessState.Pending, sync.Access);
+    }
+
+    [Fact]
+    public async Task Withdrawing_Does_Not_Hide_A_Rejection__F029_FR005()
+    {
+        var sync = NotInvited("pending");
+        await sync.InitializeAsync();
+        _api.AccessRequest = "none";
+        Assert.Null(await sync.WithdrawAccessAsync());
+        Assert.Equal(AccessState.None, sync.Access);
+
+        _api.AccessRequest = "rejected";
+        Assert.Null(await sync.WithdrawAccessAsync());
+        Assert.Equal(AccessState.Rejected, sync.Access);
+    }
+
+    [Fact]
+    public async Task Once_Accepted_Checking_Enters__F029_US1_3()
+    {
+        var sync = NotInvited("pending");
+        await sync.InitializeAsync();
+        await sync.CheckAccessAsync();
+        Assert.Equal((AccountState.NotInvited, AccessState.Pending), (sync.State, sync.Access));
+
+        _api.Invited = true;
+        Assert.Null(await sync.CheckAccessAsync());
+
+        Assert.Equal(AccountState.SignedIn, sync.State);
+        Assert.Equal("cuenta-a", _session.AccountId);
+    }
+
+    [Fact]
+    public async Task Coming_Back_Tells_It_Was_Accepted_But_Does_Not_Switch_The_Account__F029_US1_3()
+    {
+        var sync = NotInvited("pending");
+        await sync.InitializeAsync();
+        _api.Invited = true;
+        _clock = At.AddMinutes(1);
+
+        await sync.SyncOnReturnAsync();
+
+        Assert.Equal((AccountState.NotInvited, AccessState.Accepted), (sync.State, sync.Access));
+        Assert.Null(_session.AccountId);
+        Assert.Null(await sync.CheckAccessAsync());
+        Assert.Equal(AccountState.SignedIn, sync.State);
+    }
+
+    [Fact]
+    public async Task Withdrawing_Once_Accepted_Does_Not_Enter__F029_US1_3()
+    {
+        var sync = NotInvited("pending");
+        await sync.InitializeAsync();
+        (_api.Invited, _api.AccessAnswer) = (true, System.Net.HttpStatusCode.Conflict);
+
+        Assert.Null(await sync.WithdrawAccessAsync());
+
+        Assert.Equal((AccountState.NotInvited, AccessState.Accepted), (sync.State, sync.Access));
+        Assert.Null(_session.AccountId);
+    }
+
+    [Fact]
+    public async Task Coming_Back_Without_Connection_Does_Not_Delay_The_Next_Check__F029_EdgeCases()
+    {
+        var sync = NotInvited("pending");
+        await sync.InitializeAsync();
+        (_api.Offline, _clock) = (true, At.AddMinutes(1));
+        await sync.SyncOnReturnAsync();
+        (_api.Offline, _api.Invited, _clock) = (false, true, At.AddMinutes(1).AddSeconds(1));
+
+        await sync.SyncOnReturnAsync();
+
+        Assert.Equal(AccessState.Accepted, sync.Access);
+    }
+
+    [Fact]
+    public async Task An_Answer_For_Another_Account_Is_Ignored__F029_FR001()
+    {
+        var sync = NotInvited("none");
+        await sync.InitializeAsync();
+        _api.DuringMe = () => sync.SignOutAsync();
+
+        Assert.Null(await sync.CheckAccessAsync());
+
+        Assert.Equal((AccountState.SignedOut, null), (sync.State, sync.AccountId));
+    }
+
+    [Fact]
+    public async Task The_Requests_Are_Counted_When_The_Service_Comes_Back__F029_US2_1()
+    {
+        _api.IsAdmin = true;
+        _api.AccessRequests.Add(new System.Text.Json.Nodes.JsonObject { ["id"] = "cuenta-e", ["name"] = "Eva", ["email"] = "eva@pruebas.example", ["requestedAt"] = "2026-12-26T10:00:00+00:00" });
+        _api.Down = true;
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        _api.Down = false;
+
+        await sync.SyncNowAsync();
+
+        Assert.Equal(1, sync.PendingAccessRequests);
+    }
+
+    [Fact]
+    public async Task The_Admin_Counts_And_Decides_The_Requests__F029_US2()
+    {
+        _api.IsAdmin = true;
+        _api.AccessRequests.Add(new System.Text.Json.Nodes.JsonObject { ["id"] = "cuenta-e", ["name"] = "Eva", ["email"] = "eva@pruebas.example", ["requestedAt"] = "2026-12-26T10:00:00+00:00" });
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        Assert.Equal(1, sync.PendingAccessRequests);
+
+        Assert.Equal(new AccessRequestInfo("cuenta-e", "Eva", "eva@pruebas.example", new(2026, 12, 26, 10, 0, 0, TimeSpan.Zero)), Assert.Single((await sync.ListAccessRequestsAsync())!));
+        Assert.Null(await sync.AcceptAccessAsync("cuenta-e"));
+        Assert.Equal((HttpMethod.Put, "/api/access-requests/cuenta-e"), (_api.Requests[^1].Method, _api.Requests[^1].RequestUri!.AbsolutePath));
+        Assert.Null(await sync.RejectAccessAsync("cuenta-e"));
+        Assert.Equal((HttpMethod.Delete, "/api/access-requests/cuenta-e"), (_api.Requests[^1].Method, _api.Requests[^1].RequestUri!.AbsolutePath));
+
+        _api.AccessAnswer = System.Net.HttpStatusCode.NotFound;
+        Assert.Contains("ya no está", await sync.AcceptAccessAsync("cuenta-e"), StringComparison.Ordinal);
+        _api.AccessRequests.Clear();
+        _clock = At.AddMinutes(1);
+        await sync.SyncOnReturnAsync();
+        Assert.Equal(0, sync.PendingAccessRequests);
+    }
+
+    [Fact]
+    public async Task A_Player_Does_Not_Ask_For_The_Requests__F029_FR002()
+    {
+        await NewSync().InitializeAsync();
+
+        Assert.DoesNotContain(_api.Requests, request => request.RequestUri!.AbsolutePath.StartsWith("/api/access", StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task A_Local_Change_Goes_To_The_Account__F006_FR004()
     {

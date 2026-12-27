@@ -97,6 +97,22 @@ public sealed class HttpFunctions(DataApi api, Cors cors)
                 : api.UninviteAsync(Auth(req), address, ct);
         });
 
+    [Function("AccessRequest")]
+    public Task<HttpResponseData> AccessRequest([HttpTrigger(AuthorizationLevel.Anonymous, "post", "delete", "options", Route = "access-request")] HttpRequestData req) =>
+        HandleAsync(req, () => req.Method.Equals("POST", StringComparison.OrdinalIgnoreCase)
+            ? api.RequestAccessAsync(Auth(req), req.FunctionContext.CancellationToken)
+            : api.WithdrawAccessAsync(Auth(req), req.FunctionContext.CancellationToken));
+
+    [Function("AccessRequests")]
+    public Task<HttpResponseData> AccessRequests([HttpTrigger(AuthorizationLevel.Anonymous, "get", "options", Route = "access-requests")] HttpRequestData req) =>
+        HandleAsync(req, () => api.ListAccessRequestsAsync(Auth(req), req.FunctionContext.CancellationToken));
+
+    [Function("AccessDecision")]
+    public Task<HttpResponseData> AccessDecision([HttpTrigger(AuthorizationLevel.Anonymous, "put", "delete", "options", Route = "access-requests/{id}")] HttpRequestData req, string id) =>
+        HandleAsync(req, () => req.Method.Equals("PUT", StringComparison.OrdinalIgnoreCase)
+            ? api.AcceptAccessAsync(Auth(req), id, req.FunctionContext.CancellationToken)
+            : api.RejectAccessAsync(Auth(req), id, req.FunctionContext.CancellationToken));
+
     /// <summary>Lee el cuerpo y sigue; sin token o si es demasiado grande, ni se lee.</summary>
     private static async Task<ApiResult> WithBodyAsync(HttpRequestData req, int maxLength, Func<string?, Task<ApiResult>> action)
     {
