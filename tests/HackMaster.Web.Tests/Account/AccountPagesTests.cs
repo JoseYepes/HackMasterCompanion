@@ -53,6 +53,21 @@ public class AccountPagesTests : BunitContext
     }
 
     [Fact]
+    public void A_Deleted_Account_Says_Nothing_Is_Uploaded_And_Can_Be_Used_Again__F006_FR011()
+    {
+        _sync.State = AccountState.SignedIn;
+        _sync.AccountWasDeleted = true;
+        var cut = Render<AccountNotices>();
+
+        Assert.Contains("no se sube a la nube", cut.Find("[data-testid=account-was-deleted]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("La cuenta está borrada", Render<AccountPage>().Find("[data-testid=account-summary]").TextContent, StringComparison.Ordinal);
+        cut.Find("[data-testid=account-restore]").Click();
+
+        Assert.Equal(1, _sync.Restores);
+        Assert.Empty(cut.FindAll("[data-testid=account-was-deleted]"));
+    }
+
+    [Fact]
     public void Without_Configuration_Returning_From_Sign_Out_Stays_Put__F006_FR012()
     {
         _sync.State = AccountState.NotConfigured;
@@ -415,6 +430,22 @@ public sealed class FakeAccountSync : IAccountSync
         Downloads++;
         return Task.FromResult<string?>(null);
     }
+
+    public bool AccountWasDeleted { get; set; }
+
+    public bool JustDeleted { get; set; }
+
+    public int Restores { get; private set; }
+
+    public Task RestoreAccountAsync()
+    {
+        Restores++;
+        AccountWasDeleted = false;
+        RaiseChanged();
+        return Task.CompletedTask;
+    }
+
+    public Task<bool> TakeAccountDeletedAsync() => Task.FromResult(JustDeleted);
 
     public Task<string?> DeleteAccountAsync()
     {

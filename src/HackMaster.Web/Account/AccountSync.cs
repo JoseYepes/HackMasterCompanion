@@ -129,6 +129,9 @@ public interface IAccountSync
     /// <summary>Primera sesión en este dispositivo con datos sin sesión: hay que preguntar qué hacer (US4).</summary>
     bool NeedsDeviceChoice { get; }
 
+    /// <summary>La cuenta se borró, aquí o desde otro dispositivo: no se sube nada hasta que el jugador lo pida.</summary>
+    bool AccountWasDeleted { get; }
+
     /// <summary>La cuenta ya tenía datos al iniciar sesión.</summary>
     bool AccountHasData { get; }
 
@@ -159,6 +162,12 @@ public interface IAccountSync
     Task<string?> DownloadAccountDataAsync();
 
     Task<string?> DeleteAccountAsync();
+
+    /// <summary>Tras borrar la cuenta, vuelve a usarla y sube lo que hay de ella en este dispositivo.</summary>
+    Task RestoreAccountAsync();
+
+    /// <summary>Si se acaba de cerrar la sesión por borrar la cuenta; solo lo dice una vez.</summary>
+    Task<bool> TakeAccountDeletedAsync();
 
     Task<IReadOnlyList<InvitationInfo>?> ListInvitationsAsync();
 
@@ -221,6 +230,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
     private const string SyncKey = "hackmaster.sync";
     private const string ChronicleKey = "hackmaster.chronicle";
     private const string CompanyKey = "hackmaster.company";
+    private const string DeletedKey = "hackmaster.account-deleted";
     private const string Unreachable = "No se ha podido conectar con la cuenta. Inténtalo más tarde.";
 
     /// <summary>Al volver a la aplicación, como mucho una petición cada 10 s (FR-006).</summary>
@@ -304,6 +314,8 @@ public sealed class AccountSync : IAccountSync, IDisposable
     public bool NeedsDeviceChoice { get; private set; }
 
     public bool AccountHasData { get; private set; }
+
+    public bool AccountWasDeleted => State == AccountState.SignedIn && _state.AccountDeleted;
 
     public event Action? Changed;
 
@@ -446,7 +458,9 @@ public sealed class AccountSync : IAccountSync, IDisposable
         return Task.CompletedTask;
     }
 
-    public async Task SignOutAsync()
+    public Task SignOutAsync() => SignOutAsync(deleted: false);
+
+    private async Task SignOutAsync(bool deleted)
     {
         await WhenIdleAsync();
         _loadedFor = null;
@@ -458,6 +472,10 @@ public sealed class AccountSync : IAccountSync, IDisposable
         RoleKnown = true;
         NeedsDeviceChoice = false;
         _snapshot.Clear();
+        // Al salir se va a la página de Entra y se vuelve: el mensaje espera en el dispositivo. Se escribe siempre, para
+        // que no salga el de un borrado anterior del que no se volvió.
+        await _browser.SetLocalAsync(DeletedKey, deleted ? "1" : "");
+
         RaiseChanged();
         _auth.SignOut();
     }
@@ -615,11 +633,64 @@ public sealed class AccountSync : IAccountSync, IDisposable
         // La nube ya no tiene nada: se olvidan sus versiones. La copia del dispositivo se queda.
         await Enqueue(async () =>
         {
-            _state = SyncState.Empty with { DeviceChoiceMade = true };
+            _state = Forgotten;
             await SaveStateAsync();
         });
-        await SignOutAsync();
+        await SignOutAsync(deleted: true);
         return null;
+    }
+
+    public async Task<bool> TakeAccountDeletedAsync()
+    {
+        if (await _browser.GetDeviceAsync(DeletedKey) is not "1")
+        {
+            return false;
+        }
+
+        await _browser.SetLocalAsync(DeletedKey, "");
+        return true;
+    }
+
+    /// <summary>Estado de un dispositivo cuya cuenta se ha borrado: no recuerda nada de la nube y no sube nada.</summary>
+    private static SyncState Forgotten => SyncState.Empty with { DeviceChoiceMade = true, AccountDeleted = true };
+
+    /// <summary>La cuenta se borró desde otro dispositivo. La copia de este se queda.</summary>
+    private async Task ForgetAccountAsync()
+    {
+        _state = Forgotten;
+        await SaveStateAsync();
+        SetStatus(SyncStatus.Synced);
+        RaiseChanged();
+    }
+
+    public async Task RestoreAccountAsync()
+    {
+        await Enqueue(async () =>
+        {
+            if (!_state.AccountDeleted)
+            {
+                return;
+            }
+
+            _state = SyncState.Empty with { DeviceChoiceMade = true };
+            // Las tiradas no llevan fecha: si otro dispositivo ya ha vuelto a usar la cuenta, valen las suyas.
+            AddAllPending(rollsAt: DateTimeOffset.UnixEpoch);
+            await SaveStateAsync();
+            RaiseChanged();
+        });
+        await SyncNowAsync();
+    }
+
+    /// <summary>Todo lo del dispositivo pasa a pendiente; al leer la nube, cada elemento se resuelve como un conflicto.</summary>
+    private void AddAllPending(DateTimeOffset? rollsAt = null)
+    {
+        foreach (var key in LocalDocs.ListKeys.Append(LocalDocs.RollsKey))
+        {
+            foreach (var doc in LocalDocs.Split(key, _snapshot.GetValueOrDefault(key), rollsAt ?? _now()) ?? [])
+            {
+                _state = _state.WithPending(LocalDocs.UnawareOfNewer(doc, advancedRead: false));
+            }
+        }
     }
 
     public async Task<IReadOnlyList<InvitationInfo>?> ListInvitationsAsync()
@@ -1103,20 +1174,20 @@ public sealed class AccountSync : IAccountSync, IDisposable
             // al leer la nube, cada elemento se resuelve como un conflicto (gana el más reciente) en
             // vez de sustituir sin más lo que se cambió aquí.
             await _browser.SetLocalAsync(SyncKey + ".roto", raw!);
-            foreach (var key in LocalDocs.ListKeys.Append(LocalDocs.RollsKey))
-            {
-                foreach (var doc in LocalDocs.Split(key, _snapshot[key], _now()) ?? [])
-                {
-                    _state = _state.WithPending(LocalDocs.UnawareOfNewer(doc, advancedRead: false));
-                }
-            }
-
+            AddAllPending();
             RaiseWarning("No se ha podido leer el estado de la sincronización; se ha guardado una copia y no se ha borrado nada.");
         }
     }
 
     private async Task PullAsync()
     {
+        if (_state.AccountDeleted)
+        {
+            // No hay nada que subir ni que leer, aunque se haya abierto sin conexión.
+            SetStatus(SyncStatus.Synced);
+            return;
+        }
+
         // Una versión anterior a F015 pudo guardar aquí fichas compartidas sin su marca, y una anterior a F024
         // se saltó los libros de conjuros, y una anterior a F020 o a F011 las fichas con apartados avanzados o conjuntos: se lee todo una vez.
         var upToDate = _state is { SharingRead: true, BooksRead: true, SheetsUpToDate: true };
@@ -1129,6 +1200,14 @@ public sealed class AccountSync : IAccountSync, IDisposable
         }
 
         _pullsOk++;
+        // Una API anterior no lo dice.
+        var generation = body.TryGetProperty("generation", out var copy) ? copy.GetString() : null;
+        if (generation is not null && _state.Generation is { } mine && mine != generation)
+        {
+            await ForgetAccountAsync();
+            return;
+        }
+
         var incoming = body.GetProperty("items").Deserialize<List<DocWire>>(JsonOptions)!.Select(d => d.ToDoc()).ToList();
         var recovered = new List<SyncDoc>();
         if (!upToDate)
@@ -1139,14 +1218,15 @@ public sealed class AccountSync : IAccountSync, IDisposable
                 .OfType<SyncDoc>()];
         }
 
+        var seen = _state.Known;
         var merge = SyncMerge.ApplyIncoming(incoming, _state);
-        _state = merge.State with { LastSync = DateTimeOffset.FromUnixTimeSeconds(body.GetProperty("serverTime").GetInt64()), SharingRead = true, BooksRead = true, SheetsRead = true, SheetSuitesRead = true };
+        _state = merge.State with { LastSync = DateTimeOffset.FromUnixTimeSeconds(body.GetProperty("serverTime").GetInt64()), SharingRead = true, BooksRead = true, SheetsRead = true, SheetSuitesRead = true, Generation = generation ?? _state.Generation };
         foreach (var doc in recovered)
         {
             _state = _state.WithPending(doc);
         }
 
-        await ApplyLocalAsync(merge.Apply);
+        await ApplyLocalAsync(merge.Apply, seen);
         await SaveStateAsync();
         foreach (var warning in merge.Warnings)
         {
@@ -1189,7 +1269,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
     private async Task PushAsync()
     {
-        if (State != AccountState.SignedIn)
+        if (State != AccountState.SignedIn || _state.AccountDeleted)
         {
             return;
         }
@@ -1215,6 +1295,11 @@ public sealed class AccountSync : IAccountSync, IDisposable
             if (result.Status == HttpStatusCode.OK && result.Json is { } saved)
             {
                 _state = _state.Sent(saved.Deserialize<DocWire>(JsonOptions)!.ToDoc());
+            }
+            else if (result.Status == HttpStatusCode.Gone)
+            {
+                await ForgetAccountAsync();
+                return;
             }
             else if (result.Status == HttpStatusCode.Conflict)
             {
@@ -1269,17 +1354,22 @@ public sealed class AccountSync : IAccountSync, IDisposable
         // Si entretanto se ha vuelto a guardar aquí, manda lo último.
         var conflict = SyncMerge.Resolve(_state.Pending.FirstOrDefault(p => p.Id == change.Id) ?? change, remote);
         RaiseWarning(conflict.Warning);
+        var seen = _state.Known;
         _state = _state.WithKnown(remote.Id, remote.ETag!);
         _state = conflict.Upload ? _state.Replacing(conflict.Winner) : _state.WithoutPending(change.Id);
         if (conflict.Apply)
         {
-            await ApplyLocalAsync([conflict.Winner]);
+            await ApplyLocalAsync([conflict.Winner], seen);
         }
     }
 
     /// <summary>Guarda en el dispositivo lo que llega de la nube, sin volver a subirlo.</summary>
-    private async Task ApplyLocalAsync(IReadOnlyList<SyncDoc> docs)
+    /// <param name="docs">Lo que hay que guardar.</param>
+    /// <param name="seen">Versiones de la nube que ya tenía el dispositivo antes de recibirlo.</param>
+    private async Task ApplyLocalAsync(IReadOnlyList<SyncDoc> docs, IReadOnlyDictionary<string, string> seen)
     {
+        // Lo que ya estaba pendiente al decidir qué se guarda; lo que se añada después es más nuevo.
+        var decided = _state.Pending;
         foreach (var group in docs.GroupBy(d => LocalDocs.KeyForKind(d.Kind)))
         {
             if (group.Key is not { } key)
@@ -1295,7 +1385,7 @@ public sealed class AccountSync : IAccountSync, IDisposable
 
             try
             {
-                await ApplyKeyAsync(key, group);
+                await ApplyKeyAsync(key, [.. group], decided, seen);
             }
             finally
             {
@@ -1312,9 +1402,17 @@ public sealed class AccountSync : IAccountSync, IDisposable
         }
     }
 
-    private async Task ApplyKeyAsync(string key, IEnumerable<SyncDoc> docs)
+    /// <remarks>
+    /// Mientras se esperaba el turno se ha podido guardar el mismo elemento en este dispositivo: se resuelve como
+    /// cualquier conflicto, en vez de taparlo con lo que venía de la nube. El historial de tiradas y el modo no
+    /// tienen turno, así que se repite si se han guardado mientras se escribía.
+    /// </remarks>
+    private async Task ApplyKeyAsync(string key, IReadOnlyList<SyncDoc> docs, IReadOnlyList<SyncDoc> decided, IReadOnlyDictionary<string, string> seen)
     {
+        docs = SettleNewer(docs, decided, seen);
+        while (docs.Count > 0)
         {
+            decided = _state.Pending;
             var current = await ReadLocalAsync(key);
             var updated = LocalDocs.Apply(key, current, docs);
             if (updated is null || updated == current)
@@ -1344,7 +1442,36 @@ public sealed class AccountSync : IAccountSync, IDisposable
             }
 
             _snapshot[key] = updated;
+            // Lo guardado aquí mientras tanto vuelve a su sitio.
+            var written = docs.Select(doc => doc.Id).ToHashSet(StringComparer.Ordinal);
+            docs = [.. _state.Pending.Where(p => written.Contains(p.Id) && !decided.Contains(p))];
         }
+    }
+
+    /// <summary>De lo que venía de la nube, lo que se queda después de compararlo con lo guardado aquí entretanto.</summary>
+    private List<SyncDoc> SettleNewer(IReadOnlyList<SyncDoc> docs, IReadOnlyList<SyncDoc> decided, IReadOnlyDictionary<string, string> seen)
+    {
+        var apply = new List<SyncDoc>();
+        foreach (var doc in docs)
+        {
+            if (_state.Pending.FirstOrDefault(p => p.Id == doc.Id) is not { } mine || decided.Contains(mine))
+            {
+                apply.Add(doc);
+                continue;
+            }
+
+            // El cambio se hizo sobre lo que tenía el dispositivo, no sobre lo que estaba llegando.
+            var merge = SyncMerge.ApplyIncoming([doc], _state.Replacing(mine with { ETag = seen.GetValueOrDefault(doc.Id) }));
+            _state = merge.State;
+            foreach (var warning in merge.Warnings)
+            {
+                RaiseWarning(warning);
+            }
+
+            apply.AddRange(merge.Apply);
+        }
+
+        return apply;
     }
 
     private Task WriteSyncedAsync(string key, string json) =>
@@ -1446,6 +1573,11 @@ public sealed class AccountSync : IAccountSync, IDisposable
             if (content is not null)
             {
                 request.Content = new StringContent(JsonSerializer.Serialize(content, JsonOptions), Encoding.UTF8, "application/json");
+            }
+
+            if (body is not null && _state.Generation is { } generation)
+            {
+                request.Headers.TryAddWithoutValidation(ApiHeaders.Generation, generation);
             }
 
             if (body is not null || versioned)

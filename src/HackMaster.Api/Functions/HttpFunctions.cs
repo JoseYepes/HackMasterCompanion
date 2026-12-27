@@ -1,6 +1,7 @@
 using System.Net;
 using HackMaster.Api.Auth;
 using HackMaster.Domain;
+using HackMaster.Domain.Sync;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
 
@@ -30,7 +31,7 @@ public sealed class HttpFunctions(DataApi api, Cors cors)
         HandleAsync(req, async () =>
         {
             var body = await req.ReadAsStringAsync();
-            return await api.PutAsync(Auth(req), Uri.UnescapeDataString(id), Header(req, "If-Match"), Header(req, "If-None-Match"), body, req.FunctionContext.CancellationToken);
+            return await api.PutAsync(Auth(req), Uri.UnescapeDataString(id), Header(req, "If-Match"), Header(req, "If-None-Match"), body, Header(req, ApiHeaders.Generation), req.FunctionContext.CancellationToken);
         });
 
     [Function("Export")]

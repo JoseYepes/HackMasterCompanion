@@ -54,6 +54,7 @@ else
 
     private string StatusText => _sync?.Status switch
     {
+        _ when _sync is { AccountWasDeleted: true } => "La cuenta está borrada: no se sube nada a la nube.",
         SyncStatus.Pending => "Hay cambios pendientes de subir.",
         SyncStatus.Failed => "Ahora no se puede sincronizar; tus cambios se guardan en este dispositivo.",
         _ => "Todo está sincronizado.",

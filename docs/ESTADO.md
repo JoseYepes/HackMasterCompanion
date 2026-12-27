@@ -17,7 +17,12 @@ aparecen. El plan, las tareas y el análisis van antes del código (en F021 se e
 
 **Funcionalidades sin empezar**: ninguna de la lista de `docs/PRODUCTO.md`.
 
-**F031 (entrada con contraseña del grupo), en la rama `032-entrada-con-contrasena`**: quien entra sin invitación escribe la contraseña una vez y queda
+**Borrar la cuenta y guardar mientras llegan datos, arreglado en la rama `fix/borrar-cuenta-y-guardado`** (pedido por el usuario el 2026-12-27): cada
+cuenta tiene un número al azar que cambia al borrarla (partición `_generations`; nada nuevo en Azure). Un dispositivo con el número viejo no puede subir
+nada, avisa y deja cerrar la sesión o volver a usar la cuenta. Una aplicación sin actualizar no manda el número y sigue como antes. «Cuenta borrada» se ve al
+volver de cerrar la sesión. Lo que se guarda mientras llega otra versión de la nube se resuelve como un conflicto, no se tapa.
+
+**F031 (entrada con contraseña del grupo), entregada (#86 y #87) y probada por el usuario en la web de pruebas**: quien entra sin invitación escribe la contraseña una vez y queda
 invitado como jugador; pedir acceso (F029) sigue ahí. Es temporal, por decisión del usuario: se cierra borrando el secreto `ACCESS_PASSWORD` y
 volviendo a desplegar los dos servicios (`infra/README.md`). La contraseña no se escribe nunca en el repositorio. A quien se le quita la invitación no
 puede volver con ella; queda una huella de su correo en `_requests` (no la tiene quien fue quitado antes de F031). Nada nuevo en Azure, solo dos ajustes.
@@ -103,14 +108,7 @@ del MJ). La hoja `Hackconjuros.xlsx` tiene copia de antes (`Hackconjuros.copia-2
 - F000, T021: no se comprobó en GitHub que una prueba rota deja el CI en rojo (se vio en local).
 
 **Mejoras menores de código o de Azure:**
-- «Borrar mi cuenta» no deja marcas de borrado: otro dispositivo con la sesión abierta puede volver
-  a crear los datos, y el reintento de 30 s puede subir pendientes antes de cerrar la sesión
-  (hallazgo de F014; la política de privacidad lo avisa).
-- Al borrar la cuenta se cierra la sesión y se ve «Has cerrado la sesión»: el mensaje «Cuenta borrada» no
-  llega a verse (hallazgo de F017).
 - En un equipo muy lento una tirada 3D puede pasar algo de los 4 s de F003 (hallazgo de F017, research R7).
-- Posible, sin reproducir: si se guarda una ficha justo mientras llegan datos de la cuenta (`ApplyLocalAsync`), lo guardado
-  podría quedar tapado (visto al leer el código en F024).
 - El historial de los dados no se refresca solo al llegar datos de la cuenta.
 - Un fallo sin explicar, visto una vez en el navegador del usuario a la vuelta del inicio de sesión
   («Se ha producido un error inesperado»); no se ha repetido.

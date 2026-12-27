@@ -83,6 +83,11 @@ public sealed class CosmosStore(Container userData, Container invitations)
 
     public const string AccessKind = "access-request";
     public const string RemovedKind = "access-removed";
+
+    /// <summary>Partición con la copia actual de cada cuenta (<see cref="HackMaster.Domain.Sync.ApiHeaders.Generation"/>).</summary>
+    public const string GenerationPartition = "_generations";
+
+    private const string DeletingKind = "deleting";
     public const string CompanyKind = "company-document";
     public const string ChronicleEntryKind = "chronicle-entry";
     public const string ChronicleFileKind = "chronicle-file";
@@ -229,6 +234,39 @@ public sealed class CosmosStore(Container userData, Container invitations)
     /// <summary>Con prefijo, para que no se pueda confundir con el identificador de una cuenta.</summary>
     internal static string RemovedId(string email) =>
         "_removed-" + Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(Auth.TokenValidator.NormalizeEmail(email))));
+
+    public async Task<string?> GetGenerationAsync(string accountId, CancellationToken ct = default) =>
+        (await GetAsync(GenerationPartition, accountId, ct))?.Payload;
+
+    /// <summary>La copia actual de la cuenta; si no tiene, se crea. Si dos la crean a la vez, vale la primera.</summary>
+    public async Task<string?> EnsureGenerationAsync(string accountId, CancellationToken ct = default) =>
+        await GetGenerationAsync(accountId, ct)
+        ?? (await SaveAsync(new CloudDoc { Id = accountId, UserId = GenerationPartition, Kind = "generation", SchemaVersion = 1, Payload = Guid.NewGuid().ToString("N") }, null, ct)).Doc?.Payload;
+
+    /// <summary>La marca de que se está borrando la cuenta, o nulo.</summary>
+    public async Task<CloudDoc?> FindDeletingAsync(string accountId, CancellationToken ct = default) =>
+        await GetAsync(GenerationPartition, accountId, ct) is { Kind: DeletingKind } marker ? marker : null;
+
+    /// <summary>
+    /// Cambia la copia actual por la marca de que se está borrando la cuenta. Con <paramref name="ifMatch"/>, solo si
+    /// nadie la ha cambiado; dice si ha podido.
+    /// </summary>
+    public async Task<bool> MarkDeletingAsync(string accountId, DateTimeOffset now, string? ifMatch = null, CancellationToken ct = default)
+    {
+        var marker = new CloudDoc { Id = accountId, UserId = GenerationPartition, Kind = DeletingKind, SchemaVersion = 1, UpdatedAt = now };
+        if (ifMatch is not null)
+        {
+            return (await SaveAsync(marker, ifMatch, ct)).Outcome == SaveOutcome.Saved;
+        }
+
+        await userData.UpsertItemAsync(marker, new PartitionKey(GenerationPartition), cancellationToken: ct);
+        return true;
+    }
+
+    public Task DeleteGenerationAsync(string accountId, CancellationToken ct = default) => DeleteDocAsync(GenerationPartition, accountId, ct);
+
+    /// <summary>Borra un documento de la cuenta, solo si sigue en esa versión.</summary>
+    public Task DeleteUserDocAsync(string accountId, string id, string? ifMatch, CancellationToken ct = default) => DeleteDocAsync(accountId, id, ct, ifMatch);
 
     public Task DeleteChronicleDocAsync(string id, CancellationToken ct = default) => DeleteDocAsync(ChroniclePartition, id, ct);
 

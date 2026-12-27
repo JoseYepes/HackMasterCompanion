@@ -52,12 +52,19 @@ public sealed partial class DataApi(TokenValidator tokens, CosmosStore store, Ap
         {
             // La hora se saca de la base de datos (el _ts más reciente) y no del reloj de la función,
             // que puede ir adelantado: así ningún cambio se queda sin traer. Repetir el último es inocuo.
+            // La copia se mira antes que los datos: si la cuenta se borra en medio, la próxima lectura lo nota.
+            await FinishDeletingAsync(account.AccountId, ct);
+            if (await store.EnsureGenerationAsync(account.AccountId, ct) is not { } generation)
+            {
+                return Error(503, "deleting");
+            }
+
             var items = await store.ListAsync(account.AccountId, since, ct);
             var serverTime = items.Select(i => i.Timestamp ?? 0).DefaultIfEmpty(since ?? 0).Max();
-            return Ok(new { items = items.Select(ToDto), serverTime });
+            return Ok(new { items = items.Select(ToDto), serverTime, generation });
         });
 
-    public Task<ApiResult> PutAsync(string? authorization, string id, string? ifMatch, string? ifNoneMatch, string? body, CancellationToken ct = default) =>
+    public Task<ApiResult> PutAsync(string? authorization, string id, string? ifMatch, string? ifNoneMatch, string? body, string? generation = null, CancellationToken ct = default) =>
         WithAccountAsync(authorization, ct, async (account, _) =>
         {
             DocDto? doc;
@@ -108,6 +115,13 @@ public sealed partial class DataApi(TokenValidator tokens, CosmosStore store, Ap
                 return Error(413, "too-large");
             }
 
+            // La cuenta se borró desde otro dispositivo: este no debe volver a subir lo que tenía. Una aplicación
+            // sin actualizar no manda la cabecera y sigue como antes.
+            if (await RefusedAsync(account.AccountId, generation, ct) is { } refused)
+            {
+                return refused;
+            }
+
             // Una aplicación sin actualizar no conoce todo lo que guarda la nueva y lo borraría (F020, FR-009). Si
             // además su versión es vieja, sigue el camino normal y recibe el conflicto.
             if (!create && !doc.Deleted && doc.SchemaVersion < SyncKinds.CurrentVersion(doc.Kind)
@@ -118,6 +132,13 @@ public sealed partial class DataApi(TokenValidator tokens, CosmosStore store, Ap
             }
 
             var (outcome, saved) = await store.SaveAsync(cloud, create ? null : ifMatch, ct);
+            if (outcome == SaveOutcome.Saved && await RefusedAsync(account.AccountId, generation, ct) is { } late)
+            {
+                // Se ha borrado mientras se guardaba.
+                await store.DeleteUserDocAsync(account.AccountId, doc.Id, saved!.ETag, ct);
+                return late;
+            }
+
             return outcome == SaveOutcome.Saved
                 ? Ok(ToDto(saved!))
                 : saved is null ? Error(409, "conflict") : new ApiResult(409, Serialize(ToDto(saved)));
@@ -135,13 +156,47 @@ public sealed partial class DataApi(TokenValidator tokens, CosmosStore store, Ap
     public Task<ApiResult> DeleteAccountAsync(string? authorization, CancellationToken ct = default) =>
         WithAccountAsync(authorization, ct, async (account, _) =>
         {
-            await store.DeleteChronicleOfAsync(account.AccountId, ct);
-            await ForgetInCompanyAsync(account.AccountId, ct);
-            await store.DeleteAllAsync(account.AccountId, ct);
-            // Lo que quede de cuando pidió acceso (F029). Está invitada: no le sirve para saltarse un rechazo.
-            await store.DeleteAccessRequestAsync(account.AccountId, ct);
+            // Lo primero: desde aquí ningún dispositivo puede volver a subir lo que tenía.
+            await store.MarkDeletingAsync(account.AccountId, _time.GetUtcNow(), ct: ct);
+            await EmptyAccountAsync(account.AccountId, ct);
             return new ApiResult(204);
         });
+
+    /// <summary>Un borrado que lleva más que esto se quedó a medias.</summary>
+    internal static readonly TimeSpan DeletingTimeout = TimeSpan.FromMinutes(2);
+
+    private async Task EmptyAccountAsync(string accountId, CancellationToken ct)
+    {
+        await store.DeleteChronicleOfAsync(accountId, ct);
+        await ForgetInCompanyAsync(accountId, ct);
+        await store.DeleteAllAsync(accountId, ct);
+        // Lo que quede de cuando pidió acceso (F029). Está invitada: no le sirve para saltarse un rechazo.
+        await store.DeleteAccessRequestAsync(accountId, ct);
+        // Lo último: hasta aquí no se dice a nadie que la cuenta está borrada.
+        await store.DeleteGenerationAsync(accountId, ct);
+    }
+
+    /// <summary>Termina un borrado que se quedó a medias, por ejemplo por un fallo de la base de datos. Solo lo hace una petición.</summary>
+    private async Task FinishDeletingAsync(string accountId, CancellationToken ct)
+    {
+        var now = _time.GetUtcNow();
+        if (await store.FindDeletingAsync(accountId, ct) is { } marker && now - marker.UpdatedAt > DeletingTimeout
+            && await store.MarkDeletingAsync(accountId, now, marker.ETag, ct))
+        {
+            await EmptyAccountAsync(accountId, ct);
+        }
+    }
+
+    /// <summary>Por qué no se puede guardar: la cuenta se está borrando (se reintenta) o ya no es la copia del dispositivo.</summary>
+    private async Task<ApiResult?> RefusedAsync(string accountId, string? generation, CancellationToken ct)
+    {
+        if (await store.FindDeletingAsync(accountId, ct) is not null)
+        {
+            return Error(503, "deleting");
+        }
+
+        return generation is not null && generation != await store.GetGenerationAsync(accountId, ct) ? Error(410, "account-deleted") : null;
+    }
 
     /// <summary>Fichas que otras cuentas comparten, para el máster y el administrador (F015).</summary>
     public Task<ApiResult> SharedCharactersAsync(string? authorization, CancellationToken ct = default) =>
