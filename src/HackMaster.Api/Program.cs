@@ -20,6 +20,7 @@ var host = new HostBuilder()
         {
             AdminAccountIds = ApiSettings.SplitList(Environment.GetEnvironmentVariable("ADMIN_ACCOUNT_IDS")),
             AllowedOrigins = ApiSettings.SplitList(Environment.GetEnvironmentVariable("ALLOWED_ORIGINS")),
+            Password = AccessPassword.Create(Environment.GetEnvironmentVariable("ACCESS_PASSWORD"), Environment.GetEnvironmentVariable("ACCESS_HINT")),
         };
         services.AddSingleton(settings);
         services.AddSingleton(new Cors(settings.AllowedOrigins));

@@ -82,6 +82,7 @@ public sealed class CosmosStore(Container userData, Container invitations)
     public const string AccessPartition = "_requests";
 
     public const string AccessKind = "access-request";
+    public const string RemovedKind = "access-removed";
     public const string CompanyKind = "company-document";
     public const string ChronicleEntryKind = "chronicle-entry";
     public const string ChronicleFileKind = "chronicle-file";
@@ -213,6 +214,21 @@ public sealed class CosmosStore(Container userData, Container invitations)
 
     /// <summary>Borra una solicitud; con <paramref name="ifMatch"/>, solo si nadie la ha cambiado.</summary>
     public Task DeleteAccessRequestAsync(string accountId, CancellationToken ct = default, string? ifMatch = null) => DeleteDocAsync(AccessPartition, accountId, ct, ifMatch);
+
+    /// <summary>
+    /// Recuerda que a este correo se le quitó la invitación, para que no vuelva con la contraseña (F031). Se guarda la
+    /// huella y no el correo, y como borrada: no es una solicitud pendiente.
+    /// </summary>
+    public Task MarkRemovedAsync(string email, CancellationToken ct = default) =>
+        SaveAsync(new CloudDoc { Id = RemovedId(email), UserId = AccessPartition, Kind = RemovedKind, SchemaVersion = 1, Deleted = true }, null, ct);
+
+    public async Task<bool> IsRemovedAsync(string email, CancellationToken ct = default) => await GetAsync(AccessPartition, RemovedId(email), ct) is not null;
+
+    public Task ForgetRemovedAsync(string email, CancellationToken ct = default) => DeleteDocAsync(AccessPartition, RemovedId(email), ct);
+
+    /// <summary>Con prefijo, para que no se pueda confundir con el identificador de una cuenta.</summary>
+    internal static string RemovedId(string email) =>
+        "_removed-" + Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(Auth.TokenValidator.NormalizeEmail(email))));
 
     public Task DeleteChronicleDocAsync(string id, CancellationToken ct = default) => DeleteDocAsync(ChroniclePartition, id, ct);
 

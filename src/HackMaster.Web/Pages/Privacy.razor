@@ -7,7 +7,7 @@
 <article class="privacy">
     <h1>Política de privacidad</h1>
 
-    <p data-testid="privacy-updated">Última actualización: <time datetime="@LastUpdated.ToString("yyyy-MM-dd")">26 de diciembre de 2026</time>.</p>
+    <p data-testid="privacy-updated">Última actualización: <time datetime="@LastUpdated.ToString("yyyy-MM-dd")">27 de diciembre de 2026</time>.</p>
 
     <p>
         @AppInfo.Name es una aplicación gratuita para jugar a HackMaster: consultar habilidades y
@@ -51,6 +51,12 @@
             de invitaciones y la solicitud se borra. Si no, se borran tu nombre, tu correo y la fecha, y queda el identificador, con la fecha del rechazo, para
             que no se repita; para borrarlo también, pídeselo al administrador o abre una incidencia (más abajo). Mientras esté pendiente puedes retirarla, y se borra entera. Para avisar al
             administrador se crea una nota en un repositorio privado de GitHub, que solo dice que alguien ha pedido acceso.
+        </li>
+        <li>
+            <strong>Contraseña del grupo.</strong> Si entras con ella, tu correo pasa a la lista de invitaciones, con la nota de que
+            entraste así. Lo que escribes no se guarda; los fallos se cuentan durante una hora en la memoria del servicio, con el
+            identificador de tu cuenta. Si el administrador te quita la invitación, tu correo se borra de la lista y queda una huella que
+            no lo muestra, para que no puedas volver con la contraseña.
         </li>
         <li>
             <strong>Lo que recibe la aplicación.</strong> El identificador de tu cuenta, tu nombre y tu
@@ -171,7 +177,7 @@
 
 @code {
     /// <summary>Fecha de la última versión del texto; cámbiala al cambiarlo (también el texto de la página).</summary>
-    public static readonly DateOnly LastUpdated = new(2026, 12, 26);
+    public static readonly DateOnly LastUpdated = new(2026, 12, 27);
 
     public const string RepositoryUrl = "https://github.com/JoseYepes/HackMasterCompanion";
 

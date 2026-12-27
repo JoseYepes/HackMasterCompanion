@@ -45,6 +45,40 @@ public class AccessRequestPagesTests : BunitContext
     }
 
     [Fact]
+    public void The_Password_Is_Written_And_The_Hint_Waits_To_Be_Asked__F031_US1_1_US1_3_US1_4()
+    {
+        (_sync.PasswordHint, _sync.AccessError) = ("Lo dice Alí", "Esa no es");
+        var cut = Render<AccountNotices>();
+        Assert.False(cut.Find("[data-testid=access-hint]").HasAttribute("open"));
+        Assert.Contains("Lo dice Alí", cut.Find("[data-testid=access-hint]").TextContent, StringComparison.Ordinal);
+        Assert.True(cut.Find("[data-testid=access-password-enter]").HasAttribute("disabled"));
+
+        cut.Find("[data-testid=access-password]").Input("sésamo");
+        cut.Find(".access-password").Submit();
+
+        Assert.Equal(["contraseña sésamo"], _sync.AccessCalls);
+        cut.WaitForAssertion(() => Assert.Equal("Esa no es", cut.Find("[data-testid=access-message]").TextContent));
+        Assert.Single(cut.FindAll("[data-testid=access-request]"));
+
+        _sync.AccessError = null;
+        cut.Find(".access-password").Submit();
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("[data-testid=not-invited]")));
+    }
+
+    [Theory]
+    [InlineData(null, AccessState.None, 0, 0)]
+    [InlineData("", AccessState.None, 1, 0)]
+    [InlineData("Lo dice Alí", AccessState.Pending, 1, 1)]
+    [InlineData("Lo dice Alí", AccessState.Rejected, 0, 0)]
+    [InlineData("Lo dice Alí", AccessState.Accepted, 0, 0)]
+    public void The_Password_Is_Offered_Only_When_It_Can_Help__F031_US2_3_EdgeCases(string? hint, AccessState access, int fields, int hints)
+    {
+        (_sync.PasswordHint, _sync.Access) = (hint, access);
+        var cut = Render<AccountNotices>();
+        Assert.Equal((fields, hints), (cut.FindAll("[data-testid=access-password]").Count, cut.FindAll("[data-testid=access-hint]").Count));
+    }
+
+    [Fact]
     public void A_Failure_Is_Said_And_Can_Be_Retried__F029_EdgeCases()
     {
         _sync.AccessError = "Sin conexión";

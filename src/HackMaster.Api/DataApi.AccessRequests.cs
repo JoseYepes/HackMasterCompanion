@@ -87,6 +87,7 @@ public sealed partial class DataApi
                 await store.InviteAsync(email, admin.AccountId, ct: ct);
             }
 
+            await store.ForgetRemovedAsync(email, ct);
             await store.DeleteAccessRequestAsync(accountId, ct);
             return new ApiResult(204);
         });
@@ -133,7 +134,13 @@ public sealed partial class DataApi
     private async Task<ApiResult> NotInvitedAsync(AccountIdentity account, CancellationToken ct)
     {
         var request = await store.GetAsync(CosmosStore.AccessPartition, account.AccountId, ct);
-        return new(403, Serialize(new { error = "not-invited", request = request is null ? "none" : request.Deleted ? "rejected" : "pending" }));
+        return new(403, Serialize(new
+        {
+            error = "not-invited",
+            request = request is null ? "none" : request.Deleted ? "rejected" : "pending",
+            // Si hay contraseña del grupo (F031), su pista; vacía si no la tiene.
+            passwordHint = request is { Deleted: true } ? null : settings.Password?.Hint,
+        }));
     }
 
     private async Task NotifyAccessRequestAsync(CancellationToken ct)

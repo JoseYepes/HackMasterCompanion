@@ -1758,6 +1758,27 @@ html[data-theme="dark"] .dice-board {
   margin: 0;
 }
 
+.access-password {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.access-password input {
+  flex: 0 1 16rem;
+  min-width: 0;
+}
+
+.access-password details {
+  flex: 1 1 100%;
+}
+
+.invitation-email small {
+  display: block;
+}
+
 .invite-form,
 .invitation-list {
   max-width: 36rem;

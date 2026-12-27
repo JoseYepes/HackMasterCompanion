@@ -17,6 +17,11 @@ aparecen. El plan, las tareas y el análisis van antes del código (en F021 se e
 
 **Funcionalidades sin empezar**: ninguna de la lista de `docs/PRODUCTO.md`.
 
+**F031 (entrada con contraseña del grupo), en la rama `032-entrada-con-contrasena`**: quien entra sin invitación escribe la contraseña una vez y queda
+invitado como jugador; pedir acceso (F029) sigue ahí. Es temporal, por decisión del usuario: se cierra borrando el secreto `ACCESS_PASSWORD` y
+volviendo a desplegar los dos servicios (`infra/README.md`). La contraseña no se escribe nunca en el repositorio. A quien se le quita la invitación no
+puede volver con ella; queda una huella de su correo en `_requests`. Nada nuevo en Azure, solo dos ajustes.
+
 **F029 (solicitudes de acceso), entregada (#83 y #85)**: quien entra sin invitación pulsa «Pedir acceso» y el administrador lo acepta o lo rechaza en
 «Invitaciones», sin escribir nada (decisión del usuario, en vez de una clave del grupo). Aviso en la aplicación, con un número junto a su cuenta, y en
 GitHub, con una nota sin datos en `hackmaster-sugerencias`. Partición propia (`_requests`); nada nuevo en Azure. Falta que el usuario active en

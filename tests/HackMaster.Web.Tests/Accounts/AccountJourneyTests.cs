@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using HackMaster.Api;
 using HackMaster.Api.Tests;
 using HackMaster.Domain;
 using HackMaster.Domain.Sync;
@@ -365,6 +366,31 @@ public sealed class AccountJourneyTests(BrowserFixture browser, EmulatorFixture 
         await guest.Page.Locator("[data-testid=access-check]").ClickAsync();
         await Assertions.Expect(guest.Page.Locator("[data-testid=account-name]")).ToContainTextAsync("Eva");
         await CreateCharacterAsync(guest.Page, "Ficha de Eva");
+        await InCloudAsync(eva, "Ficha de Eva");
+    }
+
+    [AccountsFact]
+    public async Task Someone_New_Enters_With_The_Group_Password__F031_SC001_SC003()
+    {
+        var eva = TestAccount.New("Eva");
+        var phone = await TestDevice.OpenAsync(browser, cloud.Tokens, cloud.Api(password: AccessPassword.Create("Ábrete Sésamo", "Lo dice Alí")), nameof(Someone_New_Enters_With_The_Group_Password__F031_SC001_SC003));
+        _devices.Add(phone);
+        await BrowserFixture.GoToAsync(phone.Page, "");
+        await phone.SignInAsync(eva);
+        var hint = phone.Page.Locator("[data-testid=access-hint]");
+        await Assertions.Expect(hint.Locator("p")).ToBeHiddenAsync();
+        await hint.Locator("summary").ClickAsync();
+        await Assertions.Expect(hint.Locator("p")).ToHaveTextAsync("Lo dice Alí");
+        await NoOverflowAsync(phone.Page);
+
+        await phone.Page.Locator("[data-testid=access-password]").FillAsync("otra");
+        await phone.Page.Locator("[data-testid=access-password-enter]").ClickAsync();
+        await Assertions.Expect(phone.Page.Locator("[data-testid=access-message]")).ToContainTextAsync("Esa no es la contraseña");
+        await phone.Page.Locator("[data-testid=access-password]").FillAsync("ÁBRETE sésamo");
+        await phone.Page.Locator("[data-testid=access-password]").PressAsync("Enter");
+
+        await Assertions.Expect(phone.Page.Locator("[data-testid=account-name]")).ToContainTextAsync("Eva");
+        await CreateCharacterAsync(phone.Page, "Ficha de Eva");
         await InCloudAsync(eva, "Ficha de Eva");
     }
 

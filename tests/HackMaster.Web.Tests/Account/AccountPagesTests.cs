@@ -534,6 +534,16 @@ public sealed class FakeAccountSync : IAccountSync
 
     public Task<string?> WithdrawAccessAsync() => AccessAsync("retirar", AccessState.None);
 
+    public string? PasswordHint { get; set; }
+
+    public Task<string?> EnterWithPasswordAsync(string password)
+    {
+        AccessCalls.Add("contraseña " + password);
+        State = AccessError is null ? AccountState.SignedIn : State;
+        RaiseChanged();
+        return Task.FromResult(AccessError);
+    }
+
     public Task<string?> CheckAccessAsync() => AccessAsync("comprobar", AccessAfterCheck ?? Access);
 
     public Task<IReadOnlyList<AccessRequestInfo>?> ListAccessRequestsAsync() => Task.FromResult<IReadOnlyList<AccessRequestInfo>?>([.. AccessRequests]);
