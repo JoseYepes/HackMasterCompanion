@@ -4,7 +4,7 @@
 
 - **API**: `AccessPassword.cs` (comparación y tope de fallos) y `DataApi.Password.cs`. **Azure**: nada nuevo; dos ajustes. **Paquetes**: ninguno.
 - **Web**: `AccountSync` (`PasswordHint`, `EnterWithPasswordAsync`), `AccountNotices`, `Invitations` y `Privacy`.
-- **Ajustes**: secreto `ACCESS_PASSWORD` y variable `ACCESS_HINT` de GitHub, los mismos para pruebas y usuarios. Sin contraseña no se envía ninguno.
+- **Ajustes**: secretos `ACCESS_PASSWORD` y `ACCESS_HINT` de GitHub, los mismos para pruebas y usuarios. Sin contraseña no se envía ninguno.
 
 | Ruta | Quién | Qué hace | Errores |
 |---|---|---|---|
@@ -17,6 +17,7 @@
 - **Quitar una invitación deja una marca** en la partición `_requests`: la huella SHA-256 del correo, no el correo. Invitar a mano o aceptar una solicitud la borra.
 - **Se comparan huellas en tiempo constante**, tras quitar espacios y pasar a mayúsculas.
 - **Un fallo se apunta antes de comparar** y se borra al acertar: muchos intentos a la vez no se saltan el tope.
+- **Tras invitar se vuelven a mirar la marca y la solicitud**: si el administrador quitó o rechazó a la cuenta mientras tanto, se deshace.
 - **Quien agota los intentos puede pedir acceso** (F029).
 
 ## Constitution Check

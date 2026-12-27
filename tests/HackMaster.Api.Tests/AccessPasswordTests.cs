@@ -53,6 +53,22 @@ public class AccessPasswordTests
     }
 
     [Fact]
+    public void Attempts_At_The_Same_Time_Do_Not_Avoid_The_Limit__F031_FR004()
+    {
+        var attempts = new PasswordAttempts(new Clock());
+        var started = 0;
+        Parallel.For(0, 200, _ =>
+        {
+            if (attempts.TryStart("eva"))
+            {
+                Interlocked.Increment(ref started);
+            }
+        });
+
+        Assert.Equal(PasswordAttempts.MaxPerAccount, started);
+    }
+
+    [Fact]
     public void Many_Accounts_Do_Not_Avoid_The_Limit_And_A_Hit_Does_Not_Count__F031_FR004()
     {
         var attempts = new PasswordAttempts(new Clock());

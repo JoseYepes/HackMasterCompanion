@@ -66,6 +66,8 @@ public partial class PrivacyPageTests : BunitContext
     // F031: qué queda al entrar con la contraseña y al quitar la invitación.
     [InlineData("tu correo pasa a la lista de invitaciones, con la nota de que entraste así")]
     [InlineData("queda una huella que no lo muestra")]
+    [InlineData("o que entren con la contraseña del grupo")]
+    [InlineData("o al entrar con la contraseña del grupo")]
     // F030: el sensor de movimiento.
     [InlineData("solo se usa para retirar los dados 3D al agitarlo: no se guarda ni se envía nada")]
     // F025: la crónica la ve todo el grupo.

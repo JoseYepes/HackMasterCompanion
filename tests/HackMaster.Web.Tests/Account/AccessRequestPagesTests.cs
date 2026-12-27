@@ -65,6 +65,33 @@ public class AccessRequestPagesTests : BunitContext
         cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("[data-testid=not-invited]")));
     }
 
+    [Fact]
+    public void A_Written_Password_Is_Not_Kept_For_Another_Account__F031_US1_1()
+    {
+        _sync.PasswordHint = "";
+        var cut = Render<AccountNotices>();
+        cut.Find("[data-testid=access-password]").Input("sésamo");
+
+        _sync.State = AccountState.SignedOut;
+        _sync.RaiseChanged();
+        _sync.State = AccountState.NotInvited;
+        _sync.RaiseChanged();
+
+        cut.WaitForAssertion(() => Assert.True(string.IsNullOrEmpty(cut.Find("[data-testid=access-password]").GetAttribute("value"))));
+    }
+
+    [Fact]
+    public void The_Admin_Sees_Who_Used_The_Password__F031_US2_1_FR006()
+    {
+        AsAdmin();
+        _sync.InvitationList.Add(new InvitationInfo("bo@pruebas.example", DateTimeOffset.UnixEpoch));
+        _sync.InvitationList.Add(new InvitationInfo("eva@pruebas.example", DateTimeOffset.UnixEpoch, ByPassword: true));
+
+        var marked = Render<Invitations>().FindAll("[data-testid=by-password]");
+
+        Assert.Contains("eva@pruebas.example", Assert.Single(marked).ParentElement!.TextContent, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData(null, AccessState.None, 0, 0)]
     [InlineData("", AccessState.None, 1, 0)]

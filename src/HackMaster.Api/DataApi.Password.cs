@@ -64,7 +64,20 @@ public sealed partial class DataApi
 
             _attempts.Forget(account.AccountId);
             await store.InviteAsync(account.Email, InvitedByPassword, ct: ct);
-            await store.DeleteAccessRequestAsync(account.AccountId, ct);
+            // Si entretanto el administrador ha rechazado o quitado a esta cuenta, manda lo suyo (FR-005).
+            var request = await store.GetAsync(CosmosStore.AccessPartition, account.AccountId, ct);
+            var rejected = request is { Deleted: true };
+            if (rejected || await store.IsRemovedAsync(account.Email, ct))
+            {
+                await store.UninviteAsync(account.Email, ct);
+                return Error(403, rejected ? "rejected" : "removed");
+            }
+
+            if (request is not null)
+            {
+                await store.DeleteAccessRequestAsync(account.AccountId, ct, request.ETag);
+            }
+
             return new ApiResult(204);
         });
 }

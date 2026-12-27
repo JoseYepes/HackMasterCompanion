@@ -68,7 +68,8 @@ jobs:
           SUGGESTIONS_REPOSITORY: ${{ vars.SUGGESTIONS_REPOSITORY }}
           SUGGESTIONS_TOKEN: ${{ secrets.SUGGESTIONS_TOKEN }}
           ACCESS_PASSWORD: ${{ secrets.ACCESS_PASSWORD }}
-          ACCESS_HINT: ${{ vars.ACCESS_HINT }}
+          # Secreto y no variable: las variables se ven en los registros, que son públicos.
+          ACCESS_HINT: ${{ secrets.ACCESS_HINT }}
         run: |
           az deployment group create --name hackmaster-pruebas --resource-group "$RESOURCE_GROUP" \
             --template-file infra/pruebas.bicep \

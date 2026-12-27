@@ -30,6 +30,7 @@ param suggestionsToken string = ''
 param accessPassword string = ''
 
 @description('Pista de esa contraseña, a la vista de quien inicia sesión sin invitación.')
+@secure()
 param accessHint string = ''
 
 var tags = {

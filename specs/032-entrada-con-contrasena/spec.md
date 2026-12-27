@@ -63,5 +63,7 @@ igual las mayúsculas y las minúsculas. Se suma a F029: pedir acceso sigue disp
 ## Assumptions
 
 - Quien la sabe puede pasarla: es una puerta para un grupo de amigos, no una protección fuerte. Quien entra lee la crónica y cambia los documentos de la compañía.
-- Los fallos se cuentan en la memoria del servicio, como el tope del buzón (F021): si se reinicia, se olvidan.
+- Los fallos se cuentan en la memoria del servicio, como el tope del buzón (F021): si se reinicia, se olvidan, y si Azure abre varias copias, cada una cuenta los suyos.
+- Con el tope común agotado nadie puede usar la contraseña durante una hora; queda pedir acceso.
+- La marca de FR-005 se pone al quitar una invitación desde F031: a quien se le quitó antes hay que invitarle y quitarle otra vez para que no pueda usar la contraseña.
 - Con Google sigue haciendo falta publicar la aplicación en su consola.

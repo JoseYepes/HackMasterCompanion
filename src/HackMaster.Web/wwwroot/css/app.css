@@ -1047,6 +1047,7 @@ button {
 }
 
 .suite-actions .primary,
+.access-password .primary,
 .install-prompt .primary {
   border-color: var(--button-bg);
   background: var(--button-bg);
@@ -1054,7 +1055,8 @@ button {
   font-weight: 600;
 }
 
-.suite-actions .primary:disabled {
+.suite-actions .primary:disabled,
+.access-password .primary:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }

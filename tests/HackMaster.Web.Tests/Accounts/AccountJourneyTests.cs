@@ -378,6 +378,7 @@ public sealed class AccountJourneyTests(BrowserFixture browser, EmulatorFixture 
         await BrowserFixture.GoToAsync(phone.Page, "");
         await phone.SignInAsync(eva);
         var hint = phone.Page.Locator("[data-testid=access-hint]");
+        await Assertions.Expect(hint.Locator("summary")).ToBeVisibleAsync();
         await Assertions.Expect(hint.Locator("p")).ToBeHiddenAsync();
         await hint.Locator("summary").ClickAsync();
         await Assertions.Expect(hint.Locator("p")).ToHaveTextAsync("Lo dice Alí");
