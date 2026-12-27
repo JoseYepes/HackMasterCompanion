@@ -50,7 +50,7 @@ public partial class PrivacyPageTests : BunitContext
     [InlineData("sessionStorage")]
     [InlineData("la guarda 48 horas")]
     [InlineData("no quita tu invitación ni tu cuenta de acceso en Microsoft Entra")]
-    [InlineData("Si tienes la sesión abierta en otro dispositivo, no vuelve a subir nada")]
+    [InlineData("Si tienes la sesión abierta en otro dispositivo, no vuelve a subir tus fichas")]
     [InlineData("técnicamente puede ver la base de datos")]
     [InlineData("no se sube nada sin que lo aceptes")]
     // F015: el rol y lo que ve el máster.

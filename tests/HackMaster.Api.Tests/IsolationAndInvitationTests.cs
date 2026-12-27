@@ -64,6 +64,33 @@ public class IsolationAndInvitationTests(EmulatorFixture fixture)
         Assert.Equal(200, (await api.PutAsync(a, "character:c4", null, "*", Doc("character:c4", "Nueva"), now)).Status);
     }
 
+    private sealed class Later(TimeSpan by) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => base.GetUtcNow() + by;
+    }
+
+    [EmulatorFact]
+    public async Task A_Deletion_Left_Halfway_Is_Finished_Before_Saying_So__F006_FR011()
+    {
+        var oid = Guid.NewGuid().ToString();
+        await fixture.Store.InviteAsync($"{oid}@pruebas.example", EmulatorFixture.AdminEmail);
+        var (a, api) = (fixture.Tokens.Bearer(oid, $"{oid}@pruebas.example"), fixture.Api());
+        var old = await GenerationAsync(api, a);
+        await api.PutAsync(a, "character:c1", null, "*", Doc("character:c1", "De A"), old);
+        // El borrado empezó y la base de datos falló antes de borrar nada.
+        await fixture.Store.MarkDeletingAsync(oid, DateTimeOffset.UtcNow);
+
+        Assert.Equal(503, (await api.GetDataAsync(a, null)).Status);
+        Assert.Equal(503, (await api.PutAsync(a, "character:c2", null, "*", Doc("character:c2", "Otra"), old)).Status);
+        Assert.Equal(503, (await api.PutAsync(a, "character:c2", null, "*", Doc("character:c2", "Sin cabecera"))).Status);
+        Assert.Single(await fixture.Store.ListAsync(oid, null));
+
+        var later = fixture.Api(time: new Later(TimeSpan.FromMinutes(3)));
+        Assert.NotEqual(old, await GenerationAsync(later, a));
+        Assert.Empty(await fixture.Store.ListAsync(oid, null));
+        Assert.Equal(410, (await api.PutAsync(a, "character:c2", null, "*", Doc("character:c2", "Otra"), old)).Status);
+    }
+
     [Fact]
     public void The_Generations_Partition_Cannot_Be_An_Account__F006_FR011() =>
         Assert.False(HackMaster.Domain.Sync.AccountKeys.IsValidAccountId(HackMaster.Api.Storage.CosmosStore.GenerationPartition));

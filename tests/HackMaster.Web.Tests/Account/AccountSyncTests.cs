@@ -1151,6 +1151,74 @@ public class AccountSyncTests
     }
 
     [Fact]
+    public async Task Opening_Offline_With_The_Account_Deleted_Leaves_Nothing_Pending__F006_FR011()
+    {
+        var first = NewSync();
+        await first.InitializeAsync();
+        _api.DeleteElsewhere();
+        await first.SyncNowAsync();
+        _api.Offline = true;
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        _api.Offline = false;
+
+        await sync.SyncNowAsync();
+
+        Assert.True(sync.AccountWasDeleted);
+        Assert.Equal(SyncStatus.Synced, sync.Status);
+    }
+
+    [Fact]
+    public async Task A_Later_Sign_Out_Does_Not_Say_The_Account_Was_Deleted__F006_FR011()
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        await sync.DeleteAccountAsync();
+        // No llega a volver de la página de Entra; más tarde entra y sale con normalidad.
+        await sync.InitializeAsync();
+        await sync.RestoreAccountAsync();
+        await sync.SignOutAsync();
+
+        Assert.False(await sync.TakeAccountDeletedAsync());
+    }
+
+    [Fact]
+    public async Task Using_The_Account_Again_Keeps_The_Rolls_Another_Device_Uploaded__F006_FR011()
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        await _browser.SetAsync(LocalDocs.RollsKey, StoredData.Write(RollHistoryFile.Empty));
+        await sync.WhenIdleAsync();
+        _api.DeleteElsewhere();
+        await sync.SyncNowAsync();
+        // Otro dispositivo ya ha vuelto a usarla y ha tirado dados.
+        _api.Seed("rolls:main", SyncKinds.Rolls, StoredData.RollsVersion, At.AddMinutes(1), StoredData.Write(RollHistoryFile.Empty));
+        var theirs = _api.Docs["rolls:main"]["etag"]!.GetValue<string>();
+        _clock = At.AddHours(1);
+
+        await sync.RestoreAccountAsync();
+        await sync.WhenIdleAsync();
+
+        Assert.Equal(theirs, _api.Docs["rolls:main"]["etag"]!.GetValue<string>());
+        Assert.Empty((await StateAsync()).Pending);
+    }
+
+    [Fact]
+    public async Task A_Mode_Change_During_A_Read_Is_Not_Lost__F006_FR007()
+    {
+        var sync = NewSync();
+        await sync.InitializeAsync();
+        _api.Seed("theme:main", SyncKinds.Theme, 1, At.AddHours(1), """{"schemaVersion":1,"mode":"light"}""");
+        _api.DuringPull = () => _clock = At.AddHours(2);
+
+        await Task.WhenAll(sync.SyncNowAsync(), sync.ThemeChangedAsync("dark"));
+        await sync.WhenIdleAsync();
+
+        Assert.Contains("dark", _api.Docs["theme:main"]["payload"]!.GetValue<string>(), StringComparison.Ordinal);
+        Assert.Empty((await StateAsync()).Pending);
+    }
+
+    [Fact]
     public async Task An_Older_Api_Without_Generation_Works_As_Before__F006_FR011()
     {
         _api.Generation = null;

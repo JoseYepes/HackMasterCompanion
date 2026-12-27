@@ -472,11 +472,9 @@ public sealed class AccountSync : IAccountSync, IDisposable
         RoleKnown = true;
         NeedsDeviceChoice = false;
         _snapshot.Clear();
-        if (deleted)
-        {
-            // Al salir se va a la página de Entra y se vuelve: el mensaje espera en el dispositivo.
-            await _browser.SetLocalAsync(DeletedKey, "1");
-        }
+        // Al salir se va a la página de Entra y se vuelve: el mensaje espera en el dispositivo. Se escribe siempre, para
+        // que no salga el de un borrado anterior del que no se volvió.
+        await _browser.SetLocalAsync(DeletedKey, deleted ? "1" : "");
 
         RaiseChanged();
         _auth.SignOut();
@@ -675,7 +673,8 @@ public sealed class AccountSync : IAccountSync, IDisposable
             }
 
             _state = SyncState.Empty with { DeviceChoiceMade = true };
-            AddAllPending();
+            // Las tiradas no llevan fecha: si otro dispositivo ya ha vuelto a usar la cuenta, valen las suyas.
+            AddAllPending(rollsAt: DateTimeOffset.UnixEpoch);
             await SaveStateAsync();
             RaiseChanged();
         });
@@ -683,11 +682,11 @@ public sealed class AccountSync : IAccountSync, IDisposable
     }
 
     /// <summary>Todo lo del dispositivo pasa a pendiente; al leer la nube, cada elemento se resuelve como un conflicto.</summary>
-    private void AddAllPending()
+    private void AddAllPending(DateTimeOffset? rollsAt = null)
     {
         foreach (var key in LocalDocs.ListKeys.Append(LocalDocs.RollsKey))
         {
-            foreach (var doc in LocalDocs.Split(key, _snapshot.GetValueOrDefault(key), _now()) ?? [])
+            foreach (var doc in LocalDocs.Split(key, _snapshot.GetValueOrDefault(key), rollsAt ?? _now()) ?? [])
             {
                 _state = _state.WithPending(LocalDocs.UnawareOfNewer(doc, advancedRead: false));
             }
@@ -1184,6 +1183,8 @@ public sealed class AccountSync : IAccountSync, IDisposable
     {
         if (_state.AccountDeleted)
         {
+            // No hay nada que subir ni que leer, aunque se haya abierto sin conexión.
+            SetStatus(SyncStatus.Synced);
             return;
         }
 

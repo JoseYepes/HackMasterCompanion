@@ -90,8 +90,7 @@
                 </div>
             </div>
         }
-
-        @if (_sync.Status == SyncStatus.Failed)
+        else if (_sync.Status == SyncStatus.Failed)
         {
             <p class="storage-warning" role="status" data-testid="sync-failed">
                 No se puede sincronizar con tu cuenta. Tus cambios se guardan en este dispositivo y se subirán más tarde.

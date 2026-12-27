@@ -31,12 +31,14 @@ Cabecera `If-Match: {etag}` o `If-None-Match: *` si es nuevo. Cuerpo: `Doc` sin 
 `userId` lo pone la API. 200 con el `Doc` guardado (nuevo `etag`), o 409.
 Con la cabecera `X-HackMaster-Generation`, si ya no es la copia actual de la cuenta: 410 `{ "error": "account-deleted" }` y no se guarda
 nada. Sin ella (una aplicación sin actualizar), como antes.
+Mientras se borra la cuenta, leer y guardar responden 503 `{ "error": "deleting" }`. Si el borrado se quedó a medias, lo termina la primera
+lectura pasados 2 minutos; hasta entonces no se dice a ningún dispositivo que está borrada.
 
 ## `GET /api/export`
 200, archivo `hackmaster-cuenta.json`: `{ "schemaVersion": 1, "exportedAt", "items": [Doc…] }`.
 
 ## `DELETE /api/account`
-Borra primero la copia actual (`generation`) y después todos los documentos de `userdata` de la cuenta. 204. La exportación no incluye las marcas de borrado.
+Cambia primero la copia actual (`generation`) por una marca de que se está borrando; después borra todos los documentos de `userdata` de la cuenta. 204. La exportación no incluye las marcas de borrado.
 
 ## `GET /api/shared-characters` (F015)
 Solo máster y administrador; si no, 403 `{ "error": "not-master" }`. 200 `[{ id, owner, schemaVersion, updatedAt, payload }]`:
