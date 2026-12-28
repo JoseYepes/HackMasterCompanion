@@ -8,7 +8,7 @@
 
 @if (_choice is not null)
 {
-    <dialog class="leave-dialog" aria-labelledby="leave-title" data-testid="leave-dialog" @ref="_dialog" @oncancel="() => Choose(Choice.Stay)" @oncancel:preventDefault>
+    <dialog class="leave-dialog" aria-labelledby="leave-title" data-testid="leave-dialog" @ref="_dialog" @oncancel="() => Choose(Choice.Stay)" @oncancel:preventDefault @onclose="() => Choose(Choice.Stay)">
         <h2 id="leave-title">Hay cambios sin guardar</h2>
         <p>¿Quieres guardar la ficha antes de salir?</p>
         @if (_problem is not null)
@@ -78,6 +78,11 @@
                 {
                     _problem = await Save();
                 }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    // Pase lo que pase al guardar, tiene que poder elegir otra cosa.
+                    _problem = "ha fallado al guardar. Prueba otra vez.";
+                }
                 finally
                 {
                     _saving = false;
@@ -96,6 +101,7 @@
 
             if (ReferenceEquals(_choice, choice))
             {
+                await CloseAsync();
                 _choice = null;
                 _open = false;
                 StateHasChanged();
@@ -115,8 +121,30 @@
         }
 
         _open = true;
-        _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/dialog.js");
-        await _module.InvokeVoidAsync("open", _dialog);
+        try
+        {
+            _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/dialog.js");
+            await _module.InvokeVoidAsync("open", _dialog);
+        }
+        catch (JSException)
+        {
+            // Sin el diálogo no se podría contestar: pregunta el navegador, que solo sabe sí o no.
+            Choose(await JS.InvokeAsync<bool>("confirm", "Hay cambios sin guardar en la ficha. ¿Salir y perderlos?") ? Choice.Discard : Choice.Stay);
+        }
+    }
+
+    private async Task CloseAsync()
+    {
+        try
+        {
+            if (_module is not null)
+            {
+                await _module.InvokeVoidAsync("close", _dialog);
+            }
+        }
+        catch (JSException)
+        {
+        }
     }
 
     public async ValueTask DisposeAsync()

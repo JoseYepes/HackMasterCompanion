@@ -23,13 +23,13 @@
             <div class="sheet-ability" role="group" aria-label="@name">
                 <span class="ability-name" aria-hidden="true"><b>@ability</b>@name[3..]</span>
                 <div class="ability-scores">
-                    <label>Base <input id="ability-@ability" type="number" inputmode="numeric" min="0" aria-label="@name" data-testid="character-ability-@ability"
+                    <label>Base <input id="ability-@ability" type="number" inputmode="numeric" min="0" aria-label="@name (base)" data-testid="character-ability-@ability"
                                        value="@score.Score" @oninput='args => ChangeAbilityAsync(ability, Character.Abilities[ability] with { Score = Number(args, $"score-{ability}", name) })' /></label>
-                    <label>% <input type="number" inputmode="numeric" min="0" max="99" aria-label="Porcentaje de @name" data-testid="character-fraction-@ability"
+                    <label>% <input type="number" inputmode="numeric" min="0" max="99" aria-label="% de @name" data-testid="character-fraction-@ability"
                                     value="@score.Fraction" @oninput='args => ChangeAbilityAsync(ability, Character.Abilities[ability] with { Fraction = Number(args, $"fraction-{ability}", $"Porcentaje de {name}") })' /></label>
-                    <label>Temp. <input type="number" inputmode="numeric" min="0" max="@Character.MaxTemporary" aria-label="@name temporal" data-testid="character-temporary-@ability"
+                    <label>Temp. <input type="number" inputmode="numeric" min="0" max="@Character.MaxTemporary" aria-label="Temp.: @name temporal" data-testid="character-temporary-@ability"
                                         value="@Character.Advanced?.Get(SheetLayout.TemporaryKey(ability))" @oninput='args => ChangeTemporaryAsync(SheetLayout.TemporaryKey(ability), args, $"{name} temporal")' /></label>
-                    <label>% <input type="number" inputmode="numeric" min="0" max="@Character.MaxTemporary" aria-label="Porcentaje de @name temporal" data-testid="character-temporary-fraction-@ability"
+                    <label>% <input type="number" inputmode="numeric" min="0" max="@Character.MaxTemporary" aria-label="% de @name temporal" data-testid="character-temporary-fraction-@ability"
                                     value="@Character.Advanced?.Get(SheetLayout.TemporaryFractionKey(ability))" @oninput='args => ChangeTemporaryAsync(SheetLayout.TemporaryFractionKey(ability), args, $"Porcentaje de {name} temporal")' /></label>
                 </div>
                 <div class="ability-values" data-testid="character-effects-@ability">
@@ -37,11 +37,16 @@
                     {
                         <span class="ability-moved" data-testid="character-current-ASP">Con el Carisma temporal: @current.ASP</span>
                     }
-                    @foreach (var effect in AbilityTables.For(ability, current[ability]).OrderBy(effect => effect.Value.Length > LongText))
+                    @{
+                        var values = AbilityTables.For(ability, current[ability]).ToDictionary(effect => effect.Key, effect => effect.Value);
+                    }
+                    @foreach (var field in SheetLayout.ValuesOf(ability).OrderBy(field => IsLong(values.GetValueOrDefault(field.Key))))
                     {
-                        <label class="@Width(effect.Value)" @key="effect.Key"><span>@ShortLabels.GetValueOrDefault(effect.Key, effect.Label)</span>
-                            <AutoField type="text" Long="@(effect.Value.Length > LongText)" aria-label="@($"{effect.Label} ({name})")" data-testid="@($"character-effect-{effect.Key}")"
-                                       Value="@Character.Advanced?.Get(effect.Key)" Auto="@effect.Value" ValueChanged="text => ChangeSheetAsync(effect.Key, text)" /></label>
+                        var value = values.GetValueOrDefault(field.Key);
+                        var label = ShortLabels.GetValueOrDefault(field.Key, field.Label);
+                        <label class="@Width(value)" @key="field.Key"><span>@label</span>
+                            <AutoField type="text" Long="@IsLong(value)" aria-label="@(label == field.Label ? $"{label} ({name})" : $"{label}: {field.Label} ({name})")" data-testid="@($"character-effect-{field.Key}")"
+                                       Value="@Character.Advanced?.Get(field.Key)" Auto="@value" ValueChanged="text => ChangeSheetAsync(field.Key, text)" /></label>
                     }
                 </div>
             </div>
@@ -49,7 +54,7 @@
         <div class="sheet-ability" role="group" aria-label="Honor">
             <span class="ability-name" aria-hidden="true"><b>HON</b>or</span>
             <div class="ability-scores">
-                <label>Base <input type="number" inputmode="numeric" aria-label="Honor" data-testid="character-honor" value="@Character.Honor" @oninput='args => ChangeAsync(Character with { Honor = Number(args, "honor", "Honor") })' /></label>
+                <label>Base <input type="number" inputmode="numeric" aria-label="Honor (base)" data-testid="character-honor" value="@Character.Honor" @oninput='args => ChangeAsync(Character with { Honor = Number(args, "honor", "Honor") })' /></label>
             </div>
             <div class="ability-values">
                 <label class="value-wide"><span>Dado de Honor</span>
@@ -119,7 +124,9 @@
         ["abilities.cha.henchmen"] = "N.º máx. allegados",
     };
 
-    private static string? Width(string value) => value.Length > LongText ? "value-full" : value.Length > 8 ? "value-wide" : null;
+    private static bool IsLong(string? value) => value?.Length > LongText;
+
+    private static string? Width(string? value) => IsLong(value) ? "value-full" : value?.Length > 8 ? "value-wide" : null;
 
     private bool DieByHand => Character.HonorDie is { } chosen && Character.TableHonorDie is { } table && chosen != table;
 

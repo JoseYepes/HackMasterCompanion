@@ -103,6 +103,10 @@ public class CharacterImprovementsTests
         Assert.Equal((null, null, "+9"), (clean.HonorDie, clean.Advanced!.Get("abilities.str.damage"), clean.Advanced.Get("abilities.str.hit")));
         Assert.Equal(new HonorDie(3), (hero with { HonorDie = new HonorDie(3) }).WithoutRepeatedValues().HonorDie);
         Assert.Null((hero with { Advanced = AdvancedSheet.Empty.With("abilities.str.damage", "+3") }).WithoutRepeatedValues().Advanced);
+
+        // Coincidir con lo que da una puntuación temporal es casualidad: lo escrito se queda.
+        var weakened = hero with { Advanced = AdvancedSheet.Empty.With("abilities.str.damage", "+6").With("current.FUE", "18").With("current.FUE.fraction", "47") };
+        Assert.Equal("+6", weakened.WithoutRepeatedValues().Advanced!.Get("abilities.str.damage"));
     }
 
     [Theory]

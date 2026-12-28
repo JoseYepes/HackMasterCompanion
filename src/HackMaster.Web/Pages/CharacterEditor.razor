@@ -157,16 +157,12 @@ else
             _notFound = true;
         }
 
-        _baseline = Id is null ? _character : PlayerCharacters.Find(Id);
+        _baseline = _character;
     }
 
     /// <summary>Verdadero si lo que hay en pantalla no está guardado (por ejemplo, una mejora recién tirada).</summary>
     private bool IsDirty => _character is not null && !_allowLeave
-        && (_invalid.Count > 0 || _baseline is null || !SameData(_baseline, _character));
-
-    /// <summary>Lo escrito que coincide con lo automático no es un cambio (F032).</summary>
-    private static bool SameData(Character one, Character other) =>
-        one.Clean().WithoutRepeatedValues().HasSameData(other.Clean().WithoutRepeatedValues());
+        && (_invalid.Count > 0 || _baseline is null || !_baseline.Clean().HasSameData(_character.Clean()));
 
     /// <summary>Guarda desde la pregunta de salir; devuelve lo que lo impide.</summary>
     private async Task<string?> SaveOnLeaveAsync()
@@ -207,7 +203,7 @@ else
     private Character? Ready()
     {
         _problem = Problem;
-        return _problem is null ? _character!.Clean().WithoutRepeatedValues() with { Name = _character.Name.Trim() } : null;
+        return _problem is null ? _character!.Clean() with { Name = _character.Name.Trim() } : null;
     }
 
     private async Task<bool> SaveCurrentAsync()
@@ -220,12 +216,11 @@ else
         character = character with { UpdatedAt = DateTimeOffset.Now };
         var opened = _baseline;
         _problem = await PlayerCharacters.SaveAsync(character, Id is null ? SaveMode.Create : SaveMode.Update,
-            (mine, saved) => opened is null ? mine : Character.Merge(mine, opened, saved));
+            (mine, saved) => opened is null ? mine : Character.Merge(mine, opened, saved.WithoutRepeatedValues()));
         if (_problem is null)
         {
             character = PlayerCharacters.Find(character.Id) ?? character;
-            _character = character.WithoutRepeatedValues();
-            _baseline = character;
+            _character = _baseline = character.WithoutRepeatedValues();
         }
 
         return _problem is null;
@@ -265,7 +260,7 @@ else
     });
 
     private bool IsSaved() =>
-        _invalid.Count == 0 && PlayerCharacters.Find(Id!) is { } saved && SameData(saved, _character!);
+        _invalid.Count == 0 && PlayerCharacters.Find(Id!) is { } saved && saved.WithoutRepeatedValues().Clean().HasSameData(_character!.Clean());
 
     private async Task DeleteAsync() => await BusyAsync(async () =>
     {

@@ -106,8 +106,8 @@ else
 
                 <div class="skill-check">
                     <label>Valor (%) <AutoField type="number" inputmode="numeric" min="0" max="@SkillRules.MaxMastery" aria-label="@($"Valor (%) de {label}")" data-testid="character-skill-mastery"
-                                                Value="@skill.Mastery?.ToString(CultureInfo.InvariantCulture)" Auto="@Calculated(skill)" IsInvalid="@Invalid.ContainsKey($"mastery-{index}")"
-                                                ValueChanged='text => ChangeSkillAsync(index, Character.Skills[index] with { Mastery = FormInput.Number(new ChangeEventArgs { Value = text }, Invalid, $"mastery-{index}", $"Valor de {skill.Name}") })' /></label>
+                                                Value="@skill.Mastery?.ToString(CultureInfo.InvariantCulture)" Auto="@Calculated(skill)" AlwaysMark="true" IsInvalid="@Invalid.ContainsKey($"mastery-{index}")"
+                                                ValueChanged="text => ChangeMasteryAsync(index, text)" /></label>
                     <label>Modificador <input type="number" inputmode="numeric" min="@(-SkillRules.MaxModifier)" max="@SkillRules.MaxModifier"
                                               aria-label="Modificador de la prueba de @label" aria-describedby="modifier-help" data-testid="character-skill-modifier"
                                               value="@_modifierTexts.GetValueOrDefault(index)" @oninput="args => _modifierTexts[index] = args.Value?.ToString() ?? string.Empty" /></label>
@@ -421,6 +421,14 @@ else
         _keys.RemoveAt(index);
         ForgetPositions(index, -1);
         return CharacterChanged.InvokeAsync(Character with { Skills = [.. Character.Skills.Where((_, i) => i != index)] });
+    }
+
+    /// <summary>Escribir el mismo valor que sale solo (también «014») es volver a él.</summary>
+    private Task ChangeMasteryAsync(int index, string? text)
+    {
+        var skill = Character.Skills[index];
+        var value = FormInput.Number(new ChangeEventArgs { Value = text }, Invalid, $"mastery-{index}", $"Valor de {skill.Name}");
+        return ChangeSkillAsync(index, skill with { Mastery = value?.ToString(CultureInfo.InvariantCulture) == Calculated(skill) ? null : value });
     }
 
     /// <summary>El valor que sale solo, sin contar el escrito a mano.</summary>

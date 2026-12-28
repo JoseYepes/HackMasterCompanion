@@ -28,10 +28,11 @@
 
 ## Phase 4: Cambios pedidos por el usuario tras probarla (2026-12-28)
 
-- [ ] T020 [test] Reglas: la temporal sustituye, ASP sigue a CAR, lo repetido no cuenta como escrito a mano, y sincronización (FR-005, FR-010, FR-011)
-- [ ] T021 Dominio: `Character.EffectiveAbilities`, `WithoutRepeatedValues`, `AdvancedSheet.HasOnlyBasicPart`
-- [ ] T022 [test] Páginas: campos automáticos, salir guardando y añadir pulsando el nombre (FR-011 a FR-013)
-- [ ] T023 `AutoField` en el Dado de Honor, las características, las habilidades y la ficha avanzada
-- [ ] T024 `LeaveGuard` en las dos fichas
-- [ ] T025 Aspecto de la hoja original y orden de las secciones (FR-014), a 390 y 820 px
-- [ ] T026 Revisión independiente, pull request, CI y web de pruebas
+- [X] T020 [test] Reglas: la temporal sustituye, ASP sigue a CAR, lo repetido no cuenta como escrito a mano, y sincronización (FR-005, FR-010, FR-011)
+- [X] T021 Dominio: `Character.EffectiveAbilities`, `WithoutRepeatedValues`, `AdvancedSheet.HasOnlyBasicPart`
+- [X] T022 [test] Páginas: campos automáticos, salir guardando y añadir pulsando el nombre (FR-011 a FR-013)
+- [X] T023 `AutoField` en el Dado de Honor, las características, las habilidades y la ficha avanzada
+- [X] T024 `LeaveGuard` en las dos fichas
+- [X] T025 Aspecto de la hoja original y orden de las secciones (FR-014), a 390 y 820 px
+- [X] T026 Revisión independiente, pull request, CI y web de pruebas
+- [X] T027 Hallazgos de la revisión: no quitar lo escrito a mano por una coincidencia ni pisar la otra ficha (FR-010, FR-011), no quedarse bloqueado al salir (FR-012) y enseñar siempre todos los campos (FR-014)

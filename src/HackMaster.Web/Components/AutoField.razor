@@ -30,15 +30,20 @@ else
     [Parameter]
     public bool IsInvalid { get; set; }
 
+    /// <summary>Lo escrito a mano se marca aunque coincida, porque aquí cambia lo que se puede hacer (la maestría).</summary>
+    [Parameter]
+    public bool AlwaysMark { get; set; }
+
     [Parameter]
     public bool Long { get; set; }
 
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? Attributes { get; set; }
 
-    private bool ByHand => !string.IsNullOrWhiteSpace(Value) && Auto is not null && Value != Auto;
+    private bool ByHand => !string.IsNullOrWhiteSpace(Value) && Auto is not null && (AlwaysMark || Value != Auto);
 
-    private string Shown => _text ?? (string.IsNullOrWhiteSpace(Value) ? Auto : Value) ?? string.Empty;
+    /// <summary>Un número mal escrito que ya no está a la vista deja el hueco vacío, no un valor que parezca bueno.</summary>
+    private string Shown => _text ?? (IsInvalid ? null : string.IsNullOrWhiteSpace(Value) ? Auto : Value) ?? string.Empty;
 
     private string Class => ByHand ? "auto-field by-hand" : "auto-field";
 

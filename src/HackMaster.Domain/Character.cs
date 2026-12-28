@@ -218,12 +218,13 @@ public sealed record Character
 
     /// <summary>
     /// La ficha sin lo escrito que coincide con lo que se calcula solo (F032, FR-011): así sigue a la tabla cuando cambian
-    /// el nivel, el Honor o las características.
+    /// el nivel, el Honor o las características. Es para abrir la ficha, no para guardarla: después, solo deja de contar lo que
+    /// el jugador borra o iguala en el propio campo. No mira las temporales, porque coincidir con ellas es casualidad.
     /// </summary>
     public Character WithoutRepeatedValues() => this with
     {
         HonorDie = HonorDie == TableHonorDie ? null : HonorDie,
-        Advanced = AbilityTables.All(EffectiveAbilities)
+        Advanced = AbilityTables.All(Abilities)
             .Aggregate(Advanced, (sheet, effect) => sheet?.Get(effect.Key) == effect.Value ? sheet.With(effect.Key, null) : sheet)?.Clean(),
     };
 

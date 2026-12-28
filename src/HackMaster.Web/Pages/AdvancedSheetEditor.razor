@@ -84,7 +84,7 @@ else
     private bool HasBooks => PlayerBooks.Of(Id).Count > 0;
 
     /// <summary>Lo que se guardaría: una fila recién añadida y vacía no cuenta como cambio.</summary>
-    private bool IsDirty => _character is not null && (_invalid.Count > 0 || !_baseline!.Clean().WithoutRepeatedValues().HasSameData(_character.Clean().WithoutRepeatedValues()));
+    private bool IsDirty => _character is not null && (_invalid.Count > 0 || !_baseline!.Clean().HasSameData(_character.Clean()));
 
     private Task RetryAsync() => _notFound ? OnParametersSetAsync() : Task.CompletedTask;
 
@@ -100,8 +100,7 @@ else
         _invalid.Clear();
         _problem = null;
         _saved = false;
-        _baseline = PlayerCharacters.Find(Id);
-        _character = _baseline?.WithoutRepeatedValues();
+        _character = _baseline = PlayerCharacters.Find(Id)?.WithoutRepeatedValues();
         _notFound = _character is null;
     }
 
@@ -132,13 +131,12 @@ else
         try
         {
             var opened = _baseline;
-            var character = _character!.Clean().WithoutRepeatedValues() with { Name = _character!.Name.Trim(), UpdatedAt = DateTimeOffset.Now };
+            var character = _character!.Clean() with { Name = _character!.Name.Trim(), UpdatedAt = DateTimeOffset.Now };
             _problem = await PlayerCharacters.SaveAsync(character, SaveMode.Update,
-                (mine, saved) => Character.Merge(mine, opened!, saved));
+                (mine, saved) => Character.Merge(mine, opened!, saved.WithoutRepeatedValues()));
             if (_problem is null)
             {
-                _baseline = PlayerCharacters.Find(character.Id) ?? character;
-                _character = _baseline.WithoutRepeatedValues();
+                _character = _baseline = (PlayerCharacters.Find(character.Id) ?? character).WithoutRepeatedValues();
                 _saved = true;
             }
         }

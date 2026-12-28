@@ -4,6 +4,7 @@ using HackMaster.Web.Components;
 using HackMaster.Web.Pages;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
 
 namespace HackMaster.Web.Tests;
 
@@ -70,7 +71,7 @@ public class CharacterImprovementsPagesTests : BunitContext
         Save(Hero());
         var cut = Edit();
         Assert.Equal(("+3", "86 lb"), (Shown(cut, Damage), Shown(cut, "character-effect-abilities.str.carried")));
-        Assert.Empty(cut.FindAll(Id("character-effects-DES") + " input"));
+        Assert.All(cut.FindAll(Id("character-effects-DES") + " input"), input => Assert.True(string.IsNullOrEmpty(input.GetAttribute("value"))));
 
         cut.Find(Id("character-temporary-FUE")).Input("18");
         cut.Find(Id("character-temporary-fraction-FUE")).Input("47");
@@ -136,6 +137,72 @@ public class CharacterImprovementsPagesTests : BunitContext
         cut.Find(Id("character-save")).Click();
 
         Assert.Equal((null, "d4", null), (Saved.HonorDie, Saved.CurrentHonorDie!.ToString(), Saved.Advanced));
+    }
+
+    [Fact]
+    public void What_The_Other_Page_Changed_Is_Kept_Although_It_Was_The_Same_As_The_Table__F032_FR010()
+    {
+        Save(Hero(AdvancedSheet.Empty.With("abilities.str.damage", "+3")) with { HonorDie = new HonorDie(6, 1) });
+        var cut = Edit();
+        Save(Saved with { HonorDie = new HonorDie(20), Advanced = AdvancedSheet.Empty.With("abilities.str.damage", "+5") });
+
+        cut.Find(Id("character-notes")).Input("Mías");
+        cut.Find(Id("character-save")).Click();
+
+        Assert.Equal(("Mías", new HonorDie(20), "+5"), (Saved.Notes, Saved.HonorDie, Saved.Advanced!.Get("abilities.str.damage")));
+    }
+
+    [Fact]
+    public void A_Value_Written_By_Hand_Is_Seen_Although_The_Score_Is_Not_In_The_Table__F032_FR011()
+    {
+        Save(Hero(AdvancedSheet.Empty.With("abilities.str.damage", "+5").With("current.FUE", "40")));
+
+        Assert.Equal("+5", Shown(Edit(), Damage));
+    }
+
+    [Fact]
+    public void A_Skill_Value_Written_By_Hand_Is_Marked_Even_If_It_Matches__F032_FR011()
+    {
+        Save(Hero(skills: new CharacterSkill("botanica", "Botánica", 14)));
+        var cut = Edit();
+        Assert.True(ByHand(cut, "character-skill-mastery"));
+
+        cut.Find(Id("character-skill-mastery")).Input("014");
+        cut.Find(Id("character-save")).Click();
+
+        Assert.Null(Saved.Skills.Single().Mastery);
+    }
+
+    [Theory]
+    [InlineData(true, "/magia")]
+    [InlineData(false, "/fichas/ficha-1")]
+    public void If_The_Dialog_Cannot_Open_The_Browser_Asks__F032_FR012(bool accepts, string expected)
+    {
+        Save(Hero());
+        var cut = Edit();
+        JSInterop.SetupModule("./js/dialog.js").SetupVoid("open", _ => true).SetException(new JSException("sin conexión"));
+        JSInterop.Setup<bool>("confirm", _ => true).SetResult(accepts);
+        cut.Find(Id("character-notes")).Input("Nuevas");
+
+        var navigation = Services.GetRequiredService<NavigationManager>();
+        navigation.NavigateTo("magia");
+
+        cut.WaitForAssertion(() => Assert.EndsWith(expected, navigation.Uri, StringComparison.Ordinal));
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll(Id("leave-dialog"))));
+    }
+
+    [Fact]
+    public void If_Saving_Breaks_The_Question_Can_Still_Be_Answered__F032_FR012()
+    {
+        var cut = Render<LeaveGuard>(parameters => parameters.Add(guard => guard.IsDirty, () => true).Add(guard => guard.Save, () => throw new InvalidOperationException("roto")));
+        var navigation = Services.GetRequiredService<NavigationManager>();
+        navigation.NavigateTo("magia");
+        cut.WaitForElement(Id("leave-save")).Click();
+
+        cut.WaitForElement(Id("leave-problem"));
+        cut.Find(Id("leave-discard")).Click();
+
+        cut.WaitForAssertion(() => Assert.EndsWith("/magia", navigation.Uri, StringComparison.Ordinal));
     }
 
     [Fact]

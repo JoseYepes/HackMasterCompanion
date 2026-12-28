@@ -4,3 +4,8 @@ export function open(dialog) {
     dialog.showModal();
   }
 }
+
+// Cerrarlo antes de quitarlo devuelve el foco a donde estaba.
+export function close(dialog) {
+  dialog.close();
+}
