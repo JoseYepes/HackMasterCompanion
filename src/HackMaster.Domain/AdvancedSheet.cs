@@ -121,7 +121,7 @@ public sealed record AdvancedSheet
 
     /// <summary>
     /// Si las dos partes cambiaron la lista: casilla a casilla mientras las filas de antes sigan siendo las mismas; si no,
-    /// las de aquí y las que la otra haya añadido o cambiado. Puede repetir una fila, pero no perderla.
+    /// las de aquí y las que la otra haya añadido o cambiado. Puede repetir una fila, pero no perderla; la misma fila añadida en las dos partes cuenta una vez.
     /// </summary>
     private static IReadOnlyList<IReadOnlyDictionary<string, string>> MergeRows(
         IReadOnlyList<IReadOnlyDictionary<string, string>> mine, IReadOnlyList<IReadOnlyDictionary<string, string>> opened, IReadOnlyList<IReadOnlyDictionary<string, string>> saved)
@@ -140,11 +140,28 @@ public sealed record AdvancedSheet
             && opened.Select((row, index) => Name(row) is { } name && Name(mine[index]) == name && Name(saved[index]) == name).All(isSame => isSame);
         return same
             ? [.. opened.Select((row, index) => MergeTexts(mine[index], row, saved[index])), .. mine.Skip(opened.Count), .. New(saved.Skip(opened.Count), mine.Skip(opened.Count))]
-            : [.. mine, .. New(saved, [.. mine, .. opened])];
+            : [.. mine, .. New(saved, [.. opened, .. New(mine, opened)])];
 
         static string? Name(IReadOnlyDictionary<string, string> row) => row.GetValueOrDefault("item") ?? row.GetValueOrDefault("name");
-        static IEnumerable<IReadOnlyDictionary<string, string>> New(IEnumerable<IReadOnlyDictionary<string, string>> rows, IEnumerable<IReadOnlyDictionary<string, string>> known) =>
-            rows.Where(row => !known.Any(other => Same(row, other)));
+        // Cada fila conocida solo tapa una igual: la segunda antorcha también es nueva.
+        static List<IReadOnlyDictionary<string, string>> New(IEnumerable<IReadOnlyDictionary<string, string>> rows, IEnumerable<IReadOnlyDictionary<string, string>> known)
+        {
+            var left = known.ToList();
+            var added = new List<IReadOnlyDictionary<string, string>>();
+            foreach (var row in rows)
+            {
+                if (left.FindIndex(other => Same(row, other)) is >= 0 and var index)
+                {
+                    left.RemoveAt(index);
+                }
+                else
+                {
+                    added.Add(row);
+                }
+            }
+
+            return added;
+        }
     }
 
     /// <summary>Una fila nueva trae marcado «Lo llevo encima»: eso solo no es haber escrito algo.</summary>

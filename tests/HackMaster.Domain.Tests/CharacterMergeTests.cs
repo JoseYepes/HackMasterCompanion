@@ -54,6 +54,25 @@ public class CharacterMergeTests
     }
 
     [Fact]
+    public void A_Skill_Removed_In_The_Other_Does_Not_Come_Back_Unless_It_Was_Changed_Here__F032_FR010()
+    {
+        var saved = Opened with { Skills = [Opened.Skills[0]] };
+
+        Assert.Equal(["rastrear"], Character.Merge(Opened with { Skills = [Opened.Skills[0] with { Mastery = 40 }, Opened.Skills[1]] }, Opened, saved).Skills.Select(skill => skill.Slug));
+        Assert.Equal(["rastrear", "nadar"], Character.Merge(Opened with { Skills = [Opened.Skills[0], Opened.Skills[1] with { Mastery = 40 }] }, Opened, saved).Skills.Select(skill => skill.Slug));
+    }
+
+    [Fact]
+    public void A_Second_Equal_Row_Added_In_The_Other_Is_Kept__F032_FR010()
+    {
+        AdvancedSheet Gear(params string[] items) => AdvancedSheet.Empty.WithRows("gear", items.Select(item => Row(("item", item))).ToList());
+
+        var merged = AdvancedSheet.Merge(Gear("Farol", "Saco"), Gear("Antorcha", "Saco"), Gear("Antorcha", "Saco", "Antorcha", "Saco"))!;
+
+        Assert.Equal(["Farol", "Saco", "Antorcha", "Saco"], merged.Rows("gear").Select(row => row["item"]));
+    }
+
+    [Fact]
     public void Rows_Added_And_Changed_On_Each_Side_Are_Kept__F032_FR010()
     {
         var saved = Opened with { Advanced = Opened.Advanced!.WithRows("gear", [Row(("item", "Cuerda"), ("place", "Mochila")), Row(("item", "Saco")), Row(("item", "Vela"))]) };

@@ -172,6 +172,37 @@ public class CharacterImprovementsPagesTests : BunitContext
     }
 
     [Fact]
+    public void Undoing_After_Adding_It_Again_Does_Not_Repeat_It__F032_FR001()
+    {
+        CharacterSkill[] skills = [new("rastrear", "Rastrear", 25), new("botanica", "Botánica", 40)];
+        Save(Hero(skills: skills));
+        var cut = Edit();
+
+        cut.FindAll(Id("character-skill-remove"))[0].Click();
+        cut.Find(Id("character-skill-search")).Input("rastrear");
+        cut.WaitForElement("button[aria-label^='Añadir Rastrear']").Click();
+        cut.Find(Id("character-skill-undo")).Click();
+        cut.Find(Id("character-save")).Click();
+
+        Assert.Equal(skills, Saved.Skills);
+    }
+
+    [Fact]
+    public void Undoing_A_Skill_With_A_Bad_Number_Still_Asks_For_It__F032_FR001()
+    {
+        Save(Hero(skills: [new CharacterSkill("rastrear", "Rastrear", 40)]));
+        var cut = Edit();
+
+        cut.Find(Id("character-skill-mastery")).Input("4.5");
+        cut.Find(Id("character-skill-remove")).Click();
+        cut.Find(Id("character-skill-undo")).Click();
+        cut.Find(Id("character-save")).Click();
+
+        Assert.Contains("Valor de Rastrear", cut.Find(Id("character-problem")).TextContent, StringComparison.Ordinal);
+        Assert.Equal(40, Saved.Skills.Single().Mastery);
+    }
+
+    [Fact]
     public void What_Cannot_Be_Added_Up_Is_Said__F032_FR007()
     {
         Save(Hero(AdvancedSheet.Empty.WithRows("gear", [Row(("item", "Baúl"), ("weight", "1.500"), ("carried", "x")), Row(("item", "Saco"), ("carried", "x"))])));

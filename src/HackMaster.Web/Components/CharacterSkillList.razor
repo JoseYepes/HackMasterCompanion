@@ -216,13 +216,14 @@ else
     {
         <p class="skill-undo" data-testid="character-skill-removed">
             Has quitado «@_removed.Peek().Skill.Name»@(_removed.Count > 1 ? $" y {_removed.Count - 1} más" : null).
-            <button type="button" data-testid="character-skill-undo" @onclick="UndoRemoveAsync">Deshacer</button>
+            <button type="button" data-testid="character-skill-undo" @ref="_undo" @onclick="UndoRemoveAsync">Deshacer</button>
         </p>
     }
 </div>
 
 @code {
     private const int MaxResults = 12;
+    private static readonly string[] InvalidPrefixes = ["mastery-", "points-"];
 
     /// <summary>Con más habilidades que estas salen el filtro y el orden (F011, US2).</summary>
     private const int FilterFrom = 8;
@@ -255,7 +256,14 @@ else
     private string? _notice;
 
     /// <summary>Las que se han quitado y su posición, por si se quiere deshacer; la última, la primera.</summary>
-    private readonly Stack<(int Index, int Key, CharacterSkill Skill)> _removed = new();
+    private readonly Stack<Removed> _removed = new();
+
+    private ElementReference _undo;
+    private bool _focusUndo;
+
+    /// <param name="Same">Cuántas iguales quedaban al quitarla (un archivo puede traer repetidas).</param>
+    /// <param name="Wrong">Sus números mal escritos: al volver, siguen por corregir.</param>
+    private sealed record Removed(int Index, int Key, CharacterSkill Skill, int Same, IReadOnlyList<(string Prefix, string Name)> Wrong);
 
     /// <summary>Un número por línea que no cambia al quitar otra: así cada una conserva lo desplegado y lo que se escribe en ella.</summary>
     private readonly List<int> _keys = [];
@@ -277,6 +285,16 @@ else
     public IDictionary<string, string> Invalid { get; set; } = default!;
 
     protected override Task OnParametersSetAsync() => PlayerSuites.LoadAsync();
+
+    /// <summary>El botón «Quitar» pulsado desaparece: quien usa el teclado sigue en «Deshacer».</summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusUndo && _removed.Count > 0)
+        {
+            _focusUndo = false;
+            await _undo.FocusAsync(preventScroll: true);
+        }
+    }
 
     /// <summary>Al sincronizar se olvidan los conjuntos leídos: se leen otra vez.</summary>
     private Task ReloadSuitesAsync() => PlayerSuites.LoadAsync();
@@ -393,7 +411,10 @@ else
     private Task RemoveSkillAsync(int index)
     {
         _notice = null;
-        _removed.Push((index, KeyOf(index), Character.Skills[index]));
+        var skill = Character.Skills[index];
+        var wrong = InvalidPrefixes.Where(prefix => Invalid.ContainsKey($"{prefix}{index}")).Select(prefix => (prefix, Invalid[$"{prefix}{index}"])).ToList();
+        _removed.Push(new Removed(index, KeyOf(index), skill, Character.Skills.Count(other => other.IsSame(skill.Kind, skill.Slug)) - 1, wrong));
+        _focusUndo = true;
         _keys.RemoveAt(index);
         ForgetPositions(index, -1);
         return CharacterChanged.InvokeAsync(Character with { Skills = [.. Character.Skills.Where((_, i) => i != index)] });
@@ -412,8 +433,18 @@ else
     /// <summary>Vuelve a poner en su sitio la última que se quitó, con sus mejoras y sus puntos (F032).</summary>
     private Task UndoRemoveAsync()
     {
-        var (removedAt, key, skill) = _removed.Pop();
+        var (removedAt, key, skill, same, wrong) = _removed.Pop();
         var skills = Character.Skills.ToList();
+        if (skills.Count(other => other.IsSame(skill.Kind, skill.Slug)) > same)
+        {
+            // Se ha vuelto a añadir mientras tanto: se queda la recuperada, que lleva sus mejoras y sus puntos.
+            var again = skills.FindLastIndex(other => other.IsSame(skill.Kind, skill.Slug));
+            KeyOf(again);
+            _keys.RemoveAt(again);
+            ForgetPositions(again, -1);
+            skills.RemoveAt(again);
+        }
+
         var index = Math.Min(removedAt, skills.Count);
         if (index > 0)
         {
@@ -422,6 +453,11 @@ else
 
         _keys.Insert(index, key);
         ForgetPositions(index, 1);
+        foreach (var (prefix, name) in wrong)
+        {
+            Invalid[$"{prefix}{index}"] = name;
+        }
+
         skills.Insert(index, skill);
         return CharacterChanged.InvokeAsync(Character with { Skills = skills });
     }
@@ -430,7 +466,7 @@ else
     private void ForgetPositions(int from, int move)
     {
         // Un número mal escrito en otra línea sigue impidiendo guardar: su clave se mueve con ella.
-        foreach (var prefix in new[] { "mastery-", "points-" })
+        foreach (var prefix in InvalidPrefixes)
         {
             var wrong = Invalid.Where(pair => pair.Key.StartsWith(prefix, StringComparison.Ordinal))
                 .Select(pair => (pair.Key, Index: int.Parse(pair.Key[prefix.Length..], CultureInfo.InvariantCulture), pair.Value)).ToList();

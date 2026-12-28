@@ -317,11 +317,14 @@ public sealed record Character
             return saved;
         }
 
-        // Una que aquí no se tocó sale como esté guardada; si un archivo trajo dos iguales, no se sabe cuál es cuál.
-        CharacterSkill Current(CharacterSkill skill) =>
-            opened.Contains(skill) && saved.Where(other => other.IsSame(skill.Kind, skill.Slug)).ToList() is [var only] ? only : skill;
+        // Una que aquí no se tocó sale como esté guardada, también si allí se quitó; si un archivo trajo dos iguales, no se sabe
+        // cuál es cuál.
+        IEnumerable<CharacterSkill> Current(CharacterSkill skill) =>
+            !opened.Contains(skill) ? [skill]
+            : saved.Where(other => other.IsSame(skill.Kind, skill.Slug)).ToList() is { Count: <= 1 } found ? found
+            : [skill];
         var added = saved.Where(skill => !mine.Concat(opened).Any(other => other.IsSame(skill.Kind, skill.Slug)));
-        return [.. mine.Select(Current), .. added];
+        return [.. mine.SelectMany(Current), .. added];
     }
 
     /// <summary>La ficha como se guarda: sin textos ni filas en blanco en los apartados avanzados.</summary>
