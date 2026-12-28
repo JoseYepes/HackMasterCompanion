@@ -37,6 +37,8 @@ public sealed partial class ThemeContrastTests
         { "--warning-ink", "--warning-bg" },
         { "--accent", "--warning-bg" },
         { "--error", "--card" },
+        { "--by-hand", "--card" },
+        { "--by-hand", "--paper" },
         { "--error", "--error-bg" },
     };
 

@@ -20,11 +20,14 @@ aparecen. El plan, las tareas y el análisis van antes del código (en F021 se e
 **F032 (mejoras de la ficha), en `develop`** (pedidas por el usuario el 2026-12-28; `specs/033-mejoras-ficha/`): los diez puntos de su encargo. Decidido
 por él: el modificador de una prueba cambia el valor de la habilidad (+10 ayuda), aunque el MJ p. 356 lo sume a la tirada; la localización es texto libre con la
 casilla «Lo llevo encima»; las dos fichas comparten las listas de armas y equipo; el Dado de Honor es automático y se puede cambiar. Decidido por el agente:
-los modificadores temporales cambian también las habilidades y el peso, y el de CAR mueve ASP; las filas de equipo de antes no suman hasta marcarlas; las monedas
+las puntuaciones temporales cambian también las habilidades y el peso, y la de CAR mueve ASP; las filas de equipo de antes no suman hasta marcarlas; las monedas
 no se suman. Las fichas no cambian de formato. Dudas de la tabla 5C, resueltas por el agente: Honor 10
 va con la fila 15; el «d0+1» de la fila 55 es d10+1; Honor 50 baja de d8+1 (nivel 5) a d8 (nivel 6), como está impreso. Guardar una ficha ya no pisa lo que
 cambió la otra. Las tablas se repasaron enteras contra el manual. En el dominio, el código se
-escribió antes que las pruebas. Falta que el usuario la pruebe en la web de pruebas y apruebe la entrega.
+escribió antes que las pruebas. Tras probarla, el usuario pidió (2026-12-28) que se parezca a la hoja original, con los
+valores a la derecha de cada característica; que la puntuación temporal sustituya a la original; que lo automático se pueda cambiar y solo se note por el color;
+poder guardar al salir; y añadir habilidades pulsando su nombre. Los modificadores temporales de la primera versión, que sumaban, ya no se leen: solo llegaron
+a la web de pruebas. Falta que apruebe la entrega.
 
 **Borrar la cuenta y guardar mientras llegan datos, arreglado y entregado (#88 y #89)** (pedido por el usuario el 2026-12-27): cada
 cuenta tiene un número al azar que cambia al borrarla (partición `_generations`; nada nuevo en Azure). Un dispositivo con el número viejo no puede subir

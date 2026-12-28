@@ -17,7 +17,7 @@
             <div class="sheet-fields">
                 @foreach (var field in fields.Fields)
                 {
-                    <SheetInputField Field="field" TestId="@($"sheet-{field.Key}")" Value="@Sheet.Get(field.Key)" Placeholder="@Computed?.GetValueOrDefault(field.Key)"
+                    <SheetInputField Field="field" TestId="@($"sheet-{field.Key}")" Value="@Sheet.Get(field.Key)" Auto="@Computed?.GetValueOrDefault(field.Key)"
                                      ValueChanged="value => ChangeAsync(Sheet.With(field.Key, value))" />
                 }
             </div>

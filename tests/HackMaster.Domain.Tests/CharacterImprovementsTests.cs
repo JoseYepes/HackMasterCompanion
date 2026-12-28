@@ -51,11 +51,13 @@ public class CharacterImprovementsTests
     }
 
     [Fact]
-    public void A_Temporary_Modifier_Changes_The_Values_And_Not_The_Score__F032_FR005()
+    public void A_Temporary_Score_Replaces_The_Written_One_Without_Erasing_It__F032_FR005()
     {
-        var hero = Hero(AdvancedSheet.Empty.With("temporary.FUE", "3")) with { Abilities = CharacterAbilities.Empty.With(Ability.FUE, new AbilityScore(15, 47)) };
+        var hero = Hero(AdvancedSheet.Empty.With("current.FUE", "18")) with { Abilities = CharacterAbilities.Empty.With(Ability.FUE, new AbilityScore(15, 47)) };
 
-        Assert.Equal(new AbilityScore(18, 47), hero.EffectiveAbilities.FUE);
+        Assert.Equal(new AbilityScore(18), hero.EffectiveAbilities.FUE);
+        Assert.Equal(new AbilityScore(18, 60), (hero with { Advanced = hero.Advanced!.With("current.FUE.fraction", "60") }).EffectiveAbilities.FUE);
+        Assert.Equal(new AbilityScore(15, 60), (hero with { Advanced = AdvancedSheet.Empty.With("current.FUE.fraction", "60") }).EffectiveAbilities.FUE);
         Assert.Equal(new AbilityScore(15, 47), hero.Abilities.FUE);
         Assert.Equal(18, SkillRules.BaseMastery([Ability.FUE], hero.EffectiveAbilities));
         Assert.Empty(hero.Problems());
@@ -64,22 +66,24 @@ public class CharacterImprovementsTests
     [Fact]
     public void Temporary_Charisma_Also_Moves_Comeliness__MJ21()
     {
-        var hero = Hero(AdvancedSheet.Empty.With("temporary.CAR", "-2").With("temporary.ASP", "1")) with
+        var hero = Hero(AdvancedSheet.Empty.With("current.CAR", "10")) with
         {
             Abilities = CharacterAbilities.Empty.With(Ability.CAR, new AbilityScore(12)).With(Ability.ASP, new AbilityScore(14)),
         };
 
-        Assert.Equal((10, 13), (hero.EffectiveAbilities.CAR.Score, hero.EffectiveAbilities.ASP.Score));
+        Assert.Equal((10, 12), (hero.EffectiveAbilities.CAR.Score, hero.EffectiveAbilities.ASP.Score));
+        Assert.Equal(17, (hero with { Advanced = hero.Advanced!.With("current.ASP", "17") }).EffectiveAbilities.ASP.Score);
     }
 
     [Theory]
     [InlineData("100")]
+    [InlineData("-1")]
     [InlineData("mucho")]
-    public void A_Temporary_Modifier_Out_Of_Range_Is_A_Problem_And_Does_Not_Count__F032(string text)
+    public void A_Temporary_Score_Out_Of_Range_Is_A_Problem_And_Does_Not_Count__F032(string text)
     {
-        var hero = Hero(AdvancedSheet.Empty.With("temporary.FUE", text)) with { Abilities = CharacterAbilities.Empty.With(Ability.FUE, new AbilityScore(15)) };
+        var hero = Hero(AdvancedSheet.Empty.With("current.FUE", text)) with { Abilities = CharacterAbilities.Empty.With(Ability.FUE, new AbilityScore(15)) };
 
-        Assert.Equal(["El modificador temporal de FUE va de −99 a 99."], hero.Problems());
+        Assert.Equal(["La puntuación temporal de FUE va de 0 a 99."], hero.Problems());
         Assert.Equal(15, hero.EffectiveAbilities.FUE.Score);
     }
 
@@ -156,13 +160,13 @@ public class CharacterImprovementsTests
     [Fact]
     public void Saving_One_Sheet_Keeps_What_Only_The_Other_Changed__F032_FR010()
     {
-        var opened = AdvancedSheet.Empty.With("armor.ac", "5").With("temporary.FUE", "1").WithRows("gear", [Row(("item", "Cuerda"))]);
-        var saved = opened.With("armor.ac", "4").With("temporary.FUE", "2").WithRows("weapons", [Row(("name", "Hacha"))]);
+        var opened = AdvancedSheet.Empty.With("armor.ac", "5").With("current.FUE", "1").WithRows("gear", [Row(("item", "Cuerda"))]);
+        var saved = opened.With("armor.ac", "4").With("current.FUE", "2").WithRows("weapons", [Row(("name", "Hacha"))]);
         var mine = opened.WithRows("gear", [Row(("item", "Cuerda"), ("weight", "5")), Row(("item", ""))]);
 
         var result = AdvancedSheet.Merge(mine, opened, saved)!;
 
-        Assert.Equal(("4", "2"), (result.Get("armor.ac"), result.Get("temporary.FUE")));
+        Assert.Equal(("4", "2"), (result.Get("armor.ac"), result.Get("current.FUE")));
         Assert.Equal("Hacha", Assert.Single(result.Rows("weapons"))["name"]);
         Assert.Equal("5", Assert.Single(result.Rows("gear"))["weight"]);
         Assert.Null(AdvancedSheet.Merge(null, opened, opened));
@@ -171,7 +175,7 @@ public class CharacterImprovementsTests
     [Fact]
     public void The_New_Data_Is_Saved_And_Read_Without_A_New_Format__F032_FR010()
     {
-        var hero = Hero(AdvancedSheet.Empty.With("temporary.FUE", "3").WithRows("weapons", [Row(("name", "Hacha"), ("place", "Cinturón"), ("carried", "x"))]));
+        var hero = Hero(AdvancedSheet.Empty.With("current.FUE", "3").WithRows("weapons", [Row(("name", "Hacha"), ("place", "Cinturón"), ("carried", "x"))]));
 
         var read = StoredData.ReadCharacterFile(StoredData.WriteCharacterFile(hero));
 

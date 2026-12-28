@@ -246,7 +246,7 @@ public class RolePagesTests : BunitContext
     public void A_Master_Reads_The_Calculated_Values_And_The_Weight__F032_FR004_FR007()
     {
         SignIn(AccountRole.Master);
-        var advanced = AdvancedSheet.Empty.With("temporary.FUE", "3")
+        var advanced = AdvancedSheet.Empty.With("current.FUE", "18").With("current.FUE.fraction", "47")
             .WithRows("gear", [new Dictionary<string, string> { ["item"] = "Yunque", ["weight"] = "200", ["carried"] = "x" }]);
         _sync.Shared = [new SharedCharacter("Bo", At, Pj("Grimbold", shared: true) with { Honor = 40, Advanced = advanced })];
 

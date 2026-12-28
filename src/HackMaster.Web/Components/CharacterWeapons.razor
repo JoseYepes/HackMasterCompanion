@@ -1,0 +1,33 @@
+@* Armas en la ficha normal (F032): las mismas listas que la avanzada, con menos columnas. *@
+
+<section class="character-group" aria-labelledby="weapons-title">
+    <h2 id="weapons-title" class="sheet-title">Armas</h2>
+    @foreach (var (list, columns) in Weapons)
+    {
+        @if (list.Title != "Armas")
+        {
+            <h3>@list.Title</h3>
+        }
+        <SheetListEditor List="list" Columns="columns" Sheet="Sheet" SheetChanged="ChangeSheetAsync" />
+    }
+    <p class="section-note">Son las mismas armas que las de la ficha avanzada, donde hay más datos de cada una.</p>
+</section>
+
+@code {
+    private static readonly IReadOnlyList<(SheetList List, IReadOnlyList<SheetField> Columns)> Weapons =
+    [
+        .. new[] { "weapons", "ranged" }.Select(key => SheetLayout.Lists.Single(list => list.Key == key))
+            .Select(list => (list, (IReadOnlyList<SheetField>)[.. new[] { "name", "hit", "damageBonus", "damage", "speed", "range", "ammo", "weight", "place", SheetLayout.Carried }
+                .Select(key => list.Columns.FirstOrDefault(column => column.Key == key)).OfType<SheetField>()])),
+    ];
+
+    [Parameter, EditorRequired]
+    public Character Character { get; set; } = null!;
+
+    [Parameter]
+    public EventCallback<Character> CharacterChanged { get; set; }
+
+    private AdvancedSheet Sheet => Character.Advanced ?? AdvancedSheet.Empty;
+
+    private Task ChangeSheetAsync(AdvancedSheet sheet) => CharacterChanged.InvokeAsync(Character with { Advanced = sheet });
+}

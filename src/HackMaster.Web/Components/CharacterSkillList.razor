@@ -7,7 +7,7 @@
 
 <AccountDataRefresh OnChanged="ReloadSuitesAsync" />
 
-<h2>Habilidades (@Character.Skills.Count)</h2>
+<h2 class="sheet-title">Habilidades (@Character.Skills.Count)</h2>
 <div class="search">
     <label for="character-skill-search">Añadir habilidades o conjuntos</label>
     <input id="character-skill-search" type="search" autocomplete="off" placeholder="Buscar por nombre" data-testid="character-skill-search"
@@ -23,8 +23,10 @@
         @foreach (var result in results.Take(MaxResults))
         {
             <li data-testid="character-skill-result" @key="@((result.Kind, result.Slug))">
-                <span>@result.Name @if (result.Kind != ElementKind.Skill) { <span class="result-kind">(@KindText(result.Kind))</span> }</span>
-                <button type="button" aria-label="@AddLabel(result)" @onclick="() => AddAsync(result)">Añadir</button>
+                <button type="button" class="result-add" aria-label="@AddLabel(result)" @onclick="() => AddAsync(result)">
+                    <span>@result.Name @if (result.Kind != ElementKind.Skill) { <span class="result-kind">(@KindText(result.Kind))</span> }</span>
+                    <span class="result-add-text">Añadir</span>
+                </button>
             </li>
         }
     </ul>
@@ -103,8 +105,9 @@ else
                 }
 
                 <div class="skill-check">
-                    <label>Valor (%) <input type="number" inputmode="numeric" min="0" max="@SkillRules.MaxMastery" aria-label="Valor (%) de @label" data-testid="character-skill-mastery" value="@skill.Mastery"
-                                            placeholder="@mastery.Value" @oninput='args => ChangeSkillAsync(index, Character.Skills[index] with { Mastery = FormInput.Number(args, Invalid, $"mastery-{index}", $"Valor de {skill.Name}") })' /></label>
+                    <label>Valor (%) <AutoField type="number" inputmode="numeric" min="0" max="@SkillRules.MaxMastery" aria-label="@($"Valor (%) de {label}")" data-testid="character-skill-mastery"
+                                                Value="@skill.Mastery?.ToString(CultureInfo.InvariantCulture)" Auto="@Calculated(skill)" IsInvalid="@Invalid.ContainsKey($"mastery-{index}")"
+                                                ValueChanged="text => ChangeMasteryAsync(index, text)" /></label>
                     <label>Modificador <input type="number" inputmode="numeric" min="@(-SkillRules.MaxModifier)" max="@SkillRules.MaxModifier"
                                               aria-label="Modificador de la prueba de @label" aria-describedby="modifier-help" data-testid="character-skill-modifier"
                                               value="@_modifierTexts.GetValueOrDefault(index)" @oninput="args => _modifierTexts[index] = args.Value?.ToString() ?? string.Empty" /></label>
@@ -419,6 +422,18 @@ else
         ForgetPositions(index, -1);
         return CharacterChanged.InvokeAsync(Character with { Skills = [.. Character.Skills.Where((_, i) => i != index)] });
     }
+
+    /// <summary>Escribir el mismo valor que sale solo (también «014») es volver a él.</summary>
+    private Task ChangeMasteryAsync(int index, string? text)
+    {
+        var skill = Character.Skills[index];
+        var value = FormInput.Number(new ChangeEventArgs { Value = text }, Invalid, $"mastery-{index}", $"Valor de {skill.Name}");
+        return ChangeSkillAsync(index, skill with { Mastery = value?.ToString(CultureInfo.InvariantCulture) == Calculated(skill) ? null : value });
+    }
+
+    /// <summary>El valor que sale solo, sin contar el escrito a mano.</summary>
+    private string? Calculated(CharacterSkill skill) =>
+        SheetSkill.Of(Character.EffectiveAbilities, skill with { Mastery = null }, Data).Mastery.Value?.ToString(CultureInfo.InvariantCulture);
 
     private int KeyOf(int index)
     {

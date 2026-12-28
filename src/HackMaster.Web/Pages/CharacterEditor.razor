@@ -1,11 +1,9 @@
 @page "/fichas/nueva"
 @page "/fichas/{Id}"
-@using Microsoft.JSInterop
 @implements IDisposable
 @inject PlayerCharacters PlayerCharacters
 @inject IndexedStore Store
 @inject NavigationManager Navigation
-@inject IJSRuntime JS
 
 @if (_notFound)
 {
@@ -15,7 +13,7 @@
 }
 else
 {
-    <NavigationLock OnBeforeInternalNavigation="ConfirmLeaveAsync" ConfirmExternalNavigation="@IsDirty" />
+    <LeaveGuard IsDirty="() => IsDirty" Save="SaveOnLeaveAsync" />
 
     <PageTitle>@Title · @AppInfo.Name</PageTitle>
 
@@ -42,6 +40,8 @@ else
         <div class="character-form">
             <CharacterBasics Character="_character" CharacterChanged="Change" Invalid="_invalid" />
 
+            <CharacterWeapons Character="_character" CharacterChanged="Change" />
+
             <section class="character-group" aria-label="Habilidades">
                 <CharacterSkillList @key="@($"skills-{_character.Id}")" Character="_character" CharacterChanged="Change" Invalid="_invalid" />
             </section>
@@ -54,7 +54,7 @@ else
             }
 
             <section class="character-group" aria-labelledby="notes-title">
-                <h2 id="notes-title"><label for="character-notes">Notas</label></h2>
+                <h2 id="notes-title" class="sheet-title"><label for="character-notes">Notas</label></h2>
                 <div class="character-text">
                     <textarea id="character-notes" rows="4" data-testid="character-notes" value="@_character.Notes" @oninput="args => Change(_character with { Notes = Text(args) })"></textarea>
                 </div>
@@ -164,18 +164,16 @@ else
     private bool IsDirty => _character is not null && !_allowLeave
         && (_invalid.Count > 0 || _baseline is null || !_baseline.Clean().HasSameData(_character.Clean()));
 
-    /// <summary>Pregunta antes de salir del editor con cambios sin guardar (revisión de F005).</summary>
-    private async Task ConfirmLeaveAsync(LocationChangingContext context)
+    /// <summary>Guarda desde la pregunta de salir; devuelve lo que lo impide.</summary>
+    private async Task<string?> SaveOnLeaveAsync()
     {
-        if (!IsDirty)
+        if (_busy)
         {
-            return;
+            return "espera a que termine lo que se está guardando.";
         }
 
-        if (!await JS.InvokeAsync<bool>("confirm", "Hay cambios sin guardar en la ficha (por ejemplo, mejoras tiradas). ¿Salir y perderlos?"))
-        {
-            context.PreventNavigation();
-        }
+        await BusyAsync(SaveCurrentAsync);
+        return _problem;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -222,8 +220,7 @@ else
         if (_problem is null)
         {
             character = PlayerCharacters.Find(character.Id) ?? character;
-            _character = character;
-            _baseline = character;
+            _character = _baseline = character;
         }
 
         return _problem is null;

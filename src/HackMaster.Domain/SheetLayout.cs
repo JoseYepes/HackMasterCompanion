@@ -65,10 +65,26 @@ public static class SheetLayout
     /// <summary>Listas que se escriben en las dos fichas y cuyo peso se suma (F032).</summary>
     public static IReadOnlyList<string> WeightLists { get; } = ["weapons", "ranged", "gear"];
 
-    /// <summary>Campo del modificador temporal de una característica (F032). Se escribe junto a ella, no en un apartado.</summary>
-    public static string TemporaryKey(Ability ability) => $"temporary.{ability}";
+    /// <summary>Campo de la puntuación temporal de una característica (F032). Se escribe junto a ella, no en un apartado.</summary>
+    public static string TemporaryKey(Ability ability) => $"current.{ability}";
 
-    public static IReadOnlyList<string> TemporaryKeys { get; } = [.. Enum.GetValues<Ability>().Select(TemporaryKey)];
+    /// <summary>Campo de su porcentaje.</summary>
+    public static string TemporaryFractionKey(Ability ability) => $"{TemporaryKey(ability)}.fraction";
+
+    /// <summary>Fama, que en la hoja va junto al Dado de Honor.</summary>
+    public const string Fame = "abilities.com.fame";
+
+    /// <summary>
+    /// Si el campo se escribe también en la ficha normal: las temporales, los valores de las características y la fama. Los
+    /// «temporary.» son de una versión de pruebas y ya no se leen.
+    /// </summary>
+    public static bool IsBasicField(string key) =>
+        key.StartsWith("current.", StringComparison.Ordinal) || key.StartsWith("temporary.", StringComparison.Ordinal) || key.StartsWith("abilities.", StringComparison.Ordinal);
+
+    /// <summary>Los valores que salen de una característica, en el orden de la hoja (F032).</summary>
+    public static IReadOnlyList<SheetField> ValuesOf(Ability ability) =>
+        [.. Sections.Single(section => section.Id == "abilities").Blocks.OfType<SheetFields>().Single(block => block.Title!.Contains($"({ability})", StringComparison.Ordinal))
+            .Fields.Where(field => field.Key != Fame)];
 
     private static readonly SheetAxis[] Sides = [new("right", "Derecha"), new("left", "Izquierda")];
 

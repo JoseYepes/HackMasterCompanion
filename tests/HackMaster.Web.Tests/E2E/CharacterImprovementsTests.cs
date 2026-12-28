@@ -28,15 +28,16 @@ public sealed class CharacterImprovementsTests(BrowserFixture browser) : IClassF
             await page.GetByTestId("character-name").FillAsync("Grimbold");
             await page.GetByTestId("character-level").FillAsync("3");
             await page.GetByTestId("character-honor").FillAsync("40");
-            await Assertions.Expect(page.GetByTestId("character-honor-die").Locator("option").First).ToHaveTextAsync("Automático (d6+1)");
+            await Assertions.Expect(page.GetByTestId("character-honor-die")).ToHaveValueAsync("d6+1");
             foreach (var ability in Enum.GetValues<Ability>())
             {
                 await page.GetByTestId($"character-ability-{ability}").FillAsync("19");
             }
 
             await page.GetByTestId("character-ability-FUE").FillAsync("10");
-            await page.GetByTestId("character-temporary-FUE").FillAsync("-2");
-            await Assertions.Expect(page.GetByTestId("character-effects-FUE")).ToContainTextAsync("Peso transportado: 30 lb");
+            await page.GetByTestId("character-temporary-FUE").FillAsync("8");
+            await Assertions.Expect(page.GetByTestId("character-effect-abilities.str.carried")).ToHaveValueAsync("30 lb");
+            await page.GetByTestId("character-effect-abilities.str.damage").FillAsync("+2");
             await page.GetByTestId("sheet-add-weapons").ClickAsync();
             await page.GetByTestId("sheet-weapons-0-name").FillAsync("Hacha");
             await page.GetByTestId("sheet-weapons-0-weight").FillAsync("7,5");
@@ -47,7 +48,7 @@ public sealed class CharacterImprovementsTests(BrowserFixture browser) : IClassF
             await page.GetByTestId("sheet-gear-0-weight").FillAsync("20");
             await Assertions.Expect(page.GetByTestId("character-overload")).ToContainTextAsync("Estorbo ligero");
             await page.GetByTestId("character-skill-search").FillAsync("rastrear");
-            await page.GetByTestId("character-skill-result").GetByRole(AriaRole.Button).First.ClickAsync();
+            await page.GetByTestId("character-skill-result").GetByText("Rastrear").First.ClickAsync();
             await page.GetByTestId("character-skill-mastery").FillAsync("40");
             await page.GetByTestId("character-skill-modifier").FillAsync("10");
             await page.GetByTestId("character-skill-check").ClickAsync();
@@ -64,6 +65,20 @@ public sealed class CharacterImprovementsTests(BrowserFixture browser) : IClassF
 
             await Assertions.Expect(page.GetByTestId("character-skill")).ToHaveCountAsync(2);
             await Assertions.Expect(page.GetByTestId("sheet-weapons-0-name")).ToHaveValueAsync("Hacha");
+
+            // Salir con cambios: la pregunta deja guardarlos (FR-012).
+            await page.GetByTestId("character-notes").FillAsync("Escritas al salir");
+            await page.Locator(".back-link a").ClickAsync();
+            await Assertions.Expect(page.GetByTestId("leave-save")).ToBeFocusedAsync();
+            await CheckAsync(page, $"pregunta a {viewport.Width} px", $"salir-{viewport.Width}");
+            await page.Keyboard.PressAsync("Escape");
+            await Assertions.Expect(page.GetByTestId("leave-dialog")).ToHaveCountAsync(0);
+            await page.GoBackAsync();
+            await page.GetByTestId("leave-save").ClickAsync();
+            await Assertions.Expect(page.GetByTestId("character-notes")).ToHaveCountAsync(0);
+            await BrowserFixture.GoToAsync(page, "fichas");
+            await page.GetByTestId("character-row").GetByRole(AriaRole.Link).First.ClickAsync();
+            await Assertions.Expect(page.GetByTestId("character-notes")).ToHaveValueAsync("Escritas al salir");
             await page.CloseAsync();
         }
     }
