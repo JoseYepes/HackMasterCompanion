@@ -63,6 +63,13 @@ public class CharacterImprovementsPagesTests : BunitContext
 
     private static bool ByHand(IRenderedComponent<CharacterEditor> cut, string testId) => cut.Find(Id(testId)).ClassList.Contains("by-hand");
 
+    /// <summary>La dirección cambia después del último dibujado, así que WaitForAssertion, que mira al dibujar, no la vería.</summary>
+    private static void AssertGoesTo(NavigationManager navigation, string end)
+    {
+        SpinWait.SpinUntil(() => navigation.Uri.EndsWith(end, StringComparison.Ordinal), TimeSpan.FromSeconds(10));
+        Assert.EndsWith(end, navigation.Uri, StringComparison.Ordinal);
+    }
+
     private static string Id(string testId) => $"[data-testid='{testId}']";
 
     [Fact]
@@ -204,8 +211,8 @@ public class CharacterImprovementsPagesTests : BunitContext
         var navigation = Services.GetRequiredService<NavigationManager>();
         navigation.NavigateTo("magia");
 
-        cut.WaitForAssertion(() => Assert.EndsWith(expected, navigation.Uri, StringComparison.Ordinal));
         cut.WaitForAssertion(() => Assert.Empty(cut.FindAll(Id("leave-dialog"))));
+        AssertGoesTo(navigation, expected);
     }
 
     [Fact]
@@ -219,7 +226,7 @@ public class CharacterImprovementsPagesTests : BunitContext
         cut.WaitForElement(Id("leave-problem"));
         cut.Find(Id("leave-discard")).Click();
 
-        cut.WaitForAssertion(() => Assert.EndsWith("/magia", navigation.Uri, StringComparison.Ordinal));
+        AssertGoesTo(navigation, "/magia");
     }
 
     [Fact]
@@ -254,7 +261,7 @@ public class CharacterImprovementsPagesTests : BunitContext
         cut.WaitForElement(Id(button)).Click();
 
         cut.WaitForAssertion(() => Assert.Empty(cut.FindAll(Id("leave-dialog"))));
-        cut.WaitForAssertion(() => Assert.EndsWith(leaves ? "/magia" : "/fichas/ficha-1", navigation.Uri, StringComparison.Ordinal));
+        AssertGoesTo(navigation, leaves ? "/magia" : "/fichas/ficha-1");
         Assert.Equal(saves ? "Nuevas" : null, Saved.Notes);
     }
 
