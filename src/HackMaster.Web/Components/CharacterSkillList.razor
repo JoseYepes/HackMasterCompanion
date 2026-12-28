@@ -41,13 +41,6 @@
 {
     <p class="section-note" role="status">@_notice</p>
 }
-@if (_removed is { } removed)
-{
-    <p class="skill-undo" role="status" data-testid="character-skill-removed">
-        «@removed.Skill.Name» quitada de la ficha.
-        <button type="button" data-testid="character-skill-undo" @onclick="UndoRemoveAsync">Deshacer</button>
-    </p>
-}
 
 @if (Character.Skills.Count == 0)
 {
@@ -84,7 +77,7 @@ else
             var masterySides = CreationRules.MasteryDieSides(line.MasteryDie);
             var best = SheetSkill.Best(lines, skill.Kind, skill.Slug);
             var modifierError = ModifierError(index);
-            <li data-testid="character-skill" @key="index">
+            <li data-testid="character-skill" @key="KeyOf(index)">
                 <span class="component-name">
                     @if (line.Href is not null)
                     {
@@ -110,7 +103,7 @@ else
                 }
 
                 <div class="skill-check">
-                    <label>Valor (%) <input type="number" inputmode="numeric" min="0" max="@SkillRules.MaxMastery" aria-label="Valor de @label" data-testid="character-skill-mastery" value="@skill.Mastery"
+                    <label>Valor (%) <input type="number" inputmode="numeric" min="0" max="@SkillRules.MaxMastery" aria-label="Valor (%) de @label" data-testid="character-skill-mastery" value="@skill.Mastery"
                                             placeholder="@mastery.Value" @oninput='args => ChangeSkillAsync(index, Character.Skills[index] with { Mastery = FormInput.Number(args, Invalid, $"mastery-{index}", $"Valor de {skill.Name}") })' /></label>
                     <label>Modificador <input type="number" inputmode="numeric" min="@(-SkillRules.MaxModifier)" max="@SkillRules.MaxModifier"
                                               aria-label="Modificador de la prueba de @label" aria-describedby="modifier-help" data-testid="character-skill-modifier"
@@ -218,6 +211,15 @@ else
         }
     </ul>
 }
+<div class="skill-undo-bar" role="status">
+    @if (_removed.Count > 0)
+    {
+        <p class="skill-undo" data-testid="character-skill-removed">
+            Has quitado «@_removed.Peek().Skill.Name»@(_removed.Count > 1 ? $" y {_removed.Count - 1} más" : null).
+            <button type="button" data-testid="character-skill-undo" @onclick="UndoRemoveAsync">Deshacer</button>
+        </p>
+    }
+</div>
 
 @code {
     private const int MaxResults = 12;
@@ -252,8 +254,12 @@ else
     private SkillOrder _order;
     private string? _notice;
 
-    /// <summary>La última que se ha quitado y su posición, por si se quiere deshacer.</summary>
-    private (int Index, CharacterSkill Skill)? _removed;
+    /// <summary>Las que se han quitado y su posición, por si se quiere deshacer; la última, la primera.</summary>
+    private readonly Stack<(int Index, int Key, CharacterSkill Skill)> _removed = new();
+
+    /// <summary>Un número por línea que no cambia al quitar otra: así cada una conserva lo desplegado y lo que se escribe en ella.</summary>
+    private readonly List<int> _keys = [];
+    private int _nextKey;
 
     /// <summary>Orden por maestría de las posiciones; se fija al elegirlo o al filtrar, para que las líneas no salten mientras se escribe en ellas.</summary>
     private List<int>? _byMastery;
@@ -378,7 +384,6 @@ else
         }
 
         _notice = null;
-        _removed = null;
         _search = string.Empty;
         ShowAs(string.Empty, _order);
         var added = new CharacterSkill(found.Slug, found.Name) { Suite = suite is null ? null : PlayerSuites.ToSheetSuite(suite) };
@@ -388,28 +393,56 @@ else
     private Task RemoveSkillAsync(int index)
     {
         _notice = null;
-        _removed = (index, Character.Skills[index]);
-        ForgetPositions();
+        _removed.Push((index, KeyOf(index), Character.Skills[index]));
+        _keys.RemoveAt(index);
+        ForgetPositions(index, -1);
         return CharacterChanged.InvokeAsync(Character with { Skills = [.. Character.Skills.Where((_, i) => i != index)] });
+    }
+
+    private int KeyOf(int index)
+    {
+        while (_keys.Count < Character.Skills.Count)
+        {
+            _keys.Add(_nextKey++);
+        }
+
+        return _keys[index];
     }
 
     /// <summary>Vuelve a poner en su sitio la última que se quitó, con sus mejoras y sus puntos (F032).</summary>
     private Task UndoRemoveAsync()
     {
-        var (index, skill) = _removed!.Value;
-        _removed = null;
-        ForgetPositions();
+        var (removedAt, key, skill) = _removed.Pop();
         var skills = Character.Skills.ToList();
-        skills.Insert(Math.Min(index, skills.Count), skill);
+        var index = Math.Min(removedAt, skills.Count);
+        if (index > 0)
+        {
+            KeyOf(index - 1);
+        }
+
+        _keys.Insert(index, key);
+        ForgetPositions(index, 1);
+        skills.Insert(index, skill);
         return CharacterChanged.InvokeAsync(Character with { Skills = skills });
     }
 
-    private void ForgetPositions()
+    /// <summary>Al quitar (−1) o devolver (1) una línea, las siguientes cambian de posición.</summary>
+    private void ForgetPositions(int from, int move)
     {
-        // Las claves de las habilidades van por posición: al quitar o devolver una, dejan de corresponder.
-        foreach (var key in Invalid.Keys.Where(key => key.StartsWith("mastery-", StringComparison.Ordinal) || key.StartsWith("points-", StringComparison.Ordinal)).ToList())
+        // Un número mal escrito en otra línea sigue impidiendo guardar: su clave se mueve con ella.
+        foreach (var prefix in new[] { "mastery-", "points-" })
         {
-            Invalid.Remove(key);
+            var wrong = Invalid.Where(pair => pair.Key.StartsWith(prefix, StringComparison.Ordinal))
+                .Select(pair => (pair.Key, Index: int.Parse(pair.Key[prefix.Length..], CultureInfo.InvariantCulture), pair.Value)).ToList();
+            foreach (var (key, _, _) in wrong)
+            {
+                Invalid.Remove(key);
+            }
+
+            foreach (var (_, index, name) in wrong.Where(item => move > 0 || item.Index != from))
+            {
+                Invalid[$"{prefix}{(index >= from ? index + move : index)}"] = name;
+            }
         }
 
         _modifierTexts.Clear();

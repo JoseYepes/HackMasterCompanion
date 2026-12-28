@@ -378,7 +378,7 @@ public class CharacterPagesTests : BunitContext
         cut.Find("[data-testid=character-skill-search]").Input("botani");
 
         Assert.Equal("Añadir Botánica", cut.Find("[data-testid=character-skill-result] button").GetAttribute("aria-label"));
-        Assert.Equal("Valor de Rastrear", cut.Find("[data-testid=character-skill-mastery]").GetAttribute("aria-label"));
+        Assert.Equal("Valor (%) de Rastrear", cut.Find("[data-testid=character-skill-mastery]").GetAttribute("aria-label"));
         Assert.Equal("Puntos de Rastrear", cut.Find("[data-testid=character-skill-points]").GetAttribute("aria-label"));
         Assert.Equal("Quitar Rastrear", cut.Find("[data-testid=character-skill-remove]").GetAttribute("aria-label"));
     }

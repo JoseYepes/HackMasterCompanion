@@ -43,8 +43,8 @@ public class AbilityTablesTests
     [InlineData(12, null, "3|6.º|50 %|7|—|5 %")]
     [InlineData(18, 50, "7|9.º|85 %|18|—|0 %")]
     [InlineData(18, 51, "7|9.º|90 %|20|Trucos|0 %")]
-    [InlineData(19, null, "8|9.º|95 %|Todos|1.er nivel|0 %")]
-    [InlineData(25, null, "20|9.º|100 %|Todos|7.º nivel|0 %")]
+    [InlineData(19, null, "8|9.º|95 %|Todos|Hasta 1.er nivel|0 %")]
+    [InlineData(25, null, "20|9.º|100 %|Todos|Hasta 7.º nivel|0 %")]
     public void Intelligence_Gives_Its_Row_Of_The_Table__MJ18_Table_1D(int score, int? fraction, string expected) =>
         Assert.Equal(expected.Split('|'), Values(Ability.INT, score, fraction));
 
@@ -58,7 +58,7 @@ public class AbilityTablesTests
         Assert.Equal(expected.Split('|'), Values(Ability.SAB, score, fraction));
 
     [Theory]
-    [InlineData(1, "0|-8|-7")]
+    [InlineData(1, "0 (siempre puede tener un compinche)|-8|-7")]
     [InlineData(13, "5|0|+1")]
     [InlineData(25, "45|+20|+14")]
     public void Charisma_Gives_Its_Row_Of_The_Table__MJ20_Table_1F(int score, string expected) => Assert.Equal(expected.Split('|'), Values(Ability.CAR, score));

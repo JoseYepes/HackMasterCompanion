@@ -21,15 +21,17 @@
         var load = CarriedLoad.Of(Character);
         var overload = SheetValues.Overload(load);
     }
-    <div role="status" data-testid="character-load">
-        <p><strong>@SheetValues.Load(load).</strong> @(load.Limits is null ? "Escribe la Fuerza para saber cuánto puede transportar." : null)</p>
-        @if (overload is not null)
+    <div data-testid="character-load">
+        <p><strong>@SheetValues.Load(load).</strong> @(load.Limits is not null ? null : Character.Abilities.FUE.Score is null ? "Escribe la Fuerza para saber cuánto puede transportar." : "Con esa Fuerza, fuera de la tabla del manual (de 1 a 25), no se sabe cuánto puede transportar.")</p>
+        <div role="status">
+            @if (overload is not null)
+            {
+                <p class="load-warning" data-testid="character-overload">⚠ @overload</p>
+            }
+        </div>
+        @if (SheetValues.NotAdded(load) is { } notAdded)
         {
-            <p class="load-warning" data-testid="character-overload">⚠ @overload</p>
-        }
-        @if (load.Unreadable.Count > 0)
-        {
-            <p class="load-warning" data-testid="character-load-unreadable">No se suma, porque su peso no es un número de libras: @string.Join(", ", load.Unreadable).</p>
+            <p class="load-warning" data-testid="character-load-not-added">@notAdded</p>
         }
         @if (load.NotCarried > 0)
         {

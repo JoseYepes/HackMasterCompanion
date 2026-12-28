@@ -82,17 +82,69 @@ public sealed record AdvancedSheet
     }
 
     /// <summary>
-    /// Esta ficha con la parte que se escribe en las dos fichas (F032): cada cosa que se cambió en <paramref name="mine"/>
-    /// respecto a <paramref name="opened"/> sale de ella, y lo demás, de la guardada. Así, guardar una ficha no deshace
-    /// lo que se guardó en la otra mientras tanto.
+    /// Lo que se guarda cuando otra ficha abierta ha guardado antes (F032): cada cosa cambiada en <paramref name="mine"/>
+    /// respecto a <paramref name="opened"/> sale de ella, y lo demás, de la guardada. Nulo si no queda nada.
     /// </summary>
-    public AdvancedSheet WithBasicPart(AdvancedSheet? mine, AdvancedSheet? opened, AdvancedSheet? saved)
+    public static AdvancedSheet? Merge(AdvancedSheet? mine, AdvancedSheet? opened, AdvancedSheet? saved)
     {
-        var (cleanMine, cleanOpened, cleanSaved) = (mine?.Clean() ?? Empty, opened?.Clean() ?? Empty, saved?.Clean() ?? Empty);
-        var result = SheetLayout.TemporaryKeys.Aggregate(this, (sheet, key) =>
-            sheet.With(key, (cleanMine.Get(key) == cleanOpened.Get(key) ? cleanSaved : cleanMine).Get(key)));
-        return SheetLayout.WeightLists.Aggregate(result, (sheet, list) =>
-            sheet.WithRows(list, (SameRows(cleanMine.Rows(list), cleanOpened.Rows(list)) ? cleanSaved : cleanMine).Rows(list)));
+        var (own, old, other) = (mine?.Clean() ?? Empty, opened?.Clean() ?? Empty, saved?.Clean() ?? Empty);
+        return new AdvancedSheet
+        {
+            Fields = MergeTexts(own.Fields, old.Fields, other.Fields),
+            Lists = own.Lists.Keys.Union(other.Lists.Keys).ToDictionary(list => list, list => MergeRows(own.Rows(list), old.Rows(list), other.Rows(list))),
+        }.Clean();
+    }
+
+    /// <summary>
+    /// Verdadero si solo lleva lo que también se escribe en la ficha normal: no dice que este dispositivo conozca el resto
+    /// de los apartados avanzados.
+    /// </summary>
+    [JsonIgnore]
+    public bool HasOnlyBasicPart => Fields.Keys.All(SheetLayout.TemporaryKeys.Contains) && Lists.Keys.All(SheetLayout.WeightLists.Contains);
+
+    /// <summary>Esta ficha con lo que tenga la otra y aquí falte.</summary>
+    public AdvancedSheet CompletedWith(AdvancedSheet other) => Merge(this, null, other) ?? Empty;
+
+    private static Dictionary<string, string> MergeTexts(IReadOnlyDictionary<string, string> mine, IReadOnlyDictionary<string, string> opened, IReadOnlyDictionary<string, string> saved)
+    {
+        var merged = new Dictionary<string, string>();
+        foreach (var key in mine.Keys.Union(saved.Keys))
+        {
+            if ((mine.GetValueOrDefault(key) == opened.GetValueOrDefault(key) ? saved : mine).TryGetValue(key, out var value))
+            {
+                merged[key] = value;
+            }
+        }
+
+        return merged;
+    }
+
+    /// <summary>
+    /// Si las dos partes cambiaron la lista: casilla a casilla mientras las filas de antes sigan siendo las mismas; si no,
+    /// las de aquí y las que la otra haya añadido o cambiado. Puede repetir una fila, pero no perderla.
+    /// </summary>
+    private static IReadOnlyList<IReadOnlyDictionary<string, string>> MergeRows(
+        IReadOnlyList<IReadOnlyDictionary<string, string>> mine, IReadOnlyList<IReadOnlyDictionary<string, string>> opened, IReadOnlyList<IReadOnlyDictionary<string, string>> saved)
+    {
+        if (SameRows(mine, opened))
+        {
+            return saved;
+        }
+
+        if (SameRows(saved, opened))
+        {
+            return mine;
+        }
+
+        var same = mine.Count >= opened.Count && saved.Count >= opened.Count
+            && opened.Select((row, index) => Name(row) is { } name && Name(mine[index]) == name && Name(saved[index]) == name).All(isSame => isSame);
+        return same
+            ? [.. opened.Select((row, index) => MergeTexts(mine[index], row, saved[index])), .. mine.Skip(opened.Count), .. New(saved.Skip(opened.Count), mine.Skip(opened.Count))]
+            : [.. mine, .. New(saved, [.. mine, .. opened])];
+
+        static string? Name(IReadOnlyDictionary<string, string> row) => row.GetValueOrDefault("item") ?? row.GetValueOrDefault("name");
+        static IEnumerable<IReadOnlyDictionary<string, string>> New(IEnumerable<IReadOnlyDictionary<string, string>> rows, IEnumerable<IReadOnlyDictionary<string, string>> known) =>
+            rows.Where(row => !known.Any(other => Same(row, other)));
     }
 
     /// <summary>Una fila nueva trae marcado «Lo llevo encima»: eso solo no es haber escrito algo.</summary>

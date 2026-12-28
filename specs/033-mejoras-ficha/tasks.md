@@ -10,9 +10,18 @@
 - [X] T008 [US1] `AddToCharacter` en habilidades y conjuntos (FR-008)
 - [X] T009 Impresión, ficha avanzada y fichas compartidas con los valores calculados
 - [X] T010 Playwright a 390 y 820 px (SC-002)
-- [ ] T011 `docs/PRODUCTO.md` y `docs/ESTADO.md`; revisión independiente; pull request a `develop`
+- [X] T011 `docs/PRODUCTO.md` y `docs/ESTADO.md`; revisión independiente; pull request a `develop`
 
 ## Phase 2: Convergence
 
 - [X] T012 Probar que los valores calculados, el Dado de Honor y el peso salen al imprimir (las dos hojas) y en las fichas compartidas per FR-004, FR-007 (partial)
 - [X] T013 Probar que la localización y «Lo llevo encima» salen al imprimir la ficha avanzada per US3/AC1 (partial)
+
+## Phase 3: Convergence (revisión independiente)
+
+- [X] T014 Mezclar también los datos comunes, las habilidades y las filas cuando cambian las dos fichas a la vez per FR-010 (partial)
+- [X] T015 Deshacer todas las habilidades quitadas, una a una, sin olvidar los números mal escritos de las demás per FR-001 (partial)
+- [X] T016 No mezclar dos elementos en «Añadir a la ficha» al cambiar de página mientras guarda per FR-008 (partial)
+- [X] T017 No perder la ficha avanzada de la nube si lo primero que se guarda tras actualizar es de la ficha normal per FR-010 (partial)
+- [X] T018 Decir qué no se ha sumado (sin peso, ilegible, «1.500»), también al imprimir, y usar el peso transportado escrito a mano per FR-007 (partial)
+- [X] T019 Notas de las tablas (INT 1 a 7, CAR 1, ilusiones), avisos accesibles y una prueba de la tabla 5C entera per FR-003, FR-004 (partial)

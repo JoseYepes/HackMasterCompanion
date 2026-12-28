@@ -1491,11 +1491,21 @@ html[data-theme="dark"] .dice-board {
   flex: 0 1 auto;
 }
 
+/* Se ve al pie de la pantalla aunque la lista sea larga. */
+.skill-undo-bar {
+  position: sticky;
+  bottom: 0;
+}
+
 .skill-undo {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+  margin: 0;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line-soft);
+  background: var(--card);
 }
 
 .add-to-character-form {

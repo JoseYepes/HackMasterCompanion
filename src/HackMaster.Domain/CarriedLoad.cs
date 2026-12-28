@@ -29,7 +29,7 @@ public sealed record LoadLimits(int None, int Light, int Moderate, int Heavy, in
 }
 
 /// <summary>El peso que lleva encima un personaje: armas y equipo marcados, más la ropa (MJ p. 121).</summary>
-public sealed partial record CarriedLoad(decimal Items, IReadOnlyList<string> Unreadable, int NotCarried, LoadLimits? Limits)
+public sealed partial record CarriedLoad(decimal Items, IReadOnlyList<string> Unreadable, int NotCarried, int WithoutWeight, LoadLimits? Limits)
 {
     /// <summary>Lo que se suma por la ropa puesta (MJ p. 121).</summary>
     public const int Clothes = 5;
@@ -41,22 +41,24 @@ public sealed partial record CarriedLoad(decimal Items, IReadOnlyList<string> Un
 
     /// <summary>
     /// Suma las filas marcadas. <see cref="Unreadable"/> son las marcadas cuyo peso no es un número y
-    /// <see cref="NotCarried"/>, cuántas tienen peso y no están marcadas.
+    /// <see cref="NotCarried"/>, cuántas tienen peso y no están marcadas; <see cref="WithoutWeight"/>, cuántas están marcadas sin peso.
     /// </summary>
     public static CarriedLoad Of(Character character)
     {
         var items = 0m;
         var unreadable = new List<string>();
         var notCarried = 0;
+        var withoutWeight = 0;
         foreach (var row in SheetLayout.WeightLists.SelectMany(list => character.Advanced?.Rows(list) ?? []))
         {
             var text = row.GetValueOrDefault("weight");
+            var carried = !string.IsNullOrWhiteSpace(row.GetValueOrDefault(SheetLayout.Carried));
             if (string.IsNullOrWhiteSpace(text))
             {
-                continue;
+                // Una fila recién añadida y sin nombre todavía no es nada.
+                withoutWeight += carried && row.Any(cell => cell.Key != SheetLayout.Carried && !string.IsNullOrWhiteSpace(cell.Value)) ? 1 : 0;
             }
-
-            if (string.IsNullOrWhiteSpace(row.GetValueOrDefault(SheetLayout.Carried)))
+            else if (!carried)
             {
                 notCarried++;
             }
@@ -70,7 +72,9 @@ public sealed partial record CarriedLoad(decimal Items, IReadOnlyList<string> Un
             }
         }
 
-        return new(items, unreadable, notCarried, AbilityTables.CarriedWeight(character.EffectiveAbilities.FUE) is { } weightCarried ? LimitsFor(weightCarried) : null);
+        // El peso transportado escrito a mano en la ficha avanzada manda sobre la tabla, como los demás ajustes.
+        var written = character.Advanced?.Get("abilities.str.carried") is { } byHand && Weight(byHand) is { } limit and >= 1 ? (int)limit : (int?)null;
+        return new(items, unreadable, notCarried, withoutWeight, (written ?? AbilityTables.CarriedWeight(character.EffectiveAbilities.FUE)) is { } none ? LimitsFor(none) : null);
     }
 
     /// <summary>
@@ -87,7 +91,8 @@ public sealed partial record CarriedLoad(decimal Items, IReadOnlyList<string> Un
         _ => new(carried, Rounded(carried * 1.25m), Rounded(carried * 1.5m), carried * 2, carried * 3),
     };
 
-    /// <summary>Lee un peso escrito a mano, en libras: «3», «3,5», «3.5 lb», «1/2» o «1 1/2»; nulo si no es un peso.</summary>
+    /// <summary>Lee un peso escrito a mano, en libras: «3», «3,5», «3.5 lb», «1/2» o «1 1/2»; nulo si no es un peso. «1.500»
+    /// tampoco: no se sabe si son mil quinientas.</summary>
     public static decimal? Weight(string text)
     {
         var normalized = text.Replace("½", " 1/2", StringComparison.Ordinal).Replace("¼", " 1/4", StringComparison.Ordinal).Replace("¾", " 3/4", StringComparison.Ordinal);
@@ -116,6 +121,6 @@ public sealed partial record CarriedLoad(decimal Items, IReadOnlyList<string> Un
 
     private static int Rounded(decimal weight) => (int)Math.Round(weight, MidpointRounding.AwayFromZero);
 
-    [GeneratedRegex(@"^\s*(?:(?<whole>[0-9]{1,7}(?:[.,][0-9]{1,3})?)(?![0-9/]))?\s*(?:(?<top>[0-9]{1,3})/(?<bottom>[0-9]{1,3}))?\s*(?:lbs?|libras?)?\.?\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^\s*(?:(?<whole>[0-9]{1,7}(?:[.,][0-9]{1,2})?)(?![0-9/]))?\s*(?:(?<top>[0-9]{1,3})/(?<bottom>[0-9]{1,3}))?\s*(?:lbs?|libras?)?\.?\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex WeightText();
 }

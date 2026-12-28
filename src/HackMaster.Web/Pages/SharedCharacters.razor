@@ -156,7 +156,7 @@
                 .Select(ability => $"{ability} {SheetValues.Score(character, ability)}"))),
             .. Enum.GetValues<Ability>().Select(ability => ($"Valores de {ability}", (string?)string.Join(" · ",
                 AbilityTables.For(ability, character.EffectiveAbilities[ability]).Select(effect => $"{effect.Label}: {SheetValues.Adjustment(character, effect.Key)}")))),
-            ("Peso", CarriedLoad.Of(character) is { Items: > 0 } load ? $"{SheetValues.Load(load)}. {SheetValues.Overload(load)}".Trim() : null),
+            ("Peso", SheetValues.Summary(character)),
         ];
         return fields.Where(field => !string.IsNullOrWhiteSpace(field.Value)).Select(field => (field.Label, field.Value!));
     }

@@ -283,6 +283,47 @@ public sealed record Character
     /// </summary>
     private static readonly IReadOnlyList<CharacterSkill> NoSkills = [];
 
+    /// <summary>
+    /// Lo que se guarda si la ficha cambió mientras se editaba (F032, FR-010): lo cambiado en <paramref name="mine"/> respecto
+    /// a <paramref name="opened"/>, y lo demás como esté en <paramref name="saved"/>.
+    /// </summary>
+    public static Character Merge(Character mine, Character opened, Character saved)
+    {
+        T Pick<T>(Func<Character, T> value) => EqualityComparer<T>.Default.Equals(value(mine), value(opened)) ? value(saved) : value(mine);
+
+        return mine with
+        {
+            Name = Pick(sheet => sheet.Name),
+            Race = Pick(sheet => sheet.Race),
+            Class = Pick(sheet => sheet.Class),
+            Level = Pick(sheet => sheet.Level),
+            Alignment = Pick(sheet => sheet.Alignment),
+            Abilities = Enum.GetValues<Ability>().Aggregate(mine.Abilities, (all, ability) => all.With(ability, Pick(sheet => sheet.Abilities[ability]))),
+            HitPoints = Pick(sheet => sheet.HitPoints),
+            Honor = Pick(sheet => sheet.Honor),
+            HonorDie = Pick(sheet => sheet.HonorDie),
+            Equipment = Pick(sheet => sheet.Equipment),
+            Notes = Pick(sheet => sheet.Notes),
+            SharedWithMaster = Pick(sheet => sheet.SharedWithMaster),
+            Skills = MergeSkills(mine.Skills, opened.Skills, saved.Skills),
+            Advanced = AdvancedSheet.Merge(mine.Advanced, opened.Advanced, saved.Advanced),
+        };
+    }
+
+    private static IReadOnlyList<CharacterSkill> MergeSkills(IReadOnlyList<CharacterSkill> mine, IReadOnlyList<CharacterSkill> opened, IReadOnlyList<CharacterSkill> saved)
+    {
+        if (mine.SequenceEqual(opened))
+        {
+            return saved;
+        }
+
+        // Una que aquí no se tocó sale como esté guardada; si un archivo trajo dos iguales, no se sabe cuál es cuál.
+        CharacterSkill Current(CharacterSkill skill) =>
+            opened.Contains(skill) && saved.Where(other => other.IsSame(skill.Kind, skill.Slug)).ToList() is [var only] ? only : skill;
+        var added = saved.Where(skill => !mine.Concat(opened).Any(other => other.IsSame(skill.Kind, skill.Slug)));
+        return [.. mine.Select(Current), .. added];
+    }
+
     /// <summary>La ficha como se guarda: sin textos ni filas en blanco en los apartados avanzados.</summary>
     public Character Clean() => this with { Advanced = Advanced?.Clean() };
 

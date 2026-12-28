@@ -218,12 +218,7 @@ else
         character = character with { UpdatedAt = DateTimeOffset.Now };
         var opened = _baseline;
         _problem = await PlayerCharacters.SaveAsync(character, Id is null ? SaveMode.Create : SaveMode.Update,
-            (mine, saved) => mine with
-            {
-                // Lo que aquí no se ha tocado se queda como esté guardado: lo puede haber cambiado la ficha avanzada o «Añadir a la ficha».
-                Advanced = (saved.Advanced ?? AdvancedSheet.Empty).WithBasicPart(mine.Advanced, opened?.Advanced, saved.Advanced).Clean(),
-                Skills = opened is not null && mine.Skills.SequenceEqual(opened.Skills) ? saved.Skills : mine.Skills,
-            });
+            (mine, saved) => opened is null ? mine : Character.Merge(mine, opened, saved));
         if (_problem is null)
         {
             character = PlayerCharacters.Find(character.Id) ?? character;

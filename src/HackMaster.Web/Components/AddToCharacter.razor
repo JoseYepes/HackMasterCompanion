@@ -90,6 +90,15 @@
         _added = null;
     }
 
+    /// <summary>Lo que ha pasado, si se sigue viendo lo mismo que cuando se pulsó.</summary>
+    private void Tell(string? shown, string notice, string? added)
+    {
+        if (_shown == shown)
+        {
+            (_notice, _added) = (notice, added);
+        }
+    }
+
     /// <summary>Dos fichas pueden llamarse igual: la clase y el nivel ayudan a distinguirlas.</summary>
     private static string Describe(Character character)
     {
@@ -104,24 +113,33 @@
             return;
         }
 
+        // Mientras guarda se puede pasar a otra habilidad, y esta misma pieza pasa a enseñar la otra.
+        var (kind, slug, name, shown) = (Kind, Slug, Name, _shown);
+        var isSuite = Suite is not null;
         _busy = true;
         try
         {
             Choose(character.Id);
             await PlayerSuites.LoadAsync();
-            var added = new CharacterSkill(Slug, Name) { Suite = Suite is null ? null : PlayerSuites.ToSheetSuite(Suite) };
+            var suite = isSuite ? PlayerSuites.AllSuites.FirstOrDefault(other => SheetSuite.KindOf(other) == kind && other.Slug == slug) : null;
+            if (isSuite && suite is null)
+            {
+                Tell(shown, $"«{name}» ya no está entre tus conjuntos.", null);
+                return;
+            }
+
+            var added = new CharacterSkill(slug, name) { Suite = suite is null ? null : PlayerSuites.ToSheetSuite(suite) };
             var repeated = false;
 
             // Se añade a lo guardado en este momento: otra pestaña puede haber cambiado la ficha.
             var problem = await PlayerCharacters.SaveAsync(character, SaveMode.Update, (_, saved) =>
             {
-                repeated = saved.Skills.Any(skill => skill.IsSame(Kind, Slug));
+                repeated = saved.Skills.Any(skill => skill.IsSame(kind, slug));
                 return repeated ? saved : saved with { Skills = [.. saved.Skills, added], UpdatedAt = DateTimeOffset.Now };
             });
-            _notice = problem is not null ? $"No se ha añadido: {problem}"
-                : repeated ? $"«{Name}» ya está en la ficha de {character.Name}."
-                : $"«{Name}» se ha añadido a la ficha de {character.Name}.";
-            _added = problem is null ? character.Id : null;
+            Tell(shown, problem is not null ? $"No se ha añadido: {problem}"
+                : repeated ? $"«{name}» ya está en la ficha de {character.Name}."
+                : $"«{name}» se ha añadido a la ficha de {character.Name}.", problem is null ? character.Id : null);
         }
         finally
         {

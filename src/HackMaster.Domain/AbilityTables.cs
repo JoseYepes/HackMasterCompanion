@@ -102,8 +102,9 @@ public static class AbilityTables
             Ability.FUE => ForStrength(Strength[Row(score, upper)].Split(' ')),
             Ability.DES => Effects("dex", ("defense", 0), ("reaction", 1), ("missile", 2))(Dexterity[Row(score, upper)].Split(' ')),
             Ability.CON => ForConstitution(score, Constitution[score - 1].Split(' ')),
-            Ability.INT => ForIntelligence(Intelligence[SplitAt18(score, upper)].Split('|')),
+            Ability.INT => ForIntelligence(score, Intelligence[SplitAt18(score, upper)].Split('|')),
             Ability.SAB => ForWisdom(SplitAt18(score, upper)),
+            Ability.CAR when score == 1 => [Effect("cha.henchmen", "0 (siempre puede tener un compinche)"), Effect("cha.loyalty", "-8"), Effect("cha.reaction", "-7")],
             Ability.CAR => Effects("cha", ("henchmen", 0), ("loyalty", 1), ("reaction", 2))(Charisma[score - 1].Split(' ')),
             Ability.ASP => [Effect("com.effect", Comeliness(score))],
             _ => throw new ArgumentOutOfRangeException(nameof(ability)),
@@ -161,10 +162,10 @@ public static class AbilityTables
         }),
     ];
 
-    private static IReadOnlyList<AbilityEffect> ForIntelligence(string[] row) =>
+    private static IReadOnlyList<AbilityEffect> ForIntelligence(int score, string[] row) =>
     [
-        Effect("int.languages", row[0]), Effect("int.spellLevel", row[1]), Effect("int.learning", $"{row[2]} %"),
-        Effect("int.spellsPerLevel", row[3]), Effect("int.illusions", row[4]), Effect("int.failure", row[5]),
+        Effect("int.languages", row[0]), Effect("int.spellLevel", row[1]), Effect("int.learning", score <= 7 ? $"{row[2]} % (solo habilidades y competencias)" : $"{row[2]} %"),
+        Effect("int.spellsPerLevel", row[3]), Effect("int.illusions", row[4].EndsWith("nivel", StringComparison.Ordinal) ? $"Hasta {row[4]}" : row[4]), Effect("int.failure", row[5]),
     ];
 
     /// <summary>Los conjuros de bonificación y las inmunidades de las filas anteriores se conservan (MJ p. 20).</summary>

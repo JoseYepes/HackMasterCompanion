@@ -160,12 +160,12 @@ public class CharacterImprovementsTests
         var saved = opened.With("armor.ac", "4").With("temporary.FUE", "2").WithRows("weapons", [Row(("name", "Hacha"))]);
         var mine = opened.WithRows("gear", [Row(("item", "Cuerda"), ("weight", "5")), Row(("item", ""))]);
 
-        var result = saved.WithBasicPart(mine, opened, saved).Clean()!;
+        var result = AdvancedSheet.Merge(mine, opened, saved)!;
 
         Assert.Equal(("4", "2"), (result.Get("armor.ac"), result.Get("temporary.FUE")));
         Assert.Equal("Hacha", Assert.Single(result.Rows("weapons"))["name"]);
         Assert.Equal("5", Assert.Single(result.Rows("gear"))["weight"]);
-        Assert.Null(AdvancedSheet.Empty.WithBasicPart(null, opened, opened).Clean());
+        Assert.Null(AdvancedSheet.Merge(null, opened, opened));
     }
 
     [Fact]

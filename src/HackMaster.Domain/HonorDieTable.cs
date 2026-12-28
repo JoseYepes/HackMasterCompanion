@@ -4,7 +4,8 @@ namespace HackMaster.Domain;
 
 /// <summary>
 /// Tabla 5C (MJ p. 85): el Dado de Honor por nivel y Honor. El Honor de cada fila es su máximo (errata de la
-/// p. 85): la fila 15 vale de 11 a 15.
+/// p. 85): la fila 15 vale de 11 a 15. Interpretaciones del agente: el 10, que no está en ninguna fila, va
+/// con la 15 (como al crear el personaje), y el «d0+1» impreso en la fila 55 es d10+1.
 /// </summary>
 public static class HonorDieTable
 {

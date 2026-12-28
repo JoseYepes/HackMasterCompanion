@@ -16,7 +16,9 @@
 casillas de sus filas. Desde el formato 4 una aplicación conserva las claves que no conoce, así que sincronizar con una sin actualizar no pierde nada (FR-010).
 Un Dado de Honor vacío significa «automático».
 
-La ficha normal cambia ahora una parte de `Advanced`. Al guardar, cada editor compara esa parte con la que abrió: si no la tocó, deja la guardada.
+Al guardar, cada editor mezcla lo suyo con lo guardado (`Character.Merge`): cada dato que no tocó se queda como esté guardado. Si las dos partes
+cambiaron la misma lista, se mezcla fila a fila; en la duda se repite una fila antes que perderla. Un dispositivo recién actualizado que solo tenga armas,
+equipo o temporales no da por conocida la ficha avanzada de la nube: la completa (`LocalDocs`).
 
 ## Web
 
@@ -28,6 +30,11 @@ La ficha normal cambia ahora una parte de `Advanced`. Al guardar, cada editor co
 ## Tablas y dudas
 
 - La tabla 1A lleva las erratas de la p. 16 y la 1B las de la p. 17; el MJ en castellano ya las trae.
+- Tabla 5C, Honor 10: no está en ninguna fila (la primera es «<10» y la siguiente, de 11 a 15). Va con la 15, como al crear el personaje.
+- Tabla 5C, Honor 55, niveles 9 a 20: está impreso «d0+1»; se toma como d10+1.
+- Tabla 1G: de 26 a 30 se enseña lo mismo que de 22 a 25.
+- Un peso transportado escrito a mano en la ficha avanzada manda sobre la tabla 1A también para el estorbo.
+- Estas interpretaciones son del agente. `docs/dudas.md` se genera del Excel y no se edita a mano, así que se apuntan aquí y en `docs/ESTADO.md`.
 - Tabla 5C, Honor 50: el nivel 5 da d8+1 y el 6, d8. Se copia tal cual.
 - Tabla 1E: los conjuros de bonificación y las inmunidades son acumulativos (MJ p. 20) y se enseñan ya sumados.
 

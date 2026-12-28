@@ -27,6 +27,29 @@ public static class SheetValues
     public static string Load(CarriedLoad load) =>
         $"Lleva {Pounds(load.Total)} ({CarriedLoad.Clothes} de la ropa)" + (load.Limits is { } limits ? $"; transporta {Pounds(limits.None)} sin estorbo" : null);
 
+    /// <summary>Lo marcado que no se ha podido sumar, para que el total no engañe; nulo si se ha sumado todo.</summary>
+    public static string? NotAdded(CarriedLoad load)
+    {
+        var parts = new List<string>();
+        if (load.Unreadable.Count > 0)
+        {
+            parts.Add($"{string.Join(", ", load.Unreadable)} (su peso no se entiende como un número de libras)");
+        }
+
+        if (load.WithoutWeight > 0)
+        {
+            parts.Add(load.WithoutWeight == 1 ? "1 fila sin peso escrito" : $"{load.WithoutWeight} filas sin peso escrito");
+        }
+
+        return parts.Count == 0 ? null : $"No se suma: {string.Join(" y ", parts)}.";
+    }
+
+    /// <summary>El peso en un texto, para imprimir y compartir; nulo si no lleva nada apuntado.</summary>
+    public static string? Summary(Character character) =>
+        CarriedLoad.Of(character) is var load && (load.Items > 0 || NotAdded(load) is not null)
+            ? string.Join(" ", new[] { $"{Load(load)}.", Overload(load), NotAdded(load) }.Where(text => text is not null))
+            : null;
+
     /// <summary>Aviso si lleva más de lo que transporta, con los efectos de la p. 121 del MJ; nulo si no.</summary>
     public static string? Overload(CarriedLoad load) => (load.Encumbrance, load.Limits) switch
     {

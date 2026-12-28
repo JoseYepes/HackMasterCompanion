@@ -135,6 +135,71 @@ public class CharacterImprovementsPagesTests : BunitContext
     }
 
     [Fact]
+    public void Every_Removed_Skill_Can_Be_Put_Back__F032_FR001()
+    {
+        CharacterSkill[] skills = [new("rastrear", "Rastrear", 25), new("botanica", "Botánica", 30), new("zoologia", "Zoología", 35)];
+        Save(Hero(skills: skills));
+        var cut = Edit();
+
+        cut.FindAll(Id("character-skill-remove"))[0].Click();
+        cut.FindAll(Id("character-skill-remove"))[0].Click();
+        Assert.Contains("Botánica» y 1 más", cut.Find(Id("character-skill-removed")).TextContent, StringComparison.Ordinal);
+        cut.Find(Id("character-skill-undo")).Click();
+        cut.Find(Id("character-skill-undo")).Click();
+        Assert.Empty(cut.FindAll(Id("character-skill-undo")));
+        cut.Find(Id("character-save")).Click();
+
+        Assert.Equal(skills, Saved.Skills);
+    }
+
+    [Fact]
+    public void Removing_A_Skill_Does_Not_Forget_A_Bad_Number_In_Another__F032_FR001()
+    {
+        Save(Hero(skills: [new CharacterSkill("rastrear", "Rastrear", 25), new CharacterSkill("botanica", "Botánica", 40)]));
+        var cut = Edit();
+
+        cut.FindAll(Id("character-skill-mastery"))[1].Input("4.5");
+        cut.FindAll(Id("character-skill-remove"))[0].Click();
+        cut.Find(Id("character-save")).Click();
+        Assert.Contains("Valor de Botánica", cut.Find(Id("character-problem")).TextContent, StringComparison.Ordinal);
+        cut.Find(Id("character-skill-undo")).Click();
+        cut.Find(Id("character-save")).Click();
+        Assert.Contains("Valor de Botánica", cut.Find(Id("character-problem")).TextContent, StringComparison.Ordinal);
+
+        cut.FindAll(Id("character-skill-mastery"))[1].Input("45");
+        cut.Find(Id("character-save")).Click();
+        Assert.Equal([25, 45], Saved.Skills.Select(skill => skill.Mastery));
+    }
+
+    [Fact]
+    public void What_Cannot_Be_Added_Up_Is_Said__F032_FR007()
+    {
+        Save(Hero(AdvancedSheet.Empty.WithRows("gear", [Row(("item", "Baúl"), ("weight", "1.500"), ("carried", "x")), Row(("item", "Saco"), ("carried", "x"))])));
+        var cut = Edit();
+
+        var text = cut.Find(Id("character-load-not-added")).TextContent;
+        Assert.Contains("Baúl", text, StringComparison.Ordinal);
+        Assert.Contains("1 fila sin peso", text, StringComparison.Ordinal);
+        cut.Find(Id("character-temporary-FUE")).Input("20");
+        Assert.Contains("fuera de la tabla", cut.Find(Id("character-load")).TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Changing_Page_While_Adding_Does_Not_Mix_The_Two__F032_FR008()
+    {
+        Save(Hero());
+        var held = JSInterop.Setup<string?>("localStorage.getItem", "hackmaster.suites");
+        var cut = Render<SkillDetail>(parameters => parameters.Add(page => page.Slug, "botanica"));
+
+        cut.Find(Id("add-to-character")).Click();
+        cut.Render(parameters => parameters.Add(page => page.Slug, "zoologia"));
+        held.SetResult(null);
+
+        cut.WaitForAssertion(() => Assert.Equal(["botanica"], Saved.Skills.Select(skill => skill.Slug)));
+        Assert.Equal(string.Empty, cut.Find(Id("add-to-character-status")).TextContent.Trim());
+    }
+
+    [Fact]
     public void The_Value_Is_Written_Without_Opening_Anything_And_Shows_The_Calculated_One__F032_FR001()
     {
         Save(Hero(skills: new CharacterSkill("botanica", "Botánica")));
@@ -197,6 +262,7 @@ public class CharacterImprovementsPagesTests : BunitContext
         // Mientras las dos están abiertas, se añade una habilidad desde su página y un arma en otra pestaña.
         Save(Saved with
         {
+            HitPoints = 20,
             Skills = [.. Saved.Skills, new CharacterSkill("botanica", "Botánica")],
             Advanced = AdvancedSheet.Empty.With("armor.ac", "4").WithRows("weapons", [Row(("name", "Hacha"))]),
         });
@@ -204,8 +270,11 @@ public class CharacterImprovementsPagesTests : BunitContext
         normal.Find(Id("character-save")).Click();
         Assert.Equal((2, "Notas", "4", 1), (Saved.Skills.Count, Saved.Notes, Saved.Advanced!.Get("armor.ac"), Saved.Advanced.Rows("weapons").Count));
 
+        Assert.Equal(20, Saved.HitPoints);
+
         advanced.Find(Id("sheet-identity.player")).Input("Ana");
         advanced.Find(Id("sheet-save")).Click();
+        Assert.Equal((20, "Notas"), (Saved.HitPoints, Saved.Notes));
         Assert.Equal(("Ana", 1, 2), (Saved.Advanced!.Get("identity.player"), Saved.Advanced.Rows("weapons").Count, Saved.Skills.Count));
     }
 

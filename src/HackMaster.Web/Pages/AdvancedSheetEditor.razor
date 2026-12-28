@@ -135,12 +135,7 @@ else
             var opened = _baseline;
             var character = _character!.Clean() with { Name = _character!.Name.Trim(), UpdatedAt = DateTimeOffset.Now };
             _problem = await PlayerCharacters.SaveAsync(character, SaveMode.Update,
-                (mine, saved) => mine with
-                {
-                    Skills = saved.Skills,
-                    SharedWithMaster = saved.SharedWithMaster,
-                    Advanced = (mine.Advanced ?? AdvancedSheet.Empty).WithBasicPart(mine.Advanced, opened?.Advanced, saved.Advanced).Clean(),
-                });
+                (mine, saved) => Character.Merge(mine, opened!, saved));
             if (_problem is null)
             {
                 _character = _baseline = PlayerCharacters.Find(character.Id) ?? character;
