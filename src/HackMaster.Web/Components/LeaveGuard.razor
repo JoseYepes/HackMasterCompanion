@@ -4,7 +4,7 @@
 @implements IAsyncDisposable
 @inject IJSRuntime JS
 
-<NavigationLock OnBeforeInternalNavigation="AskAsync" ConfirmExternalNavigation="@IsDirty()" />
+<NavigationLock OnBeforeInternalNavigation="context => InvokeAsync(() => AskAsync(context))" ConfirmExternalNavigation="@IsDirty()" />
 
 @if (_choice is not null)
 {
