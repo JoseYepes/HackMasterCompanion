@@ -145,7 +145,7 @@ public sealed record Character
 
     public int? Honor { get; init; }
 
-    /// <summary>Dado de Honor que elige el jugador (Tabla 5C, MJ p. 85); F005.</summary>
+    /// <summary>Dado de Honor que elige el jugador a mano; nulo si sale solo de la tabla 5C (F032).</summary>
     [JsonConverter(typeof(HonorDieJsonConverter))]
     public HonorDie? HonorDie { get; init; }
 
@@ -169,6 +169,38 @@ public sealed record Character
     public required DateTimeOffset CreatedAt { get; init; }
 
     public required DateTimeOffset UpdatedAt { get; init; }
+
+    /// <summary>
+    /// El dado de la tabla 5C para su nivel y su Honor; nulo si falta alguno. Un multiclase de nivel 1 usa la columna
+    /// del nivel 2, como al crearlo (guía de creación).
+    /// </summary>
+    [JsonIgnore]
+    public HonorDie? TableHonorDie => Level is { } level && Honor is { } honor
+        ? HonorDieTable.For(level == 1 && Class?.Contains('/', StringComparison.Ordinal) == true ? 2 : level, honor)
+        : null;
+
+    /// <summary>El Dado de Honor que se tira: el elegido a mano o, si no, el de la tabla (F032).</summary>
+    [JsonIgnore]
+    public HonorDie? CurrentHonorDie => HonorDie ?? TableHonorDie;
+
+    /// <summary>
+    /// Las características con sus modificadores temporales (F032), que no cambian la puntuación escrita. El de CAR
+    /// mueve también el Aspecto punto por punto (MJ p. 21).
+    /// </summary>
+    [JsonIgnore]
+    public CharacterAbilities EffectiveAbilities => Enum.GetValues<Ability>().Aggregate(Abilities, (all, ability) =>
+    {
+        var change = TemporaryModifier(ability) + (ability == Ability.ASP ? TemporaryModifier(Ability.CAR) : 0);
+        return change != 0 && all[ability].Score is { } score ? all.With(ability, all[ability] with { Score = score + change }) : all;
+    });
+
+    /// <summary>Modificador temporal de una característica; 0 si no tiene.</summary>
+    public int TemporaryModifier(Ability ability) =>
+        int.TryParse(Advanced?.Get(SheetLayout.TemporaryKey(ability)), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value)
+        && Math.Abs(value) <= MaxTemporaryModifier ? value : 0;
+
+    /// <summary>Límite de los modificadores temporales, a cada lado. No es una regla del manual: evita números sin sentido.</summary>
+    public const int MaxTemporaryModifier = 99;
 
     /// <summary>Lo que impide guardar la ficha, en castellano; vacío si se puede guardar (FR-002).</summary>
     public IReadOnlyList<string> Problems()
@@ -195,6 +227,12 @@ public sealed record Character
             if (score.Fraction is < 0 or > 99)
             {
                 problems.Add($"La fracción de {ability} va de 0 a 99.");
+            }
+
+            if (Advanced?.Get(SheetLayout.TemporaryKey(ability)) is { } temporary && !string.IsNullOrWhiteSpace(temporary)
+                && !(int.TryParse(temporary, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var change) && Math.Abs(change) <= MaxTemporaryModifier))
+            {
+                problems.Add($"El modificador temporal de {ability} va de −{MaxTemporaryModifier} a {MaxTemporaryModifier}.");
             }
         }
 
@@ -244,6 +282,53 @@ public sealed record Character
     /// importar deja la ficha idéntica (SC-001).
     /// </summary>
     private static readonly IReadOnlyList<CharacterSkill> NoSkills = [];
+
+    /// <summary>
+    /// Lo que se guarda si la ficha cambió mientras se editaba (F032, FR-010): lo cambiado en <paramref name="mine"/> respecto
+    /// a <paramref name="opened"/>, y lo demás como esté en <paramref name="saved"/>.
+    /// </summary>
+    public static Character Merge(Character mine, Character opened, Character saved)
+    {
+        T Pick<T>(Func<Character, T> value) => EqualityComparer<T>.Default.Equals(value(mine), value(opened)) ? value(saved) : value(mine);
+
+        return mine with
+        {
+            Name = Pick(sheet => sheet.Name),
+            Race = Pick(sheet => sheet.Race),
+            Class = Pick(sheet => sheet.Class),
+            Level = Pick(sheet => sheet.Level),
+            Alignment = Pick(sheet => sheet.Alignment),
+            Abilities = Enum.GetValues<Ability>().Aggregate(mine.Abilities, (all, ability) => all.With(ability, Pick(sheet => sheet.Abilities[ability]))),
+            HitPoints = Pick(sheet => sheet.HitPoints),
+            Honor = Pick(sheet => sheet.Honor),
+            HonorDie = Pick(sheet => sheet.HonorDie),
+            Equipment = Pick(sheet => sheet.Equipment),
+            Notes = Pick(sheet => sheet.Notes),
+            SharedWithMaster = Pick(sheet => sheet.SharedWithMaster),
+            Skills = MergeSkills(mine.Skills, opened.Skills, saved.Skills),
+            Advanced = AdvancedSheet.Merge(mine.Advanced, opened.Advanced, saved.Advanced),
+        };
+    }
+
+    private static IReadOnlyList<CharacterSkill> MergeSkills(IReadOnlyList<CharacterSkill> mine, IReadOnlyList<CharacterSkill> opened, IReadOnlyList<CharacterSkill> saved)
+    {
+        if (mine.SequenceEqual(opened))
+        {
+            return saved;
+        }
+
+        // Una que aquí no se tocó sale como esté guardada, también si allí se quitó; si un archivo trajo dos iguales, no se sabe
+        // cuál es cuál.
+        IEnumerable<CharacterSkill> Current(CharacterSkill skill) =>
+            !opened.Contains(skill) ? [skill]
+            : saved.Where(other => other.IsSame(skill.Kind, skill.Slug)).ToList() is { Count: <= 1 } found ? found
+            : [skill];
+        var added = saved.Where(skill => !mine.Concat(opened).Any(other => other.IsSame(skill.Kind, skill.Slug)));
+        return [.. mine.SelectMany(Current), .. added];
+    }
+
+    /// <summary>La ficha como se guarda: sin textos ni filas en blanco en los apartados avanzados.</summary>
+    public Character Clean() => this with { Advanced = Advanced?.Clean() };
 
     public bool HasSameData(Character other) =>
         this with { Skills = NoSkills } == other with { Skills = NoSkills } && Skills.SequenceEqual(other.Skills);

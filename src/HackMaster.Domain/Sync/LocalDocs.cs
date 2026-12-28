@@ -275,10 +275,19 @@ public static class LocalDocs
             return winner;
         }
 
-        var kept = winner.SchemaVersion < AdvancedVersion ? mine with { Advanced = theirs.Advanced } : mine;
+        var kept = winner.SchemaVersion < AdvancedVersion ? mine with { Advanced = WithAdvancedOf(mine, theirs) } : mine;
         kept = WithSuitesOf(kept, theirs);
         return winner with { SchemaVersion = HasSuites(kept) ? SheetSuitesVersion : other.SchemaVersion, Payload = Serialize(kept) };
     }
+
+    /// <summary>
+    /// Los apartados avanzados de la otra si aquí no se conocían; con armas, equipo o temporales escritos en la ficha
+    /// normal, esos se añaden (F032, FR-010).
+    /// </summary>
+    private static AdvancedSheet? WithAdvancedOf(Character character, Character other) =>
+        character.Advanced is null ? other.Advanced
+        : other.Advanced is not null && character.Advanced.HasOnlyBasicPart ? character.Advanced.CompletedWith(other.Advanced)
+        : character.Advanced;
 
     private static bool HasSuites(Character character) => character.Skills.Any(skill => skill.Suite is not null);
 
@@ -316,7 +325,7 @@ public static class LocalDocs
 
         var merged = local with
         {
-            Advanced = local.Advanced ?? theirs.Advanced,
+            Advanced = WithAdvancedOf(local, theirs),
             SharedWithMaster = local.SharedWithMaster || (restoreSharing && theirs.SharedWithMaster),
         };
         merged = WithSuitesOf(merged, theirs);
@@ -343,7 +352,7 @@ public static class LocalDocs
             return doc;
         }
 
-        return character.Advanced is null && !advancedRead ? doc with { SchemaVersion = AdvancedVersion - 1 }
+        return character.Advanced is null or { HasOnlyBasicPart: true } && !advancedRead ? doc with { SchemaVersion = AdvancedVersion - 1 }
             : doc.SchemaVersion >= SheetSuitesVersion && !HasSuites(character) ? doc with { SchemaVersion = SheetSuitesVersion - 1 }
             : doc;
     }

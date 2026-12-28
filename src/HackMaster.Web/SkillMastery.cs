@@ -17,12 +17,12 @@ public sealed record SkillMastery(int? Value, string Text, string Breakdown)
         var improvements = skill.Improvements.Sum(improvement => improvement.Total);
         if (skill.Mastery is { } written)
         {
-            return new SkillMastery(written, WithLevel(written), "escrita a mano (bórrala en «Mejoras y datos» para calcularla)");
+            return new SkillMastery(written, WithLevel(written), "escrita a mano (borra el valor para calcularla)");
         }
 
         if (relevant is null)
         {
-            return new SkillMastery(null, "pendiente: la habilidad ya no está en los datos", "escribe la maestría a mano");
+            return new SkillMastery(null, "pendiente: la habilidad ya no está en los datos", "escribe su valor a mano");
         }
 
         var abilities = string.Join(", ", relevant);

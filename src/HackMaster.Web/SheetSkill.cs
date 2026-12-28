@@ -8,9 +8,12 @@ namespace HackMaster.Web;
 /// </summary>
 public sealed record SheetSkill(CharacterSkill Skill, bool IsKnown, string? Href, string? MasteryDie, IReadOnlyList<SheetSuiteComponent> Components, SkillMastery Mastery)
 {
-    /// <summary>Todas las líneas de la ficha, en su orden.</summary>
-    public static IReadOnlyList<SheetSkill> All(Character character, GameData data) =>
-        [.. character.Skills.Select(skill => Of(character.Abilities, skill, data))];
+    /// <summary>Todas las líneas de la ficha, en su orden, con los modificadores temporales de las características (F032).</summary>
+    public static IReadOnlyList<SheetSkill> All(Character character, GameData data)
+    {
+        var abilities = character.EffectiveAbilities;
+        return [.. character.Skills.Select(skill => Of(abilities, skill, data))];
+    }
 
     public static SheetSkill Of(CharacterAbilities scores, CharacterSkill skill, GameData data)
     {

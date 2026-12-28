@@ -25,7 +25,7 @@
                 <div class="print-fields">
                     @foreach (var field in fields.Fields)
                     {
-                        @Field(field, Sheet.Get(field.Key))
+                        @Field(field, Value(field.Key))
                     }
                 </div>
                 break;
@@ -90,7 +90,7 @@
                                 <tr>
                                     @foreach (var column in list.Columns)
                                     {
-                                        <td>@row.GetValueOrDefault(column.Key)</td>
+                                        <td>@(column.Input == SheetInput.Check ? (Written(row.GetValueOrDefault(column.Key)) ? "☒" : null) : row.GetValueOrDefault(column.Key))</td>
                                     }
                                 </tr>
                             }
@@ -127,6 +127,9 @@
 
     private static bool Written(string? text) => !string.IsNullOrWhiteSpace(text);
 
+    /// <summary>Lo escrito o, al imprimir una ficha, lo que sale de las tablas (F032).</summary>
+    private string? Value(string key) => Blanks && Content is null && Character is not null ? SheetValues.Adjustment(Character, key) ?? Sheet.Get(key) : Sheet.Get(key);
+
     /// <summary>Las filas escritas, todas, y las que falten hasta las del papel si se imprimen huecos.</summary>
     private IEnumerable<IReadOnlyDictionary<string, string>> Rows(SheetList list)
     {
@@ -152,10 +155,10 @@
                 @Field(new("alignment", "Alineamiento", Weight: 2), Character.Alignment)
                 @Field(new("hp", "PG máximos"), Character.HitPoints?.ToString())
                 @Field(new("honor", "Honor"), Character.Honor?.ToString())
-                @Field(new("honorDie", "Dado de Honor"), Character.HonorDie?.ToString())
+                @Field(new("honorDie", "Dado de Honor"), Character.CurrentHonorDie?.ToString())
                 @foreach (var ability in Enum.GetValues<Ability>())
                 {
-                    @Field(new($"{ability}", $"{ability}"), Character.Abilities[ability].ToString())
+                    @Field(new($"{ability}", $"{ability}"), SheetValues.Score(Character, ability))
                 }
             </div>,
         SheetCommonPart.Skills =>

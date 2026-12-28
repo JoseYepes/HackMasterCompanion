@@ -38,12 +38,12 @@
             {
                 <tr>
                     <th scope="row"><abbr title="@block.Title">@ability</abbr></th>
-                    <td class="basic-score">@Character.Abilities[ability].ToString()</td>
+                    <td class="basic-score">@SheetValues.Score(Character, ability)</td>
                     <td>
                         <div class="print-fields">
                             @foreach (var field in block.Fields)
                             {
-                                @Of(field.Label, field.Key)
+                                @Field(field.Label, SheetValues.Adjustment(Character, field.Key))
                             }
                         </div>
                     </td>
@@ -55,7 +55,7 @@
                 <td>
                     <div class="print-fields">
                         @Of("Temporal", "honor.temporary")
-                        @Field("Dado de Honor", Character.HonorDie?.ToString())
+                        @Field("Dado de Honor", Character.CurrentHonorDie?.ToString())
                         @Of("Fama", "abilities.com.fame")
                     </div>
                 </td>
@@ -143,7 +143,7 @@
             @foreach (var row in Filled(Weapons, 5))
             {
                 <tr>
-                    <td>@Cell(row, "name")</td>
+                    <td>@Join(" · ", Cell(row, "name"), Cell(row, "place"))</td>
                     <td>@Pair(Cell(row, "hit"), Cell(row, "damageBonus"))</td>
                     <td>@Cell(row, "range")</td>
                     <td>@Cell(row, "speed")</td>
@@ -225,6 +225,11 @@
             }
         </tbody>
     </table>
+
+    @if (SheetValues.Summary(Character) is { } load)
+    {
+        <p class="basic-paragraph">@load</p>
+    }
 
     <div class="basic-columns">
         <div>

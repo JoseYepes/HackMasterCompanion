@@ -59,6 +59,17 @@ public static class SheetLayout
     /// <summary>Valor de una casilla marcada.</summary>
     public const string Checked = "x";
 
+    /// <summary>Columna «Lo llevo encima» de las armas y del equipo (F032): solo pesa lo marcado.</summary>
+    public const string Carried = "carried";
+
+    /// <summary>Listas que se escriben en las dos fichas y cuyo peso se suma (F032).</summary>
+    public static IReadOnlyList<string> WeightLists { get; } = ["weapons", "ranged", "gear"];
+
+    /// <summary>Campo del modificador temporal de una característica (F032). Se escribe junto a ella, no en un apartado.</summary>
+    public static string TemporaryKey(Ability ability) => $"temporary.{ability}";
+
+    public static IReadOnlyList<string> TemporaryKeys { get; } = [.. Enum.GetValues<Ability>().Select(TemporaryKey)];
+
     private static readonly SheetAxis[] Sides = [new("right", "Derecha"), new("left", "Izquierda")];
 
     private static readonly SheetAxis[] CoinAxes =
@@ -210,7 +221,7 @@ public static class SheetLayout
         new("gear", "Equipo",
         [
             new SheetCommon("Equipo", SheetCommonPart.Equipment),
-            new SheetList("Equipo llevado o guardado", "gear", "Añadir equipo", [Column("item", "Objeto", 4), Column("place", "Ubicación", 2), Column("weight", "Peso")], 20),
+            new SheetList("Equipo llevado o guardado", "gear", "Añadir equipo", [Column("item", "Objeto", 4), Column("place", "Localización", 2), Column("weight", "Peso (lb)"), CarriedColumn], 20),
             new SheetList("Auditorías de carga", "loadAudits", "Añadir auditoría", [Column("date", "Fecha"), Column("master", "Firma del Máster", 2), Column("number", "N.º HMGMA")], 2),
         ]),
         new("placement", "Colocación de armadura, armas y objetos",
@@ -424,7 +435,7 @@ public static class SheetLayout
 
     /// <summary>Si hay algo escrito en el bloque, sin contar lo común con la ficha normal.</summary>
     public static bool HasData(SheetBlock block, AdvancedSheet sheet) => block is SheetList list
-        ? sheet.Rows(list.Key).Any(row => row.Values.Any(Written))
+        ? sheet.Rows(list.Key).Any(row => row.Any(cell => cell.Key != Carried && Written(cell.Value)))
         : Keys(block).Any(key => Written(sheet.Get(key)));
 
     private static IEnumerable<string> Keys(SheetBlock block) => block switch
@@ -447,8 +458,11 @@ public static class SheetLayout
     private static IEnumerable<SheetField> WeaponColumns(string attacks) =>
     [
         Column("name", "Arma", 3), new("proficient", "¿Competente?", SheetInput.Check), Column("attacks", attacks), Column("speed", "Velocidad"), Column("initiative", "Mod. iniciativa"),
-        Column("hit", "Ajuste a dar"), Column("damageBonus", "Ajuste al daño"), Column("damage", "Daño vs. D/P/M/G/E/Gt", 3), Column("crit", "Crít. NSB"), Column("type", "Tipo"), Column("weight", "Peso (lbs.)"),
+        Column("hit", "Ajuste a dar"), Column("damageBonus", "Ajuste al daño"), Column("damage", "Daño vs. D/P/M/G/E/Gt", 3), Column("crit", "Crít. NSB"), Column("type", "Tipo"), Column("weight", "Peso (lb)"),
+        Column("place", "Localización", 2), CarriedColumn,
     ];
+
+    private static SheetField CarriedColumn => new(Carried, "Lo llevo encima", SheetInput.Check);
 
     private static SheetList Coins(string title, string key, int blankRows) =>
         new(title, key, "Añadir monedas", [.. CoinAxes.Select(coin => Column(coin.Key, coin.Key)), Column("place", "Ubicación", 3)], blankRows);

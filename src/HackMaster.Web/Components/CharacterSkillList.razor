@@ -65,7 +65,7 @@ else
         <p class="section-note" role="status" data-testid="character-skill-shown">@(Filter.Length == 0 ? null : shown.Count == 0 ? "Ninguna habilidad de la ficha tiene ese nombre." : $"Se ven {shown.Count} de {lines.Count}.")</p>
     }
     <p id="modifier-help" class="skill-breakdown" data-testid="character-skill-modifier-help">
-        El modificador se suma a la tirada: positivo, más difícil; negativo, más fácil (MJ p. 356).
+        El modificador cambia el valor de la habilidad solo en esa tirada: +10 ayuda y −10 perjudica. Si borras un valor escrito, vuelve el calculado.
     </p>
     <ul class="suite-components character-skills">
         @foreach (var index in shown)
@@ -77,7 +77,7 @@ else
             var masterySides = CreationRules.MasteryDieSides(line.MasteryDie);
             var best = SheetSkill.Best(lines, skill.Kind, skill.Slug);
             var modifierError = ModifierError(index);
-            <li data-testid="character-skill" @key="index">
+            <li data-testid="character-skill" @key="KeyOf(index)">
                 <span class="component-name">
                     @if (line.Href is not null)
                     {
@@ -103,11 +103,14 @@ else
                 }
 
                 <div class="skill-check">
+                    <label>Valor (%) <input type="number" inputmode="numeric" min="0" max="@SkillRules.MaxMastery" aria-label="Valor (%) de @label" data-testid="character-skill-mastery" value="@skill.Mastery"
+                                            placeholder="@mastery.Value" @oninput='args => ChangeSkillAsync(index, Character.Skills[index] with { Mastery = FormInput.Number(args, Invalid, $"mastery-{index}", $"Valor de {skill.Name}") })' /></label>
                     <label>Modificador <input type="number" inputmode="numeric" min="@(-SkillRules.MaxModifier)" max="@SkillRules.MaxModifier"
                                               aria-label="Modificador de la prueba de @label" aria-describedby="modifier-help" data-testid="character-skill-modifier"
                                               value="@_modifierTexts.GetValueOrDefault(index)" @oninput="args => _modifierTexts[index] = args.Value?.ToString() ?? string.Empty" /></label>
                     <button type="button" class="primary" aria-label="Tirar @label" data-testid="character-skill-check"
                             disabled="@(best is null || modifierError is not null || _busy)" @onclick="() => CheckAsync(index, skill.Kind, skill.Slug)">Tirar</button>
+                    <button type="button" aria-label="Quitar @label" data-testid="character-skill-remove" @onclick="() => RemoveSkillAsync(index)">Quitar</button>
                     @if (modifierError is not null)
                     {
                         <span class="dice-error" role="alert" data-testid="character-skill-modifier-error">@modifierError</span>
@@ -172,14 +175,14 @@ else
 
                     <div class="skill-improve">
                         <button type="button" data-testid="character-skill-roll-improvement" aria-label="Tirar una mejora de @label"
-                                disabled="@(skill.Mastery is not null || Character.HonorDie is null || masterySides is null)" @onclick="() => RollImprovementAsync(index, masterySides!.Value)">Tirar mejora</button>
+                                disabled="@(skill.Mastery is not null || Character.CurrentHonorDie is null || masterySides is null)" @onclick="() => RollImprovementAsync(index, masterySides!.Value)">Tirar mejora</button>
                         @if (skill.Mastery is not null)
                         {
-                            <span class="pending-reason" data-testid="character-skill-roll-note">Mientras haya maestría escrita, las mejoras no cuentan: bórrala (abajo) para calcularla.</span>
+                            <span class="pending-reason" data-testid="character-skill-roll-note">Mientras haya un valor escrito, las mejoras no cuentan: bórralo (arriba) para calcularlo.</span>
                         }
-                        else if (Character.HonorDie is null)
+                        else if (Character.CurrentHonorDie is null)
                         {
-                            <span class="pending-reason" data-testid="character-skill-roll-note">Elige tu Dado de Honor (arriba) para tirar mejoras.</span>
+                            <span class="pending-reason" data-testid="character-skill-roll-note">Escribe el nivel y el Honor (arriba), o elige el Dado de Honor, para tirar mejoras.</span>
                         }
                         else if (masterySides is null)
                         {
@@ -200,20 +203,27 @@ else
                     </div>
 
                     <div class="skill-improve">
-                        <label>Maestría escrita <input type="number" inputmode="numeric" min="0" max="@SkillRules.MaxMastery" aria-label="Maestría escrita de @label" data-testid="character-skill-mastery" value="@skill.Mastery"
-                                                       @oninput='args => ChangeSkillAsync(index, Character.Skills[index] with { Mastery = FormInput.Number(args, Invalid, $"mastery-{index}", $"Maestría de {skill.Name}") })' /></label>
                         <label>Puntos <input type="number" inputmode="numeric" min="0" aria-label="Puntos de @label" data-testid="character-skill-points" value="@skill.Points"
                                              @oninput='args => ChangeSkillAsync(index, Character.Skills[index] with { Points = FormInput.Number(args, Invalid, $"points-{index}", $"Puntos de {skill.Name}") })' /></label>
-                        <button type="button" aria-label="Quitar @label" data-testid="character-skill-remove" @onclick="() => RemoveSkillAsync(index)">@(skill.Suite is null ? "Quitar habilidad" : "Quitar conjunto")</button>
                     </div>
                 </details>
             </li>
         }
     </ul>
 }
+<div class="skill-undo-bar" role="status">
+    @if (_removed.Count > 0)
+    {
+        <p class="skill-undo" data-testid="character-skill-removed">
+            Has quitado «@_removed.Peek().Skill.Name»@(_removed.Count > 1 ? $" y {_removed.Count - 1} más" : null).
+            <button type="button" data-testid="character-skill-undo" @ref="_undo" @onclick="UndoRemoveAsync">Deshacer</button>
+        </p>
+    }
+</div>
 
 @code {
     private const int MaxResults = 12;
+    private static readonly string[] InvalidPrefixes = ["mastery-", "points-"];
 
     /// <summary>Con más habilidades que estas salen el filtro y el orden (F011, US2).</summary>
     private const int FilterFrom = 8;
@@ -245,6 +255,20 @@ else
     private SkillOrder _order;
     private string? _notice;
 
+    /// <summary>Las que se han quitado y su posición, por si se quiere deshacer; la última, la primera.</summary>
+    private readonly Stack<Removed> _removed = new();
+
+    private ElementReference _undo;
+    private bool _focusUndo;
+
+    /// <param name="Same">Cuántas iguales quedaban al quitarla (un archivo puede traer repetidas).</param>
+    /// <param name="Wrong">Sus números mal escritos: al volver, siguen por corregir.</param>
+    private sealed record Removed(int Index, int Key, CharacterSkill Skill, int Same, IReadOnlyList<(string Prefix, string Name)> Wrong);
+
+    /// <summary>Un número por línea que no cambia al quitar otra: así cada una conserva lo desplegado y lo que se escribe en ella.</summary>
+    private readonly List<int> _keys = [];
+    private int _nextKey;
+
     /// <summary>Orden por maestría de las posiciones; se fija al elegirlo o al filtrar, para que las líneas no salten mientras se escribe en ellas.</summary>
     private List<int>? _byMastery;
 
@@ -261,6 +285,16 @@ else
     public IDictionary<string, string> Invalid { get; set; } = default!;
 
     protected override Task OnParametersSetAsync() => PlayerSuites.LoadAsync();
+
+    /// <summary>El botón «Quitar» pulsado desaparece: quien usa el teclado sigue en «Deshacer».</summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusUndo && _removed.Count > 0)
+        {
+            _focusUndo = false;
+            await _undo.FocusAsync(preventScroll: true);
+        }
+    }
 
     /// <summary>Al sincronizar se olvidan los conjuntos leídos: se leen otra vez.</summary>
     private Task ReloadSuitesAsync() => PlayerSuites.LoadAsync();
@@ -331,7 +365,7 @@ else
             @if (check is not null)
             {
                 <p class="skill-check-result @(check.Result.Succeeded ? "success" : "failure")" data-testid="@resultTestId">
-                    d100: @check.Result.Roll · @(check.Result.Modifier == 0 ? "sin modificador" : $"modificador {check.Result.Modifier.ToString("+0;−0", CultureInfo.InvariantCulture)}") · total @check.Result.Total contra @check.Result.Mastery %@(check.With is null ? null : $" («{check.With}»)") → <strong>@OutcomeText(check.Result.Outcome)</strong>
+                    d100: @check.Result.Roll contra @Target(check.Result)@(check.With is null ? null : $" («{check.With}»)") → <strong>@OutcomeText(check.Result.Outcome)</strong>
                     @if (check.Error is not null)
                     {
                         <span class="pending-reason"> (no se guardó en el historial: @check.Error)</span>
@@ -340,6 +374,11 @@ else
             }
         </div>;
     }
+
+    /// <summary>«40 %», o «40 % + 10 = 50 %» con modificador.</summary>
+    private static string Target(SkillCheck check) => check.Modifier == 0
+        ? $"{check.Mastery} %"
+        : $"{check.Mastery} % {(check.Modifier > 0 ? "+" : "−")} {Math.Abs(check.Modifier)} = {(check.Target < 0 ? "−" : null)}{Math.Abs(check.Target)} %";
 
     /// <summary>Cambia la habilidad de esa posición.</summary>
     private Task ChangeSkillAsync(int index, CharacterSkill changed) =>
@@ -371,10 +410,75 @@ else
 
     private Task RemoveSkillAsync(int index)
     {
-        // Las claves de las habilidades van por posición: al quitar una, dejan de corresponder.
-        foreach (var key in Invalid.Keys.Where(key => key.StartsWith("mastery-", StringComparison.Ordinal) || key.StartsWith("points-", StringComparison.Ordinal)).ToList())
+        _notice = null;
+        var skill = Character.Skills[index];
+        var wrong = InvalidPrefixes.Where(prefix => Invalid.ContainsKey($"{prefix}{index}")).Select(prefix => (prefix, Invalid[$"{prefix}{index}"])).ToList();
+        _removed.Push(new Removed(index, KeyOf(index), skill, Character.Skills.Count(other => other.IsSame(skill.Kind, skill.Slug)) - 1, wrong));
+        _focusUndo = true;
+        _keys.RemoveAt(index);
+        ForgetPositions(index, -1);
+        return CharacterChanged.InvokeAsync(Character with { Skills = [.. Character.Skills.Where((_, i) => i != index)] });
+    }
+
+    private int KeyOf(int index)
+    {
+        while (_keys.Count < Character.Skills.Count)
         {
-            Invalid.Remove(key);
+            _keys.Add(_nextKey++);
+        }
+
+        return _keys[index];
+    }
+
+    /// <summary>Vuelve a poner en su sitio la última que se quitó, con sus mejoras y sus puntos (F032).</summary>
+    private Task UndoRemoveAsync()
+    {
+        var (removedAt, key, skill, same, wrong) = _removed.Pop();
+        var skills = Character.Skills.ToList();
+        if (skills.Count(other => other.IsSame(skill.Kind, skill.Slug)) > same)
+        {
+            // Se ha vuelto a añadir mientras tanto: se queda la recuperada, que lleva sus mejoras y sus puntos.
+            var again = skills.FindLastIndex(other => other.IsSame(skill.Kind, skill.Slug));
+            KeyOf(again);
+            _keys.RemoveAt(again);
+            ForgetPositions(again, -1);
+            skills.RemoveAt(again);
+        }
+
+        var index = Math.Min(removedAt, skills.Count);
+        if (index > 0)
+        {
+            KeyOf(index - 1);
+        }
+
+        _keys.Insert(index, key);
+        ForgetPositions(index, 1);
+        foreach (var (prefix, name) in wrong)
+        {
+            Invalid[$"{prefix}{index}"] = name;
+        }
+
+        skills.Insert(index, skill);
+        return CharacterChanged.InvokeAsync(Character with { Skills = skills });
+    }
+
+    /// <summary>Al quitar (−1) o devolver (1) una línea, las siguientes cambian de posición.</summary>
+    private void ForgetPositions(int from, int move)
+    {
+        // Un número mal escrito en otra línea sigue impidiendo guardar: su clave se mueve con ella.
+        foreach (var prefix in InvalidPrefixes)
+        {
+            var wrong = Invalid.Where(pair => pair.Key.StartsWith(prefix, StringComparison.Ordinal))
+                .Select(pair => (pair.Key, Index: int.Parse(pair.Key[prefix.Length..], CultureInfo.InvariantCulture), pair.Value)).ToList();
+            foreach (var (key, _, _) in wrong)
+            {
+                Invalid.Remove(key);
+            }
+
+            foreach (var (_, index, name) in wrong.Where(item => move > 0 || item.Index != from))
+            {
+                Invalid[$"{prefix}{(index >= from ? index + move : index)}"] = name;
+            }
         }
 
         _modifierTexts.Clear();
@@ -382,7 +486,6 @@ else
         _rolled.Clear();
         _newImprovements.Clear();
         _byMastery = null;
-        return CharacterChanged.InvokeAsync(Character with { Skills = [.. Character.Skills.Where((_, i) => i != index)] });
     }
 
     /// <summary>El modificador escrito (0 si está vacío), o nulo si no es un entero de −1000 a 1000.</summary>
@@ -414,7 +517,7 @@ else
     /// <summary>Tira el dado de maestría y el Dado de Honor y suma la mejora (MJ p. 101).</summary>
     private Task RollImprovementAsync(int index, int masterySides)
     {
-        var honorDie = Character.HonorDie!;
+        var honorDie = Character.CurrentHonorDie!;
         var improvement = SkillRules.RollImprovement(masterySides, honorDie, Random);
         _rolled[index] = $"Mejora tirada: d{masterySides}: {improvement.Mastery} + {honorDie}: {improvement.Honor} = +{improvement.Total}. Guarda la ficha para conservarla.";
         return AddImprovementToAsync(index, improvement);
