@@ -64,9 +64,12 @@ public enum SkillCheckOutcome
     AutomaticFailure,
 }
 
-/// <summary>Una prueba de habilidad: el d100, el modificador, el total y el resultado.</summary>
-public sealed record SkillCheck(int Roll, int Modifier, int Total, int Mastery, SkillCheckOutcome Outcome)
+/// <summary>Una prueba de habilidad: el d100, el modificador al valor, la maestría y el resultado.</summary>
+public sealed record SkillCheck(int Roll, int Modifier, int Mastery, SkillCheckOutcome Outcome)
 {
+    /// <summary>El valor contra el que se tira: la maestría con su modificador.</summary>
+    public int Target => Mastery + Modifier;
+
     public bool Succeeded => Outcome is SkillCheckOutcome.Success or SkillCheckOutcome.AutomaticSuccess;
 }
 
@@ -158,24 +161,24 @@ public static class SkillRules
     }
 
     /// <summary>
-    /// Prueba de habilidad (MJ p. 100 y Glosario, p. 356): la tirada más los modificadores debe ser
-    /// igual o menor que la maestría; un 01–05 siempre tiene éxito y un 98–00 (98–100) siempre falla.
+    /// Prueba de habilidad (MJ p. 100 y Glosario, p. 356): la tirada debe ser igual o menor que la maestría;
+    /// un 01–05 siempre tiene éxito y un 98–00 (98–100) siempre falla. El manual suma los modificadores a la
+    /// tirada; aquí cambian el valor de la habilidad, por decisión del usuario (F032): +10 ayuda y −10 perjudica.
     /// </summary>
     public static SkillCheck Check(int roll, int modifier, int mastery)
     {
-        var total = roll + modifier;
         var outcome = roll switch
         {
             <= 5 => SkillCheckOutcome.AutomaticSuccess,
             >= 98 => SkillCheckOutcome.AutomaticFailure,
-            _ => total <= mastery ? SkillCheckOutcome.Success : SkillCheckOutcome.Failure,
+            _ => roll <= mastery + modifier ? SkillCheckOutcome.Success : SkillCheckOutcome.Failure,
         };
-        return new SkillCheck(roll, modifier, total, mastery, outcome);
+        return new SkillCheck(roll, modifier, mastery, outcome);
     }
 
     /// <summary>
-    /// Tira la prueba con el tirador de la aplicación: 1d100 sin penetración y el modificador en la
-    /// fórmula, para guardarla en el historial (F002).
+    /// Tira la prueba con el tirador de la aplicación: 1d100 sin penetración, para guardarla en el
+    /// historial (F002). El modificador no está en la fórmula: cambia el valor de la habilidad (F032).
     /// </summary>
     public static (RollResult Roll, SkillCheck Check) RollCheck(int mastery, int modifier, IRandom random, DateTimeOffset at)
     {
@@ -184,14 +187,7 @@ public static class SkillRules
             throw new ArgumentOutOfRangeException(nameof(modifier), modifier, $"El modificador va de −{MaxModifier} a {MaxModifier}.");
         }
 
-        var text = modifier switch
-        {
-            0 => "1d100",
-            > 0 => $"1d100+{modifier.ToString(CultureInfo.InvariantCulture)}",
-            _ => $"1d100{modifier.ToString(CultureInfo.InvariantCulture)}",
-        };
-        var formula = DiceFormula.Parse(text).Formula
-            ?? throw new InvalidOperationException($"La fórmula de la prueba no es válida: {text}");
+        var formula = DiceFormula.Parse("1d100").Formula ?? throw new InvalidOperationException("La fórmula de la prueba no es válida.");
         var roll = DiceRoller.Roll(formula, penetrating: false, random, at);
         return (roll, Check(roll.Groups[0].Dice[0].Value, modifier, mastery));
     }

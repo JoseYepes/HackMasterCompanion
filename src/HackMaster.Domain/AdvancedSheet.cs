@@ -53,7 +53,7 @@ public sealed record AdvancedSheet
     {
         var fields = Written(Fields);
         var lists = Lists
-            .Select(list => (list.Key, Rows: (IReadOnlyList<IReadOnlyDictionary<string, string>>)[.. list.Value.Select(Written).Where(row => row.Count > 0)]))
+            .Select(list => (list.Key, Rows: (IReadOnlyList<IReadOnlyDictionary<string, string>>)[.. list.Value.Select(Written).Where(HasText)]))
             .Where(list => list.Rows.Count > 0)
             .ToDictionary(list => list.Key, list => list.Rows);
         return fields.Count == 0 && lists.Count == 0 ? null : new() { Fields = fields, Lists = lists };
@@ -62,7 +62,7 @@ public sealed record AdvancedSheet
     /// <summary>Compara el contenido (la igualdad del registro compararía los diccionarios como objetos).</summary>
     public bool Equals(AdvancedSheet? other) =>
         other is not null && Same(Fields, other.Fields) && Lists.Count == other.Lists.Count
-        && Lists.All(list => other.Lists.TryGetValue(list.Key, out var rows) && rows.Count == list.Value.Count && list.Value.Zip(rows).All(pair => Same(pair.First, pair.Second)));
+        && Lists.All(list => other.Lists.TryGetValue(list.Key, out var rows) && SameRows(list.Value, rows));
 
     public override int GetHashCode()
     {
@@ -80,6 +80,26 @@ public sealed record AdvancedSheet
 
         return hash;
     }
+
+    /// <summary>
+    /// Esta ficha con la parte que se escribe en las dos fichas (F032): cada cosa que se cambió en <paramref name="mine"/>
+    /// respecto a <paramref name="opened"/> sale de ella, y lo demás, de la guardada. Así, guardar una ficha no deshace
+    /// lo que se guardó en la otra mientras tanto.
+    /// </summary>
+    public AdvancedSheet WithBasicPart(AdvancedSheet? mine, AdvancedSheet? opened, AdvancedSheet? saved)
+    {
+        var (cleanMine, cleanOpened, cleanSaved) = (mine?.Clean() ?? Empty, opened?.Clean() ?? Empty, saved?.Clean() ?? Empty);
+        var result = SheetLayout.TemporaryKeys.Aggregate(this, (sheet, key) =>
+            sheet.With(key, (cleanMine.Get(key) == cleanOpened.Get(key) ? cleanSaved : cleanMine).Get(key)));
+        return SheetLayout.WeightLists.Aggregate(result, (sheet, list) =>
+            sheet.WithRows(list, (SameRows(cleanMine.Rows(list), cleanOpened.Rows(list)) ? cleanSaved : cleanMine).Rows(list)));
+    }
+
+    /// <summary>Una fila nueva trae marcado «Lo llevo encima»: eso solo no es haber escrito algo.</summary>
+    private static bool HasText(Dictionary<string, string> row) => row.Keys.Any(column => column != SheetLayout.Carried);
+
+    private static bool SameRows(IReadOnlyList<IReadOnlyDictionary<string, string>> one, IReadOnlyList<IReadOnlyDictionary<string, string>> other) =>
+        one.Count == other.Count && one.Zip(other).All(pair => Same(pair.First, pair.Second));
 
     private static Dictionary<string, string> Written(IReadOnlyDictionary<string, string> texts) =>
         texts.Where(text => !string.IsNullOrWhiteSpace(text.Value)).ToDictionary(text => text.Key, text => text.Value);

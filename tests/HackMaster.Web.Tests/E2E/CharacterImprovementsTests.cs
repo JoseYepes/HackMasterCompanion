@@ -1,0 +1,70 @@
+using HackMaster.Domain;
+using Microsoft.Playwright;
+
+namespace HackMaster.Web.Tests.E2E;
+
+/// <summary>Mejoras de la ficha en el navegador (F032): valores, armas, peso y añadir desde la consulta.</summary>
+[Trait("Category", "E2E")]
+public sealed class CharacterImprovementsTests(BrowserFixture browser) : IClassFixture<BrowserFixture>
+{
+    private static async Task CheckAsync(IPage page, string where, string shot)
+    {
+        if (Environment.GetEnvironmentVariable("HACKMASTER_E2E_SHOTS") is { Length: > 0 } folder)
+        {
+            await page.ScreenshotAsync(new() { Path = Path.Combine(folder, $"{shot}.png"), FullPage = true });
+        }
+
+        var widths = await page.EvaluateAsync<int[]>("() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]");
+        Assert.True(widths[0] <= widths[1], $"{where}: el contenido mide {widths[0]} px y la pantalla {widths[1]} px.");
+    }
+
+    [E2EFact]
+    public async Task A_Full_Sheet_Shows_Its_Values_And_Weight_And_Takes_Skills_Without_Overflow__F032_SC002()
+    {
+        foreach (var viewport in Viewports.All)
+        {
+            var page = await browser.NewPageAsync(viewport);
+            await BrowserFixture.GoToAsync(page, "fichas/nueva");
+            await page.GetByTestId("character-name").FillAsync("Grimbold");
+            await page.GetByTestId("character-level").FillAsync("3");
+            await page.GetByTestId("character-honor").FillAsync("40");
+            await Assertions.Expect(page.GetByTestId("character-honor-die").Locator("option").First).ToHaveTextAsync("Automático (d6+1)");
+            foreach (var ability in Enum.GetValues<Ability>())
+            {
+                await page.GetByTestId($"character-ability-{ability}").FillAsync("19");
+            }
+
+            await page.GetByTestId("character-ability-FUE").FillAsync("10");
+            await page.GetByTestId("character-temporary-FUE").FillAsync("-2");
+            await Assertions.Expect(page.GetByTestId("character-effects-FUE")).ToContainTextAsync("Peso transportado: 30 lb");
+            await page.GetByTestId("sheet-add-weapons").ClickAsync();
+            await page.GetByTestId("sheet-weapons-0-name").FillAsync("Hacha");
+            await page.GetByTestId("sheet-weapons-0-weight").FillAsync("7,5");
+            await page.GetByTestId("sheet-add-ranged").ClickAsync();
+            await page.GetByTestId("sheet-ranged-0-name").FillAsync("Ballesta");
+            await page.GetByTestId("sheet-add-gear").ClickAsync();
+            await page.GetByTestId("sheet-gear-0-item").FillAsync("Cuerda");
+            await page.GetByTestId("sheet-gear-0-weight").FillAsync("20");
+            await Assertions.Expect(page.GetByTestId("character-overload")).ToContainTextAsync("Estorbo ligero");
+            await page.GetByTestId("character-skill-search").FillAsync("rastrear");
+            await page.GetByTestId("character-skill-result").GetByRole(AriaRole.Button).First.ClickAsync();
+            await page.GetByTestId("character-skill-mastery").FillAsync("40");
+            await page.GetByTestId("character-skill-modifier").FillAsync("10");
+            await page.GetByTestId("character-skill-check").ClickAsync();
+            await Assertions.Expect(page.GetByTestId("character-skill-check-result")).ToContainTextAsync("contra 40 % + 10 = 50 %");
+            await CheckAsync(page, $"ficha a {viewport.Width} px", $"ficha-{viewport.Width}");
+            await page.GetByTestId("character-save").ClickAsync();
+            await page.GetByTestId("character-row").WaitForAsync();
+
+            await BrowserFixture.GoToAsync(page, "habilidades/botanica");
+            await page.GetByTestId("add-to-character").ClickAsync();
+            await Assertions.Expect(page.GetByTestId("add-to-character-status")).ToContainTextAsync("se ha añadido");
+            await CheckAsync(page, $"habilidad a {viewport.Width} px", $"habilidad-{viewport.Width}");
+            await page.GetByTestId("add-to-character-status").GetByRole(AriaRole.Link).ClickAsync();
+
+            await Assertions.Expect(page.GetByTestId("character-skill")).ToHaveCountAsync(2);
+            await Assertions.Expect(page.GetByTestId("sheet-weapons-0-name")).ToHaveValueAsync("Hacha");
+            await page.CloseAsync();
+        }
+    }
+}

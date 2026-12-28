@@ -94,6 +94,21 @@ public sealed class BasicSheetTests : BunitContext
             value => Assert.Contains(value, text, StringComparison.Ordinal));
     }
 
+    [Fact]
+    public void What_The_Sheet_Calculates_Is_Printed_Unless_Written_By_Hand__F032_FR004_FR007()
+    {
+        var sheet = AdvancedSheet.Empty.With("temporary.FUE", "3").With("abilities.str.hit", "+9")
+            .WithRows("gear", [new Dictionary<string, string> { ["item"] = "Yunque", ["weight"] = "200", ["carried"] = "x" }]);
+        var page = Basic(Grimbold(sheet) with { Honor = 40, HonorDie = null });
+
+        var text = Text(page);
+
+        foreach (var part in new[] { "15/47 (temporal +3: 18/47)", "+9", "130 lb", "d6+1", "Lleva 205 lb", "Estorbo pesado" })
+        {
+            Assert.Contains(part, text, StringComparison.Ordinal);
+        }
+    }
+
     /// <summary>Los campos de la avanzada que tienen sitio en la hoja de papel (plan.md).</summary>
     public static TheoryData<string> Places => new(
         "identity.player", "identity.sex", "identity.age", "identity.height", "identity.weight", "identity.hair", "identity.eyes", "identity.deity", "identity.handedness",
@@ -115,8 +130,8 @@ public sealed class BasicSheetTests : BunitContext
     }
 
     [Theory]
-    [InlineData("weapons", "name hit damageBonus speed type weight damage special")]
-    [InlineData("ranged", "name hit damageBonus speed type weight damage special range ammo")]
+    [InlineData("weapons", "name place hit damageBonus speed type weight damage special")]
+    [InlineData("ranged", "name place hit damageBonus speed type weight damage special range ammo")]
     [InlineData("adjustedAc", "when ac otherAc versus")]
     [InlineData("gear", "item place weight")]
     [InlineData("storedItems", "item place")]

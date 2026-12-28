@@ -1,0 +1,66 @@
+@* Armas y equipo en la ficha normal (F032): las mismas listas que la avanzada, con menos columnas, y el peso que se lleva. *@
+
+<section class="character-group" aria-labelledby="weapons-title">
+    <h2 id="weapons-title">Armas</h2>
+    @foreach (var (list, columns) in Weapons)
+    {
+        @if (list.Title != "Armas")
+        {
+            <h3>@list.Title</h3>
+        }
+        <SheetListEditor List="list" Columns="columns" Sheet="Sheet" SheetChanged="ChangeSheetAsync" />
+    }
+    <p class="section-note">Son las mismas armas que las de la ficha avanzada, donde hay más datos de cada una.</p>
+</section>
+
+<section class="character-group" aria-labelledby="gear-title">
+    <h2 id="gear-title">Equipo y peso</h2>
+    <SheetListEditor List="Gear" Columns="Gear.Columns" Sheet="Sheet" SheetChanged="ChangeSheetAsync" />
+
+    @{
+        var load = CarriedLoad.Of(Character);
+        var overload = SheetValues.Overload(load);
+    }
+    <div role="status" data-testid="character-load">
+        <p><strong>@SheetValues.Load(load).</strong> @(load.Limits is null ? "Escribe la Fuerza para saber cuánto puede transportar." : null)</p>
+        @if (overload is not null)
+        {
+            <p class="load-warning" data-testid="character-overload">⚠ @overload</p>
+        }
+        @if (load.Unreadable.Count > 0)
+        {
+            <p class="load-warning" data-testid="character-load-unreadable">No se suma, porque su peso no es un número de libras: @string.Join(", ", load.Unreadable).</p>
+        }
+        @if (load.NotCarried > 0)
+        {
+            <p class="section-note" data-testid="character-load-not-carried">@(load.NotCarried == 1 ? "Hay 1 fila con peso que no se suma: no está marcada" : $"Hay {load.NotCarried} filas con peso que no se suman: no están marcadas") como «Lo llevo encima».</p>
+        }
+    </div>
+    <p class="section-note">Se suma el peso, en libras, de las armas y el equipo marcados «Lo llevo encima». Las monedas no se suman.</p>
+
+    <div class="character-text">
+        <label for="character-equipment">Otro equipo (texto libre, no se suma)</label>
+        <textarea id="character-equipment" rows="4" data-testid="character-equipment" value="@Character.Equipment" @oninput="args => CharacterChanged.InvokeAsync(Character with { Equipment = FormInput.Text(args) })"></textarea>
+    </div>
+</section>
+
+@code {
+    private static readonly SheetList Gear = SheetLayout.Lists.Single(list => list.Key == "gear");
+
+    private static readonly IReadOnlyList<(SheetList List, IReadOnlyList<SheetField> Columns)> Weapons =
+    [
+        .. new[] { "weapons", "ranged" }.Select(key => SheetLayout.Lists.Single(list => list.Key == key))
+            .Select(list => (list, (IReadOnlyList<SheetField>)[.. new[] { "name", "hit", "damageBonus", "damage", "speed", "range", "ammo", "weight", "place", SheetLayout.Carried }
+                .Select(key => list.Columns.FirstOrDefault(column => column.Key == key)).OfType<SheetField>()])),
+    ];
+
+    [Parameter, EditorRequired]
+    public Character Character { get; set; } = null!;
+
+    [Parameter]
+    public EventCallback<Character> CharacterChanged { get; set; }
+
+    private AdvancedSheet Sheet => Character.Advanced ?? AdvancedSheet.Empty;
+
+    private Task ChangeSheetAsync(AdvancedSheet sheet) => CharacterChanged.InvokeAsync(Character with { Advanced = sheet });
+}

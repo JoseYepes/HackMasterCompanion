@@ -7,22 +7,36 @@
     <label>Clase <input type="text" autocomplete="off" data-testid="character-class" value="@Character.Class" @oninput="args => ChangeAsync(Character with { Class = FormInput.Text(args) })" /></label>
     <label>Nivel <input type="number" inputmode="numeric" min="0" data-testid="character-level" value="@Character.Level" @oninput='args => ChangeAsync(Character with { Level = Number(args, "level", "Nivel") })' /></label>
     <label>Alineamiento <input type="text" autocomplete="off" data-testid="character-alignment" value="@Character.Alignment" @oninput="args => ChangeAsync(Character with { Alignment = FormInput.Text(args) })" /></label>
+</fieldset>
+
+<fieldset class="character-fields">
+    <legend>Vida y Honor</legend>
     <label>PG <input type="number" inputmode="numeric" data-testid="character-hp" value="@Character.HitPoints" @oninput='args => ChangeAsync(Character with { HitPoints = Number(args, "hp", "PG") })' /></label>
     <label>Honor <input type="number" inputmode="numeric" data-testid="character-honor" value="@Character.Honor" @oninput='args => ChangeAsync(Character with { Honor = Number(args, "honor", "Honor") })' /></label>
     <label>Dado de Honor
         <select data-testid="character-honor-die" value="@(Character.HonorDie?.ToString() ?? string.Empty)"
                 @onchange="args => ChangeAsync(Character with { HonorDie = HonorDie.TryParse(args.Value?.ToString(), out var die) ? die : null })">
-            <option value="">Sin elegir</option>
+            <option value="">Automático (@(Character.TableHonorDie?.ToString() ?? "faltan nivel u Honor"))</option>
             @foreach (var die in HonorDie.All)
             {
                 <option value="@die">@die</option>
             }
         </select>
     </label>
+    @if (Character.HonorDie is { } chosen && Character.TableHonorDie is { } table && chosen != table)
+    {
+        <p class="character-wide load-warning" data-testid="character-honor-die-warning">
+            Por su nivel y su Honor le toca @table (MJ p. 85).
+            <button type="button" data-testid="character-honor-die-automatic" @onclick="() => ChangeAsync(Character with { HonorDie = null })">Usar el de la tabla</button>
+        </p>
+    }
 </fieldset>
 
 <fieldset class="character-abilities">
     <legend>Características</legend>
+    @{
+        var current = Character.EffectiveAbilities;
+    }
     @foreach (var ability in Enum.GetValues<Ability>())
     {
         var score = Character.Abilities[ability];
@@ -34,8 +48,25 @@
             <span aria-hidden="true">/</span>
             <input type="number" inputmode="numeric" min="0" max="99" aria-label="Fracción de @name" data-testid="character-fraction-@ability"
                    value="@score.Fraction" @oninput='args => ChangeAbilityAsync(ability, Character.Abilities[ability] with { Fraction = Number(args, $"fraction-{ability}", $"Fracción de {name}") })' />
+            <label class="ability-temporary">Temporal
+                <input type="number" inputmode="numeric" min="@(-Character.MaxTemporaryModifier)" max="@Character.MaxTemporaryModifier" aria-label="Modificador temporal de @name" data-testid="character-temporary-@ability"
+                       value="@Character.Advanced?.Get(SheetLayout.TemporaryKey(ability))" @oninput="args => ChangeTemporaryAsync(ability, args, name)" /></label>
+            @if (current[ability] != score)
+            {
+                <span class="ability-current" data-testid="character-current-@ability">Ahora: @current[ability]</span>
+            }
+            @if (AbilityTables.For(ability, current[ability]) is { Count: > 0 } effects)
+            {
+                <ul class="ability-effects" aria-label="Valores de @name" data-testid="character-effects-@ability">
+                    @foreach (var effect in effects)
+                    {
+                        <li>@effect.Label: <strong>@effect.Value</strong>@ByHand(effect)</li>
+                    }
+                </ul>
+            }
         </div>
     }
+    <p class="section-note">Los valores salen de las tablas del Manual del Jugador (pp. 16 a 21). El modificador temporal no cambia la puntuación: al borrarlo, todo vuelve a su sitio.</p>
 </fieldset>
 
 @code {
@@ -61,6 +92,18 @@
     public IDictionary<string, string> Invalid { get; set; } = null!;
 
     private int? Number(ChangeEventArgs args, string key, string label) => FormInput.Number(args, Invalid, key, label);
+
+    /// <summary>Si en la ficha avanzada hay escrito otro valor, se dice: es el que se imprime.</summary>
+    private string? ByHand(AbilityEffect effect) =>
+        SheetValues.Adjustment(Character, effect.Key) is { } value && value != effect.Value ? $" (a mano en la ficha avanzada: {value})" : null;
+
+    private Task ChangeTemporaryAsync(Ability ability, ChangeEventArgs args, string name)
+    {
+        // Un número mal escrito se apunta para no guardar; el texto se deja como estaba.
+        var value = Number(args, $"temporary-{ability}", $"Modificador temporal de {name}");
+        var sheet = (Character.Advanced ?? AdvancedSheet.Empty).With(SheetLayout.TemporaryKey(ability), value?.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        return ChangeAsync(Character with { Advanced = sheet });
+    }
 
     private Task ChangeAsync(Character character) => CharacterChanged.InvokeAsync(character);
 

@@ -4,7 +4,7 @@
 > las specs: decisiones tomadas de palabra, hallazgos y lo que queda por decidir. Actualízala al
 > terminar cada sesión.
 
-Última actualización: 2026-12-27
+Última actualización: 2026-12-28
 
 ## Pendiente
 
@@ -16,6 +16,13 @@ añade a esta lista, no solo al historial de «Dónde estamos».
 aparecen. El plan, las tareas y el análisis van antes del código (en F021 se escribieron después).
 
 **Funcionalidades sin empezar**: ninguna de la lista de `docs/PRODUCTO.md`.
+
+**F032 (mejoras de la ficha), en `develop`** (pedidas por el usuario el 2026-12-28; `specs/033-mejoras-ficha/`): los diez puntos de su encargo. Decidido
+por él: el modificador de una prueba cambia el valor de la habilidad (+10 ayuda), aunque el MJ p. 356 lo sume a la tirada; la localización es texto libre con la
+casilla «Lo llevo encima»; las dos fichas comparten las listas de armas y equipo; el Dado de Honor es automático y se puede cambiar. Decidido por el agente:
+los modificadores temporales cambian también las habilidades y el peso, y el de CAR mueve ASP; las filas de equipo de antes no suman hasta marcarlas; las monedas
+no se suman. Las fichas no cambian de formato. En la tabla 5C, Honor 50 baja de d8+1 (nivel 5) a d8 (nivel 6): así está impreso. En el dominio, el código se
+escribió antes que las pruebas. Falta que el usuario la pruebe en la web de pruebas y apruebe la entrega.
 
 **Borrar la cuenta y guardar mientras llegan datos, arreglado y entregado (#88 y #89)** (pedido por el usuario el 2026-12-27): cada
 cuenta tiene un número al azar que cambia al borrarla (partición `_generations`; nada nuevo en Azure). Un dispositivo con el número viejo no puede subir

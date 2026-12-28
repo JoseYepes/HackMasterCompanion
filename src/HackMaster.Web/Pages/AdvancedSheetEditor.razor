@@ -29,7 +29,7 @@ else
     }
     else
     {
-        <p>Los apartados del libro de registro. Rellena solo lo que uses: nada se calcula y todo es opcional.</p>
+        <p>Los apartados del libro de registro. Rellena solo lo que uses: todo es opcional. Los ajustes de características en gris salen de las tablas; escribe encima si el tuyo es otro.</p>
 
         @foreach (var section in SheetLayout.Sections)
         {
@@ -47,7 +47,7 @@ else
                 <div id="section-@section.Id" hidden="@(!open)">
                     @if (open)
                     {
-                        <SheetSectionEditor Section="section" Sheet="@(_character.Advanced ?? AdvancedSheet.Empty)" SheetChanged="sheet => Change(_character with { Advanced = sheet })" Common="Common" />
+                        <SheetSectionEditor Section="section" Sheet="@(_character.Advanced ?? AdvancedSheet.Empty)" SheetChanged="sheet => Change(_character with { Advanced = sheet })" Common="Common" Computed="AbilityTables.All(_character.EffectiveAbilities)" />
                     }
                 </div>
             </section>
@@ -86,7 +86,7 @@ else
     private bool HasBooks => PlayerBooks.Of(Id).Count > 0;
 
     /// <summary>Lo que se guardaría: una fila recién añadida y vacía no cuenta como cambio.</summary>
-    private bool IsDirty => _character is not null && (_invalid.Count > 0 || !Clean(_baseline!).HasSameData(Clean(_character)));
+    private bool IsDirty => _character is not null && (_invalid.Count > 0 || !_baseline!.Clean().HasSameData(_character.Clean()));
 
     private Task RetryAsync() => _notFound ? OnParametersSetAsync() : Task.CompletedTask;
 
@@ -105,8 +105,6 @@ else
         _character = _baseline = PlayerCharacters.Find(Id);
         _notFound = _character is null;
     }
-
-    private static Character Clean(Character character) => character with { Advanced = character.Advanced?.Clean() };
 
     private void Toggle(string id)
     {
@@ -134,9 +132,15 @@ else
         _busy = true;
         try
         {
-            var character = Clean(_character!) with { Name = _character!.Name.Trim(), UpdatedAt = DateTimeOffset.Now };
+            var opened = _baseline;
+            var character = _character!.Clean() with { Name = _character!.Name.Trim(), UpdatedAt = DateTimeOffset.Now };
             _problem = await PlayerCharacters.SaveAsync(character, SaveMode.Update,
-                (mine, saved) => mine with { Skills = saved.Skills, SharedWithMaster = saved.SharedWithMaster });
+                (mine, saved) => mine with
+                {
+                    Skills = saved.Skills,
+                    SharedWithMaster = saved.SharedWithMaster,
+                    Advanced = (mine.Advanced ?? AdvancedSheet.Empty).WithBasicPart(mine.Advanced, opened?.Advanced, saved.Advanced).Clean(),
+                });
             if (_problem is null)
             {
                 _character = _baseline = PlayerCharacters.Find(character.Id) ?? character;

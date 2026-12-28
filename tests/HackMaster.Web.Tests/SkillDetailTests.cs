@@ -7,7 +7,17 @@ namespace HackMaster.Web.Tests;
 
 public class SkillDetailTests : BunitContext
 {
-    public SkillDetailTests() => Services.AddSingleton(TestData.Create());
+    public SkillDetailTests()
+    {
+        // «Añadir a una ficha» (F032) lee las fichas y los conjuntos guardados.
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        JSInterop.SetupModule(IndexedStore.ModulePath);
+        Services.AddSingleton(TestData.Create());
+        Services.AddSingleton<IndexedStore>();
+        Services.AddSingleton<BrowserStore>();
+        Services.AddSingleton(services => new PlayerCharacters(services.GetRequiredService<IndexedStore>()));
+        Services.AddSingleton<PlayerSuites>();
+    }
 
     private IRenderedComponent<SkillDetail> RenderSkill(string slug) =>
         Render<SkillDetail>(parameters => parameters.Add(page => page.Slug, slug));

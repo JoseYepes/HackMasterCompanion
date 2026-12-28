@@ -150,7 +150,9 @@ public sealed class CreationFinishTests
         Assert.Empty(sheet.Problems());
         Assert.Equal(("b", "Puño Cerrado", "Semielfo", "Guerrero", 1, "Neutral"), (sheet.Id, sheet.Name, sheet.Race, sheet.Class, sheet.Level, sheet.Alignment));
         Assert.Equal(new AbilityScore(14, 0), sheet.Abilities.FUE); // 14/100 se escribe 14/00
-        Assert.Equal((result.Honor, result.HonorDie), (sheet.Honor, sheet.HonorDie));
+        Assert.Equal(result.Honor, sheet.Honor);
+        Assert.Null(sheet.HonorDie); // sale solo de la tabla y cambia con el nivel (F032)
+        Assert.Equal(result.HonorDie, sheet.CurrentHonorDie);
         var skill = Assert.Single(sheet.Skills);
         Assert.Equal((Skill("colocar-trampas").Cost, new SkillImprovement(5, 2)), (skill.Points, Assert.Single(skill.Improvements)));
         Assert.Equal($"{result.PointsLeft * 25} po de los PC que sobraron", sheet.Equipment);

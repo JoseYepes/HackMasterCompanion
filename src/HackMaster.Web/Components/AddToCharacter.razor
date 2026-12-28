@@ -1,0 +1,131 @@
+@* Añadir la habilidad o el conjunto que se consulta a una ficha guardada (F032). *@
+@inject PlayerCharacters PlayerCharacters
+@inject PlayerSuites PlayerSuites
+
+<AccountDataRefresh OnChanged="LoadAsync" />
+
+<section class="add-to-character" aria-labelledby="add-to-character-title">
+    <h2 id="add-to-character-title">Añadir a una ficha</h2>
+    @if (!_loaded)
+    {
+        <p>Cargando…</p>
+    }
+    else if (PlayerCharacters.LoadError is not null)
+    {
+        <p class="section-note">No se pudieron leer las fichas guardadas (@PlayerCharacters.LoadError).</p>
+    }
+    else if (PlayerCharacters.Characters.Count == 0)
+    {
+        <p class="section-note">Todavía no tienes fichas: <a href="fichas">crea una</a> y podrás añadirla desde aquí.</p>
+    }
+    else
+    {
+        <div class="add-to-character-form">
+            <label>Ficha
+                <select data-testid="add-to-character-select" @onchange="args => Choose(args.Value?.ToString())">
+                    @foreach (var character in PlayerCharacters.Characters)
+                    {
+                        <option value="@character.Id" selected="@(character.Id == Chosen?.Id)">@Describe(character)</option>
+                    }
+                </select>
+            </label>
+            <button type="button" class="primary" data-testid="add-to-character" disabled="@_busy" @onclick="AddAsync">Añadir a la ficha</button>
+        </div>
+    }
+    <p role="status" data-testid="add-to-character-status">
+        @_notice
+        @if (_added is not null)
+        {
+            @(" ")<a href="fichas/@Uri.EscapeDataString(_added)">Abrir la ficha</a>
+        }
+    </p>
+</section>
+
+@code {
+    private bool _loaded;
+    private bool _busy;
+    private string? _chosen;
+    private string? _notice;
+    private string? _added;
+    private string? _shown;
+
+    [Parameter, EditorRequired]
+    public ElementKind Kind { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Slug { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = null!;
+
+    /// <summary>El conjunto, si lo es; nulo en una habilidad.</summary>
+    [Parameter]
+    public SkillSuite? Suite { get; set; }
+
+    private Character? Chosen => PlayerCharacters.Characters.FirstOrDefault(character => character.Id == _chosen) ?? PlayerCharacters.Characters.FirstOrDefault();
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    protected override void OnParametersSet()
+    {
+        // Al pasar de una habilidad a otra, el aviso de la anterior ya no vale.
+        var shown = $"{Kind}/{Slug}";
+        if (_shown != shown)
+        {
+            _shown = shown;
+            Choose(_chosen);
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        await PlayerCharacters.LoadAsync();
+        _loaded = true;
+    }
+
+    private void Choose(string? id)
+    {
+        _chosen = id;
+        _notice = null;
+        _added = null;
+    }
+
+    /// <summary>Dos fichas pueden llamarse igual: la clase y el nivel ayudan a distinguirlas.</summary>
+    private static string Describe(Character character)
+    {
+        var details = string.Join(" ", new[] { character.Class, character.Level is { } level ? $"nivel {level}" : null }.Where(text => !string.IsNullOrWhiteSpace(text)));
+        return details.Length == 0 ? character.Name : $"{character.Name} ({details})";
+    }
+
+    private async Task AddAsync()
+    {
+        if (_busy || Chosen is not { } character)
+        {
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            Choose(character.Id);
+            await PlayerSuites.LoadAsync();
+            var added = new CharacterSkill(Slug, Name) { Suite = Suite is null ? null : PlayerSuites.ToSheetSuite(Suite) };
+            var repeated = false;
+
+            // Se añade a lo guardado en este momento: otra pestaña puede haber cambiado la ficha.
+            var problem = await PlayerCharacters.SaveAsync(character, SaveMode.Update, (_, saved) =>
+            {
+                repeated = saved.Skills.Any(skill => skill.IsSame(Kind, Slug));
+                return repeated ? saved : saved with { Skills = [.. saved.Skills, added], UpdatedAt = DateTimeOffset.Now };
+            });
+            _notice = problem is not null ? $"No se ha añadido: {problem}"
+                : repeated ? $"«{Name}» ya está en la ficha de {character.Name}."
+                : $"«{Name}» se ha añadido a la ficha de {character.Name}.";
+            _added = problem is null ? character.Id : null;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

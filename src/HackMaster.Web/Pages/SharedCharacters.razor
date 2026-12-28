@@ -145,16 +145,19 @@
 
     private static IEnumerable<(string Label, string Value)> Fields(Character character)
     {
-        var fields = new (string Label, string? Value)[]
-        {
+        (string Label, string? Value)[] fields =
+        [
             ("Alineamiento", character.Alignment),
             ("Puntos de golpe", character.HitPoints?.ToString()),
             ("Honor", character.Honor?.ToString()),
-            ("Dado de Honor", character.HonorDie?.ToString()),
+            ("Dado de Honor", character.CurrentHonorDie?.ToString()),
             ("Características", string.Join(" · ", Enum.GetValues<Ability>()
                 .Where(ability => character.Abilities[ability].Score is not null)
-                .Select(ability => $"{ability} {character.Abilities[ability]}"))),
-        };
+                .Select(ability => $"{ability} {SheetValues.Score(character, ability)}"))),
+            .. Enum.GetValues<Ability>().Select(ability => ($"Valores de {ability}", (string?)string.Join(" · ",
+                AbilityTables.For(ability, character.EffectiveAbilities[ability]).Select(effect => $"{effect.Label}: {SheetValues.Adjustment(character, effect.Key)}")))),
+            ("Peso", CarriedLoad.Of(character) is { Items: > 0 } load ? $"{SheetValues.Load(load)}. {SheetValues.Overload(load)}".Trim() : null),
+        ];
         return fields.Where(field => !string.IsNullOrWhiteSpace(field.Value)).Select(field => (field.Label, field.Value!));
     }
 

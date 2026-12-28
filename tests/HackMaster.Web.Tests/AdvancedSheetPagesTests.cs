@@ -330,6 +330,21 @@ public class AdvancedSheetPagesTests : BunitContext
     }
 
     [Fact]
+    public void Calculated_Values_Place_And_Carried_Are_Seen_In_Print__F032_US3()
+    {
+        var item = new Dictionary<string, string> { ["item"] = "Cuerda", ["place"] = "Mochila", ["carried"] = "x" };
+        Save(Grimbold(AdvancedSheet.Empty.WithRows("gear", [item])) with { Honor = 40 });
+
+        var cut = Print();
+        cut.Find("[data-testid=print-all]").Click();
+
+        Assert.Contains("86 lb", cut.Find("[data-section=abilities]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("d6+1", cut.Find("[data-section=main]").TextContent, StringComparison.Ordinal);
+        var cells = cut.FindAll("[data-section=gear] [data-list=gear] tbody tr")[0].Children.Select(cell => cell.TextContent.Trim());
+        Assert.Equal(["Cuerda", "Mochila", "", "☒"], cells);
+    }
+
+    [Fact]
     public void The_Button_Opens_The_Browser_Print_Window__F020_FR004()
     {
         Save(Grimbold());

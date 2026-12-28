@@ -145,7 +145,7 @@ public sealed record Character
 
     public int? Honor { get; init; }
 
-    /// <summary>Dado de Honor que elige el jugador (Tabla 5C, MJ p. 85); F005.</summary>
+    /// <summary>Dado de Honor que elige el jugador a mano; nulo si sale solo de la tabla 5C (F032).</summary>
     [JsonConverter(typeof(HonorDieJsonConverter))]
     public HonorDie? HonorDie { get; init; }
 
@@ -169,6 +169,38 @@ public sealed record Character
     public required DateTimeOffset CreatedAt { get; init; }
 
     public required DateTimeOffset UpdatedAt { get; init; }
+
+    /// <summary>
+    /// El dado de la tabla 5C para su nivel y su Honor; nulo si falta alguno. Un multiclase de nivel 1 usa la columna
+    /// del nivel 2, como al crearlo (guía de creación).
+    /// </summary>
+    [JsonIgnore]
+    public HonorDie? TableHonorDie => Level is { } level && Honor is { } honor
+        ? HonorDieTable.For(level == 1 && Class?.Contains('/', StringComparison.Ordinal) == true ? 2 : level, honor)
+        : null;
+
+    /// <summary>El Dado de Honor que se tira: el elegido a mano o, si no, el de la tabla (F032).</summary>
+    [JsonIgnore]
+    public HonorDie? CurrentHonorDie => HonorDie ?? TableHonorDie;
+
+    /// <summary>
+    /// Las características con sus modificadores temporales (F032), que no cambian la puntuación escrita. El de CAR
+    /// mueve también el Aspecto punto por punto (MJ p. 21).
+    /// </summary>
+    [JsonIgnore]
+    public CharacterAbilities EffectiveAbilities => Enum.GetValues<Ability>().Aggregate(Abilities, (all, ability) =>
+    {
+        var change = TemporaryModifier(ability) + (ability == Ability.ASP ? TemporaryModifier(Ability.CAR) : 0);
+        return change != 0 && all[ability].Score is { } score ? all.With(ability, all[ability] with { Score = score + change }) : all;
+    });
+
+    /// <summary>Modificador temporal de una característica; 0 si no tiene.</summary>
+    public int TemporaryModifier(Ability ability) =>
+        int.TryParse(Advanced?.Get(SheetLayout.TemporaryKey(ability)), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value)
+        && Math.Abs(value) <= MaxTemporaryModifier ? value : 0;
+
+    /// <summary>Límite de los modificadores temporales, a cada lado. No es una regla del manual: evita números sin sentido.</summary>
+    public const int MaxTemporaryModifier = 99;
 
     /// <summary>Lo que impide guardar la ficha, en castellano; vacío si se puede guardar (FR-002).</summary>
     public IReadOnlyList<string> Problems()
@@ -195,6 +227,12 @@ public sealed record Character
             if (score.Fraction is < 0 or > 99)
             {
                 problems.Add($"La fracción de {ability} va de 0 a 99.");
+            }
+
+            if (Advanced?.Get(SheetLayout.TemporaryKey(ability)) is { } temporary && !string.IsNullOrWhiteSpace(temporary)
+                && !(int.TryParse(temporary, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var change) && Math.Abs(change) <= MaxTemporaryModifier))
+            {
+                problems.Add($"El modificador temporal de {ability} va de −{MaxTemporaryModifier} a {MaxTemporaryModifier}.");
             }
         }
 
@@ -244,6 +282,9 @@ public sealed record Character
     /// importar deja la ficha idéntica (SC-001).
     /// </summary>
     private static readonly IReadOnlyList<CharacterSkill> NoSkills = [];
+
+    /// <summary>La ficha como se guarda: sin textos ni filas en blanco en los apartados avanzados.</summary>
+    public Character Clean() => this with { Advanced = Advanced?.Clean() };
 
     public bool HasSameData(Character other) =>
         this with { Skills = NoSkills } == other with { Skills = NoSkills } && Skills.SequenceEqual(other.Skills);
