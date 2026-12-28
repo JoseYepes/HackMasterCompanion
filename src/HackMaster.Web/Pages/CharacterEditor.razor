@@ -149,7 +149,7 @@ else
         }
         else if (PlayerCharacters.Find(Id) is { } saved)
         {
-            _character = saved.WithoutRepeatedValues();
+            _character = saved;
         }
         else
         {
@@ -216,11 +216,11 @@ else
         character = character with { UpdatedAt = DateTimeOffset.Now };
         var opened = _baseline;
         _problem = await PlayerCharacters.SaveAsync(character, Id is null ? SaveMode.Create : SaveMode.Update,
-            (mine, saved) => opened is null ? mine : Character.Merge(mine, opened, saved.WithoutRepeatedValues()));
+            (mine, saved) => opened is null ? mine : Character.Merge(mine, opened, saved));
         if (_problem is null)
         {
             character = PlayerCharacters.Find(character.Id) ?? character;
-            _character = _baseline = character.WithoutRepeatedValues();
+            _character = _baseline = character;
         }
 
         return _problem is null;
@@ -260,7 +260,7 @@ else
     });
 
     private bool IsSaved() =>
-        _invalid.Count == 0 && PlayerCharacters.Find(Id!) is { } saved && saved.WithoutRepeatedValues().Clean().HasSameData(_character!.Clean());
+        _invalid.Count == 0 && PlayerCharacters.Find(Id!) is { } saved && saved.Clean().HasSameData(_character!.Clean());
 
     private async Task DeleteAsync() => await BusyAsync(async () =>
     {

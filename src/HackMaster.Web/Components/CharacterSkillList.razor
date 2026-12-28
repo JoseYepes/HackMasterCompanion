@@ -106,7 +106,7 @@ else
 
                 <div class="skill-check">
                     <label>Valor (%) <AutoField type="number" inputmode="numeric" min="0" max="@SkillRules.MaxMastery" aria-label="@($"Valor (%) de {label}")" data-testid="character-skill-mastery"
-                                                Value="@skill.Mastery?.ToString(CultureInfo.InvariantCulture)" Auto="@Calculated(skill)" AlwaysMark="true" IsInvalid="@Invalid.ContainsKey($"mastery-{index}")"
+                                                Value="@skill.Mastery?.ToString(CultureInfo.InvariantCulture)" Auto="@Calculated(skill)" IsInvalid="@Invalid.ContainsKey($"mastery-{index}")"
                                                 ValueChanged="text => ChangeMasteryAsync(index, text)" /></label>
                     <label>Modificador <input type="number" inputmode="numeric" min="@(-SkillRules.MaxModifier)" max="@SkillRules.MaxModifier"
                                               aria-label="Modificador de la prueba de @label" aria-describedby="modifier-help" data-testid="character-skill-modifier"

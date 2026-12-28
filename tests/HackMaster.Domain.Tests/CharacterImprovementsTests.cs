@@ -87,28 +87,6 @@ public class CharacterImprovementsTests
         Assert.Equal(15, hero.EffectiveAbilities.FUE.Score);
     }
 
-    [Fact]
-    public void What_Equals_The_Automatic_Value_Is_Not_Kept_As_Written_By_Hand__F032_FR011()
-    {
-        var hero = Hero(AdvancedSheet.Empty.With("abilities.str.damage", "+3").With("abilities.str.hit", "+9")) with
-        {
-            Level = 3,
-            Honor = 40,
-            HonorDie = new HonorDie(6, 1),
-            Abilities = CharacterAbilities.Empty.With(Ability.FUE, new AbilityScore(15, 47)),
-        };
-
-        var clean = hero.WithoutRepeatedValues();
-
-        Assert.Equal((null, null, "+9"), (clean.HonorDie, clean.Advanced!.Get("abilities.str.damage"), clean.Advanced.Get("abilities.str.hit")));
-        Assert.Equal(new HonorDie(3), (hero with { HonorDie = new HonorDie(3) }).WithoutRepeatedValues().HonorDie);
-        Assert.Null((hero with { Advanced = AdvancedSheet.Empty.With("abilities.str.damage", "+3") }).WithoutRepeatedValues().Advanced);
-
-        // Coincidir con lo que da una puntuación temporal es casualidad: lo escrito se queda.
-        var weakened = hero with { Advanced = AdvancedSheet.Empty.With("abilities.str.damage", "+6").With("current.FUE", "18").With("current.FUE.fraction", "47") };
-        Assert.Equal("+6", weakened.WithoutRepeatedValues().Advanced!.Get("abilities.str.damage"));
-    }
-
     [Theory]
     [InlineData("3", 3)]
     [InlineData("3,5", 3.5)]

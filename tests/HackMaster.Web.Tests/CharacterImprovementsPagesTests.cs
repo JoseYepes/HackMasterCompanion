@@ -127,16 +127,33 @@ public class CharacterImprovementsPagesTests : BunitContext
     [Fact]
     public void Writing_The_Same_As_The_Table_Follows_It_Again__F032_FR011()
     {
-        Save(Hero(AdvancedSheet.Empty.With("abilities.str.damage", "+3")) with { HonorDie = new HonorDie(6, 1) });
+        Save(Hero(AdvancedSheet.Empty.With("abilities.str.damage", "+5")) with { HonorDie = new HonorDie(20) });
         var cut = Edit();
-        Assert.False(ByHand(cut, Damage) || ByHand(cut, "character-honor-die"));
 
+        cut.Find(Id(Damage)).Input("+3");
+        cut.Find(Id("character-honor-die")).Change("d6+1");
         cut.Find(Id("character-ability-FUE")).Input("18");
         cut.Find(Id("character-level")).Input("2");
         Assert.False(ByHand(cut, Damage) || ByHand(cut, "character-honor-die"));
         cut.Find(Id("character-save")).Click();
 
         Assert.Equal((null, "d4", null), (Saved.HonorDie, Saved.CurrentHonorDie!.ToString(), Saved.Advanced));
+    }
+
+    [Fact]
+    public void What_Is_Written_By_Hand_Is_Not_Lost_For_Matching_The_Table__F032_FR011()
+    {
+        // «+3» y d6+1 son los de la tabla de FUE 15/47, nivel 3 y Honor 40; ahora manda la temporal.
+        Save(Hero(AdvancedSheet.Empty.With("abilities.str.damage", "+3").With("current.FUE", "18")) with { HonorDie = new HonorDie(6, 1) });
+        for (var times = 0; times < 2; times++)
+        {
+            var cut = Edit();
+            Assert.Equal(("+3", true), (Shown(cut, Damage), ByHand(cut, Damage)));
+            cut.Find(Id("character-notes")).Input($"Vez {times}");
+            cut.Find(Id("character-save")).Click();
+        }
+
+        Assert.Equal(("+3", new HonorDie(6, 1)), (Saved.Advanced!.Get("abilities.str.damage"), Saved.HonorDie));
     }
 
     [Fact]

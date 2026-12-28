@@ -100,7 +100,7 @@ else
         _invalid.Clear();
         _problem = null;
         _saved = false;
-        _character = _baseline = PlayerCharacters.Find(Id)?.WithoutRepeatedValues();
+        _character = _baseline = PlayerCharacters.Find(Id);
         _notFound = _character is null;
     }
 
@@ -133,10 +133,10 @@ else
             var opened = _baseline;
             var character = _character!.Clean() with { Name = _character!.Name.Trim(), UpdatedAt = DateTimeOffset.Now };
             _problem = await PlayerCharacters.SaveAsync(character, SaveMode.Update,
-                (mine, saved) => Character.Merge(mine, opened!, saved.WithoutRepeatedValues()));
+                (mine, saved) => Character.Merge(mine, opened!, saved));
             if (_problem is null)
             {
-                _character = _baseline = (PlayerCharacters.Find(character.Id) ?? character).WithoutRepeatedValues();
+                _character = _baseline = PlayerCharacters.Find(character.Id) ?? character;
                 _saved = true;
             }
         }

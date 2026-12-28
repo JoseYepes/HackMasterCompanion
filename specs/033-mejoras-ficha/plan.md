@@ -24,7 +24,8 @@ equipo o temporales no da por conocida la ficha avanzada de la nube: la completa
 ## Web
 
 - `SheetInputField` y `SheetListEditor` salen de `SheetSectionEditor` para usarlos en las dos fichas.
-- `AutoField`: un campo con valor automático. Guarda solo lo cambiado a mano; lo que coincide con el automático no se guarda (`Character.WithoutRepeatedValues`).
+- `AutoField`: un campo con valor automático. Guarda solo lo cambiado a mano, y al borrarlo o escribir lo mismo deja de guardarlo. Lo ya guardado no se quita solo,
+  aunque coincida con la tabla: podría ser casualidad.
 - `LeaveGuard`: pregunta al salir, con un `<dialog>` modal (`js/dialog.js`); lo usan las dos fichas.
 - `CharacterBasics` (grupos y características), `CharacterGear` (armas, equipo y peso), `CharacterSkillList`, `AddToCharacter`.
 - Al imprimir y en la avanzada, un ajuste sin escribir enseña el calculado; lo escrito a mano se respeta.

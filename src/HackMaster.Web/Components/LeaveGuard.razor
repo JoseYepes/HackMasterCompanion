@@ -8,7 +8,7 @@
 
 @if (_choice is not null)
 {
-    <dialog class="leave-dialog" aria-labelledby="leave-title" data-testid="leave-dialog" @ref="_dialog" @oncancel="() => Choose(Choice.Stay)" @oncancel:preventDefault @onclose="() => Choose(Choice.Stay)">
+    <dialog class="leave-dialog" aria-labelledby="leave-title" data-testid="leave-dialog" @ref="_dialog" @oncancel="() => Choose(Choice.Stay)" @oncancel:preventDefault @onclose="OnClosed">
         <h2 id="leave-title">Hay cambios sin guardar</h2>
         <p>¿Quieres guardar la ficha antes de salir?</p>
         @if (_problem is not null)
@@ -109,6 +109,13 @@
 
             return;
         }
+    }
+
+    /// <summary>El navegador puede cerrarlo por su cuenta: si queda algo por contestar, se vuelve a abrir.</summary>
+    private void OnClosed()
+    {
+        _open = false;
+        Choose(Choice.Stay);
     }
 
     private void Choose(Choice choice) => _choice?.TrySetResult(choice);
