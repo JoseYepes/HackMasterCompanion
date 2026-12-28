@@ -56,32 +56,38 @@ public class CharacterImprovementsPagesTests : BunitContext
         return Render<CharacterEditor>(parameters => parameters.Add(page => page.Id, "ficha-1"));
     }
 
+    private const string Damage = "character-effect-abilities.str.damage";
+
+    private static string? Shown(IRenderedComponent<CharacterEditor> cut, string testId) => cut.Find(Id(testId)).GetAttribute("value");
+
+    private static bool ByHand(IRenderedComponent<CharacterEditor> cut, string testId) => cut.Find(Id(testId)).ClassList.Contains("by-hand");
+
     private static string Id(string testId) => $"[data-testid='{testId}']";
 
     [Fact]
-    public void Each_Ability_Shows_Its_Values_And_The_Temporary_Modifier_Changes_Them__F032_FR004_FR005()
+    public void Each_Ability_Shows_Its_Values_And_The_Temporary_Score_Changes_Them__F032_FR004_FR005()
     {
         Save(Hero());
         var cut = Edit();
-        Assert.Contains("Ajuste al daño: +3", cut.Find(Id("character-effects-FUE")).TextContent, StringComparison.Ordinal);
-        Assert.Contains("Peso transportado: 86 lb", cut.Find(Id("character-effects-FUE")).TextContent, StringComparison.Ordinal);
-        Assert.Empty(cut.FindAll(Id("character-effects-DES")));
+        Assert.Equal(("+3", "86 lb"), (Shown(cut, Damage), Shown(cut, "character-effect-abilities.str.carried")));
+        Assert.Empty(cut.FindAll(Id("character-effects-DES") + " input"));
 
-        cut.Find(Id("character-temporary-FUE")).Input("3");
+        cut.Find(Id("character-temporary-FUE")).Input("18");
+        cut.Find(Id("character-temporary-fraction-FUE")).Input("47");
 
-        Assert.Contains("Ajuste al daño: +6", cut.Find(Id("character-effects-FUE")).TextContent, StringComparison.Ordinal);
-        Assert.Contains("18/47", cut.Find(Id("character-current-FUE")).TextContent, StringComparison.Ordinal);
+        Assert.Equal("+6", Shown(cut, Damage));
         cut.Find(Id("character-save")).Click();
-        Assert.Equal((new AbilityScore(15, 47), 3), (Saved.Abilities.FUE, Saved.TemporaryModifier(Ability.FUE)));
+        Assert.Equal((new AbilityScore(15, 47), new AbilityScore(18, 47)), (Saved.Abilities.FUE, Saved.EffectiveAbilities.FUE));
 
         cut = Edit();
         cut.Find(Id("character-temporary-FUE")).Input("");
+        cut.Find(Id("character-temporary-fraction-FUE")).Input("");
         cut.Find(Id("character-save")).Click();
         Assert.Null(Saved.Advanced);
     }
 
     [Fact]
-    public void A_Badly_Written_Temporary_Modifier_Is_Not_Saved__F032()
+    public void A_Badly_Written_Temporary_Score_Is_Not_Saved__F032()
     {
         Save(Hero());
         var cut = Edit();
@@ -89,29 +95,127 @@ public class CharacterImprovementsPagesTests : BunitContext
         cut.Find(Id("character-temporary-FUE")).Input("1.5");
         cut.Find(Id("character-save")).Click();
 
-        Assert.Contains("Modificador temporal de Fuerza", cut.Find(Id("character-problem")).TextContent, StringComparison.Ordinal);
+        Assert.Contains("Fuerza temporal", cut.Find(Id("character-problem")).TextContent, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void A_Value_Written_By_Hand_In_The_Advanced_Sheet_Is_Shown_Next_To_The_Table__F032_FR004()
+    public void A_Value_Of_The_Table_Can_Be_Changed_And_Only_Its_Color_Says_It__F032_FR011()
     {
-        Save(Hero(AdvancedSheet.Empty.With("abilities.str.damage", "+5")));
+        Save(Hero());
+        var cut = Edit();
+        Assert.False(ByHand(cut, Damage));
 
-        Assert.Contains("+3 (a mano en la ficha avanzada: +5)", Edit().Find(Id("character-effects-FUE")).TextContent, StringComparison.Ordinal);
+        cut.Find(Id(Damage)).Input("+5");
+        cut.Find(Id(Damage)).Blur();
+        Assert.Equal(("+5", true), (Shown(cut, Damage), ByHand(cut, Damage)));
+        Assert.DoesNotContain("utomático", cut.Markup, StringComparison.Ordinal);
+        cut.Find(Id("character-save")).Click();
+        Assert.Equal("+5", Saved.Advanced!.Get("abilities.str.damage"));
+
+        // Mientras se escribe, el campo vacío se queda vacío; al salir de él vuelve el de la tabla.
+        cut = Edit();
+        Assert.Equal(("+5", true), (Shown(cut, Damage), ByHand(cut, Damage)));
+        cut.Find(Id(Damage)).Input("");
+        Assert.Equal("", Shown(cut, Damage));
+        cut.Find(Id(Damage)).Blur();
+        Assert.Equal(("+3", false), (Shown(cut, Damage), ByHand(cut, Damage)));
+        cut.Find(Id("character-save")).Click();
+        Assert.Null(Saved.Advanced);
     }
 
     [Fact]
-    public void The_Honor_Die_Follows_The_Table_And_A_Different_One_Warns__F032_FR003()
+    public void Writing_The_Same_As_The_Table_Follows_It_Again__F032_FR011()
+    {
+        Save(Hero(AdvancedSheet.Empty.With("abilities.str.damage", "+3")) with { HonorDie = new HonorDie(6, 1) });
+        var cut = Edit();
+        Assert.False(ByHand(cut, Damage) || ByHand(cut, "character-honor-die"));
+
+        cut.Find(Id("character-ability-FUE")).Input("18");
+        cut.Find(Id("character-level")).Input("2");
+        Assert.False(ByHand(cut, Damage) || ByHand(cut, "character-honor-die"));
+        cut.Find(Id("character-save")).Click();
+
+        Assert.Equal((null, "d4", null), (Saved.HonorDie, Saved.CurrentHonorDie!.ToString(), Saved.Advanced));
+    }
+
+    [Fact]
+    public void The_Value_Of_A_Skill_Is_Shown_And_Changes_Color_By_Hand__F032_FR011()
+    {
+        Save(Hero(skills: new CharacterSkill("botanica", "Botánica")));
+        var cut = Edit();
+        const string Value = "character-skill-mastery";
+        Assert.Equal(("14", false), (Shown(cut, Value), ByHand(cut, Value)));
+
+        cut.Find(Id(Value)).Input("30");
+        Assert.True(ByHand(cut, Value));
+        cut.Find(Id(Value)).Input("14");
+        cut.Find(Id(Value)).Blur();
+        cut.Find(Id("character-save")).Click();
+
+        Assert.Null(Saved.Skills.Single().Mastery);
+    }
+
+    [Theory]
+    [InlineData("leave-save", true, true)]
+    [InlineData("leave-discard", true, false)]
+    [InlineData("leave-stay", false, false)]
+    public void Leaving_Offers_To_Save__F032_FR012(string button, bool leaves, bool saves)
+    {
+        Save(Hero());
+        var cut = Edit();
+        cut.Find(Id("character-notes")).Input("Nuevas");
+
+        var navigation = Services.GetRequiredService<NavigationManager>();
+        navigation.NavigateTo("magia");
+        cut.WaitForElement(Id(button)).Click();
+
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll(Id("leave-dialog"))));
+        cut.WaitForAssertion(() => Assert.EndsWith(leaves ? "/magia" : "/fichas/ficha-1", navigation.Uri, StringComparison.Ordinal));
+        Assert.Equal(saves ? "Nuevas" : null, Saved.Notes);
+    }
+
+    [Fact]
+    public void Leaving_Without_Being_Able_To_Save_Says_Why_And_Keeps_Asking__F032_FR012()
+    {
+        Save(Hero());
+        var cut = Edit();
+        cut.Find(Id("character-name")).Input("");
+
+        var navigation = Services.GetRequiredService<NavigationManager>();
+        navigation.NavigateTo("magia");
+        cut.WaitForElement(Id("leave-save")).Click();
+
+        cut.WaitForAssertion(() => Assert.Contains("Escribe un nombre", cut.Find(Id("leave-problem")).TextContent, StringComparison.Ordinal));
+        cut.Find(Id("leave-stay")).Click();
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll(Id("leave-dialog"))));
+        Assert.EndsWith("/fichas/ficha-1", navigation.Uri, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Clicking_The_Name_Adds_The_Skill__F032_FR013()
+    {
+        Save(Hero());
+        var cut = Edit();
+        cut.Find(Id("character-skill-search")).Input("rastrear");
+
+        var row = cut.WaitForElement(Id("character-skill-result"));
+        Assert.Equal("button", Assert.Single(row.Children).LocalName);
+        row.QuerySelector("button > span")!.Click();
+
+        Assert.Single(cut.FindAll(Id("character-skill")));
+    }
+
+    [Fact]
+    public void The_Honor_Die_Follows_The_Table_And_A_Different_One_Has_Another_Color__F032_FR003()
     {
         Save(Hero() with { HonorDie = new HonorDie(3) });
         var cut = Edit();
-        Assert.Equal("Automático (d6+1)", cut.Find(Id("character-honor-die") + " option").TextContent.Trim());
-        Assert.Contains("le toca d6+1", cut.Find(Id("character-honor-die-warning")).TextContent, StringComparison.Ordinal);
+        Assert.Equal(("d3", true), (Shown(cut, "character-honor-die"), ByHand(cut, "character-honor-die")));
 
-        cut.Find(Id("character-honor-die-automatic")).Click();
-        Assert.Empty(cut.FindAll(Id("character-honor-die-warning")));
+        cut.Find(Id("character-honor-die")).Change("d6+1");
+        Assert.Equal(("d6+1", false), (Shown(cut, "character-honor-die"), ByHand(cut, "character-honor-die")));
         cut.Find(Id("character-level")).Input("2");
-        Assert.Equal("Automático (d4)", cut.Find(Id("character-honor-die") + " option").TextContent.Trim());
+        Assert.Equal("d4", Shown(cut, "character-honor-die"));
         cut.Find(Id("character-save")).Click();
 
         Assert.Equal((null, "d4"), (Saved.HonorDie, Saved.CurrentHonorDie!.ToString()));
@@ -211,7 +315,7 @@ public class CharacterImprovementsPagesTests : BunitContext
         var text = cut.Find(Id("character-load-not-added")).TextContent;
         Assert.Contains("Baúl", text, StringComparison.Ordinal);
         Assert.Contains("1 fila sin peso", text, StringComparison.Ordinal);
-        cut.Find(Id("character-temporary-FUE")).Input("20");
+        cut.Find(Id("character-temporary-FUE")).Input("40");
         Assert.Contains("fuera de la tabla", cut.Find(Id("character-load")).TextContent, StringComparison.Ordinal);
     }
 
@@ -239,7 +343,7 @@ public class CharacterImprovementsPagesTests : BunitContext
 
         Assert.Null(input.Closest("details"));
         Assert.Null(cut.Find(Id("character-skill-remove")).Closest("details"));
-        Assert.Equal("14", input.GetAttribute("placeholder"));
+        Assert.Equal("14", input.GetAttribute("value"));
         input.Input("60");
         Assert.Contains("60 %", cut.Find(Id("character-skill-value")).TextContent, StringComparison.Ordinal);
     }
@@ -318,8 +422,9 @@ public class CharacterImprovementsPagesTests : BunitContext
         cut.Find("[data-testid=sheet-section-abilities] h2 button").Click();
 
         var damage = cut.Find(Id("sheet-abilities.str.damage"));
-        Assert.Equal("+3", damage.GetAttribute("placeholder"));
-        Assert.True(string.IsNullOrEmpty(damage.GetAttribute("value")));
+        Assert.Equal("+3", damage.GetAttribute("value"));
+        damage.Input("+4");
+        Assert.Contains("by-hand", cut.Find(Id("sheet-abilities.str.damage")).ClassList);
     }
 
     [Fact]

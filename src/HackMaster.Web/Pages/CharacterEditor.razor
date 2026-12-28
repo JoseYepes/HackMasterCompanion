@@ -1,11 +1,9 @@
 @page "/fichas/nueva"
 @page "/fichas/{Id}"
-@using Microsoft.JSInterop
 @implements IDisposable
 @inject PlayerCharacters PlayerCharacters
 @inject IndexedStore Store
 @inject NavigationManager Navigation
-@inject IJSRuntime JS
 
 @if (_notFound)
 {
@@ -15,7 +13,7 @@
 }
 else
 {
-    <NavigationLock OnBeforeInternalNavigation="ConfirmLeaveAsync" ConfirmExternalNavigation="@IsDirty" />
+    <LeaveGuard IsDirty="() => IsDirty" Save="SaveOnLeaveAsync" />
 
     <PageTitle>@Title · @AppInfo.Name</PageTitle>
 
@@ -42,6 +40,8 @@ else
         <div class="character-form">
             <CharacterBasics Character="_character" CharacterChanged="Change" Invalid="_invalid" />
 
+            <CharacterWeapons Character="_character" CharacterChanged="Change" />
+
             <section class="character-group" aria-label="Habilidades">
                 <CharacterSkillList @key="@($"skills-{_character.Id}")" Character="_character" CharacterChanged="Change" Invalid="_invalid" />
             </section>
@@ -54,7 +54,7 @@ else
             }
 
             <section class="character-group" aria-labelledby="notes-title">
-                <h2 id="notes-title"><label for="character-notes">Notas</label></h2>
+                <h2 id="notes-title" class="sheet-title"><label for="character-notes">Notas</label></h2>
                 <div class="character-text">
                     <textarea id="character-notes" rows="4" data-testid="character-notes" value="@_character.Notes" @oninput="args => Change(_character with { Notes = Text(args) })"></textarea>
                 </div>
@@ -149,7 +149,7 @@ else
         }
         else if (PlayerCharacters.Find(Id) is { } saved)
         {
-            _character = saved;
+            _character = saved.WithoutRepeatedValues();
         }
         else
         {
@@ -157,25 +157,27 @@ else
             _notFound = true;
         }
 
-        _baseline = _character;
+        _baseline = Id is null ? _character : PlayerCharacters.Find(Id);
     }
 
     /// <summary>Verdadero si lo que hay en pantalla no está guardado (por ejemplo, una mejora recién tirada).</summary>
     private bool IsDirty => _character is not null && !_allowLeave
-        && (_invalid.Count > 0 || _baseline is null || !_baseline.Clean().HasSameData(_character.Clean()));
+        && (_invalid.Count > 0 || _baseline is null || !SameData(_baseline, _character));
 
-    /// <summary>Pregunta antes de salir del editor con cambios sin guardar (revisión de F005).</summary>
-    private async Task ConfirmLeaveAsync(LocationChangingContext context)
+    /// <summary>Lo escrito que coincide con lo automático no es un cambio (F032).</summary>
+    private static bool SameData(Character one, Character other) =>
+        one.Clean().WithoutRepeatedValues().HasSameData(other.Clean().WithoutRepeatedValues());
+
+    /// <summary>Guarda desde la pregunta de salir; devuelve lo que lo impide.</summary>
+    private async Task<string?> SaveOnLeaveAsync()
     {
-        if (!IsDirty)
+        if (_busy)
         {
-            return;
+            return "espera a que termine lo que se está guardando.";
         }
 
-        if (!await JS.InvokeAsync<bool>("confirm", "Hay cambios sin guardar en la ficha (por ejemplo, mejoras tiradas). ¿Salir y perderlos?"))
-        {
-            context.PreventNavigation();
-        }
+        await BusyAsync(SaveCurrentAsync);
+        return _problem;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -205,7 +207,7 @@ else
     private Character? Ready()
     {
         _problem = Problem;
-        return _problem is null ? _character!.Clean() with { Name = _character.Name.Trim() } : null;
+        return _problem is null ? _character!.Clean().WithoutRepeatedValues() with { Name = _character.Name.Trim() } : null;
     }
 
     private async Task<bool> SaveCurrentAsync()
@@ -222,7 +224,7 @@ else
         if (_problem is null)
         {
             character = PlayerCharacters.Find(character.Id) ?? character;
-            _character = character;
+            _character = character.WithoutRepeatedValues();
             _baseline = character;
         }
 
@@ -263,7 +265,7 @@ else
     });
 
     private bool IsSaved() =>
-        _invalid.Count == 0 && PlayerCharacters.Find(Id!) is { } saved && saved.Clean().HasSameData(_character!.Clean());
+        _invalid.Count == 0 && PlayerCharacters.Find(Id!) is { } saved && SameData(saved, _character!);
 
     private async Task DeleteAsync() => await BusyAsync(async () =>
     {

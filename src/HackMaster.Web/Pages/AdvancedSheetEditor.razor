@@ -1,9 +1,7 @@
 @page "/fichas/{Id}/avanzada"
-@using Microsoft.JSInterop
 @inject PlayerCharacters PlayerCharacters
 @inject PlayerBooks PlayerBooks
 @inject GameData Data
-@inject IJSRuntime JS
 
 @if (_notFound)
 {
@@ -13,7 +11,7 @@
 }
 else
 {
-    <NavigationLock OnBeforeInternalNavigation="ConfirmLeaveAsync" ConfirmExternalNavigation="@IsDirty" />
+    <LeaveGuard IsDirty="() => IsDirty" Save="SaveOnLeaveAsync" />
 
     <PageTitle>@Title · Ficha avanzada · @AppInfo.Name</PageTitle>
 
@@ -29,7 +27,7 @@ else
     }
     else
     {
-        <p>Los apartados del libro de registro. Rellena solo lo que uses: todo es opcional. Los ajustes de características en gris salen de las tablas; escribe encima si el tuyo es otro.</p>
+        <p>Los apartados del libro de registro. Rellena solo lo que uses: todo es opcional. Los ajustes de características salen de las tablas; escribe encima si el tuyo es otro.</p>
 
         @foreach (var section in SheetLayout.Sections)
         {
@@ -86,7 +84,7 @@ else
     private bool HasBooks => PlayerBooks.Of(Id).Count > 0;
 
     /// <summary>Lo que se guardaría: una fila recién añadida y vacía no cuenta como cambio.</summary>
-    private bool IsDirty => _character is not null && (_invalid.Count > 0 || !_baseline!.Clean().HasSameData(_character.Clean()));
+    private bool IsDirty => _character is not null && (_invalid.Count > 0 || !_baseline!.Clean().WithoutRepeatedValues().HasSameData(_character.Clean().WithoutRepeatedValues()));
 
     private Task RetryAsync() => _notFound ? OnParametersSetAsync() : Task.CompletedTask;
 
@@ -102,7 +100,8 @@ else
         _invalid.Clear();
         _problem = null;
         _saved = false;
-        _character = _baseline = PlayerCharacters.Find(Id);
+        _baseline = PlayerCharacters.Find(Id);
+        _character = _baseline?.WithoutRepeatedValues();
         _notFound = _character is null;
     }
 
@@ -133,12 +132,13 @@ else
         try
         {
             var opened = _baseline;
-            var character = _character!.Clean() with { Name = _character!.Name.Trim(), UpdatedAt = DateTimeOffset.Now };
+            var character = _character!.Clean().WithoutRepeatedValues() with { Name = _character!.Name.Trim(), UpdatedAt = DateTimeOffset.Now };
             _problem = await PlayerCharacters.SaveAsync(character, SaveMode.Update,
                 (mine, saved) => Character.Merge(mine, opened!, saved));
             if (_problem is null)
             {
-                _character = _baseline = PlayerCharacters.Find(character.Id) ?? character;
+                _baseline = PlayerCharacters.Find(character.Id) ?? character;
+                _character = _baseline.WithoutRepeatedValues();
                 _saved = true;
             }
         }
@@ -148,12 +148,16 @@ else
         }
     }
 
-    private async Task ConfirmLeaveAsync(LocationChangingContext context)
+    /// <summary>Guarda desde la pregunta de salir; devuelve lo que lo impide.</summary>
+    private async Task<string?> SaveOnLeaveAsync()
     {
-        if (IsDirty && !await JS.InvokeAsync<bool>("confirm", "Hay cambios sin guardar en la ficha. ¿Salir y perderlos?"))
+        if (_busy)
         {
-            context.PreventNavigation();
+            return "espera a que termine lo que se está guardando.";
         }
+
+        await SaveAsync();
+        return _problem;
     }
 
     private RenderFragment Common(SheetCommonPart part) => part switch

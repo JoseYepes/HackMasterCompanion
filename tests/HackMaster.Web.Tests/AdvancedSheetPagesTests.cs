@@ -198,7 +198,6 @@ public class AdvancedSheetPagesTests : BunitContext
     public void Leaving_With_Unsaved_Changes_Asks_First__F020_US1_5(bool save)
     {
         Save(Grimbold());
-        JSInterop.Setup<bool>("confirm", _ => true).SetResult(false);
         var cut = Edit();
         Field(cut, "identity.player").Input("Ana");
         if (save)
@@ -208,7 +207,7 @@ public class AdvancedSheetPagesTests : BunitContext
 
         Navigation.NavigateTo("fichas");
 
-        Assert.Equal(save ? 0 : 1, JSInterop.Invocations["confirm"].Count);
+        cut.WaitForAssertion(() => Assert.Equal(save ? 0 : 1, cut.FindAll("[data-testid=leave-dialog]").Count));
         Assert.EndsWith(save ? "/fichas" : "/avanzada", Navigation.Uri, StringComparison.Ordinal);
     }
 
@@ -221,7 +220,7 @@ public class AdvancedSheetPagesTests : BunitContext
         cut.Find("[data-testid=sheet-add-weapons]").Click();
         Navigation.NavigateTo("fichas");
 
-        Assert.Empty(JSInterop.Invocations["confirm"]);
+        Assert.Empty(cut.FindAll("[data-testid=leave-dialog]"));
     }
 
     [Fact]

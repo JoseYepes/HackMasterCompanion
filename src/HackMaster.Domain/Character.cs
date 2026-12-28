@@ -184,23 +184,48 @@ public sealed record Character
     public HonorDie? CurrentHonorDie => HonorDie ?? TableHonorDie;
 
     /// <summary>
-    /// Las características con sus modificadores temporales (F032), que no cambian la puntuación escrita. El de CAR
-    /// mueve también el Aspecto punto por punto (MJ p. 21).
+    /// Las características que valen ahora (F032): la puntuación temporal, si la hay, sustituye a la escrita sin borrarla.
+    /// Si cambia CAR, el Aspecto se mueve con ella punto por punto (MJ p. 21), salvo que tenga su propia temporal.
     /// </summary>
     [JsonIgnore]
-    public CharacterAbilities EffectiveAbilities => Enum.GetValues<Ability>().Aggregate(Abilities, (all, ability) =>
+    public CharacterAbilities EffectiveAbilities
     {
-        var change = TemporaryModifier(ability) + (ability == Ability.ASP ? TemporaryModifier(Ability.CAR) : 0);
-        return change != 0 && all[ability].Score is { } score ? all.With(ability, all[ability] with { Score = score + change }) : all;
-    });
+        get
+        {
+            var all = Enum.GetValues<Ability>().Aggregate(Abilities, (scores, ability) => (Temporary(ability), TemporaryFraction(ability)) switch
+            {
+                ({ } score, var fraction) => scores.With(ability, new AbilityScore(score, fraction)),
+                (null, { } fraction) => scores.With(ability, scores[ability] with { Fraction = fraction }),
+                _ => scores,
+            });
+            return Temporary(Ability.ASP) is null && all.ASP.Score is { } comeliness && all.CAR.Score - Abilities.CAR.Score is { } change
+                ? all.With(Ability.ASP, all.ASP with { Score = comeliness + change })
+                : all;
+        }
+    }
 
-    /// <summary>Modificador temporal de una característica; 0 si no tiene.</summary>
-    public int TemporaryModifier(Ability ability) =>
-        int.TryParse(Advanced?.Get(SheetLayout.TemporaryKey(ability)), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value)
-        && Math.Abs(value) <= MaxTemporaryModifier ? value : 0;
+    /// <summary>Puntuación temporal de una característica; nula si no tiene o no vale.</summary>
+    public int? Temporary(Ability ability) => TemporaryNumber(SheetLayout.TemporaryKey(ability));
 
-    /// <summary>Límite de los modificadores temporales, a cada lado. No es una regla del manual: evita números sin sentido.</summary>
-    public const int MaxTemporaryModifier = 99;
+    /// <summary>Porcentaje de la puntuación temporal.</summary>
+    public int? TemporaryFraction(Ability ability) => TemporaryNumber(SheetLayout.TemporaryFractionKey(ability));
+
+    private int? TemporaryNumber(string key) =>
+        int.TryParse(Advanced?.Get(key), NumberStyles.None, CultureInfo.InvariantCulture, out var value) && value <= MaxTemporary ? value : null;
+
+    /// <summary>Límite de una puntuación temporal. No es una regla del manual: evita números sin sentido.</summary>
+    public const int MaxTemporary = 99;
+
+    /// <summary>
+    /// La ficha sin lo escrito que coincide con lo que se calcula solo (F032, FR-011): así sigue a la tabla cuando cambian
+    /// el nivel, el Honor o las características.
+    /// </summary>
+    public Character WithoutRepeatedValues() => this with
+    {
+        HonorDie = HonorDie == TableHonorDie ? null : HonorDie,
+        Advanced = AbilityTables.All(EffectiveAbilities)
+            .Aggregate(Advanced, (sheet, effect) => sheet?.Get(effect.Key) == effect.Value ? sheet.With(effect.Key, null) : sheet)?.Clean(),
+    };
 
     /// <summary>Lo que impide guardar la ficha, en castellano; vacío si se puede guardar (FR-002).</summary>
     public IReadOnlyList<string> Problems()
@@ -229,10 +254,14 @@ public sealed record Character
                 problems.Add($"La fracción de {ability} va de 0 a 99.");
             }
 
-            if (Advanced?.Get(SheetLayout.TemporaryKey(ability)) is { } temporary && !string.IsNullOrWhiteSpace(temporary)
-                && !(int.TryParse(temporary, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var change) && Math.Abs(change) <= MaxTemporaryModifier))
+            if (!string.IsNullOrWhiteSpace(Advanced?.Get(SheetLayout.TemporaryKey(ability))) && Temporary(ability) is null)
             {
-                problems.Add($"El modificador temporal de {ability} va de −{MaxTemporaryModifier} a {MaxTemporaryModifier}.");
+                problems.Add($"La puntuación temporal de {ability} va de 0 a {MaxTemporary}.");
+            }
+
+            if (!string.IsNullOrWhiteSpace(Advanced?.Get(SheetLayout.TemporaryFractionKey(ability))) && TemporaryFraction(ability) is null)
+            {
+                problems.Add($"El porcentaje temporal de {ability} va de 0 a {MaxTemporary}.");
             }
         }
 

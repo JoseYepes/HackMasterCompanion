@@ -1,20 +1,7 @@
-@* Armas y equipo en la ficha normal (F032): las mismas listas que la avanzada, con menos columnas, y el peso que se lleva. *@
-
-<section class="character-group" aria-labelledby="weapons-title">
-    <h2 id="weapons-title">Armas</h2>
-    @foreach (var (list, columns) in Weapons)
-    {
-        @if (list.Title != "Armas")
-        {
-            <h3>@list.Title</h3>
-        }
-        <SheetListEditor List="list" Columns="columns" Sheet="Sheet" SheetChanged="ChangeSheetAsync" />
-    }
-    <p class="section-note">Son las mismas armas que las de la ficha avanzada, donde hay más datos de cada una.</p>
-</section>
+@* Equipo en la ficha normal (F032): la misma lista que la avanzada, y el peso que se lleva. *@
 
 <section class="character-group" aria-labelledby="gear-title">
-    <h2 id="gear-title">Equipo y peso</h2>
+    <h2 id="gear-title" class="sheet-title">Equipo y peso</h2>
     <SheetListEditor List="Gear" Columns="Gear.Columns" Sheet="Sheet" SheetChanged="ChangeSheetAsync" />
 
     @{
@@ -22,7 +9,7 @@
         var overload = SheetValues.Overload(load);
     }
     <div data-testid="character-load">
-        <p><strong>@SheetValues.Load(load).</strong> @(load.Limits is not null ? null : Character.Abilities.FUE.Score is null ? "Escribe la Fuerza para saber cuánto puede transportar." : "Con esa Fuerza, fuera de la tabla del manual (de 1 a 25), no se sabe cuánto puede transportar.")</p>
+        <p><strong>@SheetValues.Load(load).</strong> @(load.Limits is not null ? null : Character.EffectiveAbilities.FUE.Score is null ? "Escribe la Fuerza para saber cuánto puede transportar." : "Con esa Fuerza, fuera de la tabla del manual (de 1 a 25), no se sabe cuánto puede transportar.")</p>
         <div role="status">
             @if (overload is not null)
             {
@@ -48,13 +35,6 @@
 
 @code {
     private static readonly SheetList Gear = SheetLayout.Lists.Single(list => list.Key == "gear");
-
-    private static readonly IReadOnlyList<(SheetList List, IReadOnlyList<SheetField> Columns)> Weapons =
-    [
-        .. new[] { "weapons", "ranged" }.Select(key => SheetLayout.Lists.Single(list => list.Key == key))
-            .Select(list => (list, (IReadOnlyList<SheetField>)[.. new[] { "name", "hit", "damageBonus", "damage", "speed", "range", "ammo", "weight", "place", SheetLayout.Carried }
-                .Select(key => list.Columns.FirstOrDefault(column => column.Key == key)).OfType<SheetField>()])),
-    ];
 
     [Parameter, EditorRequired]
     public Character Character { get; set; } = null!;

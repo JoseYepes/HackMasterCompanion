@@ -12,7 +12,8 @@
 
 ## Datos guardados
 
-**Sin formato nuevo.** Los temporales son campos de `AdvancedSheet` (`temporary.FUE`…) y las columnas nuevas (`place` y `carried` en armas, `carried` en equipo),
+**Sin formato nuevo.** Los temporales son campos de `AdvancedSheet` (`current.FUE` y `current.FUE.fraction`…; los
+`temporary.FUE` de la primera versión, que sumaban y solo llegaron a la web de pruebas, ya no se leen) y las columnas nuevas (`place` y `carried` en armas, `carried` en equipo),
 casillas de sus filas. Desde el formato 4 una aplicación conserva las claves que no conoce, así que sincronizar con una sin actualizar no pierde nada (FR-010).
 Un Dado de Honor vacío significa «automático».
 
@@ -23,6 +24,8 @@ equipo o temporales no da por conocida la ficha avanzada de la nube: la completa
 ## Web
 
 - `SheetInputField` y `SheetListEditor` salen de `SheetSectionEditor` para usarlos en las dos fichas.
+- `AutoField`: un campo con valor automático. Guarda solo lo cambiado a mano; lo que coincide con el automático no se guarda (`Character.WithoutRepeatedValues`).
+- `LeaveGuard`: pregunta al salir, con un `<dialog>` modal (`js/dialog.js`); lo usan las dos fichas.
 - `CharacterBasics` (grupos y características), `CharacterGear` (armas, equipo y peso), `CharacterSkillList`, `AddToCharacter`.
 - Al imprimir y en la avanzada, un ajuste sin escribir enseña el calculado; lo escrito a mano se respeta.
 - **Paquetes**: ninguno.

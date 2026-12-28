@@ -343,7 +343,7 @@ public class CharacterPagesTests : BunitContext
     [Theory]
     [InlineData("character-level", "1.5", "«Nivel» debe ser un número entero.")]
     [InlineData("character-hp", "abc", "«PG» debe ser un número entero.")]
-    [InlineData("character-fraction-FUE", "99999999999", "«Fracción de Fuerza» debe ser un número entero.")]
+    [InlineData("character-fraction-FUE", "99999999999", "«Porcentaje de Fuerza» debe ser un número entero.")]
     public void A_Number_That_Is_Not_Whole_Is_Reported_Instead_Of_Being_Lost__Review(string field, string text, string problem)
     {
         Save(Grimbold());
@@ -414,7 +414,7 @@ public class CharacterPagesTests : BunitContext
         cut.Find("[data-testid=character-honor-die]").Change("d12+1");
         cut.Find("[data-testid=character-save]").Click();
 
-        Assert.Equal(["Automático (faltan nivel u Honor)", .. HonorDie.All.Select(die => die.ToString())], options);
+        Assert.Equal(["—", .. HonorDie.All.Select(die => die.ToString())], options);
         Assert.Equal(new HonorDie(12, 1), _characters.Find("ficha-1")!.HonorDie);
     }
 
@@ -689,11 +689,11 @@ public class CharacterRulesReviewTests : BunitContext
     public void Leaving_With_Unsaved_Changes_Asks_First__Review()
     {
         var cut = Edit(Scholar());
-        JSInterop.Setup<bool>("confirm", _ => true).SetResult(false);
         cut.Find("[data-testid=character-notes]").Input("Sin guardar");
 
         Navigation.NavigateTo("fichas");
 
+        cut.WaitForElement("[data-testid=leave-dialog]");
         Assert.EndsWith("/fichas/ficha-1", Navigation.Uri, StringComparison.Ordinal);
     }
 
@@ -706,7 +706,7 @@ public class CharacterRulesReviewTests : BunitContext
         cut.Find("[data-testid=character-save]").Click();
 
         Assert.EndsWith("/fichas", Navigation.Uri, StringComparison.Ordinal);
-        Assert.Empty(JSInterop.Invocations["confirm"]);
+        Assert.Empty(cut.FindAll("[data-testid=leave-dialog]"));
     }
 }
 

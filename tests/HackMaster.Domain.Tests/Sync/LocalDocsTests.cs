@@ -256,8 +256,8 @@ public class LocalDocsTests
     public void Only_Weapons_Or_Temporaries_Do_Not_Hide_The_Advanced_Sheet_Of_The_Cloud__F032_FR010()
     {
         IReadOnlyDictionary<string, string> bow = new Dictionary<string, string> { ["name"] = "Arco", ["carried"] = "x" };
-        var basic = AdvancedSheet.Empty.With("temporary.FUE", "2").WithRows("weapons", [bow]);
-        var expected = Advanced.With("temporary.FUE", "2").WithRows("weapons", [bow, .. Advanced.Rows("weapons")]);
+        var basic = AdvancedSheet.Empty.With("current.FUE", "2").With("abilities.str.damage", "+5").With("abilities.com.fame", "3").WithRows("weapons", [bow]);
+        var expected = Advanced.With("current.FUE", "2").With("abilities.str.damage", "+5").With("abilities.com.fame", "3").WithRows("weapons", [bow, .. Advanced.Rows("weapons")]);
         var cloud = PjDoc(Pj("c1", "Nube") with { Advanced = Advanced }, 4, "e2");
 
         var sent = LocalDocs.UnawareOfNewer(PjDoc(Pj("c1", "Ana") with { Advanced = basic }, 4), advancedRead: false);

@@ -1,0 +1,60 @@
+@* Un campo que se rellena solo y se puede cambiar (F032, FR-011). Lo cambiado a mano se distingue por el color; al borrarlo,
+   o al escribir lo mismo que saldría solo, vuelve a ser automático. *@
+
+@if (Long)
+{
+    <textarea rows="2" class="@Class" title="@Title" value="@Shown" @attributes="Attributes" @oninput="ChangeAsync" @onblur="Leave"></textarea>
+}
+else
+{
+    <input class="@Class" title="@Title" autocomplete="off" value="@Shown" @attributes="Attributes" @oninput="ChangeAsync" @onblur="Leave" />
+}
+
+@code {
+    /// <summary>Lo que se está escribiendo: mientras tanto no se rellena solo, aunque se borre todo.</summary>
+    private string? _text;
+
+    /// <summary>Lo escrito a mano; nulo si no hay nada.</summary>
+    [Parameter]
+    public string? Value { get; set; }
+
+    /// <summary>Lo que sale solo; nulo si no se puede calcular.</summary>
+    [Parameter]
+    public string? Auto { get; set; }
+
+    /// <summary>Recibe lo escrito a mano, o nulo si vuelve a ser automático.</summary>
+    [Parameter]
+    public EventCallback<string?> ValueChanged { get; set; }
+
+    /// <summary>Verdadero si lo escrito no vale: se queda a la vista para corregirlo.</summary>
+    [Parameter]
+    public bool IsInvalid { get; set; }
+
+    [Parameter]
+    public bool Long { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private bool ByHand => !string.IsNullOrWhiteSpace(Value) && Auto is not null && Value != Auto;
+
+    private string Shown => _text ?? (string.IsNullOrWhiteSpace(Value) ? Auto : Value) ?? string.Empty;
+
+    private string Class => ByHand ? "auto-field by-hand" : "auto-field";
+
+    private string? Title => ByHand ? $"Cambiado a mano. Si lo borras, vuelve a ser {Auto}." : null;
+
+    private Task ChangeAsync(ChangeEventArgs args)
+    {
+        _text = args.Value?.ToString() ?? string.Empty;
+        return ValueChanged.InvokeAsync(string.IsNullOrWhiteSpace(_text) || _text.Trim() == Auto ? null : _text);
+    }
+
+    private void Leave()
+    {
+        if (!IsInvalid)
+        {
+            _text = null;
+        }
+    }
+}

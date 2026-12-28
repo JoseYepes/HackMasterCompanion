@@ -8,11 +8,11 @@ public static class SheetValues
 {
     private static readonly CultureInfo Spanish = CultureInfo.GetCultureInfo("es-ES");
 
-    /// <summary>«15/47», o «15/47 (temporal +3: 18/47)» si tiene un modificador temporal.</summary>
+    /// <summary>«15/47», o «15/47 (temporal 18)» si ahora vale otra cosa.</summary>
     public static string Score(Character character, Ability ability)
     {
         var (written, current) = (character.Abilities[ability], character.EffectiveAbilities[ability]);
-        return written == current ? written.ToString() : $"{written} (temporal {Signed(current.Score!.Value - written.Score!.Value)}: {current})";
+        return written == current ? written.ToString() : $"{written} (temporal {current})".TrimStart();
     }
 
     /// <summary>Un ajuste de característica: lo escrito a mano o, si no, el de la tabla.</summary>

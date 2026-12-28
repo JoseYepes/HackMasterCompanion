@@ -100,7 +100,7 @@ public sealed record AdvancedSheet
     /// de los apartados avanzados.
     /// </summary>
     [JsonIgnore]
-    public bool HasOnlyBasicPart => Fields.Keys.All(SheetLayout.TemporaryKeys.Contains) && Lists.Keys.All(SheetLayout.WeightLists.Contains);
+    public bool HasOnlyBasicPart => Fields.Keys.All(SheetLayout.IsBasicField) && Lists.Keys.All(SheetLayout.WeightLists.Contains);
 
     /// <summary>Esta ficha con lo que tenga la otra y aquí falte.</summary>
     public AdvancedSheet CompletedWith(AdvancedSheet other) => Merge(this, null, other) ?? Empty;

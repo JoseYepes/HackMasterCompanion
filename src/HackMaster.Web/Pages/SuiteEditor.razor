@@ -36,8 +36,10 @@ else
                 @foreach (var result in Results)
                 {
                     <li data-testid="suite-result">
-                        <span>@result.Name <span class="result-kind">(@result.KindText)</span></span>
-                        <button type="button" @onclick="() => AddComponent(result.Ref)">Añadir</button>
+                        <button type="button" class="result-add" @onclick="() => AddComponent(result.Ref)">
+                            <span>@result.Name <span class="result-kind">(@result.KindText)</span></span>
+                            <span class="result-add-text">Añadir</span>
+                        </button>
                     </li>
                 }
             </ul>

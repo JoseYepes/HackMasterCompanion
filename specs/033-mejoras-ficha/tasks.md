@@ -25,3 +25,13 @@
 - [X] T017 No perder la ficha avanzada de la nube si lo primero que se guarda tras actualizar es de la ficha normal per FR-010 (partial)
 - [X] T018 Decir qué no se ha sumado (sin peso, ilegible, «1.500»), también al imprimir, y usar el peso transportado escrito a mano per FR-007 (partial)
 - [X] T019 Notas de las tablas (INT 1 a 7, CAR 1, ilusiones), avisos accesibles y una prueba de la tabla 5C entera per FR-003, FR-004 (partial)
+
+## Phase 4: Cambios pedidos por el usuario tras probarla (2026-12-28)
+
+- [ ] T020 [test] Reglas: la temporal sustituye, ASP sigue a CAR, lo repetido no cuenta como escrito a mano, y sincronización (FR-005, FR-010, FR-011)
+- [ ] T021 Dominio: `Character.EffectiveAbilities`, `WithoutRepeatedValues`, `AdvancedSheet.HasOnlyBasicPart`
+- [ ] T022 [test] Páginas: campos automáticos, salir guardando y añadir pulsando el nombre (FR-011 a FR-013)
+- [ ] T023 `AutoField` en el Dado de Honor, las características, las habilidades y la ficha avanzada
+- [ ] T024 `LeaveGuard` en las dos fichas
+- [ ] T025 Aspecto de la hoja original y orden de las secciones (FR-014), a 390 y 820 px
+- [ ] T026 Revisión independiente, pull request, CI y web de pruebas
