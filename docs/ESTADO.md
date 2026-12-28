@@ -17,7 +17,7 @@ aparecen. El plan, las tareas y el análisis van antes del código (en F021 se e
 
 **Funcionalidades sin empezar**: ninguna de la lista de `docs/PRODUCTO.md`.
 
-**Borrar la cuenta y guardar mientras llegan datos, arreglado en la rama `fix/borrar-cuenta-y-guardado`** (pedido por el usuario el 2026-12-27): cada
+**Borrar la cuenta y guardar mientras llegan datos, arreglado y entregado (#88 y #89)** (pedido por el usuario el 2026-12-27): cada
 cuenta tiene un número al azar que cambia al borrarla (partición `_generations`; nada nuevo en Azure). Un dispositivo con el número viejo no puede subir
 nada, avisa y deja cerrar la sesión o volver a usar la cuenta. Una aplicación sin actualizar no manda el número y sigue como antes. «Cuenta borrada» se ve al
 volver de cerrar la sesión. Lo que se guarda mientras llega otra versión de la nube se resuelve como un conflicto, no se tapa.
