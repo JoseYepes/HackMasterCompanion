@@ -32,8 +32,7 @@ public sealed class CharacterTests(BrowserFixture browser) : IClassFixture<Brows
         await page.Locator("[data-testid=character-honor]").FillAsync("-2");
         await page.Locator("[data-testid=character-skill-search]").FillAsync("botanica");
         await page.Locator("[data-testid=character-skill-result] button").First.ClickAsync();
-        // F005: la maestría escrita a mano está en «Mejoras y datos», plegado.
-        await page.Locator("[data-testid=character-skill] details summary").ClickAsync();
+        // F032: el valor se escribe sin desplegar nada.
         await page.Locator("[data-testid=character-skill-mastery]").FillAsync("25");
         await page.Locator("[data-testid=character-notes]").FillAsync("Línea uno\nLínea dos");
         await page.Locator("[data-testid=character-save]").ClickAsync();
@@ -148,7 +147,7 @@ public sealed class CharacterTests(BrowserFixture browser) : IClassFixture<Brows
         await page.Locator("[data-testid=character-save]").ClickAsync();
         await page.Locator("[data-testid=character-row]").First.WaitForAsync();
         await BrowserFixture.GoToAsync(page, "dados");
-        await Assertions.Expect(page.Locator(".history-formula").First).ToContainTextAsync("1d100-10");
+        await Assertions.Expect(page.Locator(".history-formula").First).ToHaveTextAsync("1d100");
     }
 
     [E2EFact]

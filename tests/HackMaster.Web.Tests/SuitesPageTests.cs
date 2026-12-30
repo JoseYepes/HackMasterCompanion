@@ -14,6 +14,8 @@ public class SuitesPageTests : BunitContext
         Services.AddSingleton(TestData.Create());
         Services.AddSingleton<BrowserStore>();
         Services.AddSingleton<PlayerSuites>();
+        Services.AddSingleton<IndexedStore>();
+        Services.AddSingleton(services => new PlayerCharacters(services.GetRequiredService<IndexedStore>()));
         JSInterop.Mode = JSRuntimeMode.Loose;
     }
 

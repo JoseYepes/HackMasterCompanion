@@ -20,6 +20,7 @@ public class PlayerSuitesPagesTests : BunitContext
         Services.AddSingleton(store);
         _suites = new PlayerSuites(data, store);
         Services.AddSingleton(_suites);
+        Services.AddSingleton(new PlayerCharacters(new IndexedStore(JSInterop.JSRuntime)));
         _suites.SaveAsync("Naturalista", [new(ElementKind.Skill, "botanica"), new(ElementKind.Skill, "zoologia")], [Ability.INT], null, DateTimeOffset.Now)
             .GetAwaiter().GetResult();
     }

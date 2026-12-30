@@ -198,7 +198,6 @@ public class AdvancedSheetPagesTests : BunitContext
     public void Leaving_With_Unsaved_Changes_Asks_First__F020_US1_5(bool save)
     {
         Save(Grimbold());
-        JSInterop.Setup<bool>("confirm", _ => true).SetResult(false);
         var cut = Edit();
         Field(cut, "identity.player").Input("Ana");
         if (save)
@@ -208,7 +207,7 @@ public class AdvancedSheetPagesTests : BunitContext
 
         Navigation.NavigateTo("fichas");
 
-        Assert.Equal(save ? 0 : 1, JSInterop.Invocations["confirm"].Count);
+        cut.WaitForAssertion(() => Assert.Equal(save ? 0 : 1, cut.FindAll("[data-testid=leave-dialog]").Count));
         Assert.EndsWith(save ? "/fichas" : "/avanzada", Navigation.Uri, StringComparison.Ordinal);
     }
 
@@ -221,7 +220,7 @@ public class AdvancedSheetPagesTests : BunitContext
         cut.Find("[data-testid=sheet-add-weapons]").Click();
         Navigation.NavigateTo("fichas");
 
-        Assert.Empty(JSInterop.Invocations["confirm"]);
+        Assert.Empty(cut.FindAll("[data-testid=leave-dialog]"));
     }
 
     [Fact]
@@ -327,6 +326,21 @@ public class AdvancedSheetPagesTests : BunitContext
         Assert.Contains("☒ Envenenado", cut.Find("[data-section=defense]").TextContent, StringComparison.Ordinal);
         Assert.Contains("☐ Derribado", cut.Find("[data-section=defense]").TextContent, StringComparison.Ordinal);
         Assert.Contains("☒ ¿Competente?", cut.Find("[data-section=combat]").TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Calculated_Values_Place_And_Carried_Are_Seen_In_Print__F032_US3()
+    {
+        var item = new Dictionary<string, string> { ["item"] = "Cuerda", ["place"] = "Mochila", ["carried"] = "x" };
+        Save(Grimbold(AdvancedSheet.Empty.WithRows("gear", [item])) with { Honor = 40 });
+
+        var cut = Print();
+        cut.Find("[data-testid=print-all]").Click();
+
+        Assert.Contains("86 lb", cut.Find("[data-section=abilities]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("d6+1", cut.Find("[data-section=main]").TextContent, StringComparison.Ordinal);
+        var cells = cut.FindAll("[data-section=gear] [data-list=gear] tbody tr")[0].Children.Select(cell => cell.TextContent.Trim());
+        Assert.Equal(["Cuerda", "Mochila", "", "☒"], cells);
     }
 
     [Fact]

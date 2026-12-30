@@ -158,20 +158,7 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
     /// Dado de Honor al empezar (tabla 5C, MJ p. 85). Cada fila vale hasta su número. Los multiclase usan la
     /// columna del nivel 2 (guía de creación).
     /// </summary>
-    public static HonorDie InitialHonorDie(int honor, bool multiclass) => (honor, multiclass) switch
-    {
-        ( < 10, _) => new HonorDie(1),
-        ( <= 15, _) => new HonorDie(3),
-        ( <= 20, _) => new HonorDie(4),
-        ( <= 30, false) => new HonorDie(3),
-        (_, false) => new HonorDie(1),
-        ( <= 25, true) => new HonorDie(4, 1),
-        ( <= 30, true) => new HonorDie(6),
-        ( <= 35, true) => new HonorDie(4, 1),
-        ( <= 40, true) => new HonorDie(4),
-        ( <= 50, true) => new HonorDie(3),
-        _ => new HonorDie(1),
-    };
+    public static HonorDie InitialHonorDie(int honor, bool multiclass) => HonorDieTable.For(multiclass ? 2 : 1, honor)!;
 
     // ---- Resultado ----
 
@@ -817,7 +804,6 @@ public sealed class CreationRules(CreationFile data, IReadOnlyList<Skill> skills
             Alignment = string.IsNullOrWhiteSpace(creation.Alignment) ? null : creation.Alignment.Trim(),
             Abilities = AllAbilities.Aggregate(CharacterAbilities.Empty, (all, ability) => all.With(ability, ForSheet(result.Final[ability]))),
             Honor = result.Honor,
-            HonorDie = result.HonorDie,
             Skills = [.. creation.Skills.Select(bought => ToSheet(bought, result))],
             Equipment = result.Gold > 0 ? $"{result.Gold} po de los PC que sobraron" : null,
             Notes = Summary(creation, result),

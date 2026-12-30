@@ -1,11 +1,9 @@
 @page "/fichas/nueva"
 @page "/fichas/{Id}"
-@using Microsoft.JSInterop
 @implements IDisposable
 @inject PlayerCharacters PlayerCharacters
 @inject IndexedStore Store
 @inject NavigationManager Navigation
-@inject IJSRuntime JS
 
 @if (_notFound)
 {
@@ -15,7 +13,7 @@
 }
 else
 {
-    <NavigationLock OnBeforeInternalNavigation="ConfirmLeaveAsync" ConfirmExternalNavigation="@IsDirty" />
+    <LeaveGuard IsDirty="() => IsDirty" Save="SaveOnLeaveAsync" />
 
     <PageTitle>@Title · @AppInfo.Name</PageTitle>
 
@@ -42,19 +40,25 @@ else
         <div class="character-form">
             <CharacterBasics Character="_character" CharacterChanged="Change" Invalid="_invalid" />
 
-            <CharacterSkillList @key="@($"skills-{_character.Id}")" Character="_character" CharacterChanged="Change" Invalid="_invalid" />
+            <CharacterWeapons Character="_character" CharacterChanged="Change" />
+
+            <section class="character-group" aria-label="Habilidades">
+                <CharacterSkillList @key="@($"skills-{_character.Id}")" Character="_character" CharacterChanged="Change" Invalid="_invalid" />
+            </section>
+
+            <CharacterGear Character="_character" CharacterChanged="Change" />
 
             @if (Id is not null)
             {
                 <CharacterBooks CharacterId="@Id" @key="Id" />
             }
 
-            <div class="character-text">
-                <label for="character-equipment">Equipo</label>
-                <textarea id="character-equipment" rows="4" data-testid="character-equipment" value="@_character.Equipment" @oninput="args => Change(_character with { Equipment = Text(args) })"></textarea>
-                <label for="character-notes">Notas</label>
-                <textarea id="character-notes" rows="4" data-testid="character-notes" value="@_character.Notes" @oninput="args => Change(_character with { Notes = Text(args) })"></textarea>
-            </div>
+            <section class="character-group" aria-labelledby="notes-title">
+                <h2 id="notes-title" class="sheet-title"><label for="character-notes">Notas</label></h2>
+                <div class="character-text">
+                    <textarea id="character-notes" rows="4" data-testid="character-notes" value="@_character.Notes" @oninput="args => Change(_character with { Notes = Text(args) })"></textarea>
+                </div>
+            </section>
 
             <RoleOnly Role="AccountRole.Player">
                 <label class="character-share">
@@ -158,20 +162,18 @@ else
 
     /// <summary>Verdadero si lo que hay en pantalla no está guardado (por ejemplo, una mejora recién tirada).</summary>
     private bool IsDirty => _character is not null && !_allowLeave
-        && (_invalid.Count > 0 || _baseline is null || !_baseline.HasSameData(_character));
+        && (_invalid.Count > 0 || _baseline is null || !_baseline.Clean().HasSameData(_character.Clean()));
 
-    /// <summary>Pregunta antes de salir del editor con cambios sin guardar (revisión de F005).</summary>
-    private async Task ConfirmLeaveAsync(LocationChangingContext context)
+    /// <summary>Guarda desde la pregunta de salir; devuelve lo que lo impide.</summary>
+    private async Task<string?> SaveOnLeaveAsync()
     {
-        if (!IsDirty)
+        if (_busy)
         {
-            return;
+            return "espera a que termine lo que se está guardando.";
         }
 
-        if (!await JS.InvokeAsync<bool>("confirm", "Hay cambios sin guardar en la ficha (por ejemplo, mejoras tiradas). ¿Salir y perderlos?"))
-        {
-            context.PreventNavigation();
-        }
+        await BusyAsync(SaveCurrentAsync);
+        return _problem;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -201,7 +203,7 @@ else
     private Character? Ready()
     {
         _problem = Problem;
-        return _problem is null ? _character! with { Name = _character.Name.Trim() } : null;
+        return _problem is null ? _character!.Clean() with { Name = _character.Name.Trim() } : null;
     }
 
     private async Task<bool> SaveCurrentAsync()
@@ -212,13 +214,13 @@ else
         }
 
         character = character with { UpdatedAt = DateTimeOffset.Now };
+        var opened = _baseline;
         _problem = await PlayerCharacters.SaveAsync(character, Id is null ? SaveMode.Create : SaveMode.Update,
-            (mine, saved) => mine with { Advanced = saved.Advanced });
+            (mine, saved) => opened is null ? mine : Character.Merge(mine, opened, saved));
         if (_problem is null)
         {
             character = PlayerCharacters.Find(character.Id) ?? character;
-            _character = character;
-            _baseline = character;
+            _character = _baseline = character;
         }
 
         return _problem is null;
@@ -258,7 +260,7 @@ else
     });
 
     private bool IsSaved() =>
-        _invalid.Count == 0 && PlayerCharacters.Find(Id!) is { } saved && saved.HasSameData(_character!);
+        _invalid.Count == 0 && PlayerCharacters.Find(Id!) is { } saved && saved.Clean().HasSameData(_character!.Clean());
 
     private async Task DeleteAsync() => await BusyAsync(async () =>
     {

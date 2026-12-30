@@ -53,7 +53,7 @@ public sealed record AdvancedSheet
     {
         var fields = Written(Fields);
         var lists = Lists
-            .Select(list => (list.Key, Rows: (IReadOnlyList<IReadOnlyDictionary<string, string>>)[.. list.Value.Select(Written).Where(row => row.Count > 0)]))
+            .Select(list => (list.Key, Rows: (IReadOnlyList<IReadOnlyDictionary<string, string>>)[.. list.Value.Select(Written).Where(HasText)]))
             .Where(list => list.Rows.Count > 0)
             .ToDictionary(list => list.Key, list => list.Rows);
         return fields.Count == 0 && lists.Count == 0 ? null : new() { Fields = fields, Lists = lists };
@@ -62,7 +62,7 @@ public sealed record AdvancedSheet
     /// <summary>Compara el contenido (la igualdad del registro compararía los diccionarios como objetos).</summary>
     public bool Equals(AdvancedSheet? other) =>
         other is not null && Same(Fields, other.Fields) && Lists.Count == other.Lists.Count
-        && Lists.All(list => other.Lists.TryGetValue(list.Key, out var rows) && rows.Count == list.Value.Count && list.Value.Zip(rows).All(pair => Same(pair.First, pair.Second)));
+        && Lists.All(list => other.Lists.TryGetValue(list.Key, out var rows) && SameRows(list.Value, rows));
 
     public override int GetHashCode()
     {
@@ -80,6 +80,95 @@ public sealed record AdvancedSheet
 
         return hash;
     }
+
+    /// <summary>
+    /// Lo que se guarda cuando otra ficha abierta ha guardado antes (F032): cada cosa cambiada en <paramref name="mine"/>
+    /// respecto a <paramref name="opened"/> sale de ella, y lo demás, de la guardada. Nulo si no queda nada.
+    /// </summary>
+    public static AdvancedSheet? Merge(AdvancedSheet? mine, AdvancedSheet? opened, AdvancedSheet? saved)
+    {
+        var (own, old, other) = (mine?.Clean() ?? Empty, opened?.Clean() ?? Empty, saved?.Clean() ?? Empty);
+        return new AdvancedSheet
+        {
+            Fields = MergeTexts(own.Fields, old.Fields, other.Fields),
+            Lists = own.Lists.Keys.Union(other.Lists.Keys).ToDictionary(list => list, list => MergeRows(own.Rows(list), old.Rows(list), other.Rows(list))),
+        }.Clean();
+    }
+
+    /// <summary>
+    /// Verdadero si solo lleva lo que también se escribe en la ficha normal: no dice que este dispositivo conozca el resto
+    /// de los apartados avanzados.
+    /// </summary>
+    [JsonIgnore]
+    public bool HasOnlyBasicPart => Fields.Keys.All(SheetLayout.IsBasicField) && Lists.Keys.All(SheetLayout.WeightLists.Contains);
+
+    /// <summary>Esta ficha con lo que tenga la otra y aquí falte.</summary>
+    public AdvancedSheet CompletedWith(AdvancedSheet other) => Merge(this, null, other) ?? Empty;
+
+    private static Dictionary<string, string> MergeTexts(IReadOnlyDictionary<string, string> mine, IReadOnlyDictionary<string, string> opened, IReadOnlyDictionary<string, string> saved)
+    {
+        var merged = new Dictionary<string, string>();
+        foreach (var key in mine.Keys.Union(saved.Keys))
+        {
+            if ((mine.GetValueOrDefault(key) == opened.GetValueOrDefault(key) ? saved : mine).TryGetValue(key, out var value))
+            {
+                merged[key] = value;
+            }
+        }
+
+        return merged;
+    }
+
+    /// <summary>
+    /// Si las dos partes cambiaron la lista: casilla a casilla mientras las filas de antes sigan siendo las mismas; si no,
+    /// las de aquí y las que la otra haya añadido o cambiado. Puede repetir una fila, pero no perderla; la misma fila añadida en las dos partes cuenta una vez.
+    /// </summary>
+    private static IReadOnlyList<IReadOnlyDictionary<string, string>> MergeRows(
+        IReadOnlyList<IReadOnlyDictionary<string, string>> mine, IReadOnlyList<IReadOnlyDictionary<string, string>> opened, IReadOnlyList<IReadOnlyDictionary<string, string>> saved)
+    {
+        if (SameRows(mine, opened))
+        {
+            return saved;
+        }
+
+        if (SameRows(saved, opened))
+        {
+            return mine;
+        }
+
+        var same = mine.Count >= opened.Count && saved.Count >= opened.Count
+            && opened.Select((row, index) => Name(row) is { } name && Name(mine[index]) == name && Name(saved[index]) == name).All(isSame => isSame);
+        return same
+            ? [.. opened.Select((row, index) => MergeTexts(mine[index], row, saved[index])), .. mine.Skip(opened.Count), .. New(saved.Skip(opened.Count), mine.Skip(opened.Count))]
+            : [.. mine, .. New(saved, [.. opened, .. New(mine, opened)])];
+
+        static string? Name(IReadOnlyDictionary<string, string> row) => row.GetValueOrDefault("item") ?? row.GetValueOrDefault("name");
+        // Cada fila conocida solo tapa una igual: la segunda antorcha también es nueva.
+        static List<IReadOnlyDictionary<string, string>> New(IEnumerable<IReadOnlyDictionary<string, string>> rows, IEnumerable<IReadOnlyDictionary<string, string>> known)
+        {
+            var left = known.ToList();
+            var added = new List<IReadOnlyDictionary<string, string>>();
+            foreach (var row in rows)
+            {
+                if (left.FindIndex(other => Same(row, other)) is >= 0 and var index)
+                {
+                    left.RemoveAt(index);
+                }
+                else
+                {
+                    added.Add(row);
+                }
+            }
+
+            return added;
+        }
+    }
+
+    /// <summary>Una fila nueva trae marcado «Lo llevo encima»: eso solo no es haber escrito algo.</summary>
+    private static bool HasText(Dictionary<string, string> row) => row.Keys.Any(column => column != SheetLayout.Carried);
+
+    private static bool SameRows(IReadOnlyList<IReadOnlyDictionary<string, string>> one, IReadOnlyList<IReadOnlyDictionary<string, string>> other) =>
+        one.Count == other.Count && one.Zip(other).All(pair => Same(pair.First, pair.Second));
 
     private static Dictionary<string, string> Written(IReadOnlyDictionary<string, string> texts) =>
         texts.Where(text => !string.IsNullOrWhiteSpace(text.Value)).ToDictionary(text => text.Key, text => text.Value);

@@ -243,6 +243,22 @@ public class RolePagesTests : BunitContext
     }
 
     [Fact]
+    public void A_Master_Reads_The_Calculated_Values_And_The_Weight__F032_FR004_FR007()
+    {
+        SignIn(AccountRole.Master);
+        var advanced = AdvancedSheet.Empty.With("current.FUE", "18").With("current.FUE.fraction", "47")
+            .WithRows("gear", [new Dictionary<string, string> { ["item"] = "Yunque", ["weight"] = "200", ["carried"] = "x" }]);
+        _sync.Shared = [new SharedCharacter("Bo", At, Pj("Grimbold", shared: true) with { Honor = 40, Advanced = advanced })];
+
+        var sheet = Render<SharedCharacters>().Find("[data-testid=shared-character]").TextContent;
+
+        foreach (var part in new[] { "d6+1", "18/47", "Ajuste al daño: +6", "Lleva 205 lb", "Estorbo pesado" })
+        {
+            Assert.Contains(part, sheet, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
     public void A_Master_Reads_Only_What_Is_Written_In_The_Advanced_Sheet__F020_FR010()
     {
         SignIn(AccountRole.Master);

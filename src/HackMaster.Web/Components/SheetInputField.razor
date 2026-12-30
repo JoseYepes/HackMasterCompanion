@@ -1,0 +1,38 @@
+@* Un campo de la ficha: texto corto, texto largo o casilla (F020). *@
+
+@switch (Field.Input)
+{
+    case SheetInput.Check:
+        <label class="sheet-check"><input type="checkbox" data-testid="@TestId" checked="@(!string.IsNullOrWhiteSpace(Value))" @onchange="args => ValueChanged.InvokeAsync(args.Value is true ? SheetLayout.Checked : null)" /> @Field.Label</label>
+        break;
+    case SheetInput.Long:
+        <label class="sheet-long">@Field.Label <textarea rows="3" data-testid="@TestId" value="@Value" @oninput="args => ValueChanged.InvokeAsync(FormInput.Text(args))"></textarea></label>
+        break;
+    default:
+        @if (Auto is not null)
+        {
+            <label style="flex-grow: @Field.Weight">@Field.Label <AutoField type="text" data-testid="@TestId" Value="@Value" Auto="@Auto" ValueChanged="ValueChanged" /></label>
+            break;
+        }
+
+        <label style="flex-grow: @Field.Weight">@Field.Label <input type="text" autocomplete="off" data-testid="@TestId" value="@Value" @oninput="args => ValueChanged.InvokeAsync(FormInput.Text(args))" /></label>
+        break;
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public SheetField Field { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public string TestId { get; set; } = null!;
+
+    [Parameter]
+    public string? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> ValueChanged { get; set; }
+
+    /// <summary>Lo que sale solo si no se escribe nada (F032).</summary>
+    [Parameter]
+    public string? Auto { get; set; }
+}

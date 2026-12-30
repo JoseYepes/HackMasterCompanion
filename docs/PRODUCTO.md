@@ -148,6 +148,12 @@ Como jugador, quiero agitar el teléfono, o pulsar un botón, para quitar los da
 
 ### Ideas del usuario del 2026-12-27
 
+#### F032 — Mejoras de la ficha de personaje (cambia F004, F005, F011 y F020)
+Pedidas por el usuario el 2026-12-28. El valor de cada habilidad se escribe y la habilidad se quita sin desplegar nada; el modificador de la prueba cambia
+el valor, no la tirada. Junto a cada característica salen los valores de sus tablas (MJ pp. 16 a 21) y un modificador temporal. El Dado de Honor sale del
+nivel y el Honor (tabla 5C) y se puede cambiar a mano. Armas y equipo en filas con peso, localización y «Lo llevo encima», las mismas en las dos fichas, con
+aviso de estorbo (MJ p. 121). Las habilidades y los conjuntos se añaden a una ficha desde su página.
+
 #### F031 — Entrada con contraseña del grupo (cambia F006 y F029)
 Como administrador, quiero que durante un tiempo cualquiera que sepa la contraseña del grupo entre con su cuenta sin que yo le acepte, con una pista para quien no la recuerde.
 La contraseña y la pista se ponen en los ajustes de GitHub, no aquí: el repositorio es público.

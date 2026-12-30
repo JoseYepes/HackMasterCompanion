@@ -115,14 +115,16 @@ public class SkillRulesTests
     [Theory]
     [InlineData(35, 0, 35, SkillCheckOutcome.Success)]
     [InlineData(36, 0, 35, SkillCheckOutcome.Failure)]
-    [InlineData(30, 10, 35, SkillCheckOutcome.Failure)]
-    [InlineData(40, -10, 35, SkillCheckOutcome.Success)]
-    public void A_Check_Succeeds_If_The_Roll_Plus_Modifiers_Is_At_Most_The_Mastery__MJ356(int roll, int modifier, int mastery, SkillCheckOutcome outcome)
+    [InlineData(45, 10, 35, SkillCheckOutcome.Success)]
+    [InlineData(46, 10, 35, SkillCheckOutcome.Failure)]
+    [InlineData(25, -10, 35, SkillCheckOutcome.Success)]
+    [InlineData(26, -10, 35, SkillCheckOutcome.Failure)]
+    public void A_Check_Succeeds_If_The_Roll_Is_At_Most_The_Modified_Mastery__MJ356_F032_FR002(int roll, int modifier, int mastery, SkillCheckOutcome outcome)
     {
         var check = SkillRules.Check(roll, modifier, mastery);
 
         Assert.Equal(outcome, check.Outcome);
-        Assert.Equal(roll + modifier, check.Total);
+        Assert.Equal(mastery + modifier, check.Target);
     }
 
     [Theory]
@@ -130,7 +132,7 @@ public class SkillRulesTests
     [InlineData(5)]
     public void A_Roll_Of_01_To_05_Always_Succeeds__MJ356(int roll)
     {
-        Assert.Equal(SkillCheckOutcome.AutomaticSuccess, SkillRules.Check(roll, 50, 0).Outcome);
+        Assert.Equal(SkillCheckOutcome.AutomaticSuccess, SkillRules.Check(roll, -50, 0).Outcome);
     }
 
     [Theory]
@@ -138,14 +140,14 @@ public class SkillRulesTests
     [InlineData(100)]
     public void A_Roll_Of_98_To_00_Always_Fails__MJ356(int roll)
     {
-        Assert.Equal(SkillCheckOutcome.AutomaticFailure, SkillRules.Check(roll, -50, 125).Outcome);
+        Assert.Equal(SkillCheckOutcome.AutomaticFailure, SkillRules.Check(roll, 50, 125).Outcome);
     }
 
     [Fact]
     public void Only_01_To_05_And_98_To_00_Are_Automatic__Review_MJ356()
     {
         Assert.Equal(SkillCheckOutcome.Failure, SkillRules.Check(6, 0, 0).Outcome);
-        Assert.Equal(SkillCheckOutcome.Success, SkillRules.Check(97, -50, 125).Outcome);
+        Assert.Equal(SkillCheckOutcome.Success, SkillRules.Check(97, 50, 60).Outcome);
     }
 
     [Theory]
@@ -159,16 +161,14 @@ public class SkillRulesTests
     }
 
     [Fact]
-    public void A_Check_Rolls_A_d100_With_The_Modifier_In_The_Formula__MJ100()
+    public void A_Check_Rolls_A_Plain_d100_And_The_Modifier_Changes_The_Mastery__MJ100_F032()
     {
         var at = new DateTimeOffset(2026, 11, 20, 10, 0, 0, TimeSpan.FromHours(1));
 
         var (roll, check) = SkillRules.RollCheck(35, -10, new SequenceRandom(42), at);
 
-        Assert.Equal("1d100-10", roll.Formula.Text);
-        Assert.Equal(32, roll.Total);
-        Assert.Equal((42, -10, 32, 35, SkillCheckOutcome.Success), (check.Roll, check.Modifier, check.Total, check.Mastery, check.Outcome));
-        Assert.Equal("1d100", SkillRules.RollCheck(35, 0, new SequenceRandom(1), at).Roll.Formula.Text);
-        Assert.Equal("1d100+5", SkillRules.RollCheck(35, 5, new SequenceRandom(1), at).Roll.Formula.Text);
+        Assert.Equal("1d100", roll.Formula.Text);
+        Assert.Equal(42, roll.Total);
+        Assert.Equal((42, -10, 25, 35, SkillCheckOutcome.Failure), (check.Roll, check.Modifier, check.Target, check.Mastery, check.Outcome));
     }
 }

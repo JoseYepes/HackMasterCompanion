@@ -343,7 +343,7 @@ public class CharacterPagesTests : BunitContext
     [Theory]
     [InlineData("character-level", "1.5", "«Nivel» debe ser un número entero.")]
     [InlineData("character-hp", "abc", "«PG» debe ser un número entero.")]
-    [InlineData("character-fraction-FUE", "99999999999", "«Fracción de Fuerza» debe ser un número entero.")]
+    [InlineData("character-fraction-FUE", "99999999999", "«Porcentaje de Fuerza» debe ser un número entero.")]
     public void A_Number_That_Is_Not_Whole_Is_Reported_Instead_Of_Being_Lost__Review(string field, string text, string problem)
     {
         Save(Grimbold());
@@ -378,7 +378,7 @@ public class CharacterPagesTests : BunitContext
         cut.Find("[data-testid=character-skill-search]").Input("botani");
 
         Assert.Equal("Añadir Botánica", cut.Find("[data-testid=character-skill-result] button").GetAttribute("aria-label"));
-        Assert.Equal("Maestría escrita de Rastrear", cut.Find("[data-testid=character-skill-mastery]").GetAttribute("aria-label"));
+        Assert.Equal("Valor (%) de Rastrear", cut.Find("[data-testid=character-skill-mastery]").GetAttribute("aria-label"));
         Assert.Equal("Puntos de Rastrear", cut.Find("[data-testid=character-skill-points]").GetAttribute("aria-label"));
         Assert.Equal("Quitar Rastrear", cut.Find("[data-testid=character-skill-remove]").GetAttribute("aria-label"));
     }
@@ -414,7 +414,7 @@ public class CharacterPagesTests : BunitContext
         cut.Find("[data-testid=character-honor-die]").Change("d12+1");
         cut.Find("[data-testid=character-save]").Click();
 
-        Assert.Equal(["Sin elegir", .. HonorDie.All.Select(die => die.ToString())], options);
+        Assert.Equal(["—", .. HonorDie.All.Select(die => die.ToString())], options);
         Assert.Equal(new HonorDie(12, 1), _characters.Find("ficha-1")!.HonorDie);
     }
 
@@ -483,7 +483,7 @@ public class CharacterPagesTests : BunitContext
         var cut = Edit("ficha-1");
 
         Assert.True(cut.Find("[data-testid=character-skill-roll-improvement]").HasAttribute("disabled"));
-        Assert.Contains("Elige tu Dado de Honor", cut.Find("[data-testid=character-skill-roll-note]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("Escribe el nivel y el Honor", cut.Find("[data-testid=character-skill-roll-note]").TextContent, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -524,12 +524,11 @@ public class CharacterPagesTests : BunitContext
 
         var result = cut.Find("[data-testid=character-skill-check-result]").TextContent;
         Assert.Contains("d100: 30", result, StringComparison.Ordinal);
-        Assert.Contains("total 20", result, StringComparison.Ordinal);
-        Assert.Contains("25 %", result, StringComparison.Ordinal);
-        Assert.Contains("Éxito", result, StringComparison.Ordinal);
+        Assert.Contains("contra 25 % − 10 = 15 %", result, StringComparison.Ordinal);
+        Assert.Contains("Fallo", result, StringComparison.Ordinal);
         var saved = (string)JSInterop.Invocations["localStorage.setItem"].Single(call => (string)call.Arguments[0]! == "hackmaster.rolls").Arguments[1]!;
         var roll = Assert.Single(StoredData.ReadRolls(saved).Value!.Rolls);
-        Assert.Equal(("1d100-10", 20), (roll.Formula, roll.Total));
+        Assert.Equal(("1d100", 30), (roll.Formula, roll.Total));
     }
 
     [Theory]
@@ -608,11 +607,11 @@ public class CharacterRulesReviewTests : BunitContext
     }
 
     [Fact]
-    public void The_Modifier_Says_It_Is_Added_To_The_Roll__Review_MJ356()
+    public void The_Modifier_Says_It_Changes_The_Value_Of_The_Skill__F032_FR002()
     {
         var cut = Edit(Scholar());
 
-        Assert.Contains("se suma a la tirada", cut.Find("[data-testid=character-skill-modifier-help]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("cambia el valor de la habilidad", cut.Find("[data-testid=character-skill-modifier-help]").TextContent, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -622,8 +621,13 @@ public class CharacterRulesReviewTests : BunitContext
         _random.Enqueue(30);
 
         cut.Find("[data-testid=character-skill-check]").Click();
+        Assert.Contains("d100: 30 contra 25 % →", cut.Find("[data-testid=character-skill-check-result]").TextContent, StringComparison.Ordinal);
 
-        Assert.Contains("sin modificador", cut.Find("[data-testid=character-skill-check-result]").TextContent, StringComparison.Ordinal);
+        _random.Enqueue(30);
+        cut.Find("[data-testid=character-skill-modifier]").Input("10");
+        cut.Find("[data-testid=character-skill-check]").Click();
+        var result = cut.Find("[data-testid=character-skill-check-result]").TextContent;
+        Assert.Contains("d100: 30 contra 25 % + 10 = 35 % → Éxito", result, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -633,7 +637,7 @@ public class CharacterRulesReviewTests : BunitContext
 
         Assert.True(cut.Find("[data-testid=character-skill-roll-improvement]").HasAttribute("disabled"));
         Assert.True(cut.Find("[data-testid=character-skill-add-improvement]").HasAttribute("disabled"));
-        Assert.Contains("maestría escrita", cut.Find("[data-testid=character-skill-roll-note]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("valor escrito", cut.Find("[data-testid=character-skill-roll-note]").TextContent, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -685,11 +689,11 @@ public class CharacterRulesReviewTests : BunitContext
     public void Leaving_With_Unsaved_Changes_Asks_First__Review()
     {
         var cut = Edit(Scholar());
-        JSInterop.Setup<bool>("confirm", _ => true).SetResult(false);
         cut.Find("[data-testid=character-notes]").Input("Sin guardar");
 
         Navigation.NavigateTo("fichas");
 
+        cut.WaitForElement("[data-testid=leave-dialog]");
         Assert.EndsWith("/fichas/ficha-1", Navigation.Uri, StringComparison.Ordinal);
     }
 
@@ -702,7 +706,7 @@ public class CharacterRulesReviewTests : BunitContext
         cut.Find("[data-testid=character-save]").Click();
 
         Assert.EndsWith("/fichas", Navigation.Uri, StringComparison.Ordinal);
-        Assert.Empty(JSInterop.Invocations["confirm"]);
+        Assert.Empty(cut.FindAll("[data-testid=leave-dialog]"));
     }
 }
 

@@ -1,42 +1,88 @@
 @* Datos comunes a la ficha normal y a la avanzada (F020, FR-003): los del personaje y sus características. *@
 
-<fieldset class="character-fields">
-    <legend>Personaje</legend>
-    <label>Nombre <input type="text" autocomplete="off" data-testid="character-name" value="@Character.Name" @oninput="args => ChangeAsync(Character with { Name = FormInput.Text(args) ?? string.Empty })" /></label>
-    <label>Raza <input type="text" autocomplete="off" data-testid="character-race" value="@Character.Race" @oninput="args => ChangeAsync(Character with { Race = FormInput.Text(args) })" /></label>
-    <label>Clase <input type="text" autocomplete="off" data-testid="character-class" value="@Character.Class" @oninput="args => ChangeAsync(Character with { Class = FormInput.Text(args) })" /></label>
-    <label>Nivel <input type="number" inputmode="numeric" min="0" data-testid="character-level" value="@Character.Level" @oninput='args => ChangeAsync(Character with { Level = Number(args, "level", "Nivel") })' /></label>
-    <label>Alineamiento <input type="text" autocomplete="off" data-testid="character-alignment" value="@Character.Alignment" @oninput="args => ChangeAsync(Character with { Alignment = FormInput.Text(args) })" /></label>
-    <label>PG <input type="number" inputmode="numeric" data-testid="character-hp" value="@Character.HitPoints" @oninput='args => ChangeAsync(Character with { HitPoints = Number(args, "hp", "PG") })' /></label>
-    <label>Honor <input type="number" inputmode="numeric" data-testid="character-honor" value="@Character.Honor" @oninput='args => ChangeAsync(Character with { Honor = Number(args, "honor", "Honor") })' /></label>
-    <label>Dado de Honor
-        <select data-testid="character-honor-die" value="@(Character.HonorDie?.ToString() ?? string.Empty)"
-                @onchange="args => ChangeAsync(Character with { HonorDie = HonorDie.TryParse(args.Value?.ToString(), out var die) ? die : null })">
-            <option value="">Sin elegir</option>
-            @foreach (var die in HonorDie.All)
-            {
-                <option value="@die">@die</option>
-            }
-        </select>
-    </label>
-</fieldset>
+<section class="character-group" aria-label="Personaje">
+    <div class="sheet-lines">
+        <label class="line-full">Personaje <input type="text" autocomplete="off" data-testid="character-name" value="@Character.Name" @oninput="args => ChangeAsync(Character with { Name = FormInput.Text(args) ?? string.Empty })" /></label>
+        <label class="line-wide">Alineamiento <input type="text" autocomplete="off" data-testid="character-alignment" value="@Character.Alignment" @oninput="args => ChangeAsync(Character with { Alignment = FormInput.Text(args) })" /></label>
+        <label class="line-wide">Raza <input type="text" autocomplete="off" data-testid="character-race" value="@Character.Race" @oninput="args => ChangeAsync(Character with { Race = FormInput.Text(args) })" /></label>
+        <label class="line-medium">Clase <input type="text" autocomplete="off" data-testid="character-class" value="@Character.Class" @oninput="args => ChangeAsync(Character with { Class = FormInput.Text(args) })" /></label>
+        <label class="line-short">Nivel <input type="number" inputmode="numeric" min="0" data-testid="character-level" value="@Character.Level" @oninput='args => ChangeAsync(Character with { Level = Number(args, "level", "Nivel") })' /></label>
+    </div>
+</section>
 
-<fieldset class="character-abilities">
-    <legend>Características</legend>
-    @foreach (var ability in Enum.GetValues<Ability>())
-    {
-        var score = Character.Abilities[ability];
-        var name = AbilityNames[ability];
-        <div class="character-ability">
-            <label for="ability-@ability" title="@name">@ability</label>
-            <input id="ability-@ability" type="number" inputmode="numeric" min="0" aria-label="@name" data-testid="character-ability-@ability"
-                   value="@score.Score" @oninput='args => ChangeAbilityAsync(ability, Character.Abilities[ability] with { Score = Number(args, $"score-{ability}", name) })' />
-            <span aria-hidden="true">/</span>
-            <input type="number" inputmode="numeric" min="0" max="99" aria-label="Fracción de @name" data-testid="character-fraction-@ability"
-                   value="@score.Fraction" @oninput='args => ChangeAbilityAsync(ability, Character.Abilities[ability] with { Fraction = Number(args, $"fraction-{ability}", $"Fracción de {name}") })' />
-        </div>
+<section class="character-group" aria-labelledby="abilities-title">
+    <h2 id="abilities-title" class="sheet-title">Características</h2>
+    @{
+        var current = Character.EffectiveAbilities;
     }
-</fieldset>
+    <div class="sheet-abilities">
+        @foreach (var ability in Enum.GetValues<Ability>())
+        {
+            var score = Character.Abilities[ability];
+            var name = AbilityNames[ability];
+            <div class="sheet-ability" role="group" aria-label="@name">
+                <span class="ability-name" aria-hidden="true"><b>@ability</b>@name[3..]</span>
+                <div class="ability-scores">
+                    <label>Base <input id="ability-@ability" type="number" inputmode="numeric" min="0" aria-label="@name (base)" data-testid="character-ability-@ability"
+                                       value="@score.Score" @oninput='args => ChangeAbilityAsync(ability, Character.Abilities[ability] with { Score = Number(args, $"score-{ability}", name) })' /></label>
+                    <label>% <input type="number" inputmode="numeric" min="0" max="99" aria-label="% de @name" data-testid="character-fraction-@ability"
+                                    value="@score.Fraction" @oninput='args => ChangeAbilityAsync(ability, Character.Abilities[ability] with { Fraction = Number(args, $"fraction-{ability}", $"Porcentaje de {name}") })' /></label>
+                    <label>Temp. <input type="number" inputmode="numeric" min="0" max="@Character.MaxTemporary" aria-label="Temp.: @name temporal" data-testid="character-temporary-@ability"
+                                        value="@Character.Advanced?.Get(SheetLayout.TemporaryKey(ability))" @oninput='args => ChangeTemporaryAsync(SheetLayout.TemporaryKey(ability), args, $"{name} temporal")' /></label>
+                    <label>% <input type="number" inputmode="numeric" min="0" max="@Character.MaxTemporary" aria-label="% de @name temporal" data-testid="character-temporary-fraction-@ability"
+                                    value="@Character.Advanced?.Get(SheetLayout.TemporaryFractionKey(ability))" @oninput='args => ChangeTemporaryAsync(SheetLayout.TemporaryFractionKey(ability), args, $"Porcentaje de {name} temporal")' /></label>
+                </div>
+                <div class="ability-values" data-testid="character-effects-@ability">
+                    @if (ability == Ability.ASP && current.ASP.Score != score.Score && Character.Temporary(Ability.ASP) is null)
+                    {
+                        <span class="ability-moved" data-testid="character-current-ASP">Con el Carisma temporal: @current.ASP</span>
+                    }
+                    @{
+                        var values = AbilityTables.For(ability, current[ability]).ToDictionary(effect => effect.Key, effect => effect.Value);
+                    }
+                    @foreach (var field in SheetLayout.ValuesOf(ability).OrderBy(field => IsLong(values.GetValueOrDefault(field.Key))))
+                    {
+                        var value = values.GetValueOrDefault(field.Key);
+                        var label = ShortLabels.GetValueOrDefault(field.Key, field.Label);
+                        <label class="@Width(value)" @key="field.Key"><span>@label</span>
+                            <AutoField type="text" Long="@IsLong(value)" aria-label="@(label == field.Label ? $"{label} ({name})" : $"{label}: {field.Label} ({name})")" data-testid="@($"character-effect-{field.Key}")"
+                                       Value="@Character.Advanced?.Get(field.Key)" Auto="@value" ValueChanged="text => ChangeSheetAsync(field.Key, text)" /></label>
+                    }
+                </div>
+            </div>
+        }
+        <div class="sheet-ability" role="group" aria-label="Honor">
+            <span class="ability-name" aria-hidden="true"><b>HON</b>or</span>
+            <div class="ability-scores">
+                <label>Base <input type="number" inputmode="numeric" aria-label="Honor (base)" data-testid="character-honor" value="@Character.Honor" @oninput='args => ChangeAsync(Character with { Honor = Number(args, "honor", "Honor") })' /></label>
+            </div>
+            <div class="ability-values">
+                <label class="value-wide"><span>Dado de Honor</span>
+                    <select class="@(DieByHand ? "auto-field by-hand" : "auto-field")" title="@(DieByHand ? $"Cambiado a mano. Por su nivel y su Honor le toca {Character.TableHonorDie}: elígelo para volver." : null)"
+                            data-testid="character-honor-die" value="@(Character.CurrentHonorDie?.ToString() ?? string.Empty)" @onchange="ChangeHonorDieAsync">
+                        @if (Character.TableHonorDie is null)
+                        {
+                            <option value="">—</option>
+                        }
+                        @foreach (var die in HonorDie.All)
+                        {
+                            <option value="@die">@die</option>
+                        }
+                    </select></label>
+                <label class="value-wide"><span>Fama</span>
+                    <input type="text" autocomplete="off" data-testid="character-fame" value="@Character.Advanced?.Get(SheetLayout.Fame)" @oninput="args => ChangeSheetAsync(SheetLayout.Fame, FormInput.Text(args))" /></label>
+            </div>
+        </div>
+    </div>
+    <p class="section-note">Los valores salen de las tablas del manual (MJ pp. 16 a 21 y 85). Puedes cambiarlos: los cambiados se ven <span class="by-hand">en otro color</span> y, si los borras, vuelve el de la tabla. Mientras haya una puntuación temporal, sustituye a la original.</p>
+</section>
+
+<section class="character-group" aria-label="Puntos de golpe">
+    <h2 class="sheet-title">Puntos de golpe</h2>
+    <div class="sheet-lines">
+        <label class="line-short">PG <input type="number" inputmode="numeric" data-testid="character-hp" value="@Character.HitPoints" @oninput='args => ChangeAsync(Character with { HitPoints = Number(args, "hp", "PG") })' /></label>
+    </div>
+</section>
 
 @code {
     private static readonly Dictionary<Ability, string> AbilityNames = new()
@@ -50,6 +96,40 @@
         [Ability.ASP] = "Aspecto",
     };
 
+    /// <summary>A partir de aquí un valor va en un cuadro de varias líneas.</summary>
+    private const int LongText = 22;
+
+    /// <summary>Los nombres cortos de la hoja original, donde el completo no cabe; el completo lo dice el campo.</summary>
+    private static readonly Dictionary<string, string> ShortLabels = new(StringComparer.Ordinal)
+    {
+        ["abilities.str.carried"] = "Peso trasp.",
+        ["abilities.str.max"] = "Peso máx.",
+        ["abilities.str.bars"] = "Barras/ verjas",
+        ["abilities.con.shock"] = "Shock de sistema",
+        ["abilities.con.resurrection"] = "Superv. resurrec.",
+        ["abilities.con.poison"] = "Salvar venenos",
+        ["abilities.con.immunity"] = "Inmun. enf./alc.",
+        ["abilities.con.healing"] = "Regener./curación",
+        ["abilities.int.languages"] = "N.º máx. idiomas",
+        ["abilities.int.spellLevel"] = "Nivel máx. conjuros",
+        ["abilities.int.learning"] = "Capac. aprend.",
+        ["abilities.int.spellsPerLevel"] = "Conjuros/ nivel",
+        ["abilities.int.illusions"] = "Inmun. ilusiones",
+        ["abilities.int.failure"] = "Fallo conj.",
+        ["abilities.wis.defense"] = "Defensa mágica",
+        ["abilities.wis.bonus"] = "Conjuros bonif.",
+        ["abilities.wis.failure"] = "Fallo conj.",
+        ["abilities.wis.immunity"] = "Inmunidad a conjuros",
+        ["abilities.wis.improvement"] = "Prob. mejora",
+        ["abilities.cha.henchmen"] = "N.º máx. allegados",
+    };
+
+    private static bool IsLong(string? value) => value?.Length > LongText;
+
+    private static string? Width(string? value) => IsLong(value) ? "value-full" : value?.Length > 8 ? "value-wide" : null;
+
+    private bool DieByHand => Character.HonorDie is { } chosen && Character.TableHonorDie is { } table && chosen != table;
+
     [Parameter, EditorRequired]
     public Character Character { get; set; } = null!;
 
@@ -61,6 +141,16 @@
     public IDictionary<string, string> Invalid { get; set; } = null!;
 
     private int? Number(ChangeEventArgs args, string key, string label) => FormInput.Number(args, Invalid, key, label);
+
+    /// <summary>Un número mal escrito se apunta para no guardar; el texto se deja como estaba.</summary>
+    private Task ChangeTemporaryAsync(string key, ChangeEventArgs args, string label) =>
+        ChangeSheetAsync(key, Number(args, key, label)?.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+    private Task ChangeSheetAsync(string key, string? value) => ChangeAsync(Character with { Advanced = (Character.Advanced ?? AdvancedSheet.Empty).With(key, value) });
+
+    /// <summary>Elegir el dado de la tabla es volver al automático.</summary>
+    private Task ChangeHonorDieAsync(ChangeEventArgs args) =>
+        ChangeAsync(Character with { HonorDie = HonorDie.TryParse(args.Value?.ToString(), out var die) && die != Character.TableHonorDie ? die : null });
 
     private Task ChangeAsync(Character character) => CharacterChanged.InvokeAsync(character);
 

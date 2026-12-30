@@ -1,0 +1,65 @@
+@* Una lista de la ficha: filas que se añaden y se quitan (F020). La usan las dos fichas (F032). *@
+
+@{
+    var rows = Sheet.Rows(List.Key);
+}
+<ol class="sheet-rows">
+    @for (var i = 0; i < rows.Count; i++)
+    {
+        var index = i;
+        <li>
+            <div class="@(Columns is null ? "sheet-fields" : "sheet-fields sheet-columns")">
+                @foreach (var column in Columns ?? List.Columns)
+                {
+                    <SheetInputField Field="column" TestId="@($"sheet-{List.Key}-{index}-{column.Key}")" Value="@rows[index].GetValueOrDefault(column.Key)"
+                                     ValueChanged="value => ChangeCellAsync(index, column.Key, value)" />
+                }
+            </div>
+            <button type="button" data-testid="sheet-remove-@List.Key-@index" aria-label="Quitar la fila @(index + 1) de @(List.Title ?? Title)"
+                    @onclick="() => ChangeAsync([.. Sheet.Rows(List.Key).Where((_, position) => position != index)])">Quitar</button>
+        </li>
+    }
+</ol>
+<p class="sheet-add"><button type="button" data-testid="sheet-add-@List.Key" @onclick="() => ChangeAsync([.. Sheet.Rows(List.Key), NewRow()])">@List.AddLabel</button></p>
+
+@code {
+    [Parameter, EditorRequired]
+    public SheetList List { get; set; } = null!;
+
+    /// <summary>Nombre para leer en voz alta si la lista no tiene título.</summary>
+    [Parameter]
+    public string? Title { get; set; }
+
+    /// <summary>Solo estas columnas; nulo, todas. Lo escrito en las demás se conserva.</summary>
+    [Parameter]
+    public IReadOnlyList<SheetField>? Columns { get; set; }
+
+    [Parameter, EditorRequired]
+    public AdvancedSheet Sheet { get; set; } = null!;
+
+    [Parameter]
+    public EventCallback<AdvancedSheet> SheetChanged { get; set; }
+
+    /// <summary>Lo que se apunta en las armas o el equipo se suele llevar encima: la fila nueva sale marcada (F032).</summary>
+    private Dictionary<string, string> NewRow() =>
+        List.Columns.Any(column => column.Key == SheetLayout.Carried) ? new() { [SheetLayout.Carried] = SheetLayout.Checked } : [];
+
+    private Task ChangeAsync(IReadOnlyList<IReadOnlyDictionary<string, string>> rows) => SheetChanged.InvokeAsync(Sheet.WithRows(List.Key, rows));
+
+    private Task ChangeCellAsync(int index, string column, string? value)
+    {
+        var rows = Sheet.Rows(List.Key).ToList();
+        var row = new Dictionary<string, string>(rows[index]);
+        if (value is null)
+        {
+            row.Remove(column);
+        }
+        else
+        {
+            row[column] = value;
+        }
+
+        rows[index] = row;
+        return ChangeAsync(rows);
+    }
+}

@@ -17,7 +17,8 @@
             <div class="sheet-fields">
                 @foreach (var field in fields.Fields)
                 {
-                    @Input(field, $"sheet-{field.Key}", Sheet.Get(field.Key), value => ChangeAsync(Sheet.With(field.Key, value)))
+                    <SheetInputField Field="field" TestId="@($"sheet-{field.Key}")" Value="@Sheet.Get(field.Key)" Auto="@Computed?.GetValueOrDefault(field.Key)"
+                                     ValueChanged="value => ChangeAsync(Sheet.With(field.Key, value))" />
                 }
             </div>
             break;
@@ -53,24 +54,7 @@
             break;
 
         case SheetList list:
-            var rows = Sheet.Rows(list.Key);
-            <ol class="sheet-rows">
-                @for (var i = 0; i < rows.Count; i++)
-                {
-                    var index = i;
-                    <li>
-                        <div class="sheet-fields">
-                            @foreach (var column in list.Columns)
-                            {
-                                @Input(column, $"sheet-{list.Key}-{index}-{column.Key}", rows[index].GetValueOrDefault(column.Key), value => ChangeCellAsync(list.Key, index, column.Key, value))
-                            }
-                        </div>
-                        <button type="button" data-testid="sheet-remove-@list.Key-@index" aria-label="Quitar la fila @(index + 1) de @(list.Title ?? Section.Title)"
-                                @onclick="() => ChangeAsync(Sheet.WithRows(list.Key, [.. Sheet.Rows(list.Key).Where((_, position) => position != index)]))">Quitar</button>
-                    </li>
-                }
-            </ol>
-            <p><button type="button" data-testid="sheet-add-@list.Key" @onclick="() => ChangeAsync(Sheet.WithRows(list.Key, [.. Sheet.Rows(list.Key), NewRow()]))">@list.AddLabel</button></p>
+            <SheetListEditor List="list" Title="@Section.Title" Sheet="Sheet" SheetChanged="ChangeAsync" />
             break;
     }
 }
@@ -89,34 +73,9 @@
     [Parameter]
     public RenderFragment<SheetCommonPart> Common { get; set; } = _ => _ => { };
 
-    private static Dictionary<string, string> NewRow() => [];
+    /// <summary>Lo que vale cada campo sin escribir nada, si se calcula (F032).</summary>
+    [Parameter]
+    public IReadOnlyDictionary<string, string>? Computed { get; set; }
 
     private Task ChangeAsync(AdvancedSheet sheet) => SheetChanged.InvokeAsync(sheet);
-
-    private Task ChangeCellAsync(string list, int index, string column, string? value)
-    {
-        var rows = Sheet.Rows(list).ToList();
-        var row = new Dictionary<string, string>(rows[index]);
-        if (value is null)
-        {
-            row.Remove(column);
-        }
-        else
-        {
-            row[column] = value;
-        }
-
-        rows[index] = row;
-        return ChangeAsync(Sheet.WithRows(list, rows));
-    }
-
-    private RenderFragment Input(SheetField field, string testId, string? value, Func<string?, Task> change) => field.Input switch
-    {
-        SheetInput.Check =>
-            @<label class="sheet-check"><input type="checkbox" data-testid="@testId" checked="@(value is not null)" @onchange="args => change(args.Value is true ? SheetLayout.Checked : null)" /> @field.Label</label>,
-        SheetInput.Long =>
-            @<label class="sheet-long">@field.Label <textarea rows="3" data-testid="@testId" value="@value" @oninput="args => change(FormInput.Text(args))"></textarea></label>,
-        _ =>
-            @<label>@field.Label <input type="text" autocomplete="off" data-testid="@testId" value="@value" @oninput="args => change(FormInput.Text(args))" /></label>,
-    };
 }
