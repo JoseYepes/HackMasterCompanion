@@ -42,7 +42,7 @@ public sealed class CharacterImprovementsTests(BrowserFixture browser) : IClassF
 
                 // Rojo de verdad: mucho más rojo que verde o azul (el granate y el dorado de los demás botones no lo son).
                 var color = await remove.EvaluateAsync<int[]>("button => getComputedStyle(button).color.match(/\\d+/g).slice(0, 3).map(Number)");
-                Assert.True(color[0] >= 180 && color[0] - Math.Max(color[1], color[2]) >= 100, $"{where}: el color es {string.Join(", ", color)}.");
+                Assert.True(color[0] >= 180 && color[0] - Math.Max(color[1], color[2]) >= 120, $"{where}: el color es {string.Join(", ", color)}.");
                 await CheckAsync(page, where, $"quitar-{viewport.Width}-{mode}");
 
                 await remove.ClickAsync();
