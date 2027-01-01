@@ -359,13 +359,152 @@ public class CharacterImprovementsPagesTests : BunitContext
 
         cut.FindAll(Id("character-skill-remove"))[0].Click();
         cut.FindAll(Id("character-skill-remove"))[0].Click();
-        Assert.Contains("Botánica» y 1 más", cut.Find(Id("character-skill-removed")).TextContent, StringComparison.Ordinal);
+        Assert.Equal(["Deshacer: devolver Botánica", "Deshacer: devolver Rastrear"], UndoNames(cut));
         cut.Find(Id("character-skill-undo")).Click();
         cut.Find(Id("character-skill-undo")).Click();
         Assert.Empty(cut.FindAll(Id("character-skill-undo")));
         cut.Find(Id("character-save")).Click();
 
         Assert.Equal(skills, Saved.Skills);
+    }
+
+    private static IEnumerable<string?> UndoNames(IRenderedComponent<CharacterEditor> cut) =>
+        cut.FindAll(Id("character-skill-undo")).Select(button => button.GetAttribute("aria-label"));
+
+    /// <summary>Se quitan en un orden y se devuelven en otro: cada una vuelve a su sitio.</summary>
+    [Theory]
+    [InlineData("0123", "0123")]
+    [InlineData("0123", "2031")]
+    [InlineData("3120", "3012")]
+    [InlineData("2013", "1203")]
+    [InlineData("13", "13")]
+    [InlineData("31", "31")]
+    public void Each_Removed_Skill_Is_Put_Back_On_Its_Own_In_Its_Place__Peticion_2027_01_01(string removed, string undone)
+    {
+        CharacterSkill[] skills = [new("rastrear", "Rastrear", 25), new("botanica", "Botánica", 30), new("zoologia", "Zoología", 35), new("saltar", "Saltar", 40)];
+        Save(Hero(skills: skills));
+        var cut = Edit();
+
+        foreach (var name in removed.Select(digit => skills[digit - '0'].Name))
+        {
+            cut.Find($"button[aria-label='Quitar {name}']").Click();
+        }
+
+        Assert.Equal(removed.Length, cut.FindAll(Id("character-skill-removed")).Count);
+        foreach (var name in undone.Select(digit => skills[digit - '0'].Name))
+        {
+            cut.Find($"button[aria-label='Deshacer: devolver {name}']").Click();
+            Assert.DoesNotContain($"Deshacer: devolver {name}", UndoNames(cut));
+        }
+
+        cut.Find(Id("character-notes")).Input("x");
+        cut.Find(Id("character-save")).Click();
+        Assert.Equal(skills, Saved.Skills);
+    }
+
+    [Fact]
+    public void Repeated_Skills_Are_Both_Put_Back_In_Any_Order__Peticion_2027_01_01()
+    {
+        CharacterSkill[] skills = [new("rastrear", "Rastrear", 25), new("rastrear", "Rastrear", 60)];
+        Save(Hero(skills: skills));
+        var cut = Edit();
+
+        cut.FindAll(Id("character-skill-remove"))[0].Click();
+        cut.Find(Id("character-skill-remove")).Click();
+        cut.FindAll(Id("character-skill-undo"))[1].Click();
+        cut.Find(Id("character-skill-undo")).Click();
+        cut.Find(Id("character-notes")).Input("x");
+        cut.Find(Id("character-save")).Click();
+
+        Assert.Equal(skills, Saved.Skills);
+    }
+
+    /// <summary>Solo queda una, y la que sale se puede devolver: lo apuntado en la primera no se pierde (revisión).</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void A_Skill_Added_And_Removed_Again_Is_Never_Repeated_Or_Lost__Peticion_2027_01_01(int first)
+    {
+        var original = new CharacterSkill("rastrear", "Rastrear", null, 7) { Improvements = [new(4, 2)] };
+        Save(Hero(skills: [original]));
+        var cut = Edit();
+
+        cut.Find(Id("character-skill-remove")).Click();
+        cut.Find(Id("character-skill-search")).Input("rastrear");
+        cut.WaitForElement("button[aria-label^='Añadir Rastrear']").Click();
+        cut.Find(Id("character-skill-remove")).Click();
+        cut.FindAll(Id("character-skill-undo"))[first].Click();
+        cut.Find(Id("character-skill-undo")).Click();
+        Assert.Single(cut.FindAll(Id("character-skill")));
+        if (cut.Find(Id("character-skill-points")).GetAttribute("value") != "7")
+        {
+            cut.Find(Id("character-skill-undo")).Click();
+        }
+
+        Assert.Single(cut.FindAll(Id("character-skill")));
+        cut.Find(Id("character-notes")).Input("x");
+        cut.Find(Id("character-save")).Click();
+        var saved = Assert.Single(Saved.Skills);
+        Assert.Equal(7, saved.Points);
+        Assert.Equal(original.Improvements, saved.Improvements);
+    }
+
+    [Fact]
+    public void Order_Is_Kept_When_A_Removed_Skill_Was_Added_Again__Peticion_2027_01_01()
+    {
+        Save(Hero(skills: [new CharacterSkill("rastrear", "Rastrear", 25), new CharacterSkill("zoologia", "Zoología", 35)]));
+        var cut = Edit();
+
+        cut.Find("button[aria-label='Quitar Rastrear']").Click();
+        foreach (var name in new[] { "Rastrear", "Botánica", "Kárate" })
+        {
+            cut.Find(Id("character-skill-search")).Input(name);
+            cut.WaitForElement($"button[aria-label='Añadir {name}']").Click();
+        }
+
+        cut.Find("button[aria-label='Quitar Botánica']").Click();
+        cut.Find("button[aria-label='Deshacer: devolver Rastrear']").Click();
+        cut.Find("button[aria-label='Deshacer: devolver Botánica']").Click();
+        cut.Find(Id("character-notes")).Input("x");
+        cut.Find(Id("character-save")).Click();
+
+        Assert.Equal(["Rastrear", "Zoología", "Botánica", "Kárate"], Saved.Skills.Select(skill => skill.Name));
+        Assert.Equal(25, Saved.Skills[0].Mastery);
+    }
+
+    [Fact]
+    public void The_Removed_Notice_Can_Be_Closed_And_Starts_Again__Peticion_2027_01_01()
+    {
+        Save(Hero(skills: [new CharacterSkill("rastrear", "Rastrear", 25), new CharacterSkill("botanica", "Botánica", 30), new CharacterSkill("zoologia", "Zoología", 35)]));
+        var cut = Edit();
+
+        cut.FindAll(Id("character-skill-remove"))[0].Click();
+        cut.Find(Id("character-skill-undo-close")).Click();
+        Assert.Empty(cut.FindAll(Id("character-skill-removed")));
+        Assert.Empty(cut.FindAll(Id("character-skill-undo-close")));
+        Assert.Equal(2, cut.FindAll(Id("character-skill")).Count);
+
+        cut.FindAll(Id("character-skill-remove"))[0].Click();
+        Assert.Equal(["Deshacer: devolver Botánica"], UndoNames(cut));
+    }
+
+    [Fact]
+    public void A_Bad_Number_Comes_Back_With_Its_Skill_In_Any_Order__Peticion_2027_01_01()
+    {
+        Save(Hero(skills: [new CharacterSkill("rastrear", "Rastrear", 25), new CharacterSkill("botanica", "Botánica", 30), new CharacterSkill("zoologia", "Zoología", 35)]));
+        var cut = Edit();
+
+        cut.FindAll(Id("character-skill-mastery"))[1].Input("4.5");
+        cut.FindAll(Id("character-skill-remove"))[0].Click();
+        cut.FindAll(Id("character-skill-remove"))[0].Click();
+        cut.Find("button[aria-label='Deshacer: devolver Rastrear']").Click();
+        cut.Find("button[aria-label='Deshacer: devolver Botánica']").Click();
+        cut.Find(Id("character-save")).Click();
+        Assert.Contains("Valor de Botánica", cut.Find(Id("character-problem")).TextContent, StringComparison.Ordinal);
+
+        cut.FindAll(Id("character-skill-mastery"))[1].Input("45");
+        cut.Find(Id("character-save")).Click();
+        Assert.Equal([25, 45, 35], Saved.Skills.Select(skill => skill.Mastery));
     }
 
     [Fact]
