@@ -55,6 +55,51 @@ public sealed class CharacterImprovementsTests(BrowserFixture browser) : IClassF
         }
     }
 
+    /// <summary>Lo pidió el usuario: cada cosa quitada, con su «Deshacer», y el aviso se puede cerrar.</summary>
+    [E2EFact]
+    public async Task Each_Removed_Skill_Has_Its_Undo_And_The_Notice_Closes__Peticion_2027_01_01()
+    {
+        string[] names = ["Rastrear", "Botánica", "Agricultura", "Saltar", "Cocinar", "Alquimia"];
+        foreach (var viewport in Viewports.All)
+        {
+            var page = await browser.NewPageAsync(viewport);
+            await BrowserFixture.GoToAsync(page, "fichas/nueva");
+            foreach (var name in names)
+            {
+                await page.GetByTestId("character-skill-search").FillAsync(name);
+                await page.GetByRole(AriaRole.Button, new() { Name = $"Añadir {name}", Exact = true }).ClickAsync();
+            }
+
+            foreach (var name in names)
+            {
+                await page.GetByRole(AriaRole.Button, new() { Name = $"Quitar {name}", Exact = true }).ClickAsync();
+                await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = $"Deshacer: devolver {name}", Exact = true })).ToBeFocusedAsync();
+            }
+
+            await Assertions.Expect(page.GetByTestId("character-skill-removed")).ToHaveCountAsync(names.Length);
+            await CheckAsync(page, $"deshacer a {viewport.Width} px", $"deshacer-{viewport.Width}");
+
+            // La lista del aviso se ha desplazado hasta la segunda: el foco vuelve a la más reciente, a la vista y sin mover la página.
+            var old = page.GetByRole(AriaRole.Button, new() { Name = "Deshacer: devolver Botánica", Exact = true });
+            await old.ScrollIntoViewIfNeededAsync();
+            var scroll = await page.EvaluateAsync<double>("() => scrollY");
+            await old.ClickAsync();
+            await Assertions.Expect(page.GetByTestId("character-skill")).ToHaveCountAsync(1);
+            await Assertions.Expect(page.GetByTestId("character-skill")).ToContainTextAsync("Botánica");
+            await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = "Deshacer: devolver Alquimia", Exact = true })).ToBeFocusedAsync();
+            Assert.True(
+                await page.EvaluateAsync<bool>("() => { const list = document.querySelector('.skill-undo-list').getBoundingClientRect(), button = document.activeElement.getBoundingClientRect(); return button.top >= list.top && button.bottom <= list.bottom && button.bottom <= innerHeight; }"),
+                $"deshacer a {viewport.Width} px: el botón con el foco no se ve.");
+            Assert.InRange(await page.EvaluateAsync<double>("() => scrollY") - scroll, -60, 120);
+
+            await page.GetByTestId("character-skill-undo-close").ClickAsync();
+            await Assertions.Expect(page.GetByTestId("character-skill-removed")).ToHaveCountAsync(0);
+            await Assertions.Expect(page.GetByTestId("character-skill")).ToHaveCountAsync(1);
+            await Assertions.Expect(page.GetByTestId("character-skills-title")).ToBeFocusedAsync();
+            await page.CloseAsync();
+        }
+    }
+
     [E2EFact]
     public async Task A_Full_Sheet_Shows_Its_Values_And_Weight_And_Takes_Skills_Without_Overflow__F032_SC002()
     {

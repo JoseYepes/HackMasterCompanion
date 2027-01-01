@@ -20,7 +20,8 @@ aparecen. El plan, las tareas y el análisis van antes del código (en F021 se e
 **Mejoras propuestas, sin empezar** (lista pedida por el usuario el 2026-12-30; falta que elija):
 - Del buzón: explicar «Puntos», que sigue en «Mejoras y datos» de cada habilidad («Maestría escrita» ya no sale: ahora es «Valor (%)»); añadir el tesoro
   desde un Excel o CSV; guardar fichas en PDF. El botón de quitar habilidad o conjunto, en rojo y con papelera, está hecho como primer ejercicio de ODD
-  (sin confirmación, porque hay «Deshacer»); falta entregarlo a los usuarios.
+  (sin confirmación, porque hay «Deshacer»); falta entregarlo a los usuarios. Al probarlo, el usuario pidió (2027-01-01) que cada cosa quitada tenga su
+  propio «Deshacer», en cualquier orden, y que el aviso se pueda cerrar; si se había vuelto a añadir, la que sale también se puede devolver.
 - Registro de errores, sin datos personales, para poder investigar el «error inesperado» de más abajo. Antes, mirar el coste y cambiar la política de
   privacidad, que dice que no hay analítica ni seguimiento.
 - Dudas de reglas por revisar por el usuario: 47 de personajes, 80 de conjuros y 9 de habilidades (`docs/dudas*.md`).
