@@ -330,6 +330,27 @@ public class CharacterImprovementsPagesTests : BunitContext
     }
 
     [Fact]
+    public void Remove_Stands_Out_With_A_Trash_Can_For_Skills_And_Suites__Buzon_2026_12_27()
+    {
+        var suite = new CharacterSkill("acrobacia", "Acrobacia")
+        {
+            Suite = new(ElementKind.Suite, false, [Ability.DES], "d6", 6, ["Todas"], [new(ElementKind.Skill, "saltar", "Saltar")]),
+        };
+        Save(Hero(skills: [new CharacterSkill("rastrear", "Rastrear", 25), suite]));
+        var cut = Edit();
+
+        var buttons = cut.FindAll(Id("character-skill-remove"));
+
+        Assert.Equal(["Quitar Rastrear", "Quitar Acrobacia (conjunto)"], buttons.Select(button => button.GetAttribute("aria-label")));
+        Assert.All(buttons, button =>
+        {
+            Assert.Contains("skill-remove", button.ClassList);
+            Assert.Equal("Quitar", button.TextContent.Trim());
+            Assert.Equal("true", button.QuerySelector("svg")?.GetAttribute("aria-hidden"));
+        });
+    }
+
+    [Fact]
     public void Every_Removed_Skill_Can_Be_Put_Back__F032_FR001()
     {
         CharacterSkill[] skills = [new("rastrear", "Rastrear", 25), new("botanica", "Botánica", 30), new("zoologia", "Zoología", 35)];

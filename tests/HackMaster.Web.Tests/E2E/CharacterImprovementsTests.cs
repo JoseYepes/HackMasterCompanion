@@ -18,6 +18,43 @@ public sealed class CharacterImprovementsTests(BrowserFixture browser) : IClassF
         Assert.True(widths[0] <= widths[1], $"{where}: el contenido mide {widths[0]} px y la pantalla {widths[1]} px.");
     }
 
+    /// <summary>Lo pidió un jugador: que «Quitar» no se confunda con los demás botones; equivocarse se arregla con «Deshacer».</summary>
+    [E2EFact]
+    public async Task Remove_Is_Red_With_A_Trash_Can_And_Can_Be_Undone__Buzon_2026_12_27()
+    {
+        foreach (var viewport in Viewports.All)
+        {
+            foreach (var mode in new[] { "light", "dark" })
+            {
+                var where = $"quitar a {viewport.Width} px, {mode}";
+                var page = await browser.NewPageAsync(viewport);
+                await page.AddInitScriptAsync("localStorage.setItem('hackmaster.theme', '{\"schemaVersion\":1,\"mode\":\"" + mode + "\"}')");
+                await BrowserFixture.GoToAsync(page, "fichas/nueva");
+                await page.GetByTestId("character-skill-search").FillAsync("rastrear");
+                await page.GetByTestId("character-skill-result").GetByText("Rastrear").First.ClickAsync();
+
+                var remove = page.GetByRole(AriaRole.Button, new() { Name = "Quitar Rastrear", Exact = true });
+                await Assertions.Expect(remove).ToHaveTextAsync("Quitar");
+                var icon = await remove.Locator("svg").BoundingBoxAsync();
+                Assert.True(icon is { Width: >= 12, Height: >= 12 }, $"{where}: la papelera no se ve.");
+                var box = await remove.BoundingBoxAsync();
+                Assert.True(box is { Width: >= 44, Height: >= 44 }, $"{where}: el botón es pequeño para el dedo.");
+
+                // Rojo de verdad: mucho más rojo que verde o azul (el granate y el dorado de los demás botones no lo son).
+                var color = await remove.EvaluateAsync<int[]>("button => getComputedStyle(button).color.match(/\\d+/g).slice(0, 3).map(Number)");
+                Assert.True(color[0] >= 180 && color[0] - Math.Max(color[1], color[2]) >= 120, $"{where}: el color es {string.Join(", ", color)}.");
+                await CheckAsync(page, where, $"quitar-{viewport.Width}-{mode}");
+
+                await remove.ClickAsync();
+                await Assertions.Expect(page.GetByTestId("character-skill")).ToHaveCountAsync(0);
+                await Assertions.Expect(page.GetByTestId("character-skill-undo")).ToBeFocusedAsync();
+                await page.GetByTestId("character-skill-undo").ClickAsync();
+                await Assertions.Expect(remove).ToBeVisibleAsync();
+                await page.CloseAsync();
+            }
+        }
+    }
+
     [E2EFact]
     public async Task A_Full_Sheet_Shows_Its_Values_And_Weight_And_Takes_Skills_Without_Overflow__F032_SC002()
     {

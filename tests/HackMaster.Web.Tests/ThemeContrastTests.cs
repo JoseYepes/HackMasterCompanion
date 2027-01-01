@@ -40,6 +40,7 @@ public sealed partial class ThemeContrastTests
         { "--by-hand", "--card" },
         { "--by-hand", "--paper" },
         { "--error", "--error-bg" },
+        { "--danger", "--error-bg" },
     };
 
     /// <summary>Bordes de controles, foco y dados sobre la mesa: 3:1.</summary>
@@ -51,6 +52,8 @@ public sealed partial class ThemeContrastTests
         { "--focus", "--card" },
         { "--nav-focus", "--nav-bg" },
         { "--gold", "--nav-bg" },
+        { "--danger", "--card" },
+        { "--danger", "--paper" },
     };
 
     /// <summary>

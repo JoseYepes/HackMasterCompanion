@@ -113,7 +113,12 @@ else
                                               value="@_modifierTexts.GetValueOrDefault(index)" @oninput="args => _modifierTexts[index] = args.Value?.ToString() ?? string.Empty" /></label>
                     <button type="button" class="primary" aria-label="Tirar @label" data-testid="character-skill-check"
                             disabled="@(best is null || modifierError is not null || _busy)" @onclick="() => CheckAsync(index, skill.Kind, skill.Slug)">Tirar</button>
-                    <button type="button" aria-label="Quitar @label" data-testid="character-skill-remove" @onclick="() => RemoveSkillAsync(index)">Quitar</button>
+                    <button type="button" class="skill-remove" aria-label="Quitar @label" data-testid="character-skill-remove" @onclick="() => RemoveSkillAsync(index)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        Quitar
+                    </button>
                     @if (modifierError is not null)
                     {
                         <span class="dice-error" role="alert" data-testid="character-skill-modifier-error">@modifierError</span>
