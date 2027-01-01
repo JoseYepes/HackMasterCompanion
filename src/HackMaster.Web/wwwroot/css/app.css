@@ -32,6 +32,7 @@
   --warning-ink: #5a3d00;
   --error: #8b1a1a;
   --error-bg: #f9e0d6;
+  --danger: #c0261c;
   --by-hand: #1f4e8c;
   --table: #4a1a16;
   --table-light: #6b2a22;
@@ -63,6 +64,7 @@ html[data-theme="dark"] {
   --warning-ink: #f5d98b;
   --error: #ff9b85;
   --error-bg: #3a1d17;
+  --danger: #ff7a6b;
   --by-hand: #8fc3ff;
   --table: #3a2717;
   --table-light: #4d3520;
@@ -1671,15 +1673,31 @@ html[data-theme="dark"] .dice-board {
   bottom: 0;
 }
 
+/* Muchas quitadas no tapan la pantalla: la lista se desplaza y «Cerrar» queda a la vista. Caben dos y media: la cortada avisa de que hay más. */
+.skill-undo-list {
+  max-height: 9.5rem;
+  overflow-y: auto;
+}
+
 .skill-undo {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 0.5rem;
   margin: 0;
-  padding: 0.5rem 0;
+  padding: 0.375rem 0.75rem;
   border-top: 1px solid var(--line-soft);
   background: var(--card);
+}
+
+.skill-undo > span {
+  flex: 1 1 10rem;
+  overflow-wrap: anywhere;
+}
+
+.skill-undo-close {
+  justify-content: flex-end;
 }
 
 .add-to-character-form {
@@ -1924,6 +1942,20 @@ html[data-theme="dark"] .dice-board {
   background: var(--card);
   color: var(--accent);
   cursor: pointer;
+}
+
+/* Quitar no se confunde con los demás: el granate de los botones y el de los errores se parecen demasiado. */
+.skill-check .skill-remove {
+  gap: 0.375rem;
+  border-color: var(--danger);
+  background: var(--error-bg);
+  color: var(--danger);
+}
+
+.skill-remove svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
 }
 
 .character-fields select {

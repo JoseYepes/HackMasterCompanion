@@ -7,7 +7,7 @@
 
 <AccountDataRefresh OnChanged="ReloadSuitesAsync" />
 
-<h2 class="sheet-title">Habilidades (@Character.Skills.Count)</h2>
+<h2 class="sheet-title" tabindex="-1" data-testid="character-skills-title" @ref="_title">Habilidades (@Character.Skills.Count)</h2>
 <div class="search">
     <label for="character-skill-search">Añadir habilidades o conjuntos</label>
     <input id="character-skill-search" type="search" autocomplete="off" placeholder="Buscar por nombre" data-testid="character-skill-search"
@@ -74,7 +74,7 @@ else
         {
             var line = lines[index];
             var skill = line.Skill;
-            var label = skill.Suite is null ? skill.Name : $"{skill.Name} ({KindText(skill.Kind)})";
+            var label = LabelOf(skill);
             var mastery = line.Mastery;
             var masterySides = CreationRules.MasteryDieSides(line.MasteryDie);
             var best = SheetSkill.Best(lines, skill.Kind, skill.Slug);
@@ -113,7 +113,12 @@ else
                                               value="@_modifierTexts.GetValueOrDefault(index)" @oninput="args => _modifierTexts[index] = args.Value?.ToString() ?? string.Empty" /></label>
                     <button type="button" class="primary" aria-label="Tirar @label" data-testid="character-skill-check"
                             disabled="@(best is null || modifierError is not null || _busy)" @onclick="() => CheckAsync(index, skill.Kind, skill.Slug)">Tirar</button>
-                    <button type="button" aria-label="Quitar @label" data-testid="character-skill-remove" @onclick="() => RemoveSkillAsync(index)">Quitar</button>
+                    <button type="button" class="skill-remove" aria-label="Quitar @label" data-testid="character-skill-remove" @onclick="() => RemoveSkillAsync(index)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        Quitar
+                    </button>
                     @if (modifierError is not null)
                     {
                         <span class="dice-error" role="alert" data-testid="character-skill-modifier-error">@modifierError</span>
@@ -214,12 +219,22 @@ else
         }
     </ul>
 }
-<div class="skill-undo-bar" role="status">
+<div class="skill-undo-bar">
+    @* Solo se lee en voz alta la línea nueva, no todas otra vez. *@
+    <div class="skill-undo-list" role="status" aria-atomic="false">
+        @foreach (var removed in _removed.AsEnumerable().Reverse())
+        {
+            <p class="skill-undo" data-testid="character-skill-removed" @key="removed.Key">
+                <span>Has quitado «@removed.Skill.Name».</span>
+                <button type="button" aria-label="@($"Deshacer: devolver {LabelOf(removed.Skill)}")" data-testid="character-skill-undo"
+                        @ref="_undo[removed.Key]" @onclick="() => UndoRemoveAsync(removed.Key)">Deshacer</button>
+            </p>
+        }
+    </div>
     @if (_removed.Count > 0)
     {
-        <p class="skill-undo" data-testid="character-skill-removed">
-            Has quitado «@_removed.Peek().Skill.Name»@(_removed.Count > 1 ? $" y {_removed.Count - 1} más" : null).
-            <button type="button" data-testid="character-skill-undo" @ref="_undo" @onclick="UndoRemoveAsync">Deshacer</button>
+        <p class="skill-undo skill-undo-close">
+            <button type="button" aria-label="Cerrar el aviso de lo quitado" data-testid="character-skill-undo-close" @onclick="CloseRemoved">Cerrar</button>
         </p>
     }
 </div>
@@ -258,11 +273,13 @@ else
     private SkillOrder _order;
     private string? _notice;
 
-    /// <summary>Las que se han quitado y su posición, por si se quiere deshacer; la última, la primera.</summary>
-    private readonly Stack<Removed> _removed = new();
+    /// <summary>Las que se han quitado y su posición, por si se quieren devolver, en el orden en que se quitaron.</summary>
+    private readonly List<Removed> _removed = [];
 
-    private ElementReference _undo;
+    private readonly Dictionary<int, ElementReference> _undo = [];
     private bool _focusUndo;
+    private ElementReference _title;
+    private bool _focusTitle;
 
     /// <param name="Same">Cuántas iguales quedaban al quitarla (un archivo puede traer repetidas).</param>
     /// <param name="Wrong">Sus números mal escritos: al volver, siguen por corregir.</param>
@@ -289,13 +306,18 @@ else
 
     protected override Task OnParametersSetAsync() => PlayerSuites.LoadAsync();
 
-    /// <summary>El botón «Quitar» pulsado desaparece: quien usa el teclado sigue en «Deshacer».</summary>
+    /// <summary>El botón pulsado desaparece: quien usa el teclado sigue en el último «Deshacer» o, si no queda ninguno, en el título.</summary>
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (_focusUndo && _removed.Count > 0)
         {
             _focusUndo = false;
-            await _undo.FocusAsync(preventScroll: true);
+            await _undo[_removed[^1].Key].FocusAsync();
+        }
+        else if (_focusTitle)
+        {
+            _focusTitle = false;
+            await _title.FocusAsync(preventScroll: true);
         }
     }
 
@@ -415,12 +437,21 @@ else
     {
         _notice = null;
         var skill = Character.Skills[index];
+        KeyOf(index);
+        var skills = Character.Skills.ToList();
+        TakeOut(skills, index, skills.Count(other => other.IsSame(skill.Kind, skill.Slug)) - 1);
+        return CharacterChanged.InvokeAsync(Character with { Skills = skills });
+    }
+
+    /// <summary>Saca una línea de la lista y la apunta entre las quitadas.</summary>
+    private void TakeOut(List<CharacterSkill> skills, int index, int same)
+    {
         var wrong = InvalidPrefixes.Where(prefix => Invalid.ContainsKey($"{prefix}{index}")).Select(prefix => (prefix, Invalid[$"{prefix}{index}"])).ToList();
-        _removed.Push(new Removed(index, KeyOf(index), skill, Character.Skills.Count(other => other.IsSame(skill.Kind, skill.Slug)) - 1, wrong));
+        _removed.Add(new Removed(index, _keys[index], skills[index], same, wrong));
         _focusUndo = true;
         _keys.RemoveAt(index);
         ForgetPositions(index, -1);
-        return CharacterChanged.InvokeAsync(Character with { Skills = [.. Character.Skills.Where((_, i) => i != index)] });
+        skills.RemoveAt(index);
     }
 
     /// <summary>Escribir el mismo valor que sale solo (también «014») es volver a él.</summary>
@@ -445,25 +476,63 @@ else
         return _keys[index];
     }
 
-    /// <summary>Vuelve a poner en su sitio la última que se quitó, con sus mejoras y sus puntos (F032).</summary>
-    private Task UndoRemoveAsync()
+    private static string LabelOf(CharacterSkill skill) => skill.Suite is null ? skill.Name : $"{skill.Name} ({KindText(skill.Kind)})";
+
+    private void CloseRemoved()
     {
-        var (removedAt, key, skill, same, wrong) = _removed.Pop();
-        var skills = Character.Skills.ToList();
-        if (skills.Count(other => other.IsSame(skill.Kind, skill.Slug)) > same)
+        _removed.Clear();
+        _undo.Clear();
+        _focusUndo = false;
+        _focusTitle = true;
+    }
+
+    /// <summary>
+    /// Saca una de las quitadas y dice dónde va ahora. Las que se quitaron después contaron su posición sin ella:
+    /// como vuelve antes que ellas, se les corrige la posición y cuántas iguales había.
+    /// </summary>
+    private Removed TakeRemoved(int key)
+    {
+        var at = _removed.FindIndex(item => item.Key == key);
+        var taken = _removed[at];
+        _removed.RemoveAt(at);
+        _undo.Remove(key);
+        var index = taken.Index;
+        for (var i = at; i < _removed.Count; i++)
         {
-            // Se ha vuelto a añadir mientras tanto: se queda la recuperada, que lleva sus mejoras y sus puntos.
-            var again = skills.FindLastIndex(other => other.IsSame(skill.Kind, skill.Slug));
-            KeyOf(again);
-            _keys.RemoveAt(again);
-            ForgetPositions(again, -1);
-            skills.RemoveAt(again);
+            var later = _removed[i];
+            if (later.Skill.IsSame(taken.Skill.Kind, taken.Skill.Slug) && later.Same < taken.Same)
+            {
+                later = later with { Same = later.Same + 1 };
+            }
+
+            if (later.Index >= index)
+            {
+                later = later with { Index = later.Index + 1 };
+            }
+            else
+            {
+                index--;
+            }
+
+            _removed[i] = later;
         }
 
+        return taken with { Index = index };
+    }
+
+    /// <summary>Vuelve a poner en su sitio una de las que se quitaron, con sus mejoras y sus puntos (F032).</summary>
+    private Task UndoRemoveAsync(int removedKey)
+    {
+        var (removedAt, key, skill, same, wrong) = TakeRemoved(removedKey);
+        _focusUndo = _removed.Count > 0;
+        _focusTitle = !_focusUndo;
+        var skills = Character.Skills.ToList();
+        // Si se ha vuelto a añadir mientras tanto, se queda la recuperada; la otra sale, pero también se puede devolver.
+        var again = skills.Count(other => other.IsSame(skill.Kind, skill.Slug)) > same ? skills.FindLastIndex(other => other.IsSame(skill.Kind, skill.Slug)) : -1;
         var index = Math.Min(removedAt, skills.Count);
-        if (index > 0)
+        if (skills.Count > 0)
         {
-            KeyOf(index - 1);
+            KeyOf(skills.Count - 1);
         }
 
         _keys.Insert(index, key);
@@ -474,6 +543,12 @@ else
         }
 
         skills.Insert(index, skill);
+        if (again >= 0)
+        {
+            TakeOut(skills, again >= index ? again + 1 : again, same);
+            _focusTitle = false;
+        }
+
         return CharacterChanged.InvokeAsync(Character with { Skills = skills });
     }
 

@@ -4,7 +4,7 @@
 > las specs: decisiones tomadas de palabra, hallazgos y lo que queda por decidir. Actualízala al
 > terminar cada sesión.
 
-Última actualización: 2026-12-28
+Última actualización: 2026-12-30
 
 ## Pendiente
 
@@ -17,7 +17,21 @@ aparecen. El plan, las tareas y el análisis van antes del código (en F021 se e
 
 **Funcionalidades sin empezar**: ninguna de la lista de `docs/PRODUCTO.md`.
 
-**F032 (mejoras de la ficha), en `develop`** (pedidas por el usuario el 2026-12-28; `specs/033-mejoras-ficha/`): los diez puntos de su encargo. Decidido
+**Mejoras propuestas, sin empezar** (lista pedida por el usuario el 2026-12-30; falta que elija):
+- Del buzón: explicar «Puntos», que sigue en «Mejoras y datos» de cada habilidad («Maestría escrita» ya no sale: ahora es «Valor (%)»); añadir el tesoro
+  desde un Excel o CSV; guardar fichas en PDF. El botón de quitar habilidad o conjunto, en rojo y con papelera, está hecho como primer ejercicio de ODD
+  (sin confirmación, porque hay «Deshacer»); falta entregarlo a los usuarios. Al probarlo, el usuario pidió (2027-01-01) que cada cosa quitada tenga su
+  propio «Deshacer», en cualquier orden, y que el aviso se pueda cerrar; si se había vuelto a añadir, la que sale también se puede devolver.
+- Registro de errores, sin datos personales, para poder investigar el «error inesperado» de más abajo. Antes, mirar el coste y cambiar la política de
+  privacidad, que dice que no hay analítica ni seguimiento.
+- Dudas de reglas por revisar por el usuario: 47 de personajes, 80 de conjuros y 9 de habilidades (`docs/dudas*.md`).
+
+**ODD (Organic Driven Development)**: el usuario quiere aprenderlo. El proceso depende del tamaño y el riesgo: lo pequeño, sin documentos; lo grande, con uno
+solo (`odd/tasks/<nombre>.md`). Fuente: https://github.com/Gentleman-Programming/gentle-ai/blob/main/docs/usage.md. Propuesto por el agente, sin decidir:
+practicar con el botón de eliminar (pequeño) y con el tesoro desde Excel (grande), sin instalar nada, y seguir con Spec Kit para cuentas, permisos y datos
+guardados. Las normas del proyecto no han cambiado.
+
+**F032 (mejoras de la ficha), entregada (#91, #92 y #93)** (pedidas por el usuario el 2026-12-28; `specs/033-mejoras-ficha/`): los diez puntos de su encargo. Decidido
 por él: el modificador de una prueba cambia el valor de la habilidad (+10 ayuda), aunque el MJ p. 356 lo sume a la tirada; la localización es texto libre con la
 casilla «Lo llevo encima»; las dos fichas comparten las listas de armas y equipo; el Dado de Honor es automático y se puede cambiar. Decidido por el agente:
 las puntuaciones temporales cambian también las habilidades y el peso, y la de CAR mueve ASP; las filas de equipo de antes no suman hasta marcarlas; las monedas
@@ -27,7 +41,7 @@ cambió la otra. Las tablas se repasaron enteras contra el manual. En el dominio
 escribió antes que las pruebas. Tras probarla, el usuario pidió (2026-12-28) que se parezca a la hoja original, con los
 valores a la derecha de cada característica; que la puntuación temporal sustituya a la original; que lo automático se pueda cambiar y solo se note por el color;
 poder guardar al salir; y añadir habilidades pulsando su nombre. Los modificadores temporales de la primera versión, que sumaban, ya no se leen: solo llegaron
-a la web de pruebas. Falta que apruebe la entrega.
+a la web de pruebas. Entrega aprobada por él el 2026-12-30.
 
 **Borrar la cuenta y guardar mientras llegan datos, arreglado y entregado (#88 y #89)** (pedido por el usuario el 2026-12-27): cada
 cuenta tiene un número al azar que cambia al borrarla (partición `_generations`; nada nuevo en Azure). Un dispositivo con el número viejo no puede subir
@@ -96,7 +110,7 @@ el secreto `SUGGESTIONS_TOKEN` y se vuelven a publicar las dos webs, porque la c
 el administrador, #67), F024 (Mi grimorio, #68) y F020. Tampoco ha confirmado que los avisos de duda de las fichas los vea solo el
 administrador (recomendación del agente).
 
-**Última entrega a los usuarios**: 2026-12-27 (#85), con F029 y F030; comprobada sin sesión en la web de los usuarios. Las anteriores: 2026-12-26 (#82), con el arreglo del aviso falso de cambio en la compañía (#81); comprobada sin sesión;
+**Última entrega a los usuarios**: 2026-12-30 (#93), con F032; comprobada sin sesión en la web de los usuarios. Las anteriores: 2026-12-27 (#89), con los arreglos de la cuenta, (#87), con F031, y (#85), con F029 y F030; 2026-12-26 (#82), con el arreglo del aviso falso de cambio en la compañía (#81); comprobada sin sesión;
 el mismo día, #80, con F026, lo guardado mientras se conecta y los dados de mejora que penetran (#78); comprobada sin
 sesión en la web de los usuarios; #76, con F010, F011, F012 y F025, y #71, con F015, F016, F024,
 F021 y F020, y el 2026-12-25 (#66), con F027, F019, F022, F018 y F023 («Magia» y los 111 conjuros de druida
